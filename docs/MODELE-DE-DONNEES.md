@@ -47,6 +47,9 @@ journée = {
 
 Dates calendaires locales `AAAA-MM-JJ` ; horodatages en millisecondes.
 
+Autres clés : `mesVacances.illisible.<horodatage>` (données non lues, mises de côté) et
+`mesVacances.avantRestauration` (état précédant la dernière restauration).
+
 ## En ligne (Firebase, provisoire)
 
 ```
@@ -62,5 +65,6 @@ Récits, notes et sourates ne quittent pas la tablette.
 
 ## Partager une sauvegarde
 
-Une sauvegarde exportée contient le code parent et la clé de famille (F-04).
+Une sauvegarde exportée ne contient ni code parent, ni clé de famille, ni données des autres tablettes. Elle
+garde les identifiants `gid`, les malus et les défis des enfants de la tablette. Elle reste personnelle.
 Passe-la d'abord par `node scripts/anonymiser.mjs entree.json sortie.json`, puis relis le résultat.

@@ -1,5 +1,5 @@
 /* Mes vacances : fonctionne hors connexion. Le cache se met à jour en arrière-plan. */
-const CACHE = 'mes-vacances-v5';
+const CACHE = 'mes-vacances-v6';
 const FILES = ['./', './index.html', './fonts.css', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

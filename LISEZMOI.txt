@@ -97,6 +97,13 @@ vous reliez plusieurs tablettes (voir la partie 4).
 Sauvegarde : Espace parent > Sauvegarde > Copier la sauvegarde.
 Si les données de Chrome sont effacées sur la tablette, la progression est
 perdue : gardez une copie de temps en temps.
+La sauvegarde contient les prénoms et la progression des enfants, mais ni le
+code parent ni le lien de la famille. Sur une nouvelle tablette, choisissez un
+code, puis reliez de nouveau la tablette à la famille.
+Restaurer remplace les données actuelles : elles sont mises de côté, et
+« Annuler la dernière restauration » les fait revenir.
+Si l'application annonce que des données n'ont pas pu être lues, allez dans
+Espace parent > Sauvegarde et copiez-les avant tout.
 
 Mise à jour : remplacez tous les fichiers sur l'hébergement (sur Netlify,
 glissez à nouveau le dossier). Les données de la tablette sont gardées. La
