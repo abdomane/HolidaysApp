@@ -31,4 +31,5 @@ export const STATA = {
   pnav: ['Rubriques de l’espace parent', 'أقسام ركن الوالدين'],
   close: ['Fermer', 'إغلاق'],
   stars: ['Mes étoiles', 'نجومي'],
+  coins: ['Mes pièces d’or', 'عملاتي الذهبية'],
 };

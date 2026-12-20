@@ -78,3 +78,21 @@ test('en arabe, les pièces d’or et les bonnes actions s’accordent', async (
   await expect(page.locator('#tr-ba .chip')).toHaveCount(3);
   expect(erreurs).toEqual([]);
 });
+
+test('le compteur de pièces d’or du haut précède celui des étoiles et suit les conversions', async ({
+  page,
+}) => {
+  await ouvrir(page, famille([unEnfant(9)]));
+  await expect(page.locator('#hcoins')).toHaveText('9');
+  // il est placé avant le compteur d'étoiles
+  const [pieces, etoiles] = await Promise.all(
+    ['#hcoins', '#hstars'].map(s => page.locator(s).evaluate(e => e.getBoundingClientRect().left)),
+  );
+  expect(pieces).toBeLessThan(etoiles);
+  await onglet(page, 'tresor');
+  await page.click('#tr-pc [data-act="pc-ask"][data-b="2"]');
+  await espaceParent(page, 'recompenses');
+  await page.click('#c-pcreq [data-act="pc-grant"]');
+  await onglet(page, 'aujourdhui');
+  await expect(page.locator('#hcoins')).toHaveText('1');
+});
