@@ -3,7 +3,8 @@ import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {extname, resolve, sep} from 'node:path';
 
-const racine = resolve(import.meta.dirname, '..');
+// Usage : node scripts/serveur.mjs [port] [dossier]. Sert l’application construite par défaut.
+const racine = resolve(import.meta.dirname, '..', process.argv[3] ?? 'dist');
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',

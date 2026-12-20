@@ -13,7 +13,7 @@ const EXPOSITION = `window.__mv = {
 `;
 
 export async function ouvrirRegles(page) {
-  const source = readFileSync('index.html', 'utf8');
+  const source = readFileSync('dist/index.html', 'utf8');
   if (source.split(REPERE).length !== 2) throw new Error('Repère d’exposition introuvable dans index.html');
   await page.route('**/index.html', route =>
     route.fulfill({

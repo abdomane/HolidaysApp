@@ -1,8 +1,8 @@
 # Code existant : reformaté au lot L2 seulement
 /index.html
-/sw.js
-/manifest.json
-/fonts.css
+/src/sw.js
+/public/
+/dist/
 /LISEZMOI.txt
 /README.md
 /CLAUDE.md

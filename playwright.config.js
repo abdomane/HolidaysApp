@@ -19,7 +19,8 @@ export default defineConfig({
     timezoneId: 'Europe/Paris',
   },
   webServer: {
-    command: `node scripts/serveur.mjs ${PORT}`,
+    // Les tests portent sur l’application construite, celle qui sera publiée.
+    command: `npx vite build && node scripts/serveur.mjs ${PORT}`,
     url: `http://127.0.0.1:${PORT}/index.html`,
     reuseExistingServer: false,
   },

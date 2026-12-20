@@ -13,15 +13,16 @@ const scriptEnLigne = {
 };
 
 export default [
-  {ignores: ['tests/legacy/**', 'test-results/**', 'playwright-report/**']},
+  {ignores: ['dist/**', 'tests/legacy/**', 'test-results/**', 'playwright-report/**']},
   js.configs.recommended,
   {
     files: ['**/*.{js,mjs}'],
+    ignores: ['src/sw.js'],
     languageOptions: {ecmaVersion: 'latest', sourceType: 'module', globals: {...globals.node}},
   },
   {files: ['tests/**/*.{js,mjs}'], languageOptions: {globals: {...globals.browser}}},
   {
-    files: ['sw.js'],
+    files: ['src/sw.js'],
     languageOptions: {sourceType: 'script', globals: {...globals.serviceworker}},
     rules: {'no-unused-vars': 'warn'},
   },
