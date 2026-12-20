@@ -1,0 +1,134 @@
+// Règles métier écrites noir sur blanc, avec des valeurs calculées à la main.
+import {expect, test} from '@playwright/test';
+import {AUJOURDHUI, defi, enfant, famille, grandeFamille, jour, journee, malus} from '../fixtures/jeux.js';
+import {mesurer, ouvrirRegles} from '../support/regles.js';
+
+test.beforeEach(({page}) => ouvrirRegles(page));
+
+const etoiles = async (page, jeu) => (await mesurer(page, jeu)).enfants[0].etoiles;
+const uneJournee = plus => enfant('k1', 'Enfant', {jours: {[jour(19)]: journee()}, ...plus});
+
+test('une journée complète vaut 5 missions + 2', async ({page}) => {
+  expect((await etoiles(page, famille([uneJournee()]))).earned).toBe(7);
+});
+
+test('une récitation ancienne et un bonus s’ajoutent (+10, +bonus, +prix)', async ({page}) => {
+  const k = uneJournee({
+    old: [{d: jour(20), at: 1, n: 112, a: 1, b: 4}],
+    bonus: 3,
+    prix: [{id: 'prix000001', t: 'Prix', v: 4, at: 1}],
+  });
+  expect((await etoiles(page, famille([k]))).earned).toBe(7 + 10 + 3 + 4);
+});
+
+// Écart avec CLAUDE.md, figé tel quel en attendant une décision.
+test('une récitation en cours vaut 12 : la mémorisation est aussi cochée les 2 jours prévus', async ({
+  page,
+}) => {
+  const k = enfant('k1', 'Enfant', {rec: {d: AUJOURDHUI, at: 1, n: 59, a: 1, b: 24}});
+  expect((await etoiles(page, famille([k]))).earned).toBe(12);
+});
+
+// Écart avec CLAUDE.md, figé tel quel en attendant une décision.
+test('une mission faite hors de la liste du jour rapporte quand même 1 étoile', async ({page}) => {
+  const k = enfant('k1', 'Enfant', {jours: {[jour(19)]: {e: {p: 2}, tk: ['h', 'j']}}});
+  expect((await etoiles(page, famille([k]))).earned).toBe(1);
+});
+
+test('malus racheté : moitié arrondie vers le bas ; récompenses obtenues et réservées retirées', async ({
+  page,
+}) => {
+  const k = uneJournee({
+    rw: {list: [], req: [{id: 'q1', t: 'A', c: 2}], got: [{id: 'q0', t: 'B', c: 1}]},
+  });
+  const fam = {malus: {[k.gid]: {mal0000001: malus('mal0000001', 5, 1)}}};
+  expect(await etoiles(page, famille([k], {fam}))).toEqual({earned: 7, spent: 1, held: 2, mal: 2, avail: 2});
+});
+
+test('le solde ne devient jamais négatif : l’excédent de malus est perdu', async ({page}) => {
+  const k = uneJournee();
+  const fam = {malus: {[k.gid]: {mal0000001: malus('mal0000001', 50)}}};
+  expect((await etoiles(page, famille([k], {fam}))).avail).toBe(0);
+});
+
+test('il y a 13 badges au plus', async ({page}) => {
+  const r = await mesurer(page, famille([uneJournee()]));
+  expect(r.enfants[0].badges).toHaveLength(13);
+});
+
+test('classement : les jours après aujourd’hui ne comptent pas', async ({page}) => {
+  const k = enfant('k1', 'Enfant', {jours: {[jour(19)]: journee(), [jour(27)]: journee()}});
+  const fam = {defis: {defitest01: defi('defitest01', 'c', [k.gid])}};
+  const [{classement}] = (await mesurer(page, famille([k], {fam}))).defis;
+  // Du 19 au 24 : 6 jours. La journée du 27 est ignorée.
+  expect(classement[0]).toMatchObject({n: 5, f: 1});
+  expect(classement[0].r).toBe(1);
+});
+
+test('les prix ne sont attribués qu’une fois, aux seuls gagnants', async ({page}) => {
+  const jeu = grandeFamille();
+  const [g1, g2, g3] = jeu.kids.map(k => k.gid);
+  jeu.fam.defis = {
+    defifini001: defi('defifini001', 'c', [g1, g2], {fin: {at: 1, ok: true, w: [g2], cl: []}}),
+    defifini002: defi('defifini002', 'e', [g1, g3], {fin: {at: 1, ok: true, w: [], cl: []}}),
+    defirate003: defi('defirate003', 'e', [g1], {fin: {at: 1, ok: false, w: [], cl: []}}),
+  };
+  const prix = await page.evaluate(donnees => {
+    window.__mv.charger(donnees);
+    window.__mv.awardPrizes();
+    window.__mv.awardPrizes();
+    return window.__mv.store.kids.slice(0, 3).map(k => k.prix.map(p => p.id));
+  }, jeu);
+  expect(prix).toEqual([['defifini002'], ['defifini001'], ['defifini002']]);
+});
+
+test('limites : 8 enfants, 62 jours, 10 tâches, 60 versets', async ({page}) => {
+  const enTrop = Array.from({length: 10}, (_, i) => enfant(`k${i}`, `Enfant ${i}`));
+  const cust = Object.fromEntries(Array.from({length: 8}, (_, i) => [`cx${i}`, {t: `T${i}`}]));
+  Object.assign(enTrop[0].s, {
+    start: '2026-12-01',
+    end: '2027-06-01',
+    cust,
+    tasks: ['h', 'j', 'l', 'e', 'a', ...Object.keys(cust)],
+    mem: {n: 2, a: 1, b: 286},
+  });
+  const vu = await page.evaluate(donnees => {
+    const s = window.__mv.normStore(donnees);
+    const {start, end, tasks, mem} = s.kids[0].s;
+    return {enfants: s.kids.length, start, end, taches: tasks.length, mem};
+  }, famille(enTrop));
+  expect(vu).toEqual({
+    enfants: 8,
+    start: '2026-12-01',
+    end: '2027-01-31',
+    taches: 10,
+    mem: {n: 2, a: 1, b: 60},
+  });
+});
+
+test('limites : défi à 8 participants, malus de 1 à 50, identifiants', async ({page}) => {
+  const vu = await page.evaluate(() => {
+    const mv = window.__mv;
+    const gids = Array.from({length: 12}, (_, i) => `GIDTEST${String(i).padStart(5, '0')}`);
+    return {
+      participants: mv.normDefi({k: gids}, 'defi000001').k.length,
+      malus: [0, 1, 50, 999].map(v => mv.normMal({v}, 'mal0000001').v),
+      ids: ['abc', 'abcd', 'a'.repeat(40), 'a'.repeat(41), 'ab-cd'].map(mv.okId),
+    };
+  });
+  expect(vu).toEqual({participants: 8, malus: [1, 1, 50, 50], ids: [false, true, true, false, false]});
+});
+
+test('adresse de base : Firebase en https, ou 127.0.0.1 depuis une page locale', async ({page}) => {
+  const vu = await page.evaluate(() =>
+    [
+      'https://x.firebaseio.com',
+      'https://x.europe-west1.firebasedatabase.app',
+      'http://127.0.0.1:8766',
+      'http://x.firebaseio.com',
+      'https://firebaseio.com.example.org',
+      'https://example.org',
+    ].map(window.__mv.okUrl),
+  );
+  expect(vu).toEqual([true, true, true, false, false, false]);
+});
