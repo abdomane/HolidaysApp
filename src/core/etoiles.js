@@ -1,6 +1,7 @@
 /* Étoiles et badges d’un enfant : des valeurs seulement, les libellés sont dans regles/etoiles.js. */
 import {IDS, LANGUES} from '../data/programme.js';
 import {TT, dayStat, isDone, plan, totals} from './memorisation.js';
+import {etoilesConverties} from './pieces.js';
 import {fait, langues, minutes, revisees, sourates, vues} from './plans.js';
 
 /* mal : total des étoiles retirées par les malus. */
@@ -20,7 +21,7 @@ export function etoilesDuPlan(k, P) {
 export function stars(k, P, mal) {
   const [, ...autres] = vues(k);
   let e = etoilesDuPlan(k, P) + autres.reduce((a, v) => a + etoilesDuPlan(v, plan(v)), 0);
-  e += (k.bonus || 0) + (k.prix || []).reduce((a, x) => a + x.v, 0);
+  e += (k.bonus || 0) + (k.prix || []).reduce((a, x) => a + x.v, 0) + etoilesConverties(k);
   const spent = k.rw.got.reduce((a, x) => a + x.c, 0),
     held = k.rw.req.reduce((a, x) => a + x.c, 0);
   return {earned: e, spent, held, mal, avail: Math.max(0, e - spent - held - mal)};

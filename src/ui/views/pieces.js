@@ -1,0 +1,86 @@
+/* Pièces d'or et bonnes actions : écran de l'enfant (Étoiles) et cartes de l'espace parent. */
+import {PIECES_PAR_ETOILE as TAUX, MAX_BA} from '../../data/programme.js';
+import {iso} from '../../core/dates.js';
+import {G, L} from '../../i18n/langue.js';
+import {N} from '../../i18n/nombres.js';
+import {dLow} from '../../i18n/dates.js';
+import {$} from '../dom.js';
+import {st} from '../../state/store.js';
+import {esc} from '../../core/texte.js';
+import {baName} from '../../regles/taches.js';
+import {ic} from '../icones.js';
+import {blocsLibres, libres, possedees, reservees} from '../../core/pieces.js';
+
+const quand = at => dLow(iso(new Date(at)));
+
+/* Écran Étoiles : conversion des pièces (dans « Mes récompenses ») et bonnes actions. */
+export function renderPieces() {
+  const b = st.ba,
+    blocs = blocsLibres(st),
+    res = reservees(st);
+  const demandes = b.creq
+    .map(
+      q =>
+        `<p class="pend">${L(`Demande envoyée à Papa ou Maman : ${N(q.p, 'pc')} contre ${N(q.p / TAUX, 'st')}`, `أُرسل الطلب إلى بابا أو ماما: ${N(q.p, 'pc')} مقابل ${N(q.p / TAUX, 'st')}`)}</p><button class="btn gold" data-act="pc-ok" data-id="${esc(q.id)}">${L('Papa ou Maman valide', 'بابا أو ماما يؤكّد')}</button><button class="lnk" data-act="pc-cancel" data-id="${esc(q.id)}">${L('Annuler la demande', 'إلغاء الطلب')}</button>`,
+    )
+    .join('');
+  const action =
+    blocs > 0
+      ? `<button class="btn" data-act="pc-ask" data-b="1">${L(`Convertir ${N(TAUX, 'pc')} en ${N(1, 'st')}`, G(`حوّلي ${N(TAUX, 'pc', 1)} إلى ${N(1, 'st', 1)}`, `حوّل ${N(TAUX, 'pc', 1)} إلى ${N(1, 'st', 1)}`))}</button>` +
+        (blocs > 1
+          ? `<button class="btn2" data-act="pc-ask" data-b="${blocs}">${L(`Tout convertir : ${N(blocs * TAUX, 'pc')} en ${N(blocs, 'st')}`, G(`حوّلي الكل: ${N(blocs * TAUX, 'pc', 1)} إلى ${N(blocs, 'st', 1)}`, `حوّل الكل: ${N(blocs * TAUX, 'pc', 1)} إلى ${N(blocs, 'st', 1)}`))}</button>`
+          : '')
+      : `<p class="need">${L(`Encore ${N(TAUX - (libres(st) % TAUX), 'pc')} pour ${N(1, 'st')}`, `بقي ${N(TAUX - (libres(st) % TAUX), 'pc')} للحصول على ${N(1, 'st')}`)}</p>`;
+  $('#tr-pc').innerHTML =
+    `<div class="pcbox"><div class="pcn">${ic('coin')}<b>${possedees(st)}</b><span>${N(possedees(st), 'pc').replace(/^\d+ /, '')}${res ? L(`, dont ${res} en attente`, `، منها ${res} قيد الانتظار`) : ''}</span></div><p class="small">${L(`${N(TAUX, 'pc')} valent ${N(1, 'st')}. Papa ou Maman accepte ta demande.`, `${N(TAUX, 'pc')} تساوي ${N(1, 'st')}. يوافق بابا أو ماما على طلبك.`)}</p>${demandes}${action}</div>`;
+
+  const catalogue = b.list
+    .map(r => `<button class="chip" data-act="ba-ask" data-id="${esc(r.id)}">${esc(baName(r))}</button>`)
+    .join('');
+  const attente = b.req
+    .map(
+      q =>
+        `<li class="pending"><span><b>${esc(baName(q))}</b><small>${L('En attente de Papa ou Maman', 'بانتظار بابا أو ماما')}</small></span><button class="btn gold" data-act="ba-ok" data-id="${esc(q.id)}">${L('Papa ou Maman valide', 'بابا أو ماما يؤكّد')}</button><button class="lnk" data-act="ba-cancel" data-id="${esc(q.id)}">${L('Annuler', 'إلغاء')}</button></li>`,
+    )
+    .join('');
+  const faites = b.got
+    .slice(-6)
+    .reverse()
+    .map(
+      x =>
+        `<li>${ic('coin')}<span><b>${esc(baName(x))}</b><small>${esc(quand(x.at))}</small></span><b class="gain">+${x.n}</b></li>`,
+    )
+    .join('');
+  $('#tr-ba').innerHTML =
+    `<p class="small">${L('Tu as fait une bonne action ? Dis-le : Papa ou Maman la valide et te donne des pièces d’or.', G('هل قمتِ بعمل طيب؟ أخبري بابا أو ماما ليؤكّدا ذلك ويمنحاكِ عملات ذهبية.', 'هل قمتَ بعمل طيب؟ أخبر بابا أو ماما ليؤكّدا ذلك ويمنحاك عملات ذهبية.'))}</p><div class="chips">${catalogue}</div><div class="row"><input class="in" id="ba-t" dir="auto" maxlength="60" autocomplete="off" placeholder="${L('Une autre bonne action…', 'عمل طيب آخر…')}"><button class="addb" data-act="ba-other">${L('Envoyer', 'إرسال')}</button></div>${attente ? `<ul class="got">${attente}</ul>` : ''}${faites ? `<h3 class="h3">${L('Mes dernières bonnes actions', 'آخر أعمالي الطيبة')}</h3><ul class="got">${faites}</ul>` : ''}`;
+}
+
+/* Espace parent : ce qui attend une réponse. */
+export function demandesPieces() {
+  const b = st.ba;
+  if (!b.req.length && !b.creq.length) return '';
+  const rows = b.req
+    .map(
+      q =>
+        `<div class="preq"><span><b>${esc(baName(q))}</b><small>${L(`Bonne action déclarée ${quand(q.at)}`, `عمل طيب أُعلن عنه يوم ${quand(q.at)}`)}${q.note ? `, ${esc(q.note)}` : ''}</small></span><button class="btn2 main" data-act="ba-valid" data-id="${esc(q.id)}">${L('Valider', 'تأكيد')}</button></div>`,
+    )
+    .join('');
+  const conv = b.creq
+    .map(
+      q =>
+        `<div class="preq"><span><b>${L(`Conversion : ${N(q.p, 'pc')} contre ${N(q.p / TAUX, 'st')}`, `تحويل: ${N(q.p, 'pc')} مقابل ${N(q.p / TAUX, 'st')}`)}</b><small>${L(`Demandée ${quand(q.at)}`, `طُلب يوم ${quand(q.at)}`)}</small></span><button class="btn2 main" data-act="pc-grant" data-id="${esc(q.id)}">${L('Accorder', 'قبول')}</button><button class="btn2" data-act="pc-refuse" data-id="${esc(q.id)}">${L('Refuser', 'رفض')}</button></div>`,
+    )
+    .join('');
+  return `<div class="card wide" id="c-pcreq"><h2>${L('Pièces d’or à valider', 'عملات ذهبية بانتظار التأكيد')}</h2>${rows}${conv}</div>`;
+}
+
+/* Espace parent : le catalogue des bonnes actions et le solde de l'enfant. */
+export function catalogueBonnesActions() {
+  const rows = st.ba.list
+    .map(
+      r =>
+        `<div class="prw"><input class="in" id="bat-${esc(r.id)}" data-ba="${esc(r.id)}" dir="auto" maxlength="60" autocomplete="off" value="${esc(baName(r))}" aria-label="${L('Nom de la bonne action', 'اسم العمل الطيب')}"><div class="stp"><button data-act="ba-c" data-id="${esc(r.id)}" data-v="-1" aria-label="${L('Moins de pièces', 'عملات أقل')}">−</button><output>${r.c}</output><button data-act="ba-c" data-id="${esc(r.id)}" data-v="1" aria-label="${L('Plus de pièces', 'عملات أكثر')}">+</button></div><button class="btn2" data-act="ba-give" data-id="${esc(r.id)}">${L('Donner', 'منح')}</button><button class="x" data-act="ba-del" data-id="${esc(r.id)}" aria-label="${L('Supprimer cette bonne action', 'حذف هذا العمل الطيب')}">${ic('x')}</button></div>`,
+    )
+    .join('');
+  return `<div class="card wide" id="c-ba"><h2>${L('Bonnes actions et pièces d’or', 'الأعمال الطيبة والعملات الذهبية')}</h2><p class="lead2">${L(`Votre enfant déclare ses bonnes actions, vous les validez et fixez les pièces d’or. ${N(TAUX, 'pc')} valent ${N(1, 'st')}, sur demande de l’enfant dans l’écran des récompenses.`, `يعلن طفلكم عن أعماله الطيبة، وتؤكدونها وتحددون العملات الذهبية. ${N(TAUX, 'pc')} تساوي ${N(1, 'st')}، بطلب من الطفل في شاشة المكافآت.`)}</p><div class="pfs"><div class="pf"><b>${possedees(st)}</b><span>${L('pièces d’or', 'عملات ذهبية')}</span></div></div><p class="small">${L('Le nombre de pièces à côté de chaque action est la valeur proposée ; vous pouvez la changer à la validation. « Donner » ajoute ces pièces tout de suite.', 'عدد العملات بجانب كل عمل هو القيمة المقترحة، ويمكنكم تغييرها عند التأكيد. «منح» يضيف هذه العملات فورًا.')}</p><div class="prws">${rows}</div><button class="btn2 main" data-act="ba-add" ${st.ba.list.length >= MAX_BA ? 'disabled' : ''}>${L('Ajouter une bonne action', 'إضافة عمل طيب')}</button></div>`;
+}

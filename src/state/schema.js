@@ -3,8 +3,9 @@ import {SCN} from '../data/sourates.js';
 import {JNAME, JUZ} from '../data/juz.js';
 import {CCOL, THEMES} from '../data/themes.js';
 import {ICN} from '../data/icones.js';
-import {IDEAS, IDS, LANGUES, MAXP, MAXT, MAXV} from '../data/programme.js';
+import {IDEAS, IDS, LANGUES, MAXP, MAXT, MAXV, MAX_BA, PIECES_PAR_ETOILE} from '../data/programme.js';
 import {RW0} from '../data/recompenses-defaut.js';
+import {BA0} from '../data/bonnes-actions-defaut.js';
 import {MAL0} from '../data/malus-defaut.js';
 import {HE, HS} from '../data/vacances.config.js';
 import {add, okISO, span, today} from '../core/dates.js';
@@ -36,6 +37,13 @@ export function freshKid(id = 'k1') {
     ok: false,
     prix: [],
     pl: [],
+    ba: {
+      list: BA0.map(([k, f, a, c], i) => ({id: 'b' + (i + 1), k, t: f, c})),
+      req: [],
+      got: [],
+      conv: [],
+      creq: [],
+    },
     s: {
       pid: rid(8),
       t: '',
@@ -59,6 +67,53 @@ export function freshKid(id = 'k1') {
     bonus: 0,
     seen: null,
     rw: {list: RW0.map(([k, f, a, c], i) => ({id: 'r' + (i + 1), k, t: f, c})), req: [], got: []},
+  };
+}
+/* Bonnes actions et pièces d'or : catalogue, déclarations en attente, pièces gagnées, conversions. */
+function normBa(b, f) {
+  if (!obj(b)) return f;
+  const tab = a => (Array.isArray(a) ? a.filter(x => obj(x) && okId(x.id)) : []);
+  const nom = (x, max) => {
+    const t = String(x.t || '').slice(0, max),
+      d0 = BA0.find(q => q[0] === x.k || q[1] === t || q[2] === t);
+    return {t, k: d0 && (t === d0[1] || t === d0[2]) ? d0[0] : ''};
+  };
+  return {
+    list: Array.isArray(b.list)
+      ? tab(b.list)
+          .slice(0, MAX_BA)
+          .map(x => ({id: x.id, ...nom(x, 60), c: int(x.c, 1, 20, 2)}))
+      : f.list,
+    req: tab(b.req)
+      .slice(0, 10)
+      .map(x => ({
+        id: x.id,
+        ...nom(x, 60),
+        c: int(x.c, 1, 20, 2),
+        note: String(x.note || '').slice(0, 100),
+        at: Number(x.at) || 0,
+      })),
+    got: tab(b.got)
+      .slice(-500)
+      .map(x => ({id: x.id, ...nom(x, 60), n: int(x.n, 1, 20, 1), at: Number(x.at) || 0})),
+    conv: tab(b.conv)
+      .slice(-500)
+      .map(x => ({
+        id: x.id,
+        p:
+          Math.round(int(x.p, PIECES_PAR_ETOILE, 4000, PIECES_PAR_ETOILE) / PIECES_PAR_ETOILE) *
+          PIECES_PAR_ETOILE,
+        at: Number(x.at) || 0,
+      })),
+    creq: tab(b.creq)
+      .slice(0, 10)
+      .map(x => ({
+        id: x.id,
+        p:
+          Math.round(int(x.p, PIECES_PAR_ETOILE, 4000, PIECES_PAR_ETOILE) / PIECES_PAR_ETOILE) *
+          PIECES_PAR_ETOILE,
+        at: Number(x.at) || 0,
+      })),
   };
 }
 function normRec(r) {
@@ -165,6 +220,7 @@ function normProfil(x, id) {
     bonus: int(x.bonus, 0, 999, 0),
     seen: Array.isArray(x.seen) ? x.seen : null,
     rw: {list: Array.isArray(rw.list) ? lst(rw.list) : f.rw.list, req: lst(rw.req), got: lst(rw.got)},
+    ba: normBa(x.ba, f.ba),
   };
 }
 /* Famille : défis, malus et enfants des autres tablettes (cache local de la base en ligne) */

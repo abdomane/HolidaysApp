@@ -3,6 +3,7 @@ import {SAR, SFR} from '../data/sourates.js';
 import {CCOL} from '../data/themes.js';
 import {EN, IDEAS, IDS} from '../data/programme.js';
 import {RW0} from '../data/recompenses-defaut.js';
+import {BA0} from '../data/bonnes-actions-defaut.js';
 import {AR, L} from '../i18n/langue.js';
 import {st} from '../state/store.js';
 import {wj} from '../core/texte.js';
@@ -22,6 +23,10 @@ export const freeCol = pref => {
 const cName = c => {
   const it = c.k && IDEAS.find(i => i[0] === c.k);
   return it && (c.t === it[1] || c.t === it[2]) ? L(it[1], it[2]) : c.t;
+};
+export const baName = r => {
+  const d0 = r.k && BA0.find(q => q[0] === r.k);
+  return d0 && (r.t === d0[1] || r.t === d0[2]) ? L(d0[1], d0[2]) : r.t || L('Bonne action', 'عمل طيب');
 };
 export const rwName = r => {
   const d0 = r.k && RW0.find(q => q[0] === r.k);

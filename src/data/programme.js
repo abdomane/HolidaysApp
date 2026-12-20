@@ -30,3 +30,6 @@ export const IDEAS = [
 /* Plans de vacances : au plus 12 par enfant ; langues dont on compte le temps passé. */
 export const MAXP = 12;
 export const LANGUES = ['en', 'fr', 'ar'];
+/* Pièces d'or : 4 pièces valent 1 étoile ; on convertit par blocs de 4. */
+export const PIECES_PAR_ETOILE = 4;
+export const MAX_BA = 12;

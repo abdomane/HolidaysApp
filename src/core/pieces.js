@@ -1,0 +1,62 @@
+/* Pièces d'or : gagnées par les bonnes actions que le parent valide, converties en étoiles à 4 pour 1.
+   Elles sont à l'enfant, pas à un plan : elles se cumulent d'un plan à l'autre. */
+import {iso} from './dates.js';
+import {PIECES_PAR_ETOILE as TAUX} from '../data/programme.js';
+
+const ba = k => k.ba || {list: [], req: [], got: [], conv: [], creq: []};
+const somme = (a, cle) => a.reduce((t, x) => t + x[cle], 0);
+
+export const gagnees = k => somme(ba(k).got, 'n');
+/* Jamais plus de pièces converties que de pièces gagnées. */
+export const converties = k => Math.min(somme(ba(k).conv, 'p'), gagnees(k));
+export const reservees = k => somme(ba(k).creq, 'p');
+export const possedees = k => gagnees(k) - converties(k);
+/* Les pièces qu'on peut encore demander à convertir. */
+export const libres = k => Math.max(0, possedees(k) - reservees(k));
+export const blocsLibres = k => Math.floor(libres(k) / TAUX);
+export const etoilesConverties = k => Math.floor(converties(k) / TAUX);
+
+const maxParJour = 5,
+  maxEnAttente = 10;
+/* La bonne action que l'enfant dit avoir faite : elle attend la validation du parent. */
+export function declarer(k, {id, t, cle, c, note, at}) {
+  const b = ba(k);
+  if (b.req.length >= maxEnAttente) return {refus: 'attente'};
+  const jour = iso(new Date(at)),
+    ceJour = [...b.req, ...b.got].filter(x => iso(new Date(x.at)) === jour).length;
+  if (ceJour >= maxParJour) return {refus: 'jour'};
+  b.req.push({id, t, k: cle || '', c, note: note || '', at});
+  return {ok: true};
+}
+/* Valide (n pièces) ou refuse (n = 0) une déclaration. */
+export function valider(k, id, n, at) {
+  const b = ba(k),
+    q = b.req.find(x => x.id === id);
+  if (!q) return {refus: 'inconnue'};
+  b.req = b.req.filter(x => x.id !== id);
+  if (n > 0) b.got.push({id: q.id, t: q.t, k: q.k, n, at});
+  return {ok: true};
+}
+/* Le parent donne des pièces pour une bonne action qu'il a vue. */
+export function donner(k, {id, t, cle, n, at}) {
+  ba(k).got.push({id, t, k: cle || '', n, at});
+  return {ok: true};
+}
+/* L'enfant demande à convertir des blocs de 4 pièces ; ces pièces sont réservées jusqu'à la réponse. */
+export function demanderConversion(k, blocs, id, at) {
+  if (!Number.isInteger(blocs) || blocs < 1 || blocs > blocsLibres(k)) return {refus: 'solde'};
+  ba(k).creq.push({id, p: blocs * TAUX, at});
+  return {ok: true};
+}
+export function annulerConversion(k, id) {
+  const b = ba(k);
+  b.creq = b.creq.filter(x => x.id !== id);
+}
+export function accorderConversion(k, id, at) {
+  const b = ba(k),
+    q = b.creq.find(x => x.id === id);
+  if (!q || q.p > possedees(k)) return {refus: 'solde'};
+  b.creq = b.creq.filter(x => x.id !== id);
+  b.conv.push({id: q.id, p: q.p, at});
+  return {ok: true};
+}

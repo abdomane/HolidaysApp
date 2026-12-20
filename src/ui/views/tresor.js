@@ -10,9 +10,11 @@ import {rwName} from '../../regles/taches.js';
 import {ic} from '../icones.js';
 import {malName, malusList, mv} from '../../regles/famille.js';
 import {badge} from '../components/badge.js';
+import {renderPieces} from './pieces.js';
 import {badges, stars} from '../../regles/etoiles.js';
 
 export function renderTresor(P) {
+  renderPieces();
   const S = stars(st, P),
     B = badges(st, P);
   $('#tr-lead').textContent = L(
