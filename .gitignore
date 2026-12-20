@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env.local
+.env.*.local
+*.log
+shots/
+.DS_Store
+Thumbs.db
+# Ne jamais versionner une sauvegarde reelle de l application (PIN, cle de famille).
+sauvegarde*.json
+mes-vacances-sauvegarde*.json

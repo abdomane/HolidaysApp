@@ -1,0 +1,281 @@
+# Mes vacances — Organisation du dépôt
+
+Date : 20 décembre 2026
+Complète `PHASE-0-AUDIT.md`. Objectif : une structure qui accueille toutes les évolutions de la feuille de route (Supabase, familles, migration, synchronisation, freemium, communauté) **sans réécriture** à chaque phase, et qui permette de passer du fichier unique actuel à des modules **sans jamais casser les tablettes en service**.
+
+---
+
+## 1. Principes
+
+1. **Les dépendances vont dans un seul sens** : `ui` → `state` → `core`, et `sync` → `state` → `core`. `core` ne dépend de rien : ni du navigateur, ni du réseau, ni de l'interface. C'est ce qui permet de rejouer les mêmes règles sur un serveur ou dans un test.
+2. **Un dossier par responsabilité**, pas par type de fichier. Une nouvelle fonctionnalité (compte, plans, communauté) arrive dans `src/features/<nom>/`, sans toucher aux dossiers existants.
+3. **Rien de secret dans le dépôt, qui sera public.** Les clés publiques par conception (clé « anon » Supabase) sont admises ; la clé `service_role`, les mots de passe et jetons n'y entrent jamais.
+4. **Zéro donnée personnelle dans le dépôt** : ni prénoms réels, ni sauvegardes réelles, ni captures montrant une clé de famille.
+5. **Chaque étape reste déployable** : on déplace du code par petites *pull requests* vertes, pas en une réécriture.
+
+---
+
+## 2. Outillage proposé
+
+| Besoin | Choix | Pourquoi | Alternative |
+|---|---|---|---|
+| Assemblage | **Vite** (JavaScript « vanilla ») | Modules, serveur de développement, variables d'environnement par mode (local / staging / production), nécessaire pour embarquer le client Supabase | `esbuild` seul : plus léger, mais sans variables d'environnement ni serveur de développement |
+| Tests unitaires | **Vitest** | Même configuration que Vite | Node `node:test` |
+| Tests de bout en bout | **Playwright** | Déjà utilisé dans mes scripts de vérification | — |
+| Qualité | **ESLint 9** + **Prettier** | Rend les lignes de 1 400 caractères impossibles ; règle d'architecture sur `core/` | — |
+| Typage | **TypeScript progressif** : `core/`, `state/`, `sync/` en `.ts` dès leur création ; `ui/` reste en `.js` jusqu'à stabilisation | Les types servent de contrat avec Supabase (types générés) | JSDoc + `// @ts-check` seulement |
+| Base de données (Phase 1) | **Supabase CLI** + tests **pgTAP** | Déjà prévus par la feuille de route | — |
+| Intégration continue | **GitHub Actions** | Gratuit pour un dépôt public | — |
+
+Ce sont des **recommandations à valider** (§9), pas des faits accomplis.
+
+---
+
+## 3. Arborescence cible
+
+```
+HolidaysApp/
+├─ README.md                    Présentation, installation, commandes, liens vers docs/
+├─ LICENSE                      À décider avant de rendre le dépôt public (§9)
+├─ package.json  package-lock.json  .nvmrc  .editorconfig  .gitignore
+├─ vite.config.js               base '/HolidaysApp/' pour GitHub Pages
+├─ eslint.config.js  .prettierrc
+├─ index.html                   Coquille minimale (structure des écrans, sans script en ligne)
+│
+├─ public/                      Copiés tels quels : manifest.json, icônes, sw.js
+│
+├─ src/
+│  ├─ main.js                   Démarrage : charger l'état, brancher l'interface, enregistrer le SW
+│  │
+│  ├─ core/                     DOMAINE PUR : aucune dépendance au DOM, au réseau ni à localStorage
+│  │  ├─ dates.js  ids.js
+│  │  ├─ plan.js                Planning, jours de repos, types de jour
+│  │  ├─ memorisation.js        Sourate, versets, récitations
+│  │  ├─ etoiles.js             Barème, solde, malus
+│  │  ├─ badges.js              Règles et seuils (sans libellés)
+│  │  ├─ recompenses.js
+│  │  ├─ defis.js               Classement équitable, défi d'équipe, prix
+│  │  └─ journal.js             Registre d'événements d'étoiles (lot L5)
+│  │
+│  ├─ data/                     Données statiques
+│  │  ├─ sourates.js  juz.js  themes.js  icones.js
+│  │  ├─ recompenses-defaut.js  malus-defaut.js
+│  │  └─ vacances.config.js     Dates de vacances par défaut (aujourd'hui en dur, F-07)
+│  │
+│  ├─ state/                    L'état de l'application et son stockage
+│  │  ├─ schema.js              Normalisation + rapport d'anomalies (remplace les 9 normXxx)
+│  │  ├─ migrations.js          v1 → v2 → v3 (une fonction par version, testée)
+│  │  ├─ store.js               Le store et ses sélecteurs
+│  │  ├─ persistence.js         Adaptateur localStorage, puis IndexedDB (Phase 4)
+│  │  └─ sauvegarde.js          Export / restauration, avec copie préalable (F-03, F-04)
+│  │
+│  ├─ sync/                     Tout ce qui parle à un serveur
+│  │  ├─ firebase/              Synchronisation provisoire actuelle (retirée après la Phase 4)
+│  │  └─ supabase/              client.js, auth.js, familles.js, realtime.js, outbox.js (Phases 1 à 4)
+│  │
+│  ├─ i18n/                     L(), G(), N(), pl() ; contrôle de parité français/arabe
+│  │
+│  ├─ ui/
+│  │  ├─ views/                 aujourdhui.js  sourate.js  jardin.js  tresor.js  defis.js  parent/
+│  │  ├─ components/            sheet.js  toast.js  collier.js  fleur.js  confettis.js  qr.js
+│  │  ├─ actions.js             Les 92 actions, réparties par domaine
+│  │  └─ events.js
+│  │
+│  ├─ features/                 NOUVELLES fonctionnalités, une par dossier
+│  │  ├─ compte/                Phase 2 : inscription, connexion, appareils
+│  │  ├─ famille/               Phase 2 : parents, invitations, rôles
+│  │  ├─ plans/                 Phase 5 : offres, quotas
+│  │  └─ communaute/            Phase 6 : bibliothèque de programmes, défis entre familles
+│  │
+│  ├─ vendor/                   Code tiers copié : encodeur QR actuel
+│  └─ styles/                   tokens.css  base.css  vues/*.css  polices/ (WOFF2 en fichiers)
+│
+├─ supabase/                    PHASE 1 et suivantes
+│  ├─ config.toml
+│  ├─ migrations/               Une migration SQL versionnée par évolution
+│  ├─ functions/                Fonctions serveur (Phase 5, paiements)
+│  ├─ seed.sql
+│  └─ tests/                    pgTAP : isolement entre familles, rôles
+│
+├─ tests/
+│  ├─ unit/                     Vitest : core, state, sync
+│  ├─ caracterisation/          Résultats actuels figés (étoiles, badges, plan, défis)
+│  ├─ e2e/                      Playwright : parcours de la section 14 de l'audit
+│  ├─ faux-serveur/             Faux Firebase (existant), puis faux Supabase si utile
+│  └─ fixtures/                 Jeux JSON anonymisés + script de génération
+│
+├─ scripts/                     anonymiser.mjs, mesurer.mjs (taille, ESLint, doublons)
+│
+├─ docs/
+│  ├─ PHASE-0-AUDIT.md  ORGANISATION-DU-REPO.md
+│  ├─ MODELE-DE-DONNEES.md  REGLES-METIER.md  PARCOURS-UTILISATEUR.md
+│  ├─ adr/                      Décisions d'architecture, une page chacune
+│  ├─ securite/                 Analyse RGPD, matrice de permissions (Phases 1 et 7)
+│  └─ utilisateur/              LISEZMOI parent, guide Firebase puis guide famille
+│
+└─ .github/
+   ├─ workflows/                ci.yml  deploy.yml  (db.yml à la Phase 1)
+   ├─ ISSUE_TEMPLATE/           bug.yml  fonctionnalite.yml  defaut-donnees.yml
+   ├─ PULL_REQUEST_TEMPLATE.md
+   └─ dependabot.yml
+```
+
+### Règle d'architecture à faire respecter par ESLint
+- `src/core/**` : interdiction d'utiliser `document`, `window`, `localStorage`, `fetch` et d'importer depuis `ui/`, `state/` ou `sync/`.
+- `src/ui/**` : interdiction d'importer depuis `sync/` directement (elle passe par `state/`).
+- Un module de `features/` n'importe pas un autre module de `features/`.
+
+---
+
+## 4. Où atterrit chaque phase de la feuille de route
+
+| Phase | Dossiers touchés | Nouveaux fichiers principaux |
+|---|---|---|
+| 0 Cadrage | `docs/`, `tests/`, `.github/`, `scripts/` | Audit, tests de caractérisation, CI |
+| 1 Socle Supabase | `supabase/`, `.github/workflows/db.yml` | Migrations, politiques RLS, tests pgTAP |
+| 2 Comptes et familles | `src/features/compte`, `src/features/famille`, `src/sync/supabase`, `supabase/migrations` | Inscription, invitations, rôles |
+| 3 Migration | `src/state/migrations.js`, `scripts/`, `tests/fixtures` | Export normalisé, script de migration, rapport d'anomalies |
+| 4 Synchronisation | `src/sync/supabase/outbox.js`, `src/state/persistence.js` (IndexedDB) | File d'attente, résolution des conflits, Realtime |
+| 5 Freemium | `src/features/plans`, `supabase/migrations`, `supabase/functions` | Offres, quotas, abonnements simulés |
+| 6 Communauté | `src/features/communaute`, `supabase/migrations` | Bibliothèque, signalements, défis entre familles |
+| 7 Stabilisation | `tests/`, `docs/securite` | Tests RLS multi-familles, analyse RGPD |
+| 8 Bêta | `docs/utilisateur`, `.github/ISSUE_TEMPLATE` | Documentation, suivi des retours |
+
+Les nouvelles fonctionnalités (phases 2, 5 et 6) arrivent dans de **nouveaux dossiers**. Seuls `ui/` (branchement des écrans) et `state/` (migrations, stockage IndexedDB) évoluent. C'est le test de réussite de cette structure : si une phase oblige à réorganiser `core/`, le découpage est à revoir.
+
+---
+
+## 5. Passer au dépôt sans casser les tablettes
+
+**Avertissement sur l'adresse.** Les données d'une tablette sont rangées dans le navigateur **sous l'adresse de l'application**. Si l'adresse change, la tablette repart d'un état vide et les données de l'ancienne adresse deviennent inaccessibles (elles existent encore, mais on ne peut plus les atteindre depuis la nouvelle).
+
+Conséquences :
+- **Choisis maintenant le nom définitif du dépôt.** L'adresse `https://abdomane.github.io/HolidaysApp/` sera celle des tablettes. Ne renomme ni le dépôt ni le compte ensuite.
+- Un futur nom de domaine personnalisé changerait aussi l'origine : la migration passerait par la sauvegarde (d'où l'importance des correctifs F-03 et F-04).
+
+**Séquence de transition :**
+
+| Étape | Action | Effet pour les tablettes |
+|---|---|---|
+| 1 | Déposer les 9 fichiers actuels à la racine, étiqueter `v4.1`, activer Pages (source : branche `main`) | L'application fonctionne à l'adresse définitive |
+| 2 | Ajouter l'outillage autour sans déplacer de fichier : ESLint, Prettier, tests (lot L0) | Aucun |
+| 3 | Correctifs de données F-01 à F-06 sur le fichier actuel (lot L1) | Comportement corrigé, même adresse |
+| 4 | Introduire `src/` et Vite (début de L2) ; **basculer la source de Pages sur « GitHub Actions »** | Même adresse ; la page publiée vient de `dist/` |
+| 5 | Poursuivre le découpage module par module | Aucun changement visible |
+
+À l'étape 4, le service worker doit être versionné avec soin pour que les tablettes récupèrent la nouvelle version (bandeau de mise à jour, lot L6).
+
+---
+
+## 6. Environnements et configuration
+
+| | Local | Staging | Production |
+|---|---|---|---|
+| Où | `npm run dev` | `https://abdomane.github.io/HolidaysApp/staging/` (branche `develop`) | `https://abdomane.github.io/HolidaysApp/` (branche `main`) |
+| Données en ligne | Faux serveur, puis Supabase local (`supabase start`) | Projet Firebase de test, puis projet Supabase de test | Projet de production |
+| Configuration | `.env.development` | `.env.staging` | `.env.production` |
+| Variables | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (publiques par conception) | idem | idem |
+| Secrets (CI uniquement, jamais dans le dépôt) | — | Jeton Supabase, mot de passe de base pour les migrations | idem |
+
+Notes :
+- GitHub Pages ne publie qu'un site par dépôt. Le staging est donc un **sous-dossier** : le workflow construit `develop` dans `/staging/` et `main` à la racine, puis publie le tout.
+- Aujourd'hui, l'adresse de la base Firebase est saisie par le parent dans l'application, pas dans le dépôt. Ce fonctionnement provisoire disparaît avec Supabase.
+- Les variables d'environnement de Vite sont **visibles dans le navigateur**. On n'y met jamais de secret.
+
+---
+
+## 7. Intégration continue
+
+**`ci.yml`** (à chaque *pull request*) :
+1. Installation (`npm ci`), ESLint, Prettier en vérification, contrôle de parité français/arabe des textes.
+2. Tests unitaires et de caractérisation (Vitest).
+3. Construction (`vite build`) et **budget de taille** à fixer au lot L0 (mesure actuelle : 225 Ko compressés pour les 8 fichiers servis, icônes comprises, dont 167 Ko pour la page et les polices ; le client Supabase s'y ajoutera).
+4. Tests de bout en bout (Playwright) contre le faux serveur.
+
+**`deploy.yml`** (sur `main`) : construction, puis publication sur GitHub Pages.
+**`db.yml`** (Phase 1) : `supabase start`, application des migrations, tests pgTAP, vérification qu'aucune migration existante n'a été modifiée.
+**Dependabot** : mises à jour hebdomadaires. **Analyse des secrets** de GitHub : activée.
+
+---
+
+## 8. Conventions et backlog
+
+### Conventions (reprises de la feuille de route)
+
+| Élément | Convention |
+|---|---|
+| Branches | `feature/…`, `fix/…`, `chore/…`, `docs/…` ; `main` protégée (pull request obligatoire, CI verte) |
+| Commits | Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`) |
+| Pull requests | Une idée cohérente ; fusion par « squash » ; courtes |
+| Tests | Obligatoires avant fusion |
+| SQL | Une migration versionnée par évolution, jamais modifiée après fusion |
+| Production | Déploiement après validation du staging |
+
+**Modèle de pull request** (cases à cocher) : tests ajoutés ou mis à jour ; textes français **et** arabe ; aucun secret ni donnée réelle ; documentation mise à jour ; comportement visible décrit ; capture d'écran pour toute modification d'interface.
+
+### Étiquettes
+`epic` · `phase:0` … `phase:8` · `type:bug` `type:feature` `type:refactor` `type:docs` · `prio:P0` `prio:P1` `prio:P2` · `zone:core` `zone:state` `zone:sync` `zone:ui` `zone:db` `zone:ci`
+
+### Jalons GitHub (ceux de la feuille de route)
+Backend sécurisé · Famille opérationnelle · Migration validée · Synchronisation validée · Produit commercialisable · Ouverture publique. Un jalon intermédiaire s'ajoute : **Socle de qualité** (fin des lots L0 à L3).
+
+### Epics
+Les 9 de la feuille de route : EPIC-01 Architecture et qualité de code · EPIC-02 Backend Supabase · EPIC-03 Authentification et famille · EPIC-04 Migration des données · EPIC-05 Synchronisation offline-first · EPIC-06 Freemium et facturation · EPIC-07 Communauté · EPIC-08 Sécurité et conformité · EPIC-09 Déploiement et exploitation.
+
+### Issues initiales (EPIC-01, EPIC-08 et EPIC-09)
+
+| Réf. | Titre | Prio | Lot | Epic |
+|---|---|---|---|---|
+| PH0-01 | Tests de caractérisation : étoiles, badges, plan, défis, sur 3 jeux de données | P0 | L0 | 01 |
+| PH0-02 | Convertir les scripts Playwright en tests de bout en bout avec assertions | P0 | L0 | 01 |
+| PH0-03 | ESLint, Prettier, EditorConfig ; règle d'architecture sur `core/` | P1 | L0 | 01 |
+| PH0-04 | Intégration continue : lint, tests, construction, budget de taille | P1 | L0 | 09 |
+| PH0-05 | Déploiement GitHub Pages sur l'adresse définitive | P0 | L0 | 09 |
+| PH0-06 | F-01 Remonter les erreurs d'écriture et de lecture du stockage | P0 | L1 | 01 |
+| PH0-07 | F-02 Conserver un JSON illisible au lieu de l'écraser | P0 | L1 | 08 |
+| PH0-08 | F-03 Sauvegarde automatique avant toute restauration | P0 | L1 | 08 |
+| PH0-09 | F-04 Sauvegarde sans PIN ni clé de famille ; régénérer les identifiants à la restauration | P0 | L1 | 08 |
+| PH0-10 | F-05 Service worker : ne supprimer que les caches `mes-vacances-` | P0 | L1 | 09 |
+| PH0-11 | F-06 « Tout effacer » retire aussi les enfants de la base en ligne | P1 | L1 | 01 |
+| PH0-12 | F-07 Dates de vacances en configuration | P1 | L1 | 01 |
+| PH0-13 | F-09 Générer les clés sans repli sur `Math.random` | P2 | L1 | 08 |
+| PH0-14 | Découpage : encodeur QR et données statiques | P2 | L2 | 01 |
+| PH0-15 | Découpage : dates, identifiants, schéma, stockage, sauvegarde | P2 | L2 | 01 |
+| PH0-16 | Découpage : `core/` (règles) | P1 | L2-L3 | 01 |
+| PH0-17 | Découpage : vues, composants, actions, événements | P2 | L2 | 01 |
+| PH0-18 | Supprimer l'état global `st` et `withKid` | P1 | L3 | 01 |
+| PH0-19 | Séparer règle et libellé dans les badges et le bilan | P1 | L3 | 01 |
+| PH0-20 | Normalisation commune avec rapport d'anomalies | P1 | L4 | 01 |
+| PH0-21 | Aides `safely()` et fabrique de fenêtres de confirmation | P2 | L4 | 01 |
+| PH0-22 | Registre d'événements d'étoiles, égal à `stars()` sur les jeux de test | P1 | L5 | 04 |
+| PH0-23 | Écran Défis : un calcul par enfant et par affichage ; bandeau de mise à jour | P2 | L6 | 05 |
+| PH0-24 | Nettoyage : variables inutilisées, classes CSS mortes, couleurs en dur | P2 | L7 | 01 |
+| PH0-25 | Script d'anonymisation d'une sauvegarde | P1 | L0 | 08 |
+| PH0-26 | Cadrage RGPD : données de mineurs, nature religieuse, consentement parental | P1 | — | 08 |
+| PH0-27 | Rédiger `MODELE-DE-DONNEES.md` et `REGLES-METIER.md` | P1 | L0 | 01 |
+| PH0-28 | Décisions d'architecture initiales (ADR 0001 outillage, 0002 hébergement, 0003 Firebase provisoire) | P2 | L0 | 01 |
+
+Ces issues seront créées dans le dépôt dès que j'y aurai accès ; sinon la table suffit pour les créer à la main.
+
+---
+
+## 9. Décisions à valider
+
+| # | Question | Ma recommandation | Alternative |
+|---|---|---|---|
+| 1 | Introduire un outil de construction (Vite) ? | **Oui**, dès le début de L2 | Rester sans construction jusqu'à la Phase 1 |
+| 2 | TypeScript ? | **Progressif** : `core`, `state`, `sync` en `.ts`, l'interface en `.js` | JSDoc avec vérification de types, puis TypeScript plus tard |
+| 3 | Dépôt public ? | **Oui**, sans donnée ni secret (nécessaire pour Pages gratuit) | Dépôt privé + hébergement Netlify, Cloudflare Pages ou Firebase Hosting |
+| 4 | **Licence** | **À trancher avant de passer en public.** Sans licence, le code reste protégé par défaut (on peut le consulter et le dupliquer sur GitHub, pas le réutiliser) ; avec une licence permissive (MIT), n'importe qui peut le reprendre, y compris pour un service concurrent. Si le freemium de la Phase 5 reste un projet, évite MIT par défaut | Licence « tous droits réservés » explicite, ou licence non commerciale |
+| 5 | Un dépôt ou deux ? | **Un seul** : application et `supabase/` ensemble | Un dépôt séparé pour le backend |
+| 6 | Nom du dépôt | **À figer avant d'installer sur les tablettes** (§5) | — |
+| 7 | Staging en sous-dossier de Pages | **Oui** | Second dépôt de staging |
+
+---
+
+## 10. Ordre de travail proposé
+
+1. Tu valides (ou corriges) les décisions du §9, surtout 3, 4 et 6.
+2. **Étape 1 de la transition (§5)** : les fichiers actuels sont déposés dans le dépôt et Pages est activé. Les tablettes peuvent alors s'installer.
+3. Lot **L0** (tests et outillage), puis **L1** (correctifs de données) : ce sont les deux lots qui conditionnent la Phase 1.
+4. Lots L2 à L7, en parallèle de la Phase 1 si tu le souhaites : le dossier `supabase/` est indépendant du découpage du code.
