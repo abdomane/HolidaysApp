@@ -66,6 +66,19 @@ Données locales : `mesVacances.v2`, plus trois copies de secours, `mesVacances.
 1. **L0** Filet de sécurité : vrais tests avec assertions (étoiles, badges, plan, défis sur 3 jeux de données), ESLint + Prettier, CI. Les scripts exploratoires de `tests/legacy/` servent de base, mais n'ont pas d'assertions.
 2. **L1** Correctifs de données F-01 à F-07 et F-09, sur le fichier actuel.
 3. **L2** Découpage en modules (voir l'arborescence de `docs/ORGANISATION-DU-REPO.md`), sans changer le comportement. 4. **L3** Suppression de l'état global `st`. 5. **L4** Factorisation ciblée. 6. **L5** Registre d'événements d'étoiles. 7. **L6** Optimisation légère. 8. **L7** Nettoyage.
+**Où on en est (2026-12-21).** Publiés sur les tablettes : L0 à L3, le bandeau de mise à jour (F-11, une partie de L6),
+les plans de vacances multiples (données v3), les badges cumulés, les pièces d'or avec les bonnes actions et la
+conversion 4 contre 1 (PR 11), l'espace parent en six rubriques et le compteur de pièces en haut (PR 12).
+**Prochaine étape : la « PR D »**, qui change des règles d'étoiles décidées par le propriétaire mais pas encore codées :
+1. une mission faite hors de la liste du jour ne rapporte plus 1 étoile mais des pièces d'or, valeur réglable par
+   tâche (1 par défaut, hypothèse à confirmer) ;
+2. récitation sur plusieurs jours : 10 étoiles le premier jour, puis 2 par jour suivant, sans l'étoile de mission
+   « mémorisation » de ces jours (2 jours = 12, 3 jours = 14) ; les journées complètes gardent leur +2 ;
+3. l'excédent de malus devient une **dette** déduite des étoiles futures (disponibles affichées à 0, « dette de N
+   étoiles »), effacée par la suppression du malus.
+Chaque ligne figée qui change doit être listée avant la publication : des étoiles peuvent baisser.
+Ensuite, dans cet ordre : finitions des plans (même plan pour plusieurs enfants, renommer un plan), L4 (factorisation,
+nettoyage des 39 avertissements du lint), L7, L5 (journal des étoiles, avant Supabase), puis les phases 1 à 8.
 - Les phases 1 à 8 de la feuille de route (Supabase, comptes, migration, synchronisation, freemium, communauté, sécurité, bêta) viennent ensuite. Chaque étape doit rester déployable.
 
 ## Façon de travailler
@@ -75,7 +88,18 @@ Données locales : `mesVacances.v2`, plus trois copies de secours, `mesVacances.
 - Avant de modifier du code existant : lance les tests, et ajoute un test qui échoue pour chaque défaut corrigé.
 - Le nom du cache du service worker est calculé à la construction (`scripts/service-worker.mjs`) : rien à
   incrémenter. Les fichiers copiés tels quels sont dans `public/`, le modèle du service worker dans `src/sw.js`.
-- Pas de framework d'interface. Surveille le poids : 225 Ko compressés aujourd'hui pour les 8 fichiers servis, icônes comprises. Un budget chiffré est à fixer au lot L0.
+- Pas de framework d'interface. Surveille le poids : 226 Ko compressés aujourd'hui (budget de 240 Ko) pour les 8 fichiers servis, icônes comprises. Un budget chiffré est à fixer au lot L0.
+- **La majorité des utilisateurs lit l'arabe** : tout écran ou texte nouveau se relit en français ET en arabe (capture à
+  390 px de large, de droite à gauche) et reçoit un test en arabe, avant de pousser. Les traductions neuves sont à
+  faire relire par un arabophone.
+- Le propriétaire crée lui-même les pull requests (dans le navigateur) et les fusionne en « Create a merge commit ».
+  Lis la CI par l'API publique de GitHub, et attends qu'elle soit verte avant de dire que c'est bon à fusionner.
+- Tests : pendant le travail, ne lance que les fichiers concernés (`npx playwright test tests/e2e/<fichier>`) ; la
+  suite complète (`npm run verifier`, environ 2 minutes, 7 si des tests échouent) une seule fois avant de committer.
+  Les tests de l'espace parent ouvrent la rubrique voulue avec `espaceParent(page, 'rubrique')` ou `rubrique(page, id)`.
+- Édition de plusieurs fichiers : écris un script Python dans le dossier temporaire de la session avec l'outil
+  d'écriture, avec une fonction `edit(chemin, [(ancien, nouveau)])` qui vérifie que chaque texte est unique ; ne passe
+  pas par des commandes `heredoc` contenant du code de suppression (le contrôle de sécurité les refuse).
 - Reste lisible : pas de ligne de plus de 120 caractères dans le code nouveau (quelques gabarits HTML repris de l'ancien fichier les dépassent encore : lot L4).
 
 ## Confidentialité et sécurité (le dépôt sera public)
@@ -99,5 +123,5 @@ Données locales : `mesVacances.v2`, plus trois copies de secours, `mesVacances.
 1. Dépôt public (nécessaire pour GitHub Pages gratuit) ou hébergement différent. Licence à choisir avant la mise en public.
 2. **Nom définitif du dépôt** : l'adresse `https://abdomane.github.io/HolidaysApp/` sera celle des tablettes, et les données locales sont rattachées à l'adresse. Ne la change pas ensuite.
 3. Outil de construction (Vite recommandé) et TypeScript progressif pour `core/`, `state/`, `sync/`.
-4. Excédent de malus : perdu (comportement actuel) ou transformé en dette.
+4. ~~Excédent de malus~~ : tranché, il devient une dette (à coder dans la PR D).
 5. Hébergement : état de GitHub Pages à confirmer auprès du propriétaire (le dépôt était privé la dernière fois).
