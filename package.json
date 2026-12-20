@@ -1,0 +1,26 @@
+{
+  "name": "holidaysapp",
+  "version": "4.1.0",
+  "private": true,
+  "description": "Mes vacances : suivi du programme de vacances des enfants",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "textes": "node scripts/verifier-textes.mjs",
+    "test": "playwright test",
+    "verifier": "npm run lint && npm run format:check && npm run textes && npm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "eslint": "^10.17.0",
+    "espree": "^11.2.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3"
+  }
+}
