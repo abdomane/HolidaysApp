@@ -184,9 +184,10 @@ export const ACT = {
   'maj-later': () => {
     $('#maj').hidden = true;
   },
-  jump: b => {
-    const el = document.getElementById(b.dataset.v);
-    if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'});
+  prub: b => {
+    ui.pr = b.dataset.v;
+    render();
+    window.scrollTo(0, 0);
   },
   who: () => kidChooser(),
   kid: b => {

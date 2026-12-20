@@ -38,7 +38,7 @@ for (const [cas, abime] of [
     await expect.poll(async () => (await lire(page)).pin).toBe('1234');
     await page.click('#alerte button');
     await expect(page.locator('#alerte')).toBeHidden();
-    await espaceParent(page);
+    await espaceParent(page, 'reglages');
     await page.click('[data-act="bk-illisible"]');
     await expect(page.locator('#toast')).toContainText('copié');
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(abime);
@@ -73,7 +73,7 @@ for (const lang of ['fr', 'ar']) {
         b => b.scrollWidth - b.clientWidth + Math.max(0, b.getBoundingClientRect().right - innerWidth),
       );
     expect(debord).toBeLessThanOrEqual(0);
-    await espaceParent(page);
+    await espaceParent(page, 'reglages');
     await page.fill('#bk-in', JSON.stringify(jeu()));
     await page.click('[data-act="bk-load"]');
     await page.click('[data-act="bk-load-ok"]', {timeout: 5000});

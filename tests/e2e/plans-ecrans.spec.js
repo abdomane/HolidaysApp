@@ -10,7 +10,7 @@ test('créer un plan : il se cumule, ne se croise pas avec un autre, et l’anci
 }) => {
   const erreurs = await ouvrir(page, famille([unEnfant()]));
   await expect(page.locator('#hstars')).toContainText('7');
-  await espaceParent(page);
+  await espaceParent(page, 'plans');
   await page.click('[data-act="plan-new"]');
   await page.fill('#pl-t', 'Février');
   await page.click('[data-act="plan-add"]');
@@ -53,7 +53,7 @@ test('un plan terminé se relit mais ne se modifie plus', async ({page}) => {
   await ouvrir(page, famille([k]));
   // 7 étoiles du plan en cours + 7 du plan terminé
   await expect(page.locator('#hstars')).toContainText('14');
-  await espaceParent(page);
+  await espaceParent(page, 'plans');
   await page.click('.plrow.fini [data-act="plan-show"]');
   await expect(page.locator('#c-plans .okm')).toBeVisible();
   await expect(page.locator('#c-tasks')).toBeHidden();
@@ -106,7 +106,7 @@ test('en arabe, les badges cumulés et les plans s’accordent correctement', as
   await expect(badges).toContainText('20 سورة مراجَعة');
   await expect(badges).toContainText('3 سور');
   await expect(badges).not.toContainText('20 ساعات');
-  await espaceParent(page);
+  await espaceParent(page, 'plans');
   await expect(page.locator('#c-plans h2')).toHaveText('خطط العطلة');
   await expect(page.locator('#c-plans .plrow')).toHaveCount(2);
   await page.click('[data-act="plan-new"]');
@@ -121,7 +121,7 @@ test('les dates et les histoires par jour se règlent dans le plan, pas dans les
   const k = unEnfant();
   k.pl = [{s: ancien.s, d: ancien.d, rec: null, old: []}];
   await ouvrir(page, famille([k]));
-  await espaceParent(page);
+  await espaceParent(page, 'plans');
   await expect(page.locator('#c-set #p-start, #c-set #p-end, #c-set [data-k="goal"]')).toHaveCount(0);
   await expect(page.locator('#c-plans #p-start')).toHaveValue(jour(19));
   await expect(page.locator('#c-plans #p-end')).toHaveValue('2027-01-03');
@@ -146,7 +146,7 @@ test('le parent règle la sourate d’un plan futur sans changer ce que voit l�
   const k = unEnfant();
   k.pl = [{s: futur.s, d: futur.d, rec: null, old: []}];
   await ouvrir(page, famille([k]));
-  await espaceParent(page);
+  await espaceParent(page, 'plans');
   await page.click('.plrow.venir [data-act="plan-show"]');
   await expect(page.locator('#c-plans h3')).toContainText('Février');
   await page.selectOption('#m-s', '108');

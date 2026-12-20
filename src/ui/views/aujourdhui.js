@@ -2,6 +2,7 @@
 import {SAR, SCN, SFR} from '../../data/sourates.js';
 import {EN, IDS, MINS} from '../../data/programme.js';
 import {today} from '../../core/dates.js';
+import {possedees} from '../../core/pieces.js';
 import {AR, G, L} from '../../i18n/langue.js';
 import {N, pl} from '../../i18n/nombres.js';
 import {dLong, dLow, dShort} from '../../i18n/dates.js';
@@ -40,6 +41,8 @@ function starPill(P) {
   if (!el) return;
   const prev = ui.lastStars;
   el.textContent = S.avail;
+  const pc = $('#hcoins');
+  if (pc) pc.textContent = possedees(st);
   if (prev != null && S.avail > prev && ui.view === 'aujourdhui') {
     const f = document.createElement('span');
     f.className = 'plus';

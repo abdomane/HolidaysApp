@@ -1,7 +1,7 @@
 // Aucun texte saisi ou reçu d'une autre tablette ne doit être interprété comme du HTML.
 import {expect, test} from '@playwright/test';
 import {AUJOURDHUI, defi, enfant, famille, jour, journee, malus} from '../fixtures/jeux.js';
-import {espaceParent, fermer, onglet, ouvrir} from '../support/app.js';
+import {espaceParent, fermer, onglet, ouvrir, rubrique} from '../support/app.js';
 
 const IMG = '<img src=x onerror="window.__xss=1">';
 const SVG = '"><svg onload="window.__xss=1">';
@@ -47,9 +47,17 @@ test('injection HTML : le texte hostile s’affiche tel quel partout', async ({p
     await onglet(page, vue);
     await verifier(vue);
   }
-  await espaceParent(page);
-  await verifier('espace parent');
-  for (const action of ['df-close', 'df-del', 'kid-del']) {
+  await espaceParent(page, null);
+  for (const rub of ['enfants', 'plans', 'recompenses', 'defis', 'bilan', 'reglages']) {
+    await rubrique(page, rub);
+    await verifier(`espace parent : ${rub}`);
+  }
+  for (const [action, rub] of [
+    ['df-close', 'defis'],
+    ['df-del', 'defis'],
+    ['kid-del', 'enfants'],
+  ]) {
+    await rubrique(page, rub);
     const bouton = page.locator(`#v-parent [data-act="${action}"]`).first();
     if (!(await bouton.count())) continue;
     await bouton.click();

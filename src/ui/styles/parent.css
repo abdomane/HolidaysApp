@@ -8,24 +8,103 @@
   justify-content: flex-end;
   gap: 8px;
 }
-.jump {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
+/* Menu vertical des rubriques : à côté du contenu sur grand écran, page d'accueil sur petit écran. */
+.pshell {
+  display: grid;
+  gap: 20px;
   max-width: 1240px;
-  margin: 14px auto 2px;
-  padding-bottom: 4px;
-  scrollbar-width: none;
+  margin: 0 auto;
+  padding: 18px var(--gut) 0;
 }
-.jump button {
+.pnav {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.pnav button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding: 10px 18px;
+  border-radius: 20px;
+  border: 2px solid var(--pink);
+  background: #fff;
+  color: var(--ink);
+  font: 700 18px/1.2 var(--fd);
+  text-align: start;
+}
+.pnav button svg {
   flex: none;
-  min-height: 44px;
-  padding: 8px 16px;
-  border-radius: 99px;
-  border: 0;
-  background: rgba(255, 255, 255, 0.14);
+  width: 28px;
+  height: 28px;
+  color: var(--rasp);
+}
+.pnav button[aria-current='page'] {
+  background: var(--rasp);
+  border-color: var(--rasp);
   color: #fff;
-  font: 700 15px/1 var(--fd);
+}
+.pnav button[aria-current='page'] svg {
+  color: #fff;
+}
+.pnav .cnt {
+  margin-inline-start: auto;
+  min-width: 28px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--gold);
+  color: var(--ink);
+  font: 800 15px/1.4 var(--fd);
+  text-align: center;
+}
+.pback {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-bottom: 8px;
+  padding: 6px 14px;
+  border-radius: 99px;
+  border: 2px solid var(--pink);
+  background: #fff;
+  color: var(--rasp);
+  font: 700 16px/1 var(--fd);
+}
+.pback svg {
+  width: 22px;
+  height: 22px;
+}
+html[dir='rtl'] .pback svg {
+  transform: scaleX(-1);
+}
+.prtitle {
+  margin-bottom: 14px;
+  font: 800 24px/1.2 var(--fd);
+}
+.pmain .pgrid {
+  margin: 0;
+  padding: 0 0 16px;
+}
+@media (max-width: 899px) {
+  #v-parent:not(.pmenu) .pnav,
+  #v-parent.pmenu .pmain {
+    display: none;
+  }
+}
+@media (min-width: 900px) {
+  .pshell {
+    grid-template-columns: 290px minmax(0, 1fr);
+    align-items: start;
+    gap: 28px;
+  }
+  .pnav {
+    position: sticky;
+    top: 16px;
+  }
+  .pback {
+    display: none;
+  }
 }
 .pgrid {
   display: grid;

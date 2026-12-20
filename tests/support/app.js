@@ -72,13 +72,15 @@ export async function composer(page, code = PIN) {
   for (const chiffre of code) await page.click(`[data-act="kp"][data-k="${chiffre}"]`);
 }
 
-export async function espaceParent(page) {
+/* Déverrouille l'espace parent puis ouvre une rubrique (par défaut « enfants »). */
+export async function espaceParent(page, id = 'enfants') {
   await fermer(page);
   await page.click('.tabs [data-v="parent"]');
   const clavier = page.locator('[data-act="kp"]').first();
   await expect(page.locator('[data-act="kp"][data-k="1"]:visible, #v-parent:visible')).toBeVisible();
   if (await clavier.isVisible()) await composer(page);
   await expect(page.locator('#v-parent')).toBeVisible();
+  if (id) await rubrique(page, id);
 }
 
 export async function creerProfil(page, {nom = 'Enfant A', code = PIN} = {}) {
@@ -86,4 +88,12 @@ export async function creerProfil(page, {nom = 'Enfant A', code = PIN} = {}) {
   await page.fill('#ob-pin', code);
   await page.click('#ob button[type=submit]');
   await expect(page.locator('#sheet')).toBeHidden();
+}
+
+/* Ouvre une rubrique de l'espace parent (enfants, plans, recompenses, defis, bilan, reglages). */
+export async function rubrique(page, id) {
+  // Sur petit écran, le menu est la page d'accueil : on y revient avant de changer de rubrique.
+  if (!(await page.locator('#pnav').isVisible())) await page.click('#pback');
+  await page.click(`#pnav [data-v="${id}"]`);
+  await expect(page.locator(`#pnav [data-v="${id}"]`)).toHaveAttribute('aria-current', 'page');
 }

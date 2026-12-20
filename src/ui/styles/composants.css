@@ -101,6 +101,22 @@
   stroke: var(--gold-d);
   stroke-width: 1.2;
 }
+.cpill {
+  min-height: 44px;
+  padding-inline: 10px 14px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 20px;
+  box-shadow: 0 4px 0 var(--pink);
+}
+.cpill svg {
+  width: 26px;
+  height: 26px;
+  color: var(--gold);
+}
+.cpill svg path {
+  stroke: none;
+}
 .plus {
   position: absolute;
   inset-inline-end: -4px;

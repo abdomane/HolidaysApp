@@ -1,7 +1,7 @@
 // Exporter sans secrets, restaurer sans rien perdre.
 import {expect, test} from '@playwright/test';
 import {defi, enfant, famille, malus} from '../fixtures/jeux.js';
-import {CLE, espaceParent, lire, ouvrir} from '../support/app.js';
+import {CLE, espaceParent, lire, ouvrir, rubrique} from '../support/app.js';
 
 const AVANT = 'mesVacances.avantRestauration';
 const AILLEURS = 'GIDAILLEURS1';
@@ -32,7 +32,7 @@ async function preparer(page, context, donnees) {
   // Aucun appel réel : la base d'exemple est bloquée.
   await page.route('**/*.firebasedatabase.app/**', route => route.abort());
   await ouvrir(page, donnees);
-  await espaceParent(page);
+  await espaceParent(page, 'reglages');
 }
 
 async function copier(page) {
@@ -80,8 +80,10 @@ test('F-04 : la restauration garde le code et la famille de la tablette', async 
 test('F-03 : la restauration demande confirmation et s’annule', async ({page, context}) => {
   await preparer(page, context, jeu());
   const texte = await copier(page);
+  await rubrique(page, 'recompenses');
   await page.click('[data-act="bonus"][data-v="1"]');
   await expect.poll(async () => (await lire(page)).kids[0].bonus).toBe(11);
+  await rubrique(page, 'reglages');
   await page.fill('#bk-in', texte);
   await page.click('[data-act="bk-load"]');
   await page.click('#shc [data-act="close"] >> nth=0');
@@ -116,7 +118,7 @@ test('« Tout effacer » supprime aussi les copies mises de côté', async ({pag
   await preparer(page, context, jeu());
   await restaurer(page, await copier(page));
   await page.evaluate(() => localStorage.setItem('mesVacances.illisible.1', 'abc'));
-  await espaceParent(page);
+  await espaceParent(page, 'reglages');
   await page.click('[data-act="reset"]');
   await page.click('[data-act="reset-ok"]');
   await expect(page.locator('#ob')).toBeVisible();
