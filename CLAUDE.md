@@ -10,9 +10,25 @@ Application web installable (PWA) de suivi du programme de vacances d'enfants (C
 - Textes de l'application : **« tu »** pour ce que lit l'enfant, **« vous »** pour l'espace parent.
 - Chaque texte visible est une paire `L('français', 'arabe')`. Ne crée jamais un texte avec une seule langue. Les accords féminin/masculin passent par `G(f, m)`, les nombres par `N` et `pl`.
 
-## État actuel (v4, tout est dans `index.html`)
+## État actuel (v4, découpée en modules au lot L2)
 
-- Un seul fichier, JavaScript sans framework : `index.html` (~2 100 lignes, script de la ligne ~561 à la fin, 9 blocs `<style>` dans le corps). À côté : `sw.js` (service worker, cache `mes-vacances-v6`), `manifest.json`, `fonts.css` (3 polices WOFF2 en base64), 4 icônes, `LISEZMOI.txt` (guide parent).
+JavaScript sans framework, construit par Vite. `index.html` : la structure des écrans seulement.
+
+| Dossier de `src/` | Contenu |
+|---|---|
+| `main.js` | Démarrage, et accès aux règles pour les tests |
+| `core/` | Dates, identifiants, texte : ni DOM, ni état, ni langue (vérifié par le lint) |
+| `data/` | Sourates, Juz, thèmes, icônes, valeurs par défaut, dates des vacances |
+| `i18n/` | `L`, `G`, `N`, dates affichées, textes fixes |
+| `state/` | Schéma, stockage, texte de sauvegarde, enfant affiché, état de l'écran |
+| `regles/` | Tâches, mémorisation, étoiles, famille. Lisent `st` : iront dans `core/` au lot L3 |
+| `sync/firebase/` | Synchronisation provisoire |
+| `ui/` | Écrans (`views/`), fenêtres (`components/`), actions, événements, `styles/` |
+| `vendor/`, `sw.js` | Encodeur QR, modèle du service worker |
+
+`public/` : manifeste, polices, icônes. Les variables d'état réaffectées depuis un autre module passent par un
+accesseur (`setStore`, `setSt`, `setBadData`).
+
 - État global : `store` (tout le stockage), `st` (enfant courant, lu environ 216 fois), `ui`, `SY` (synchronisation). `withKid(k, fn)` échange `st` temporairement.
 - Stockage : `localStorage`, clé `mesVacances.v2` (ancienne `mesVacances.v1`, migrée).
 - Interface : routage par `#hash`, 6 écrans, fenêtres via `openSheet`, actions via `data-act` + table `ACT` (92 actions). Toute valeur saisie passe par `esc()` avant `innerHTML`.
@@ -32,11 +48,10 @@ Les « tests de caractérisation » du lot L0 existent pour figer ces règles av
 
 ## Défauts de l'audit
 
-F-01 à F-06 et F-09 sont corrigés (lot L1), avec un test chacun dans `tests/e2e/`. Restent :
+F-01 à F-07 et F-09 sont corrigés (lots L1 et L2), avec un test chacun dans `tests/e2e/`. Restent :
 
 | Réf. | Défaut | Quand |
 |---|---|---|
-| F-07 | Dates de vacances en dur (`const HS`, `HE`) | L2 |
 | F-08, F-10 | Pas d'identité de parent ; code parent en clair | Phase 2 |
 | F-11 | Pas d'annonce de mise à jour | L6 |
 
@@ -55,9 +70,10 @@ Données locales : `mesVacances.v2`, plus deux copies de secours, `mesVacances.i
 - Une branche et une pull request par lot ou par correctif : `feature/…`, `fix/…`, `chore/…`, `docs/…`. Commits au format Conventional Commits (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`).
 - **Ne pousse rien et ne fusionne rien sans que le propriétaire l'ait demandé.**
 - Avant de modifier du code existant : lance les tests, et ajoute un test qui échoue pour chaque défaut corrigé.
-- Après toute modification de `index.html`, `fonts.css` ou des icônes : **incrémente le nom du cache dans `sw.js`** (`mes-vacances-v7`, etc.), sinon les tablettes gardent l'ancienne version.
+- Le nom du cache du service worker est calculé à la construction (`scripts/service-worker.mjs`) : rien à
+  incrémenter. Les fichiers copiés tels quels sont dans `public/`, le modèle du service worker dans `src/sw.js`.
 - Pas de framework d'interface. Surveille le poids : 225 Ko compressés aujourd'hui pour les 8 fichiers servis, icônes comprises. Un budget chiffré est à fixer au lot L0.
-- Reste lisible : pas de ligne de plus de 120 caractères dans le code nouveau (l'existant a des lignes de plus de 1 000 caractères, à découper au lot L2).
+- Reste lisible : pas de ligne de plus de 120 caractères dans le code nouveau (quelques gabarits HTML repris de l'ancien fichier les dépassent encore : lot L4).
 
 ## Confidentialité et sécurité (le dépôt sera public)
 
@@ -70,7 +86,9 @@ Données locales : `mesVacances.v2`, plus deux copies de secours, `mesVacances.i
 
 ## Lancer l'application et les tests aujourd'hui
 
-- Servir à la main : `python3 -m http.server 8765` à la racine, puis ouvrir `http://127.0.0.1:8765/index.html`. Le service worker et la synchronisation ne fonctionnent que sur `https://` ou `http://127.0.0.1` : pas depuis `file://`.
+- `npm run dev` pour développer, `npm run build` puis `node scripts/serveur.mjs` pour servir `dist/`,
+  `npm run verifier` avant tout commit. Le service worker ne fonctionne que sur `https://` ou `127.0.0.1`.
+- La publication est faite par `.github/workflows/deploy.yml`, après les tests.
 - Tests exploratoires (`tests/legacy/`) : Python avec Playwright, OpenCV, NumPy et zxing-cpp (à vérifier au premier lancement). Ils supposent l'application servie sur le port 8765 et le faux Firebase `tests/legacy/fakefb.py` sur le port 8766 (`python3 fakefb.py 8766`). Ils contiennent des chemins en dur (`/home/claude/...`) à adapter. Voir `tests/legacy/LISEZMOI.md`.
 
 ## Décisions encore ouvertes (demande avant de trancher)

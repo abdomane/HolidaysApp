@@ -1,0 +1,145 @@
+/* Rendu général, navigation, changement d’enfant et de langue. */
+import {today} from '../core/dates.js';
+import {$, $$} from './dom.js';
+import {save, setSt, store} from '../state/store.js';
+import {ui} from '../state/interface.js';
+import {has} from '../state/enfant.js';
+import {myDefis} from '../regles/famille.js';
+import {dayStat, plan} from '../regles/memorisation.js';
+import {newBadges} from '../regles/etoiles.js';
+import {VIEWS, applyLang, applyTheme} from './theme.js';
+import {refresh, renderToday} from './views/aujourdhui.js';
+import {renderHashr} from './views/sourate.js';
+import {renderJardin} from './views/jardin.js';
+import {renderTresor} from './views/tresor.js';
+import {renderParent} from './views/parent.js';
+import {renderDefis} from './views/defis.js';
+import {gate} from './components/porte.js';
+import {celebrate} from './components/fetes.js';
+
+function focusKey(el) {
+  if (el.id) return '#' + CSS.escape(el.id);
+  const a = el.dataset && el.dataset.act;
+  if (!a) return null;
+  let s = `[data-act="${CSS.escape(a)}"]`;
+  for (const k of ['k', 'n', 'm', 'd', 't', 'i', 'v', 'id'])
+    if (el.dataset[k] != null) s += `[data-${k}="${CSS.escape(el.dataset[k])}"]`;
+  return s;
+}
+export function render(P = plan()) {
+  const hb = $('.tabs [data-v="hashr"]'),
+    db = $('.tabs [data-v="defis"]'),
+    nd = !myDefis().length;
+  if (hb) hb.hidden = !has('h');
+  if (db) db.hidden = nd;
+  if ((ui.view === 'hashr' && !has('h')) || (ui.view === 'defis' && nd)) {
+    show('aujourdhui', true);
+    return;
+  }
+  const ae = document.activeElement,
+    key = ae && ae !== document.body && !$('#sheet').contains(ae) ? focusKey(ae) : null;
+  if (ui.view === 'aujourdhui') renderToday(P);
+  else if (ui.view === 'hashr') renderHashr(P);
+  else if (ui.view === 'jardin') renderJardin(P);
+  else if (ui.view === 'tresor') renderTresor(P);
+  else if (ui.view === 'defis') renderDefis();
+  else renderParent(P);
+  if (key && !document.contains(ae)) {
+    const el = $(key);
+    if (el)
+      try {
+        el.focus({preventScroll: true});
+      } catch (e) {}
+  }
+}
+export const bump = (el, c) => {
+  if (!el) return;
+  el.classList.remove(c);
+  void el.offsetWidth;
+  el.classList.add(c);
+};
+export const buzz = p => {
+  try {
+    if (navigator.vibrate) navigator.vibrate(p);
+  } catch (e) {}
+};
+export function sync(full = true, extra = {}) {
+  const d = ui.day,
+    pv = ui.prev && ui.prev.d === d ? ui.prev : null,
+    P = plan(),
+    ds = dayStat(d, P);
+  if (full) render(P);
+  else refresh(P, ds);
+  const cel = {...extra};
+  if (ui.view === 'aujourdhui' && pv) {
+    const nw = ds.done.filter(id => !pv.done.includes(id));
+    nw.forEach(id => bump($('#pan-' + id), 'just'));
+    if (nw.length) buzz(18);
+    if (!pv.full && ds.full) cel.full = d;
+  }
+  ui.prev = {d, done: ds.done, full: ds.full};
+  const nb = newBadges(P);
+  if (nb.length) cel.badges = nb;
+  if (cel.full || cel.badges || cel.recit || cel.gift || cel.prize) setTimeout(() => celebrate(cel), 380);
+  save();
+}
+export function show(v, replace) {
+  if (ui.view === 'parent' && v !== 'parent') ui.unlocked = false;
+  ui.view = v;
+  VIEWS.forEach(x => {
+    const el = $('#v-' + x);
+    if (el) el.hidden = x !== v;
+  });
+  $$('.tabs button').forEach(b => {
+    if (b.dataset.v === v) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
+  if (location.hash.slice(1) !== v) {
+    if (replace) location.replace('#' + v);
+    else location.hash = v;
+  }
+  render();
+  window.scrollTo(0, 0);
+}
+export function go(v) {
+  if (!VIEWS.includes(v)) v = 'aujourdhui';
+  if (v === ui.view) {
+    render();
+    window.scrollTo({top: 0, behavior: 'smooth'});
+    return;
+  }
+  if (v === 'parent' && !ui.unlocked) {
+    gate(() => show('parent'));
+    return;
+  }
+  show(v);
+}
+export function switchKid(id) {
+  const k = store.kids.find(x => x.id === id);
+  if (!k) return;
+  store.cur = k.id;
+  setSt(k);
+  applyTheme();
+  ui.day = today();
+  ui.prev = null;
+  ui.lastStars = null;
+  ui.hEdit = null;
+  ui.lDraft = '';
+  ui.pickOpen = false;
+  newBadges(plan());
+  save();
+}
+export function setLang(v) {
+  const nv = v === 'ar' ? 'ar' : 'fr';
+  if (nv === store.lang) return;
+  store.lang = nv;
+  applyLang();
+  save();
+  ui.lastStars = null;
+  $('#toast').classList.remove('on');
+  const nk = $('#neck1'),
+    nk2 = $('#neck2');
+  if (nk) nk.dataset.w = '';
+  if (nk2) nk2.dataset.w = '';
+  render();
+}

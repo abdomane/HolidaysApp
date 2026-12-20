@@ -1,0 +1,31 @@
+/* État de l’écran : ce qui n’est pas enregistré. */
+import {today} from '../core/dates.js';
+
+export const ui = {
+  view: 'aujourdhui',
+  day: today(),
+  lastToday: today(),
+  unlocked: false,
+  hEdit: null,
+  hVal: 0,
+  anim: null,
+  prev: null,
+  hiddenAt: 0,
+  lDraft: '',
+  lastStars: null,
+  sheet: null,
+  gate: null,
+  pickOpen: false,
+  pend: null,
+  thTouched: false,
+  obDraft: null,
+  df: null,
+  mk: '',
+  mtOpen: false,
+  fbUrl: '',
+  fbJoin: '',
+  join: null,
+  newPrize: null,
+  later: false,
+  pendBk: null,
+};

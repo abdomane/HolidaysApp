@@ -1,26 +1,7 @@
-// Donne accès aux règles enfermées dans le script de la page, sans modifier index.html :
-// une ligne d'exposition est ajoutée dans la copie servie au navigateur de test.
-import {readFileSync} from 'node:fs';
+// Les règles sont exposées dans window.__mv par la construction de test (voir la fin de src/app.js).
 import {AUJOURDHUI} from '../fixtures/jeux.js';
 
-const REPERE = 'const hot = window.claude && window.claude.hot;';
-const EXPOSITION = `window.__mv = {
-  plan, dayStat, stars, badges, totals, standings, ranked, daysOf, awardPrizes,
-  normStore, normKid, normMal, normDefi, okUrl, okId, withKid,
-  get store() { return store; },
-  charger(x) { store = normStore(x); st = curKid(); },
-};
-`;
-
 export async function ouvrirRegles(page) {
-  const source = readFileSync('index.html', 'utf8');
-  if (source.split(REPERE).length !== 2) throw new Error('Repère d’exposition introuvable dans index.html');
-  await page.route('**/index.html', route =>
-    route.fulfill({
-      contentType: 'text/html; charset=utf-8',
-      body: source.replace(REPERE, () => EXPOSITION + REPERE),
-    }),
-  );
   await page.clock.setFixedTime(new Date(`${AUJOURDHUI}T12:00:00+01:00`));
   await page.goto('/index.html');
   await page.waitForFunction(() => window.__mv);

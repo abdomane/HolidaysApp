@@ -1,0 +1,90 @@
+/* Écran Ma sourate. */
+import {SAR, SCN, SFR} from '../../data/sourates.js';
+import {today} from '../../core/dates.js';
+import {AR, G, L} from '../../i18n/langue.js';
+import {N, pl} from '../../i18n/nombres.js';
+import {dLong, dLow, fmt} from '../../i18n/dates.js';
+import {$} from '../dom.js';
+import {st} from '../../state/store.js';
+import {NB, esc, wj} from '../../core/texte.js';
+import {sName} from '../../regles/taches.js';
+import {ic} from '../icones.js';
+import {TT, learned, mFull, mTitle, mine, vv} from '../../regles/memorisation.js';
+import {necklace} from '../components/dessins.js';
+
+function certHTML(r, main) {
+  const c = SCN[r.n - 1],
+    full = r.a === 1 && r.b === c,
+    nm = st.s.name.trim() || L(G('Notre championne', 'Notre champion'), G('بطلتنا', 'بطلنا'));
+  const txt = L(
+    `<b>${esc(nm)}</b> a mémorisé ${full ? `les ${c} versets de la sourate ${esc(wj(SFR[r.n - 1]))}` : `les versets ${r.a} à ${r.b} de la sourate ${esc(wj(SFR[r.n - 1]))}`} et ${full ? 'l’a récitée' : 'les a récités'} ${esc(dLow(r.d))}.`,
+    G(
+      `حفظت <b>${esc(nm)}</b> ${full ? `سورة ${SAR[r.n - 1]} كاملة (${N(c, 'v')})` : `الآيات من ${r.a} إلى ${r.b} من سورة ${SAR[r.n - 1]}`} وسمّعتها يوم ${esc(dLow(r.d))}.`,
+      `حفظ <b>${esc(nm)}</b> ${full ? `سورة ${SAR[r.n - 1]} كاملة (${N(c, 'v')})` : `الآيات من ${r.a} إلى ${r.b} من سورة ${SAR[r.n - 1]}`} وسمّعها يوم ${esc(dLow(r.d))}.`,
+    ),
+  );
+  return `<div class="cert"${main ? ' id="cert"' : ''}><div class="crn">${ic('crown')}</div><p class="ar" lang="ar">سورة ${SAR[r.n - 1]}</p><h3>${L('Certificat de mémorisation', 'شهادة حفظ')}</h3><p>${txt}</p><p class="mash">${L(`Machallah, bravo${NB}!`, 'ما شاء الله، تبارك الله!')}</p></div>`;
+}
+export function renderHashr(P) {
+  const Lr = learned(),
+    T = TT(),
+    m = st.s.mem,
+    Td = today();
+  const ha = $('#hs-ar');
+  ha.textContent = 'سورة ' + SAR[m.n - 1];
+  ha.hidden = AR();
+  $('#hs-t').textContent = mTitle();
+  $('#hs-sub').textContent = L(
+    (mFull() ? `${T} versets` : `Versets ${m.a} à ${m.b}`) + `${NB}: une perle par verset appris.`,
+    (mFull() ? N(T, 'v') : `الآيات ${m.a} إلى ${m.b}`) + ': لؤلؤة لكل آية محفوظة.',
+  );
+  necklace($('#neck2'), true);
+  const left = P.rows.filter(r => r.planned && r.kind === 'learn').length;
+  $('#hs-figs').innerHTML =
+    `<div class="fig"><b>${Lr}<small>/${T}</small></b><span>${L(pl(Lr, 'verset appris', 'versets appris'), 'الآيات المحفوظة')}</span></div><div class="fig"><b>${left}</b><span>${L(pl(left, 'jour pour apprendre', 'jours pour apprendre'), 'أيام الحفظ المتبقية')}</span></div>` +
+    (P.rec.length
+      ? `<div class="fig"><b>${esc(fmt(P.rec[0], {day: 'numeric', month: 'short'}))}</b><span>${st.rec ? L('sourate récitée, machallah', 'تمّ التسميع، ما شاء الله') : L(`récitation, ${fmt(P.rec[0], {weekday: 'long'})}`, `التسميع يوم ${fmt(P.rec[0], {weekday: 'long'})}`)}</span></div>`
+      : '');
+  const items = P.rows
+    .map(r => {
+      const xd = st.d[r.d],
+        x = mine(xd) ? xd.h : {},
+        isT = r.d === Td;
+      let txt = '',
+        ok = false;
+      if (r.kind === 'learn') {
+        txt = vv(r.from, r.to) + (r.planned ? '' : L(' appris', ' (محفوظة)'));
+        ok = !r.planned;
+      } else if (r.kind === 'rev') {
+        txt = L('Révision de tous tes versets', 'مراجعة كل آياتك');
+        ok = !!x.r;
+      } else if (r.kind === 'shift') {
+        txt = L('Pas de nouveaux versets, on décale', 'لا آيات جديدة، نؤجّل');
+        ok = !!x.r;
+      } else if (r.kind === 'rest') txt = L('Repos', 'راحة');
+      else if (r.kind === 'missed') txt = L('Rien de noté', 'لم يُسجَّل شيء');
+      else if (r.kind === 'zero') txt = L('Pas de nouveaux versets', 'لا آيات جديدة');
+      else if (r.kind === 'recit') {
+        txt = L('Récitation devant Papa ou Maman', 'التسميع أمام بابا أو ماما');
+        ok = !!st.rec;
+      }
+      const cdl = (r.type === 'c' || r.type === 'd') && r.kind !== 'recit';
+      return `<li class="${isT ? 'now' : ''}${r.kind === 'recit' ? ' rc' : ''}"><span class="dot${ok ? ' y' : ''}"></span><div><b>${esc(dLong(r.d))}</b>${isT ? `<span class="bd now">${L('Aujourd’hui', 'اليوم')}</span>` : ''}${cdl ? `<span class="bd">${L('Centre de loisirs', 'مركز الترفيه')}</span>` : ''}<p>${esc(txt)}</p></div>${ok ? `<span class="ck">${ic('check')}</span>` : ''}</li>`;
+    })
+    .join('');
+  const warn =
+    P.left > 0
+      ? `<p class="warn">${L(`Il reste ${N(P.left, 'v')} sans jour prévu avant la récitation. Papa ou Maman peut ajuster le planning dans l’Espace parent.`, `بقي ${N(P.left, 'v')} بلا يوم مخطط قبل التسميع. يمكن لبابا أو ماما تعديل البرنامج في ركن الوالدين.`)}</p>`
+      : '';
+  const olds = st.old
+    .slice()
+    .reverse()
+    .map(
+      r =>
+        `<div class="cold">${ic('crown')}<span><b>${L('Sourate ', 'سورة ')}${esc(sName(r.n))}</b><small>${r.a === 1 && r.b === SCN[r.n - 1] ? L('Toute la sourate', 'السورة كاملة') : vv(r.a, r.b)}${L(', récitée ', '، سُمّعت يوم ')}${esc(dLow(r.d))}</small></span></div>`,
+    )
+    .join('');
+  const how = `<div class="card"><h2>${L(`Comment ça marche${NB}?`, 'كيف يعمل؟')}</h2><ol class="steps2"><li>${L(`Chaque jour, apprends tes nouveaux versets${NB}: ils s’allument en perles.`, G('كل يوم، احفظي آياتك الجديدة: تضيء لآلئ.', 'كل يوم، احفظ آياتك الجديدة: تضيء لآلئ.'))}</li><li>${L('Les jours de centre de loisirs, tu en apprends moins, ou on décale au lendemain.', G('في أيام مركز الترفيه، تحفظين أقل، أو نؤجّل إلى الغد.', 'في أيام مركز الترفيه، تحفظ أقل، أو نؤجّل إلى الغد.'))}</li><li>${L(`Quand les ${T} perles brillent, tu révises tous tes versets chaque jour.`, G(`عندما تلمع كل اللآلئ (${T})، تراجعين كل آياتك يوميًا.`, `عندما تلمع كل اللآلئ (${T})، تراجع كل آياتك يوميًا.`))}</li><li>${L('Le dernier week-\u2060end, tu récites ta sourate à Papa ou Maman et tu gagnes ta couronne.', G('في آخر عطلة نهاية أسبوع، تسمّعين سورتك لبابا أو ماما وتربحين تاجك.', 'في آخر عطلة نهاية أسبوع، تسمّع سورتك لبابا أو ماما وتربح تاجك.'))}</li></ol></div>`;
+  $('#hs-body').innerHTML =
+    `<div class="hsg"><div class="card"><h2>${L('Mon planning', 'برنامجي')}</h2>${warn}<ol class="tl">${items}</ol></div><div class="side">${st.rec ? certHTML(st.rec, true) : ''}${olds ? `<div class="card"><h2>${L('Mes certificats', 'شهاداتي')}</h2><div class="side" style="gap:10px">${olds}</div></div>` : ''}${how}</div></div>`;
+}

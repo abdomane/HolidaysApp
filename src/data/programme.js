@@ -1,0 +1,29 @@
+export const IDS = ['h', 'j', 'l', 'e', 'a'];
+export const MAXT = 10;
+export const MAXV = 60;
+export const EN = [
+  ['voc', 'Vocabulaire', 'المفردات'],
+  ['gram', 'Grammaire', 'القواعد'],
+  ['ecoute', 'Écoute', 'الاستماع'],
+  ['lect', 'Lecture', 'القراءة'],
+  ['oral', 'Parler', 'المحادثة'],
+  ['jeux', 'Jeux', 'الألعاب'],
+];
+export const MINS = [10, 15, 20, 30];
+export const TYPES = [
+  ['n', 'Normal', 'عادي'],
+  ['c', 'Centre', 'مركز'],
+  ['d', 'Décalé', 'تأجيل'],
+  ['r', 'Repos', 'راحة'],
+];
+export const IDEAS = [
+  ['arabe', 'Langue arabe', 'اللغة العربية', 'arab', 'prune'],
+  ['lecture', 'Lecture en français', 'القراءة بالفرنسية', 'book', 'indigo'],
+  ['maths', 'Mathématiques', 'الرياضيات', 'calc', 'ambre'],
+  ['tables', 'Tables de multiplication', 'جدول الضرب', 'calc', 'turq'],
+  ['dictee', 'Dictée', 'الإملاء', 'e', 'lime'],
+  ['sport', 'Sport', 'الرياضة', 'ball', 'turq'],
+  ['ranger', 'Ranger ma chambre', 'ترتيب غرفتي', 'home', 'indigo'],
+  ['aider', 'Aider à la maison', 'المساعدة في البيت', 'heart', 'lime'],
+  ['priere', 'Prière', 'الصلاة', 'h', 'prune'],
+];

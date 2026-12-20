@@ -1,0 +1,467 @@
+/* Missions du jour : collier, fleur du jour, panneaux */
+.neck {
+  max-width: 1160px;
+  margin: 4px auto 0;
+  min-height: 150px;
+}
+.neck svg {
+  display: block;
+  margin: 0 auto;
+}
+.pe .pb {
+  fill: rgba(255, 255, 255, 0.12);
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 1.5;
+}
+.pe.has .pb {
+  fill: url(#gPearl);
+  stroke: #fff;
+}
+.pe.tg .pb {
+  fill: rgba(255, 194, 61, 0.22);
+  stroke: var(--gold);
+  stroke-width: 2.6;
+}
+.pe.tg {
+  animation: tw 1.4s ease-in-out infinite alternate;
+}
+@keyframes tw {
+  to {
+    opacity: 0.5;
+  }
+}
+.pn {
+  font-family: var(--fd);
+  font-weight: 800;
+  fill: rgba(255, 255, 255, 0.85);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.pe.has .pn {
+  fill: var(--h-d);
+}
+.pe.tg .pn {
+  fill: #ffe39c;
+}
+.pe.pop {
+  animation: pop 0.6s cubic-bezier(0.3, 1.7, 0.5, 1) both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes pop {
+  from {
+    transform: scale(0.1);
+    opacity: 0;
+  }
+}
+.cap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 2px 0 6px;
+}
+.capt {
+  font: 600 19px/1.2 var(--fd);
+}
+.capt b {
+  font-size: clamp(30px, 5vw, 40px);
+  font-weight: 800;
+  margin-inline-end: 4px;
+}
+.dayhead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'f t n';
+  align-items: center;
+  gap: 8px 14px;
+  max-width: 1240px;
+  margin: 0 auto 20px;
+  padding: 0 var(--gut);
+}
+.dfl {
+  grid-area: f;
+}
+.dht {
+  grid-area: t;
+}
+.dnav {
+  grid-area: n;
+}
+@media (max-width: 560px) {
+  .dayhead {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: 'f t' 'f n';
+  }
+  .dfl .fl {
+    width: 78px;
+    height: 78px;
+  }
+}
+.dfl .fl {
+  width: 86px;
+  height: 86px;
+}
+.dht h2 {
+  font-size: clamp(25px, 4.4vw, 34px);
+  text-wrap: balance;
+}
+.dht p {
+  font: 600 17px/1.3 var(--fd);
+  color: var(--ink-2);
+  margin-top: 2px;
+}
+.back {
+  margin-top: 8px;
+  border: 0;
+  background: var(--rasp);
+  color: #fff;
+  border-radius: 99px;
+  padding: 8px 16px;
+  min-height: 44px;
+  font: 700 15px/1 var(--fd);
+}
+.dnav {
+  display: flex;
+  gap: 8px;
+}
+.rb {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 2px solid var(--pink-2);
+  background: #fff;
+  display: grid;
+  place-items: center;
+  color: var(--rasp);
+  box-shadow: 0 4px 0 var(--pink-2);
+}
+.rb svg {
+  width: 22px;
+  height: 22px;
+}
+.grid {
+  display: grid;
+  gap: 26px;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 var(--gut) 12px;
+}
+@media (min-width: 760px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid .m-h {
+    grid-column: 1/-1;
+  }
+  .m-h > :not(header) {
+    max-width: 600px;
+  }
+}
+.pan {
+  --c: var(--h);
+  --t: var(--h-t);
+  --cd: var(--h-d);
+  background: #fff;
+  border: 2px solid var(--t);
+  border-radius: 30px;
+  padding: 18px 18px 20px;
+  box-shadow: 0 7px 0 var(--t);
+  transition: background 0.3s;
+}
+.m-j {
+  --c: var(--j);
+  --t: var(--j-t);
+  --cd: var(--j-d);
+}
+.m-l {
+  --c: var(--l);
+  --t: var(--l-t);
+  --cd: var(--l-d);
+}
+.m-e {
+  --c: var(--e);
+  --t: var(--e-t);
+  --cd: var(--e-d);
+}
+.m-a {
+  --c: var(--a);
+  --t: var(--a-t);
+  --cd: var(--a-d);
+}
+.pan.done {
+  background: var(--t);
+  border-color: var(--c);
+  box-shadow: 0 7px 0 var(--c);
+}
+.pan > header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.ico {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  background: var(--c);
+  color: #fff;
+  border-radius: 58% 42% 54% 46%/46% 56% 44% 54%;
+}
+.ico svg {
+  width: 30px;
+  height: 30px;
+}
+.ptt {
+  flex: 1;
+}
+.pan h3 {
+  font-size: 22px;
+}
+.sub {
+  font: 700 17px/1.25 var(--fd);
+  color: var(--cd);
+  margin-top: 2px;
+}
+.st {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 12px;
+  border-radius: 99px;
+  background: var(--pink);
+  color: var(--ink-2);
+  font: 700 14px/1 var(--fd);
+}
+.st svg {
+  width: 16px;
+  height: 16px;
+}
+.done .st {
+  background: var(--c);
+  color: #fff;
+}
+.just .st {
+  animation: stamp 0.6s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+@keyframes stamp {
+  from {
+    transform: scale(0.2) rotate(-16deg);
+  }
+}
+.just .ico {
+  animation: wig 0.6s;
+}
+@keyframes wig {
+  30% {
+    transform: rotate(-10deg) scale(1.12);
+  }
+  60% {
+    transform: rotate(8deg);
+  }
+}
+.msg {
+  font-size: 17px;
+}
+.yay {
+  font: 700 18px/1.3 var(--fd);
+  color: var(--cd);
+}
+.tip {
+  margin-top: 12px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.tag {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--t);
+  color: var(--cd);
+  font: 700 15px/1.3 var(--fd);
+}
+.done .tag {
+  background: #fff;
+}
+.prl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 2px 0 4px;
+}
+.prl i {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 800 19px/1 var(--fd);
+  font-style: normal;
+  color: var(--h-d);
+  background: #fff;
+  border: 2.5px dashed var(--h);
+}
+.prl i.y {
+  border: 0;
+  background: radial-gradient(circle at 35% 30%, #fff 0, #ffeaf2 45%, #f3a8c8 100%);
+  box-shadow:
+    inset 0 -3px 6px rgba(201, 40, 110, 0.25),
+    0 3px 0 #f2bcd3;
+}
+.hed .q {
+  font: 700 18px/1.3 var(--fd);
+  margin-bottom: 10px;
+}
+.scs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.sc {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  background: var(--j);
+  color: #fff;
+}
+.sc .ar {
+  font-size: 19px;
+  font-weight: 700;
+}
+.sc small {
+  font: 600 13px var(--fd);
+}
+[dir='rtl'] .sc small,
+[dir='rtl'] .sb small {
+  display: none;
+}
+.cov {
+  display: grid;
+  gap: 2px;
+  height: 14px;
+  margin-top: 16px;
+}
+.cov i {
+  border-radius: 3px;
+  background: var(--j-t);
+}
+.done .cov i {
+  background: #fff;
+}
+.cov i.y {
+  background: var(--j);
+}
+.jb {
+  height: 14px;
+  border-radius: 99px;
+  background: var(--j-t);
+  margin-top: 16px;
+  overflow: hidden;
+}
+.jb i {
+  display: block;
+  height: 100%;
+  background: var(--j);
+}
+.covt {
+  font: 600 15px/1.3 var(--fd);
+  color: var(--ink-2);
+  margin-top: 6px;
+}
+.slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.slots i {
+  width: 30px;
+  height: 38px;
+  border-radius: 5px 9px 9px 5px;
+  border: 2.5px dashed var(--c);
+  background: #fff;
+}
+.slots i.y {
+  border-style: solid;
+  background: var(--c);
+  box-shadow: inset 5px 0 0 rgba(0, 0, 0, 0.14);
+}
+[dir='rtl'] .slots i {
+  border-radius: 9px 5px 5px 9px;
+}
+[dir='rtl'] .slots i.y {
+  box-shadow: inset -5px 0 0 rgba(0, 0, 0, 0.14);
+}
+.lis {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 8px;
+  display: grid;
+  gap: 8px;
+}
+.lis li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 6px;
+  padding-inline: 14px 6px;
+  border-radius: 16px;
+  background: var(--t);
+  font: 700 17px/1.25 var(--fd);
+}
+.done .lis li {
+  background: #fff;
+}
+.done .lis .x {
+  background: var(--t);
+}
+.lis span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.pgs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.pgb {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  border: 3px solid var(--t);
+  background: #fff;
+  color: var(--cd);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  box-shadow: 0 5px 0 var(--t);
+}
+.pgb b {
+  font: 800 32px/1 var(--fd);
+}
+.pgb small {
+  font: 700 13px/1 var(--fd);
+  margin-top: 2px;
+}
+.pgb[aria-pressed='true'] {
+  background: var(--c);
+  border-color: var(--c);
+  color: #fff;
+  box-shadow: 0 5px 0 var(--cd);
+}
+.done .chip:not([aria-pressed='true']),
+.done .pgb:not([aria-pressed='true']) {
+  border-color: #fff;
+}

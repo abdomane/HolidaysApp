@@ -1,0 +1,284 @@
+/* Écoute du document et de la fenêtre. */
+import {SCN} from '../data/sourates.js';
+import {THEMES} from '../data/themes.js';
+import {IDEAS, MAXV} from '../data/programme.js';
+import {add, okISO, span, today} from '../core/dates.js';
+import {L} from '../i18n/langue.js';
+import {dShort} from '../i18n/dates.js';
+import {$} from './dom.js';
+import {save, saveNow, st, store} from '../state/store.js';
+import {freshKid, int} from '../state/schema.js';
+import {ui} from '../state/interface.js';
+import {day} from '../state/enfant.js';
+import {plan} from '../regles/memorisation.js';
+import {newBadges} from '../regles/etoiles.js';
+import {isFramed} from './plateforme.js';
+import {applyLang, applyTheme} from './theme.js';
+import {dayLine, memNote} from './views/parent.js';
+import {bump, buzz, go, render, setLang, show, switchKid, sync} from './render.js';
+import {isTyping, syncNow} from '../sync/firebase/synchronisation.js';
+import {askJoin} from '../sync/firebase/famille.js';
+import {dfDraft} from './views/parent-famille.js';
+import {closeSheet, toast} from './components/fenetres.js';
+import {obNote, onboard, radioVal} from './components/profils.js';
+import {unlockOk} from './components/porte.js';
+import {ACT, setDates} from './actions.js';
+
+document.addEventListener('click', e => {
+  if (e.target === $('#sheet')) {
+    if (!(ui.sheet && ui.sheet.lock)) closeSheet(false);
+    return;
+  }
+  const b = e.target.closest('[data-act]');
+  if (!b || b.disabled) return;
+  const f = ACT[b.dataset.act];
+  if (f) f(b, e);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('#sheet').hidden && !(ui.sheet && ui.sheet.lock)) closeSheet(false);
+  if (e.key === 'Enter' && e.target.id === 'l-in') {
+    e.preventDefault();
+    ACT['l-add']();
+  }
+});
+document.addEventListener('input', e => {
+  const t = e.target,
+    d = ui.day;
+  if (t.id === 'l-in') ui.lDraft = t.value;
+  else if (t.id === 'e-b') {
+    (day(d).e ||= {}).b = t.value.slice(0, 60);
+    save();
+  } else if (t.id === 'a-n') {
+    (day(d).a ||= {}).n = t.value.slice(0, 300);
+    sync(false);
+  } else if (t.dataset.xn) {
+    const x = day(d),
+      v = ((x.x ||= {})[t.dataset.xn] ||= {});
+    v.n = t.value.slice(0, 200);
+    save();
+  } else if (t.id === 'r-t') {
+    st.s.rev.t = t.value.slice(0, 40);
+    st.s.rev.auto = false;
+    save();
+  } else if (t.id === 'm-a' || t.id === 'm-b') memNote();
+  else if (t.id === 'tk-name') {
+    if (t.dataset.k) {
+      const it = IDEAS.find(x => x[0] === t.dataset.k);
+      if (!it || (t.value !== it[1] && t.value !== it[2])) t.dataset.k = '';
+    }
+  } else if (t.dataset.rw) {
+    const r = st.rw.list.find(x => x.id === t.dataset.rw);
+    if (r) {
+      r.t = t.value.slice(0, 60);
+      save();
+    }
+  } else if (t.id === 'ob-start' || t.id === 'ob-end') obNote();
+  else if (t.id === 'df-t') dfDraft().t = t.value.slice(0, 60);
+  else if (t.id === 'df-pr') dfDraft().pr = t.value.slice(0, 80);
+  else if (t.id === 'fb-url') ui.fbUrl = t.value;
+  else if (t.id === 'fb-join') ui.fbJoin = t.value;
+  else if (t.dataset.mt) {
+    const m = store.mty.find(x => x.id === t.dataset.mt);
+    if (m) {
+      m.t = t.value.slice(0, 50);
+      m.k = '';
+      save();
+    }
+  }
+});
+document.addEventListener('focusout', () => {
+  setTimeout(() => {
+    if (ui.later && !isTyping()) {
+      ui.later = false;
+      render();
+    }
+  }, 120);
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'p-start' || t.id === 'p-end') setDates();
+  else if (t.name === 'p-lang') setLang(t.value);
+  else if (t.name === 'ob-lang') {
+    ui.obDraft = {
+      name: $('#ob-name').value,
+      g: radioVal('ob-g') || 'f',
+      theme: radioVal('ob-th') || 'rasp',
+      start: $('#ob-start').value,
+      end: $('#ob-end').value,
+      pin: $('#ob-pin').value,
+    };
+    store.lang = t.value === 'ar' ? 'ar' : 'fr';
+    applyLang();
+    render();
+    onboard();
+  } else if (t.id === 'm-s') {
+    const c = SCN[int(t.value, 1, 114, 59) - 1],
+      a = $('#m-a'),
+      b = $('#m-b');
+    a.max = c;
+    b.max = c;
+    a.value = 1;
+    b.value = Math.min(c, MAXV);
+    memNote();
+  } else if (t.name === 'df-ty') {
+    const D = dfDraft();
+    D.ty = t.value === 'e' ? 'e' : 'c';
+    render();
+  } else if (t.id === 'df-d1' || t.id === 'df-d2') {
+    const D = dfDraft();
+    if (okISO(t.value)) {
+      D[t.id === 'df-d1' ? 'd1' : 'd2'] = t.value;
+      if (D.d2 < D.d1) D.d2 = D.d1;
+      if (!D.oT) D.o = 0;
+    }
+    render();
+  } else if (t.name === 'df-k') {
+    const D = dfDraft();
+    D.k = Array.from(document.querySelectorAll('input[name="df-k"]:checked')).map(x => x.value);
+    if (!D.oT) D.o = 0;
+    render();
+  } else if (t.name && /-th$/.test(t.name)) ui.thTouched = true;
+  else if (t.name && /-g$/.test(t.name) && !ui.thTouched) {
+    const want = t.value === 'm' ? 'ocean' : 'rasp',
+      r = document.querySelector(`input[name="${t.name.replace(/-g$/, '-th')}"][value="${want}"]`);
+    if (r) r.checked = true;
+  }
+});
+document.addEventListener(
+  'toggle',
+  e => {
+    if (!e.target) return;
+    if (e.target.id === 'r-pick') ui.pickOpen = e.target.open;
+    else if (e.target.id === 'mt-pick') ui.mtOpen = e.target.open;
+  },
+  true,
+);
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target;
+  if (f.id === 'ob') {
+    const a = $('#ob-start').value,
+      b = $('#ob-end').value,
+      pin = $('#ob-pin').value.trim(),
+      nm = $('#ob-name').value.trim().slice(0, 30);
+    if (!okISO(a) || !okISO(b) || b < a) {
+      toast(L('Vérifiez les dates.', 'يُرجى التحقق من التواريخ.'));
+      return;
+    }
+    if (pin && !/^\d{4}$/.test(pin)) {
+      toast(L('Le code doit avoir 4 chiffres.', 'يجب أن يتكوّن الرمز من 4 أرقام.'));
+      return;
+    }
+    Object.assign(st.s, {
+      name: nm,
+      g: radioVal('ob-g') === 'm' ? 'm' : 'f',
+      theme: THEMES[radioVal('ob-th')] ? radioVal('ob-th') : 'rasp',
+      start: a,
+      end: span(a, b).length > 62 ? add(a, 61) : b,
+    });
+    store.pin = pin;
+    st.ok = true;
+    applyTheme();
+    newBadges(plan());
+    saveNow();
+    closeSheet(true);
+    ui.day = today();
+    show('aujourdhui', true);
+    if (ui.join) setTimeout(askJoin, 600);
+    try {
+      if (!isFramed() && navigator.storage && navigator.storage.persist)
+        navigator.storage.persist().catch(() => {});
+    } catch (err) {}
+  } else if (f.id === 'kf') {
+    const nm = $('#kf-name').value.trim().slice(0, 30),
+      gg = radioVal('kf-g') === 'm' ? 'm' : 'f',
+      th = THEMES[radioVal('kf-th')] ? radioVal('kf-th') : gg === 'm' ? 'ocean' : 'rasp';
+    if (!nm) {
+      toast(L('Indiquez un prénom.', 'يُرجى كتابة اسم.'));
+      return;
+    }
+    if (f.dataset.mode === 'add') {
+      if (store.kids.length >= 8) {
+        toast(L('8 profils au plus.', '8 ملفات كحد أقصى.'));
+        return;
+      }
+      const c = st,
+        k = freshKid('k' + Date.now().toString(36));
+      k.ok = true;
+      k.s = {
+        ...k.s,
+        name: nm,
+        g: gg,
+        theme: th,
+        start: c.s.start,
+        end: c.s.end,
+        per: c.s.per,
+        cdl: c.s.cdl,
+        goal: c.s.goal,
+        tasks: [...c.s.tasks],
+        cust: JSON.parse(JSON.stringify(c.s.cust)),
+        types: {...c.s.types},
+        mem: {...c.s.mem},
+        rev: {t: c.s.rev.t, auto: c.s.rev.auto, l: [...c.s.rev.l]},
+      };
+      k.rw.list = c.rw.list.map(r => ({...r}));
+      store.kids.push(k);
+      switchKid(k.id);
+      closeSheet(true);
+      saveNow();
+      render();
+      toast(L(`Profil de ${nm} créé`, `تم إنشاء ملف ${nm}`));
+    } else {
+      Object.assign(st.s, {name: nm, g: gg, theme: th});
+      applyTheme();
+      closeSheet(true);
+      save();
+      render();
+      toast(L('Profil enregistré', 'تم حفظ الملف'));
+    }
+  } else if (f.id === 'mg') {
+    const gt = ui.gate,
+      v = Number(($('#mg-in') || {}).value);
+    if (gt && v === gt.ans) unlockOk();
+    else {
+      bump($('#mg-in'), 'shake');
+      buzz(90);
+      toast(L('Ce n’est pas le bon résultat.', 'النتيجة غير صحيحة.'));
+    }
+  }
+});
+addEventListener('hashchange', () => {
+  const v = location.hash.slice(1);
+  if (v && v !== ui.view) go(v);
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    saveNow();
+    ui.hiddenAt = Date.now();
+    return;
+  }
+  if (ui.unlocked && Date.now() - ui.hiddenAt > 120000) {
+    ui.unlocked = false;
+    if (ui.view === 'parent') show('aujourdhui');
+  }
+  const t = today();
+  if (t !== ui.lastToday) {
+    if (ui.day === ui.lastToday) ui.day = t;
+    ui.lastToday = t;
+    ui.prev = null;
+    render();
+  }
+  if (store.sync) syncNow();
+});
+addEventListener('pagehide', saveNow);
+addEventListener('claude:export', e => {
+  try {
+    e.detail.setRows(
+      '#garden',
+      plan().all.map(d => ({
+        [L('Jour', 'اليوم')]: dShort(d),
+        [L('Missions', 'المهام')]: dayLine(d) || L('Rien de noté', 'لا شيء'),
+      })),
+    );
+  } catch (err) {}
+});

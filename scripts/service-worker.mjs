@@ -1,0 +1,44 @@
+// Écrit dist/sw.js à partir de src/sw.js, avec la liste réelle des fichiers construits.
+// Le nom du cache dépend de leur contenu : plus de numéro à changer à la main.
+import {createHash} from 'node:crypto';
+import {readdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {join, relative, resolve, sep} from 'node:path';
+
+const lister = dossier =>
+  readdirSync(dossier, {withFileTypes: true}).flatMap(e =>
+    e.isDirectory() ? lister(join(dossier, e.name)) : [join(dossier, e.name)],
+  );
+
+function remplacer(source, motif, valeur) {
+  if (!motif.test(source)) throw new Error(`src/sw.js : ${motif} introuvable`);
+  return source.replace(motif, () => valeur);
+}
+
+export function ecrireServiceWorker(sortie, modele) {
+  const fichiers = lister(sortie)
+    .map(f => relative(sortie, f).split(sep).join('/'))
+    .filter(f => f !== 'sw.js')
+    .sort();
+  let source = readFileSync(modele, 'utf8');
+  const empreinte = createHash('sha256').update(source);
+  for (const f of fichiers) empreinte.update(f).update(readFileSync(join(sortie, f)));
+  const cache = `mes-vacances-${empreinte.digest('hex').slice(0, 10)}`;
+  const liste = ['./', ...fichiers.map(f => `./${f}`)].map(f => `'${f}'`).join(', ');
+  source = remplacer(source, /const CACHE = '[^']*';/, `const CACHE = '${cache}';`);
+  source = remplacer(source, /const FILES = \[[^\]]*\];/, `const FILES = [${liste}];`);
+  writeFileSync(join(sortie, 'sw.js'), source);
+}
+
+export function serviceWorker() {
+  let config;
+  return {
+    name: 'mes-vacances-service-worker',
+    apply: 'build',
+    configResolved(c) {
+      config = c;
+    },
+    closeBundle() {
+      ecrireServiceWorker(resolve(config.root, config.build.outDir), resolve(config.root, 'src/sw.js'));
+    },
+  };
+}
