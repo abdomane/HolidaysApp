@@ -106,3 +106,22 @@ test('en arabe, les badges cumulés et les plans s’accordent correctement', as
   await expect(page.locator('#sht')).toHaveText('خطة عطلة جديدة');
   expect(erreurs).toEqual([]);
 });
+
+test('les dates et les histoires par jour se règlent dans le plan, pas dans les réglages généraux', async ({
+  page,
+}) => {
+  const ancien = enfant('k9', 'Enfant A', {reglages: {start: jour(1), end: jour(10), pid: 'plananc1'}});
+  const k = unEnfant();
+  k.pl = [{s: ancien.s, d: ancien.d, rec: null, old: []}];
+  await ouvrir(page, famille([k]));
+  await espaceParent(page);
+  await expect(page.locator('#c-set #p-start, #c-set #p-end, #c-set [data-k="goal"]')).toHaveCount(0);
+  await expect(page.locator('#c-plans #p-start')).toHaveValue(jour(19));
+  await expect(page.locator('#c-plans #p-end')).toHaveValue('2027-01-03');
+  await page.click('#c-plans [data-act="st"][data-k="goal"][data-v="1"]');
+  await expect(async () => expect((await lire(page)).kids[0].s.goal).toBe(4)).toPass();
+  // un plan terminé garde ses dates et ses histoires : on ne les modifie plus
+  await page.click('.plrow.fini [data-act="plan-show"]');
+  await expect(page.locator('#c-plans [data-k="goal"]')).toHaveCount(0);
+  await expect(page.locator('#c-plans #p-start')).toBeDisabled();
+});

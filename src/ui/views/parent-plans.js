@@ -18,7 +18,8 @@ const ETAT = {
 };
 const nomDuPlan = (v, i) => v.s.t.trim() || L(`Plan ${i + 1}`, `الخطة ${i + 1}`);
 
-export function plansCard() {
+/* histoires : le réglage « histoires à lire par jour » du plan affiché, déjà mis en forme (vide si sans objet). */
+export function plansCard(histoires = '') {
   const T = today(),
     l = liste(st),
     who = st.s.name.trim() || L('cet enfant', 'هذا الطفل');
@@ -42,8 +43,13 @@ export function plansCard() {
   return `<div class="card wide" id="c-plans"><h2>${L('Plans de vacances', 'خطط العطلة')}</h2><p class="lead2">${L(
     `Chaque plan a ses dates et ses activités. Les étoiles, les récompenses et les badges de ${esc(who)} se cumulent d’un plan à l’autre.`,
     `لكل خطة تواريخها وأنشطتها. تتراكم النجوم والمكافآت والشارات من خطة إلى أخرى.`,
-  )}</p>${note}<ul class="pllist">${rows}</ul><button class="btn2 main" data-act="plan-new" ${l.length >= MAXP ? 'disabled' : ''}>${L('Créer un plan', 'إنشاء خطة')}</button></div>`;
+  )}</p>${note}<ul class="pllist">${rows}</ul>${reglagesDuPlan(histoires)}<button class="btn2 main" data-act="plan-new" ${l.length >= MAXP ? 'disabled' : ''}>${L('Créer un plan', 'إنشاء خطة')}</button></div>`;
 }
+
+/* Les réglages qui appartiennent au plan affiché : ses dates et le nombre d'histoires par jour. */
+const reglagesDuPlan = histoires =>
+  `<h3 class="h3">${L('Plan affiché', 'الخطة المعروضة')}</h3>
+    <div class="two"><div><label class="lab" for="p-start">${L('Premier jour', 'اليوم الأول')}</label><input class="in" type="date" id="p-start" value="${st.s.start}"></div><div><label class="lab" for="p-end">${L('Dernier jour', 'اليوم الأخير')}</label><input class="in" type="date" id="p-end" value="${st.s.end}"></div></div>${histoires}`;
 
 /* La fenêtre de création : on propose les dates qui suivent le dernier plan. */
 export function planSheet() {
