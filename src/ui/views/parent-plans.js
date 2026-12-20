@@ -1,7 +1,7 @@
 /* Espace parent : plans de vacances de l'enfant affiché (liste, création). */
 import {IDS, MAXP} from '../../data/programme.js';
 import {add, today} from '../../core/dates.js';
-import {esc} from '../../core/texte.js';
+import {NB, esc} from '../../core/texte.js';
 import {L} from '../../i18n/langue.js';
 import {N} from '../../i18n/nombres.js';
 import {dLow} from '../../i18n/dates.js';
@@ -29,8 +29,8 @@ export function plansCard(histoires = '') {
         e = etoilesDuPlan(v, plan(v)),
         etat = statut(v.s, T);
       const actions = aff
-        ? `<span class="plon">${L('Affiché', 'معروضة')}</span>`
-        : `<button class="btn2" data-act="plan-show" data-id="${esc(v.s.pid)}">${L('Afficher', 'عرض')}</button>` +
+        ? `<span class="plon">${L('Ouvert ici', 'مفتوحة هنا')}</span>`
+        : `<button class="btn2" data-act="plan-show" data-id="${esc(v.s.pid)}">${etat === 'fini' ? L('Consulter', 'اطّلاع') : L('Modifier', 'تعديل')}</button>` +
           (vide(v)
             ? `<button class="lnk" data-act="plan-del" data-id="${esc(v.s.pid)}">${L('Retirer', 'إزالة')}</button>`
             : '');
@@ -43,12 +43,22 @@ export function plansCard(histoires = '') {
   return `<div class="card wide" id="c-plans"><h2>${L('Plans de vacances', 'خطط العطلة')}</h2><p class="lead2">${L(
     `Chaque plan a ses dates et ses activités. Les étoiles, les récompenses et les badges de ${esc(who)} se cumulent d’un plan à l’autre.`,
     `لكل خطة تواريخها وأنشطتها. تتراكم النجوم والمكافآت والشارات من خطة إلى أخرى.`,
-  )}</p>${note}<ul class="pllist">${rows}</ul>${reglagesDuPlan(histoires)}<button class="btn2 main" data-act="plan-new" ${l.length >= MAXP ? 'disabled' : ''}>${L('Créer un plan', 'إنشاء خطة')}</button></div>`;
+  )}</p>${note}<ul class="pllist">${rows}</ul>${reglagesDuPlan(
+    nomDuPlan(
+      st,
+      l.findIndex(v => v.s.pid === st.s.pid),
+    ),
+    histoires,
+  )}<button class="btn2 main" data-act="plan-new" ${l.length >= MAXP ? 'disabled' : ''}>${L('Créer un plan', 'إنشاء خطة')}</button></div>`;
 }
 
 /* Les réglages qui appartiennent au plan affiché : ses dates et le nombre d'histoires par jour. */
-const reglagesDuPlan = histoires =>
-  `<h3 class="h3">${L('Plan affiché', 'الخطة المعروضة')}</h3>
+const reglagesDuPlan = (nom, histoires) =>
+  `<h3 class="h3">${L('Plan ouvert', 'الخطة المفتوحة')}${NB}: ${esc(nom)}</h3>
+    <p class="small">${L(
+      'Les dates et les cartes ci-dessous (tâches, planning, sourates, récitation) concernent ce plan. Votre enfant continue de voir son plan du jour.',
+      'التواريخ والبطاقات أدناه (المهام، البرنامج، السور، التسميع) تخص هذه الخطة. يواصل طفلكم رؤية خطة اليوم.',
+    )}</p>
     <div class="two"><div><label class="lab" for="p-start">${L('Premier jour', 'اليوم الأول')}</label><input class="in" type="date" id="p-start" value="${st.s.start}"></div><div><label class="lab" for="p-end">${L('Dernier jour', 'اليوم الأخير')}</label><input class="in" type="date" id="p-end" value="${st.s.end}"></div></div>${histoires}`;
 
 /* La fenêtre de création : on propose les dates qui suivent le dernier plan. */

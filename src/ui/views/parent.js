@@ -25,7 +25,7 @@ import {isApp, isFramed} from '../plateforme.js';
 import {backupExtras} from '../restauration.js';
 import {defisCard, famCard, malusCard} from './parent-famille.js';
 import {plansCard} from './parent-plans.js';
-import {termine} from '../../core/plans.js';
+import {liste, termine} from '../../core/plans.js';
 
 function bilan(P) {
   const cnt = juzCount(st),
@@ -232,13 +232,21 @@ export function renderParent(P) {
     m = s.mem,
     mc = SCN[m.n - 1],
     inL = new Set(s.rev.l);
+  const ip = liste(st).findIndex(v => v.s.pid === st.s.pid),
+    nomPlan = s.t.trim() ? `plan « ${s.t.trim()} »` : `plan ${ip + 1}`,
+    nomPlanAr = s.t.trim() ? `الخطة «${s.t.trim()}»` : `الخطة ${ip + 1}`;
   $('#p-sub').textContent =
-    store.kids.length > 1
-      ? L(`Réglages et bilan de ${nm || 'cet enfant'}.`, `إعدادات وحصيلة ${nm || 'هذا الطفل'}.`)
-      : L(
-          'Enfants, tâches, sourates, planning, récompenses et bilan.',
-          'الأطفال، المهام، السور، البرنامج، المكافآت والحصيلة.',
-        );
+    st.pl.length > 0
+      ? L(
+          `Réglages et bilan de ${nm || 'cet enfant'}, ${nomPlan}.`,
+          `إعدادات وحصيلة ${nm || 'هذا الطفل'}، ${nomPlanAr}.`,
+        )
+      : store.kids.length > 1
+        ? L(`Réglages et bilan de ${nm || 'cet enfant'}.`, `إعدادات وحصيلة ${nm || 'هذا الطفل'}.`)
+        : L(
+            'Enfants, tâches, sourates, planning, récompenses et bilan.',
+            'الأطفال، المهام، السور، البرنامج، المكافآت والحصيلة.',
+          );
   $('#plg').textContent = L('العربية', 'Français');
   const stp = (k, lab, lo, hi) =>
     `<div class="kv"><span>${lab}</span><div class="stp"><button data-act="st" data-k="${k}" data-v="-1" aria-label="${L('Moins', 'أقل')}" ${s[k] <= lo ? 'disabled' : ''}>−</button><output>${s[k]}</output><button data-act="st" data-k="${k}" data-v="1" aria-label="${L('Plus', 'أكثر')}" ${s[k] >= hi ? 'disabled' : ''}>+</button></div></div>`;
