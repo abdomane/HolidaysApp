@@ -14,7 +14,8 @@ try {
   LS = null;
 }
 export const BAD_KEY = 'mesVacances.illisible',
-  UNDO_KEY = 'mesVacances.avantRestauration';
+  UNDO_KEY = 'mesVacances.avantRestauration',
+  PLANS_KEY = 'mesVacances.avantPlans';
 export let readOnly = false,
   saveFailed = false,
   badData = false;
@@ -32,6 +33,14 @@ function setAside(raw) {
     LS.setItem(`${BAD_KEY}.${Date.now()}`, raw);
   } catch (e) {
     readOnly = true;
+  }
+}
+/* Avant de passer les données à la version 3 (plans de vacances), on garde une copie des anciennes. */
+export function copieAvantPlans() {
+  try {
+    if (LS && LS.getItem(KEY) && !LS.getItem(PLANS_KEY)) LS.setItem(PLANS_KEY, LS.getItem(KEY));
+  } catch (e) {
+    /* pas de place : les données d'origine restent en place jusqu'au prochain enregistrement */
   }
 }
 export const readLS = k => {

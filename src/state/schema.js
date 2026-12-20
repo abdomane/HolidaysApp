@@ -3,11 +3,12 @@ import {SCN} from '../data/sourates.js';
 import {JNAME, JUZ} from '../data/juz.js';
 import {CCOL, THEMES} from '../data/themes.js';
 import {ICN} from '../data/icones.js';
-import {IDEAS, IDS, MAXT, MAXV} from '../data/programme.js';
+import {IDEAS, IDS, LANGUES, MAXP, MAXT, MAXV} from '../data/programme.js';
 import {RW0} from '../data/recompenses-defaut.js';
 import {MAL0} from '../data/malus-defaut.js';
 import {HE, HS} from '../data/vacances.config.js';
 import {add, okISO, span, today} from '../core/dates.js';
+import {badgesCumules} from '../core/etoiles.js';
 import {okId, rid} from '../core/ids.js';
 import {AR} from '../i18n/langue.js';
 import {obj, rng} from '../core/outils.js';
@@ -34,7 +35,10 @@ export function freshKid(id = 'k1') {
     gid: rid(12),
     ok: false,
     prix: [],
+    pl: [],
     s: {
+      pid: rid(8),
+      t: '',
       name: '',
       g: 'f',
       theme: 'rasp',
@@ -63,7 +67,22 @@ function normRec(r) {
     c = SCN[n - 1];
   return {d: r.d, at: Number(r.at) || 0, n, a: int(r.a, 1, c, 1), b: int(r.b, 1, c, n === 59 ? 24 : c)};
 }
+/* Un enfant : le plan affiché (s, d, rec, old) et, dans pl, ses autres plans de vacances. */
 export function normKid(x, id) {
+  const k = normProfil(x, id);
+  const autres = obj(x) && Array.isArray(x.pl) ? x.pl.filter(p => obj(p) && obj(p.s)) : [];
+  k.pl = autres.slice(0, MAXP - 1).map(p => {
+    const n = normProfil({...x, s: p.s, d: p.d, rec: p.rec, old: p.old}, id);
+    return {s: n.s, d: n.d, rec: n.rec, old: n.old};
+  });
+  const vus = new Set();
+  for (const p of [k, ...k.pl]) {
+    if (!okId(p.s.pid) || vus.has(p.s.pid)) p.s.pid = rid(8);
+    vus.add(p.s.pid);
+  }
+  return k;
+}
+function normProfil(x, id) {
   const f = freshKid(id);
   if (!obj(x) || !obj(x.s)) return f;
   const s = {...f.s, ...x.s};
@@ -71,6 +90,7 @@ export function normKid(x, id) {
   if (!okISO(s.start)) s.start = f.s.start;
   if (!okISO(s.end) || s.end < s.start) s.end = add(s.start, 14);
   if (span(s.start, s.end).length > 62) s.end = add(s.start, 61);
+  s.t = String(s.t || '').slice(0, 40);
   s.per = int(s.per, 1, 6, 3);
   s.cdl = int(s.cdl, 0, 6, 2);
   s.goal = int(s.goal, 1, 6, 3);
@@ -102,6 +122,7 @@ export function normKid(x, id) {
           ic: ICN.some(i => i[0] === v.ic) ? v.ic : 'star',
           col: CCOL[v.col] ? v.col : 'rose',
           note: !!v.note,
+          lg: LANGUES.includes(v.lg) ? v.lg : '',
           k: IDEAS.some(i => i[0] === v.k) ? v.k : '',
         };
   let tasks = Array.isArray(x.s.tasks) ? x.s.tasks : IDS.filter(t => !(obj(x.s.on) && x.s.on[t] === false));
@@ -267,7 +288,7 @@ const normMty = a =>
       };
     });
 export const freshStore = () => ({
-  v: 2,
+  v: 3,
   lang: 'fr',
   pin: '',
   cur: 'k1',
@@ -292,8 +313,20 @@ export function normStore(x) {
         gids.add(n.gid);
         return n;
       });
+  /* Avant la version 3, les badges des familles de plans n'existaient pas : ce qui est déjà acquis ne fête rien. */
+  if (!(Number(x.v) >= 3))
+    for (const k of kids)
+      if (Array.isArray(k.seen))
+        k.seen = [
+          ...new Set([
+            ...k.seen,
+            ...badgesCumules(k)
+              .filter(b => b.ok)
+              .map(b => b.id),
+          ]),
+        ];
   return {
-    v: 2,
+    v: 3,
     lang: x.lang === 'ar' ? 'ar' : 'fr',
     pin: /^\d{4}$/.test(x.pin || '') ? x.pin : '',
     cur: kids.some(k => k.id === x.cur) ? x.cur : kids[0].id,

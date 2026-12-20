@@ -58,8 +58,35 @@ const TEXTES = {
     L('Pratiquer l’anglais 5 jours', G('تدرّبي على الإنجليزية 5 أيام', 'تدرّب على الإنجليزية 5 أيام')),
   ],
 };
+/* Badges cumulés sur tous les plans : le seuil est dans l'identifiant. */
+const NOM_LANGUE = {
+  en: ['l’anglais', 'الإنجليزية'],
+  fr: ['le français', 'الفرنسية'],
+  ar: ['l’arabe', 'العربية'],
+};
+function textesCumules(b) {
+  const h = b.goal / 60;
+  if (b.id.startsWith('mem'))
+    return [
+      L(`${b.goal} sourates`, `${b.goal} سور`),
+      L(`Réciter ${b.goal} sourates entières`, G(`سمّعي ${b.goal} سور كاملة`, `سمّع ${b.goal} سور كاملة`)),
+    ];
+  if (b.id.startsWith('rev'))
+    return [
+      L(`${b.goal} sourates révisées`, `${b.goal} سور مراجَعة`),
+      L(
+        `Réviser ${b.goal} sourates différentes`,
+        G(`راجعي ${b.goal} سورة مختلفة`, `راجع ${b.goal} سورة مختلفة`),
+      ),
+    ];
+  const [fr, ar] = NOM_LANGUE[b.id.slice(0, 2)];
+  return [
+    L(`${h} heures`, `${h} ساعات`),
+    L(`Passer ${h} heures sur ${fr}`, G(`اقضي ${h} ساعات في ${ar}`, `اقض ${h} ساعات في ${ar}`)),
+  ];
+}
 const nommer = b => {
-  const [n, desc] = TEXTES[b.id](b.goal);
+  const [n, desc] = TEXTES[b.id] ? TEXTES[b.id](b.goal) : textesCumules(b);
   return {...b, n, desc};
 };
 export const badges = (k, P) => calcul.badges(k, P).map(nommer);

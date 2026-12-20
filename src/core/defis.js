@@ -2,6 +2,7 @@
    ctx : {kids: enfants de cette tablette, enfants: résumés des autres tablettes, nom: gid → prénom}. */
 import {add, span, today} from './dates.js';
 import {dayStat, plan} from './memorisation.js';
+import {vues} from './plans.js';
 
 /* Une ligne par jour : [missions faites, missions demandées, journée fleurie] */
 export function daysOf(k, from) {
@@ -9,10 +10,12 @@ export function daysOf(k, from) {
     a0 = add(T, -91),
     lo = from || k.s.start,
     a = lo > a0 ? lo : a0,
-    P = plan(k),
     out = {};
+  /* chaque jour compte avec le plan qui le contient ; hors de tout plan, avec le plan affiché */
+  const pv = vues(k).map(v => [v, plan(v)]);
   for (const d of span(a, T)) {
-    const ds = dayStat(k, d, P);
+    const [v, P] = pv.find(([v]) => d >= v.s.start && d <= v.s.end) || pv[0];
+    const ds = dayStat(v, d, P);
     out[d] = [ds.n, ds.req.length, ds.full ? 1 : 0];
   }
   return out;

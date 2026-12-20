@@ -25,7 +25,11 @@ export function mesurer(page, jeu) {
         }),
         totaux: mv.totals(k, P),
         etoiles: mv.stars(k, P),
-        badges: mv.badges(k, P).map(b => [b.id, b.cur, b.goal, b.ok]),
+        /* les 13 badges d'origine : ceux des plans cumulés ont leurs propres tests */
+        badges: mv
+          .badges(k, P)
+          .filter(b => !/^(mem|rev|en|fr|ar)\d/.test(b.id))
+          .map(b => [b.id, b.cur, b.goal, b.ok]),
       };
     });
     const defis = Object.values(mv.store.fam.defis).map(df => ({
