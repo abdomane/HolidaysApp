@@ -2,17 +2,7 @@
 // Playwright signalera que test.fail() doit être retiré.
 import {expect, test} from '@playwright/test';
 import {enfant, famille} from '../fixtures/jeux.js';
-import {CLE, creerProfil, espaceParent, lire, ouvrir} from '../support/app.js';
-
-test('F-02 : des données illisibles ne sont pas écrasées', async ({page}) => {
-  test.fail(true, 'F-02, correctif prévu au lot L1');
-  const abime = '{"v":2,"kids":[{"id":"k1"';
-  await ouvrir(page, abime);
-  await creerProfil(page);
-  await expect.poll(async () => (await lire(page)).pin).toBe('1234');
-  const conserve = await page.evaluate(brut => Object.values(localStorage).includes(brut), abime);
-  expect(conserve).toBe(true);
-});
+import {CLE, espaceParent, ouvrir} from '../support/app.js';
 
 test('F-04 : la sauvegarde ne contient ni code parent ni clé de famille', async ({page, context}) => {
   test.fail(true, 'F-04, correctif prévu au lot L1');

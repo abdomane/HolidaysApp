@@ -29,6 +29,11 @@ button:disabled{cursor:default;opacity:.4}
 .ar{font-family:var(--fd);direction:rtl;unicode-bidi:isolate}
 [dir=rtl] body{font-size:18px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.alerte{position:fixed;inset:auto 12px 96px;z-index:60;display:flex;gap:12px;align-items:center;
+  padding:12px 16px;border-radius:14px;background:#8C1D18;color:#fff;font-weight:700}
+.alerte[hidden]{display:none}
+.alerte button{margin-inline-start:auto;border:0;border-radius:10px;padding:8px 14px;background:#fff;color:#8C1D18;
+  font:inherit}
 </style>
 </head>
 <body>
@@ -555,6 +560,7 @@ claude-share{display:inline-block;margin-top:10px}
   <button data-act="tab" data-v="parent" data-ic="lock"><span data-t="n5">Parent</span></button>
 </nav>
 <div class="sheet" id="sheet" hidden><div class="sh" role="dialog" aria-modal="true" aria-labelledby="sht"><button class="shx" id="shx" data-act="close" data-ta="close"></button><div id="shc"></div></div></div>
+<div class="alerte" id="alerte" role="alert" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <canvas id="cf" hidden></canvas>
 
@@ -880,9 +886,45 @@ function normStore(x) {
 const migrate = v1 => normStore({v: 2, pin: v1 && v1.s && v1.s.pin, cur: 'k1', kids: [{...v1, id: 'k1'}]});
 let LS = null;
 try { LS = window.localStorage; LS.setItem('mv-test', '1'); LS.removeItem('mv-test'); } catch (e) { LS = null; }
-const readLS = k => { try { const r = LS && LS.getItem(k); return r ? JSON.parse(r) : null; } catch (e) { return null; } };
+const BAD_KEY = 'mesVacances.illisible';
+let readOnly = false, saveFailed = false, badData = false;
+function showAlert() {
+  const box = $('#alerte');
+  const failed = saveFailed || readOnly || !LS;
+  box.hidden = !failed && !badData;
+  if (failed) {
+    box.textContent = L('L’enregistrement ne marche pas sur cette tablette. Préviens Papa ou Maman.',
+      'الحفظ لا يعمل على هذه اللوحة. أخبر بابا أو ماما.');
+  } else if (badData) {
+    box.innerHTML = `<span>${L('Les anciennes données n’ont pas pu être lues. Elles sont gardées : '
+      + 'Espace parent, puis Sauvegarde.', 'تعذّرت قراءة البيانات القديمة. إنها محفوظة: فضاء الوالدين، ثم النسخ '
+      + 'الاحتياطي.')}</span><button type="button" data-act="alert-ok">${L('Compris', 'فهمت')}</button>`;
+  }
+}
+const badKeys = () => (LS ? Object.keys(LS).filter(k => k.startsWith(BAD_KEY)).sort() : []);
+/* Des données illisibles sont copiées à part avant tout. Si la copie échoue, on n’écrit plus rien. */
+function setAside(raw) {
+  badData = true;
+  if (badKeys().some(k => LS.getItem(k) === raw)) return;
+  try { LS.setItem(`${BAD_KEY}.${Date.now()}`, raw); } catch (e) { readOnly = true; }
+}
+const readLS = k => {
+  const raw = LS && LS.getItem(k);
+  if (!raw) return null;
+  try {
+    const x = JSON.parse(raw);
+    if (obj(x) && (obj(x.s) || (Array.isArray(x.kids) && x.kids.some(obj)))) return x;
+  } catch (e) { /* traité ci-dessous */ }
+  setAside(raw);
+  return null;
+};
 let tSave = 0;
-const saveNow = () => { clearTimeout(tSave); try { if (LS) LS.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+function saveNow() {
+  clearTimeout(tSave);
+  if (!LS || readOnly) return showAlert();
+  try { LS.setItem(KEY, JSON.stringify(store)); saveFailed = false; } catch (e) { saveFailed = true; }
+  showAlert();
+}
 const save = () => { clearTimeout(tSave); tSave = setTimeout(saveNow, 200); syncSoon(); };
 let store = freshStore(), st = store.kids[0];
 const ui = {view: 'aujourdhui', day: today(), lastToday: today(), unlocked: false, hEdit: null, hVal: 0, anim: null, prev: null, hiddenAt: 0, lDraft: '', lastStars: null, sheet: null, gate: null, pickOpen: false, pend: null, thTouched: false, obDraft: null, df: null, mk: '', mtOpen: false, fbUrl: '', fbJoin: '', join: null, newPrize: null, later: false};
@@ -1378,6 +1420,12 @@ function memNote() {
   const sn = int(sel.value, 1, 114, 59), c = SCN[sn - 1], a = int(($('#m-a') || {}).value, 1, c, 1), b = int(($('#m-b') || {}).value, 1, c, c), T = Math.abs(b - a) + 1, dd = Math.ceil(T / st.s.per);
   n.textContent = T > MAXV ? L(`${MAXV} versets au plus par programme.`, `${MAXV} آية كحد أقصى لكل برنامج.`) : L(`${N(T, 'v')} au programme, environ ${N(dd, 'd')} à ${N(st.s.per, 'v')} par jour.`, `${N(T, 'v')} في البرنامج، حوالي ${N(dd, 'd')} بمعدل ${N(st.s.per, 'v')} يوميًا.`);
 }
+function backupExtras() {
+  if (!badKeys().length) return '';
+  return `<p class="small">${L('Des données n’ont pas pu être lues. Copiez-les pour ne pas les perdre.',
+    'تعذّرت قراءة بعض البيانات. انسخوها حتى لا تضيع.')}</p><button class="btn2" data-act="bk-illisible">${
+    L('Copier les données illisibles', 'نسخ البيانات غير المقروءة')}</button>`;
+}
 function renderParent(P) {
   const s = st.s, T = today(), S = stars(P), B = bilan(P), t = B.t, nm = s.name.trim(), who = nm ? esc(nm) : L('votre enfant', 'طفلك'), m = s.mem, mc = SCN[m.n - 1], inL = new Set(s.rev.l);
   $('#p-sub').textContent = store.kids.length > 1 ? L(`Réglages et bilan de ${nm || 'cet enfant'}.`, `إعدادات وحصيلة ${nm || 'هذا الطفل'}.`) : L('Enfants, tâches, sourates, planning, récompenses et bilan.', 'الأطفال، المهام، السور، البرنامج، المكافآت والحصيلة.');
@@ -1437,7 +1485,7 @@ function renderParent(P) {
       ${lst(L('Histoires en arabe', 'قصص بالعربية'), B.stories, has('l'))}${lst(L('Écriture', 'الكتابة'), B.pages, has('e'))}${lst(L('Anglais', 'الإنجليزية'), B.eng, has('a'))}${xNotes}${lst(L('Malus', 'الخصومات'), malusList(st.gid).map(e => [e.d, `${malName(e)} −${mv(e)}${e.r ? L(' (rattrapé)', ' (تم تداركه)') : ''}`]), malusList(st.gid).length > 0)}
       <button class="btn2 main" data-act="bilan-copy">${L('Copier le bilan', 'نسخ الحصيلة')}</button></div>` +
     `<div class="card" id="c-bk"><h2>${L('Sauvegarde', 'النسخ الاحتياطي')}</h2><p class="small">${L(`Les données de tous les enfants restent sur cet appareil${NB}: rien n’est envoyé sur Internet. Copiez la sauvegarde de temps en temps.`, 'تبقى بيانات كل الأطفال على هذا الجهاز: لا يُرسَل أي شيء عبر الإنترنت. يُنصح بنسخ النسخة الاحتياطية من حين لآخر.')}</p><button class="btn2 main" data-act="bk-copy">${L('Copier la sauvegarde', 'نسخ النسخة الاحتياطية')}</button>${framed ? '' : `<button class="btn2" data-act="bk-dl">${L('Télécharger la sauvegarde', 'تنزيل النسخة الاحتياطية')}</button>`}
-      <label class="lab" for="bk-in">${L('Restaurer une sauvegarde', 'استرجاع نسخة احتياطية')}</label><textarea class="in ta" id="bk-in" rows="3" placeholder="${L('Collez ici le texte de la sauvegarde', 'ألصق هنا نص النسخة الاحتياطية')}"></textarea><button class="btn2" data-act="bk-load">${L('Restaurer', 'استرجاع')}</button><button class="btn2 danger" data-act="reset">${L('Tout effacer', 'مسح كل شيء')}</button></div>` +
+      <label class="lab" for="bk-in">${L('Restaurer une sauvegarde', 'استرجاع نسخة احتياطية')}</label><textarea class="in ta" id="bk-in" rows="3" placeholder="${L('Collez ici le texte de la sauvegarde', 'ألصق هنا نص النسخة الاحتياطية')}"></textarea><button class="btn2" data-act="bk-load">${L('Restaurer', 'استرجاع')}</button><button class="btn2 danger" data-act="reset">${L('Tout effacer', 'مسح كل شيء')}</button>${backupExtras()}</div>` +
     `<div class="card"><h2>${L('Installer sur la tablette', 'التثبيت على اللوحة')}</h2>${app ? `<p class="okm">${L('L’application est installée sur cet appareil.', 'التطبيق مثبّت على هذا الجهاز.')}</p>` : L(`<ol class="steps"><li>Sur la tablette, ouvrez l’adresse de l’application dans Chrome.</li><li>Menu ⋮, puis «${NB}Ajouter à l’écran d’accueil${NB}» ou «${NB}Installer l’application${NB}».</li><li>Avec Family Link, si Chrome n’autorise que certains sites, ajoutez l’adresse dans Family Link, Paramètres (ou Contrôles), Google Chrome et Web.</li></ol>`, '<ol class="steps"><li>افتح عنوان التطبيق في Chrome على اللوحة.</li><li>القائمة ⋮، ثم «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».</li><li>مع Family Link، إذا كان Chrome لا يسمح إلا ببعض المواقع، أضف العنوان في تطبيق Family Link، ضمن إعدادات Google Chrome والويب.</li></ol>')}${framed ? `<p class="small">${L(`Vous regardez l’aperçu${NB}: pour la tablette, utilisez la version installable.`, 'هذه معاينة: للوحة، استخدم النسخة القابلة للتثبيت.')}</p><claude-share></claude-share>` : ''}</div>`;
   $$('#v-parent .jump button').forEach(b => { b.hidden = !document.getElementById(b.dataset.v); });
   memNote();
@@ -1872,6 +1920,12 @@ const ACT = {
     }
   },
   forgot: () => mathGate(),
+  'alert-ok': () => { badData = false; showAlert(); },
+  'bk-illisible': async () => {
+    const tx = badKeys().map(k => LS.getItem(k)).join('\n');
+    if (await copy(tx)) toast(L('Contenu copié', 'تم النسخ'));
+    else showText(L('Données illisibles', 'بيانات غير مقروءة'), tx);
+  },
   lock: () => { ui.unlocked = false; show('aujourdhui'); },
   type: b => { const d = b.dataset.d, t = b.dataset.t; if (t === 'n') delete st.s.types[d]; else st.s.types[d] = t; sync(); },
   st: b => { const k = b.dataset.k, lim = {per: [1, 6], cdl: [0, 6], goal: [1, 6]}[k]; if (!lim) return; st.s[k] = int(st.s[k] + Number(b.dataset.v), lim[0], lim[1], st.s[k]); sync(); },
@@ -2105,6 +2159,7 @@ function start(data) {
   const ro = new ResizeObserver(es => { for (const en of es) { const el = en.target, w = Math.round(en.contentRect.width); if (w && String(w) !== el.dataset.w && !el.closest('[hidden]')) necklace(el, el.id === 'neck2'); } });
   ro.observe($('#neck1')); ro.observe($('#neck2'));
   if (v1 || v2) saveNow();
+  showAlert();
   if ('serviceWorker' in navigator && !isFramed() && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 const hot = window.claude && window.claude.hot;
