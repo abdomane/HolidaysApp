@@ -66,6 +66,12 @@ document.addEventListener('input', e => {
       const it = IDEAS.find(x => x[0] === t.dataset.k);
       if (!it || (t.value !== it[1] && t.value !== it[2])) t.dataset.k = '';
     }
+  } else if (t.dataset.ba) {
+    const r = st.ba.list.find(x => x.id === t.dataset.ba);
+    if (r) {
+      r.t = t.value.slice(0, 60);
+      save();
+    }
   } else if (t.dataset.rw) {
     const r = st.rw.list.find(x => x.id === t.dataset.rw);
     if (r) {

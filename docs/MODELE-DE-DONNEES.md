@@ -34,6 +34,8 @@ kid = {
   old: [ récitations ],
   bonus, seen: [ badges vus ],
   rw: { list, req, got }                   // catalogue, demandes, obtenues
+  ba: { list, req, got, conv, creq }       // pièces d'or : catalogue des bonnes actions, déclarées,
+                                           // validées (n pièces), converties (p, multiple de 4), demandes
 }
 
 journée = {

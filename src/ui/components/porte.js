@@ -24,13 +24,15 @@ export function gate(next, kind = 'parent') {
   );
 }
 const gateTitle = k =>
-  k === 'recit'
-    ? L('Valider la récitation', 'تأكيد التسميع')
-    : k === 'reward'
-      ? L('Valider la récompense', 'تأكيد المكافأة')
-      : k === 'famille'
-        ? L('Relier la tablette', 'ربط اللوحة')
-        : L('Espace parent', 'ركن الوالدين');
+  k === 'bonne'
+    ? L('Valider la bonne action', 'تأكيد العمل الطيب')
+    : k === 'recit'
+      ? L('Valider la récitation', 'تأكيد التسميع')
+      : k === 'reward'
+        ? L('Valider la récompense', 'تأكيد المكافأة')
+        : k === 'famille'
+          ? L('Relier la tablette', 'ربط اللوحة')
+          : L('Espace parent', 'ركن الوالدين');
 function gateClosed(ok) {
   if (!ok) {
     ui.gate = null;

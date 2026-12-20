@@ -2,11 +2,12 @@
 import {QR} from '../vendor/qr.js';
 import {SAR, SCN, SFR} from '../data/sourates.js';
 import {JUZ} from '../data/juz.js';
-import {IDEAS, LANGUES, MAXP, MAXT, MAXV} from '../data/programme.js';
+import {IDEAS, LANGUES, MAXP, MAXT, MAXV, MAX_BA, PIECES_PAR_ETOILE} from '../data/programme.js';
 import {FB_RULES} from '../data/regles-firebase.js';
 import {add, okISO, span, today} from '../core/dates.js';
 import {okId, rid} from '../core/ids.js';
 import {AR, G, L} from '../i18n/langue.js';
+import {N} from '../i18n/nombres.js';
 import {$, $$} from './dom.js';
 import {obj, rng} from '../core/outils.js';
 import {
@@ -35,7 +36,16 @@ import {dfTitle, dirty, famKid, malName, ranked, standings} from '../regles/fami
 import {PK, learned, mine, plan} from '../core/memorisation.js';
 import {stars} from '../regles/etoiles.js';
 import {afficher, chevauche, creer, retirer} from '../core/plans.js';
+import {
+  accorderConversion,
+  annulerConversion,
+  declarer,
+  demanderConversion,
+  donner,
+  valider,
+} from '../core/pieces.js';
 import {planSheet} from './views/parent-plans.js';
+import {baName} from '../regles/taches.js';
 import {isFramed} from './plateforme.js';
 import {applyTheme} from './theme.js';
 import {bounds, hMax} from './views/aujourdhui.js';
@@ -71,6 +81,34 @@ function moveDay(k) {
   ui.hEdit = null;
   ui.lDraft = '';
   render();
+}
+/* Une bonne action déclarée par l'enfant, en attente du parent. */
+function declare(t, cle, c) {
+  const r = declarer(st, {id: rid(10), t, cle, c, note: '', at: Date.now()});
+  const msg = {
+    attente: L('10 bonnes actions en attente au plus.', '10 أعمال طيبة كحد أقصى قيد الانتظار.'),
+    jour: L('5 bonnes actions par jour au plus.', '5 أعمال طيبة كحد أقصى في اليوم.'),
+  }[r.refus];
+  if (msg) return toast(msg);
+  sync();
+  toast(L('Envoyée à Papa ou Maman', 'أُرسل إلى بابا أو ماما'));
+}
+/* La fenêtre où le parent fixe les pièces d'or d'une bonne action (0 pour refuser). */
+function baSheet(id) {
+  const q = st.ba.req.find(x => x.id === id);
+  if (!q) return;
+  const vals = [...new Set([1, 2, 3, 4, 5, 10, q.c])].sort((a, b) => a - b);
+  openSheet(
+    `<h2 id="sht">${esc(baName(q))}</h2><p class="lead">${L('Combien de pièces d’or pour cette bonne action ?', 'كم عملة ذهبية لهذا العمل الطيب؟')}</p><div class="chips">${vals.map(n => `<button class="chip" data-act="ba-grant" data-id="${esc(id)}" data-n="${n}" aria-pressed="${n === q.c}">${n}</button>`).join('')}</div><button class="lnk" data-act="ba-grant" data-id="${esc(id)}" data-n="0">${L('Refuser', 'رفض')}</button>`,
+  );
+}
+/* Le parent accorde la conversion : les pièces deviennent des étoiles. */
+function convert(id) {
+  const q = st.ba.creq.find(x => x.id === id),
+    r = accorderConversion(st, id, Date.now());
+  if (r.refus) return toast(L('Pas assez de pièces d’or.', 'لا تكفي العملات الذهبية.'));
+  sync();
+  toast(L(`+${N(q.p / PIECES_PAR_ETOILE, 'st')}`, `+${N(q.p / PIECES_PAR_ETOILE, 'st')}`));
 }
 function grant(qid) {
   const q = st.rw.req.find(x => x.id === qid);
@@ -578,6 +616,76 @@ export const ACT = {
     gate(() => grant(id), 'reward');
   },
   'rw-grant': b => grant(b.dataset.id),
+  /* Bonnes actions et pièces d'or */
+  'ba-ask': b => {
+    const r = st.ba.list.find(x => x.id === b.dataset.id);
+    if (r) declare(r.t, r.k, r.c);
+  },
+  'ba-other': () => {
+    const t = (($('#ba-t') || {}).value || '').trim().slice(0, 60);
+    if (!t) return toast(L('Écris ta bonne action.', G('اكتبي عملك الطيب.', 'اكتب عملك الطيب.')));
+    declare(t, '', 2);
+  },
+  'ba-cancel': b => {
+    st.ba.req = st.ba.req.filter(q => q.id !== b.dataset.id);
+    sync();
+  },
+  'ba-ok': b => gate(() => baSheet(b.dataset.id), 'bonne'),
+  'ba-valid': b => baSheet(b.dataset.id),
+  'ba-grant': b => {
+    const n = Number(b.dataset.n);
+    valider(st, b.dataset.id, n, Date.now());
+    closeSheet(true);
+    sync();
+    toast(n > 0 ? L(`+${N(n, 'pc')}`, `+${N(n, 'pc')}`) : L('Bonne action refusée', 'رُفض العمل الطيب'));
+  },
+  'ba-add': () => {
+    if (st.ba.list.length >= MAX_BA) return;
+    const id = 'b' + Date.now().toString(36);
+    st.ba.list.push({id, k: '', t: L('Nouvelle bonne action', 'عمل طيب جديد'), c: 2});
+    sync();
+    setTimeout(() => {
+      const el = $('#bat-' + CSS.escape(id));
+      if (el) {
+        el.focus();
+        el.select();
+      }
+    }, 60);
+  },
+  'ba-del': b => {
+    st.ba.list = st.ba.list.filter(r => r.id !== b.dataset.id);
+    sync();
+  },
+  'ba-c': b => {
+    const r = st.ba.list.find(x => x.id === b.dataset.id);
+    if (!r) return;
+    r.c = int(r.c + (Number(b.dataset.v) > 0 ? 1 : -1), 1, 20, r.c);
+    sync();
+  },
+  'ba-give': b => {
+    const r = st.ba.list.find(x => x.id === b.dataset.id);
+    if (!r) return;
+    donner(st, {id: rid(10), t: r.t, cle: r.k, n: r.c, at: Date.now()});
+    sync();
+    toast(L(`+${N(r.c, 'pc')}`, `+${N(r.c, 'pc')}`));
+  },
+  'pc-ask': b => {
+    const r = demanderConversion(st, Number(b.dataset.b), rid(10), Date.now());
+    if (r.refus) return;
+    sync();
+    toast(L('Demande envoyée à Papa ou Maman', 'أُرسل الطلب إلى بابا أو ماما'));
+  },
+  'pc-cancel': b => {
+    annulerConversion(st, b.dataset.id);
+    sync();
+  },
+  'pc-ok': b => gate(() => convert(b.dataset.id), 'reward'),
+  'pc-grant': b => convert(b.dataset.id),
+  'pc-refuse': b => {
+    annulerConversion(st, b.dataset.id);
+    sync();
+    toast(L('Demande refusée', 'رُفض الطلب'));
+  },
   'rw-refuse': b => {
     st.rw.req = st.rw.req.filter(q => q.id !== b.dataset.id);
     sync();

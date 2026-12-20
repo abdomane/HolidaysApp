@@ -41,7 +41,8 @@ accesseur (`setStore`, `setSt`, `setBadData`).
 
 Les « tests de caractérisation » du lot L0 existent pour figer ces règles avant tout découpage. Si tu penses qu'une règle est fausse, **signale-le et demande** : ne la corrige pas en silence.
 
-- **Étoiles gagnées** = missions faites (+1 chacune, sur la liste de tâches du jour) + 2 par journée complète + 10 par récitation (en cours et anciennes) + bonus + somme des prix de défis.
+- **Étoiles gagnées** = missions faites (+1 chacune, sur la liste de tâches du jour) + 2 par journée complète + 10 par récitation (en cours et anciennes) + bonus + somme des prix de défis + pièces d'or converties ÷ 4.
+- **Pièces d'or** : gagnées par les bonnes actions que le parent valide (1 à 20 pièces chacune, ≤ 12 actions au catalogue, ≤ 5 déclarations par jour, ≤ 10 en attente). Elles sont à l'enfant, pas à un plan. L'enfant demande de convertir des blocs de 4 pièces contre 1 étoile ; les pièces demandées sont réservées jusqu'à la réponse du parent. Jamais plus de pièces converties que de pièces gagnées. Pas de classement, de malus ni de défi sur les pièces. Locales à la tablette (non synchronisées) pour l'instant.
 - **Étoiles disponibles** = max(0, gagnées − dépensées (récompenses obtenues) − réservées (demandes en attente) − malus). Aujourd'hui l'excédent de malus est perdu, il ne devient pas une dette (décision ouverte, voir plus bas).
 - **Malus** : valeur `v`, ou `floor(v/2)` si le malus est marqué « racheté ».
 - **Classement équitable** : réussi / requis, de d1 à min(d2, aujourd'hui). **Défi d'équipe** réussi si le total de journées complètes atteint `o`, le bonus `b` va aux participants. Les prix sont idempotents (`prix.some(id)`).

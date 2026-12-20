@@ -234,3 +234,35 @@
   font-size: clamp(21px, 3.4vw, 25px);
   margin: 26px 0 10px;
 }
+
+/* Pièces d'or */
+.pcbox {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  border-radius: 20px;
+  background: #fff;
+  border: 2px solid var(--gold);
+}
+.pcn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 20px/1.2 var(--fd);
+}
+.pcn svg {
+  width: 34px;
+  height: 34px;
+  color: var(--gold);
+}
+.pcn b {
+  font-size: 32px;
+}
+.got .pending {
+  flex-wrap: wrap;
+}
+.got .gain {
+  margin-inline-start: auto;
+  color: var(--gold);
+}
