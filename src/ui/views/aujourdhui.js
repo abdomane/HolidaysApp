@@ -13,18 +13,8 @@ import {enL, tIcon, tStyle} from '../../regles/taches.js';
 import {ic} from '../icones.js';
 import {ui} from '../../state/interface.js';
 import {has, initial} from '../../state/enfant.js';
-import {
-  NAMEX,
-  TT,
-  dayStat,
-  isDone,
-  juzCount,
-  learned,
-  mFull,
-  mWhat,
-  mine,
-  vv,
-} from '../../regles/memorisation.js';
+import {NAMEX, mWhat, vv} from '../../regles/libelles.js';
+import {TT, dayStat, isDone, juzCount, learned, mFull, mine} from '../../core/memorisation.js';
 import {stars} from '../../regles/etoiles.js';
 import {flower, necklace} from '../components/dessins.js';
 import {bump} from '../render.js';
@@ -44,7 +34,7 @@ export function bounds(P) {
   return [a.length && a[0] < T ? a[0] : T, a.length && a[a.length - 1] > T ? a[a.length - 1] : T];
 }
 function starPill(P) {
-  const S = stars(P),
+  const S = stars(st, P),
     el = $('#hstars');
   if (!el) return;
   const prev = ui.lastStars;
@@ -62,7 +52,7 @@ function starPill(P) {
 export function renderToday(P) {
   const d = ui.day,
     T = today(),
-    Lr = learned(),
+    Lr = learned(st),
     nm = st.s.name.trim(),
     ti = P.all.indexOf(T);
   $('#hi').textContent = L(`Salam${nm ? ', ' + nm : ''}${NB}!`, `سلام${nm ? ' يا ' + nm : ''}!`);
@@ -79,8 +69,8 @@ export function renderToday(P) {
   av.setAttribute('aria-label', L(`${nm || 'Profil'} : changer d’enfant`, `${nm || 'الملف'}: تغيير الطفل`));
   $('#hcap').innerHTML = has('h')
     ? L(
-        `<b>${Lr}</b> ${pl(Lr, 'verset appris', 'versets appris')} sur ${TT()}`,
-        `<b>${Lr}</b> من أصل ${N(TT(), 'v')}`,
+        `<b>${Lr}</b> ${pl(Lr, 'verset appris', 'versets appris')} sur ${TT(st)}`,
+        `<b>${Lr}</b> من أصل ${N(TT(st), 'v')}`,
       )
     : '';
   const hr = $('#hrecit');
@@ -94,7 +84,7 @@ export function renderToday(P) {
   nk.hidden = !has('h');
   if (has('h')) necklace(nk, false);
   starPill(P);
-  const ds = dayStat(d, P),
+  const ds = dayStat(st, d, P),
     isT = d === T,
     [lo, hi] = bounds(P),
     rtl = AR();
@@ -113,18 +103,18 @@ function wrap(id, sub, body, done, label) {
 }
 export function hMax() {
   const x = st.d[ui.day];
-  return TT() - (learned() - (mine(x) ? Number(x.h.n) || 0 : 0));
+  return TT(st) - (learned(st) - (mine(st, x) ? Number(x.h.n) || 0 : 0));
 }
 function pH(d, P, ro) {
   const row = P.by[d],
     xd = st.d[d],
-    x = mine(xd) ? xd.h : {},
-    Lr = learned(),
-    T = TT(),
+    x = mine(st, xd) ? xd.h : {},
+    Lr = learned(st),
+    T = TT(st),
     m = st.s.mem,
     hs = typeof x.n === 'number';
   const type = st.s.types[d] || 'n',
-    done = isDone(d, 'h', row);
+    done = isDone(st, d, 'h', row);
   const pearls = (a, b, y) =>
     `<div class="prl">${rng(a, b)
       .map(v => `<i class="${y ? 'y' : ''}">${v}</i>`)
@@ -183,7 +173,7 @@ function pH(d, P, ro) {
         ? `<p class="tip">${L('C’est prévu pour ce jour-là.', 'هذا مخطط لذلك اليوم.')}</p>`
         : `<button class="btn" data-act="h-ok">${L(`J’ai appris ${row.n > 1 ? `mes ${row.n} versets` : 'mon verset'}`, `حفظتُ ${N(row.n, 'v', 1)}`)}</button><button class="lnk" data-act="h-other">${L('J’en ai appris un autre nombre', 'حفظتُ عددًا آخر')}</button>${row.from > m.a ? `<p class="tip">${L(`Astuce${NB}: récite d’abord les versets d’hier, puis répète chaque nouveau verset 5 fois.`, G('نصيحة: سمّعي أولًا آيات الأمس، ثم كرّري كل آية جديدة 5 مرات.', 'نصيحة: سمّع أولًا آيات الأمس، ثم كرّر كل آية جديدة 5 مرات.'))}</p>` : ''}`);
   } else if (row.kind === 'rev') {
-    sub = mFull()
+    sub = mFull(st)
       ? L('Révision de toute la sourate', 'مراجعة السورة كاملة')
       : L('Révision de tous tes versets', 'مراجعة كل آياتك');
     body = x.r
@@ -227,7 +217,7 @@ function pJ(d, P, ro) {
       L('Bientôt', 'قريبًا'),
     );
   const sel = ((st.d[d] || {}).j || []).filter(n => SCN[n - 1]),
-    cnt = juzCount(),
+    cnt = juzCount(st),
     Ln = list.length,
     nrev = list.filter(n => cnt[n]).length,
     done = sel.length > 0;
@@ -302,7 +292,7 @@ const subA = dn =>
 function pA(d, P, ro) {
   const a = (st.d[d] || {}).a || {},
     k = a.k || [],
-    done = isDone(d, 'a');
+    done = isDone(st, d, 'a');
   const chips = EN.map(
     ([id]) =>
       `<button class="chip" data-act="a-k" data-k="${id}" aria-pressed="${k.includes(id)}" ${ro ? 'disabled' : ''}>${enL(id)}</button>`,

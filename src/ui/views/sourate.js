@@ -9,7 +9,8 @@ import {st} from '../../state/store.js';
 import {NB, esc, wj} from '../../core/texte.js';
 import {sName} from '../../regles/taches.js';
 import {ic} from '../icones.js';
-import {TT, learned, mFull, mTitle, mine, vv} from '../../regles/memorisation.js';
+import {mTitle, vv} from '../../regles/libelles.js';
+import {TT, learned, mFull, mine} from '../../core/memorisation.js';
 import {necklace} from '../components/dessins.js';
 
 function certHTML(r, main) {
@@ -26,8 +27,8 @@ function certHTML(r, main) {
   return `<div class="cert"${main ? ' id="cert"' : ''}><div class="crn">${ic('crown')}</div><p class="ar" lang="ar">سورة ${SAR[r.n - 1]}</p><h3>${L('Certificat de mémorisation', 'شهادة حفظ')}</h3><p>${txt}</p><p class="mash">${L(`Machallah, bravo${NB}!`, 'ما شاء الله، تبارك الله!')}</p></div>`;
 }
 export function renderHashr(P) {
-  const Lr = learned(),
-    T = TT(),
+  const Lr = learned(st),
+    T = TT(st),
     m = st.s.mem,
     Td = today();
   const ha = $('#hs-ar');
@@ -35,8 +36,8 @@ export function renderHashr(P) {
   ha.hidden = AR();
   $('#hs-t').textContent = mTitle();
   $('#hs-sub').textContent = L(
-    (mFull() ? `${T} versets` : `Versets ${m.a} à ${m.b}`) + `${NB}: une perle par verset appris.`,
-    (mFull() ? N(T, 'v') : `الآيات ${m.a} إلى ${m.b}`) + ': لؤلؤة لكل آية محفوظة.',
+    (mFull(st) ? `${T} versets` : `Versets ${m.a} à ${m.b}`) + `${NB}: une perle par verset appris.`,
+    (mFull(st) ? N(T, 'v') : `الآيات ${m.a} إلى ${m.b}`) + ': لؤلؤة لكل آية محفوظة.',
   );
   necklace($('#neck2'), true);
   const left = P.rows.filter(r => r.planned && r.kind === 'learn').length;
@@ -48,7 +49,7 @@ export function renderHashr(P) {
   const items = P.rows
     .map(r => {
       const xd = st.d[r.d],
-        x = mine(xd) ? xd.h : {},
+        x = mine(st, xd) ? xd.h : {},
         isT = r.d === Td;
       let txt = '',
         ok = false;

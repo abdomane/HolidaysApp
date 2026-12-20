@@ -1,11 +1,11 @@
 /* Rendu général, navigation, changement d’enfant et de langue. */
 import {today} from '../core/dates.js';
 import {$, $$} from './dom.js';
-import {save, setSt, store} from '../state/store.js';
+import {st, save, setSt, store} from '../state/store.js';
 import {ui} from '../state/interface.js';
 import {has} from '../state/enfant.js';
 import {myDefis} from '../regles/famille.js';
-import {dayStat, plan} from '../regles/memorisation.js';
+import {dayStat, plan} from '../core/memorisation.js';
 import {newBadges} from '../regles/etoiles.js';
 import {VIEWS, applyLang, applyTheme} from './theme.js';
 import {refresh, renderToday} from './views/aujourdhui.js';
@@ -26,7 +26,7 @@ function focusKey(el) {
     if (el.dataset[k] != null) s += `[data-${k}="${CSS.escape(el.dataset[k])}"]`;
   return s;
 }
-export function render(P = plan()) {
+export function render(P = plan(st)) {
   const hb = $('.tabs [data-v="hashr"]'),
     db = $('.tabs [data-v="defis"]'),
     nd = !myDefis().length;
@@ -66,8 +66,8 @@ export const buzz = p => {
 export function sync(full = true, extra = {}) {
   const d = ui.day,
     pv = ui.prev && ui.prev.d === d ? ui.prev : null,
-    P = plan(),
-    ds = dayStat(d, P);
+    P = plan(st),
+    ds = dayStat(st, d, P);
   if (full) render(P);
   else refresh(P, ds);
   const cel = {...extra};
@@ -78,7 +78,7 @@ export function sync(full = true, extra = {}) {
     if (!pv.full && ds.full) cel.full = d;
   }
   ui.prev = {d, done: ds.done, full: ds.full};
-  const nb = newBadges(P);
+  const nb = newBadges(st, P);
   if (nb.length) cel.badges = nb;
   if (cel.full || cel.badges || cel.recit || cel.gift || cel.prize) setTimeout(() => celebrate(cel), 380);
   save();
@@ -126,7 +126,7 @@ export function switchKid(id) {
   ui.hEdit = null;
   ui.lDraft = '';
   ui.pickOpen = false;
-  newBadges(plan());
+  newBadges(st, plan(st));
   save();
 }
 export function setLang(v) {

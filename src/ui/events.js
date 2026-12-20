@@ -10,7 +10,7 @@ import {save, saveNow, st, store} from '../state/store.js';
 import {freshKid, int} from '../state/schema.js';
 import {ui} from '../state/interface.js';
 import {day} from '../state/enfant.js';
-import {plan} from '../regles/memorisation.js';
+import {plan} from '../core/memorisation.js';
 import {newBadges} from '../regles/etoiles.js';
 import {isFramed} from './plateforme.js';
 import {applyLang, applyTheme} from './theme.js';
@@ -179,7 +179,7 @@ document.addEventListener('submit', e => {
     store.pin = pin;
     st.ok = true;
     applyTheme();
-    newBadges(plan());
+    newBadges(st, plan(st));
     saveNow();
     closeSheet(true);
     ui.day = today();
@@ -275,7 +275,7 @@ addEventListener('claude:export', e => {
   try {
     e.detail.setRows(
       '#garden',
-      plan().all.map(d => ({
+      plan(st).all.map(d => ({
         [L('Jour', 'اليوم')]: dShort(d),
         [L('Missions', 'المهام')]: dayLine(d) || L('Rien de noté', 'لا شيء'),
       })),

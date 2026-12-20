@@ -6,7 +6,7 @@ import {RW0} from '../data/recompenses-defaut.js';
 import {AR, L} from '../i18n/langue.js';
 import {st} from '../state/store.js';
 import {wj} from '../core/texte.js';
-import {mTitle, rName} from './memorisation.js';
+import {mTitle, rName} from './libelles.js';
 
 export const sName = n => (AR() ? SAR[n - 1] : wj(SFR[n - 1]));
 export const enL = k => {

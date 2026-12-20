@@ -18,14 +18,15 @@ import {ic} from '../icones.js';
 import {ui} from '../../state/interface.js';
 import {has, initial, kidColor, kidName} from '../../state/enfant.js';
 import {dfTitle, malName, malusList, malusSum, mv, pctTxt, ranked} from '../../regles/famille.js';
-import {TT, juzCount, mWhat, plan, rName, totals, xDays, xLabel} from '../../regles/memorisation.js';
+import {mWhat, rName, xLabel} from '../../regles/libelles.js';
+import {TT, juzCount, plan, totals, xDays} from '../../core/memorisation.js';
 import {stars} from '../../regles/etoiles.js';
 import {isApp, isFramed} from '../plateforme.js';
 import {backupExtras} from '../restauration.js';
 import {defisCard, famCard, malusCard} from './parent-famille.js';
 
 function bilan(P) {
-  const cnt = juzCount(),
+  const cnt = juzCount(st),
     stories = [],
     pages = [],
     eng = [],
@@ -50,7 +51,7 @@ function bilan(P) {
   const revised = Object.keys(cnt)
     .map(Number)
     .sort((a, b) => b - a);
-  return {cnt, t: totals(P), revised, todo: list.filter(n => !cnt[n]), stories, pages, eng};
+  return {cnt, t: totals(st, P), revised, todo: list.filter(n => !cnt[n]), stories, pages, eng};
 }
 export function dayLine(d) {
   const x = st.d[d];
@@ -91,11 +92,11 @@ export function dayLine(d) {
   return p.join(L(' ; ', '؛ '));
 }
 export function bilanText() {
-  const P = plan(),
+  const P = plan(st),
     b = bilan(P),
     s = st.s,
     nm = s.name.trim(),
-    S = stars(P),
+    S = stars(st, P),
     out = [],
     m = s.mem;
   out.push(
@@ -107,8 +108,8 @@ export function bilanText() {
   if (has('h'))
     out.push(
       L(
-        `Sourate ${SFR[m.n - 1]} (versets ${m.a} à ${m.b}) : ${b.t.learned} versets appris sur ${TT()}${st.rec ? ', récitée ' + dLow(st.rec.d) : ''}`,
-        `سورة ${SAR[m.n - 1]} (الآيات ${m.a} إلى ${m.b}): ${b.t.learned} من ${TT()} محفوظة${st.rec ? '، سُمّعت يوم ' + dLow(st.rec.d) : ''}`,
+        `Sourate ${SFR[m.n - 1]} (versets ${m.a} à ${m.b}) : ${b.t.learned} versets appris sur ${TT(st)}${st.rec ? ', récitée ' + dLow(st.rec.d) : ''}`,
+        `سورة ${SAR[m.n - 1]} (الآيات ${m.a} إلى ${m.b}): ${b.t.learned} من ${TT(st)} محفوظة${st.rec ? '، سُمّعت يوم ' + dLow(st.rec.d) : ''}`,
       ),
     );
   st.old.forEach(r =>
@@ -138,7 +139,9 @@ export function bilanText() {
     );
   s.tasks
     .filter(id => !IDS.includes(id))
-    .forEach(id => out.push(L(`${tName(id)} : ${N(xDays(id), 'd')}`, `${tName(id)}: ${N(xDays(id), 'd')}`)));
+    .forEach(id =>
+      out.push(L(`${tName(id)} : ${N(xDays(st, id), 'd')}`, `${tName(id)}: ${N(xDays(st, id), 'd')}`)),
+    );
   out.push(
     L(`Journées complètes : ${b.t.full}`, `أيام مكتملة: ${b.t.full}`),
     L(`Étoiles gagnées : ${S.earned}`, `نجوم مكتسبة: ${S.earned}`),
@@ -219,7 +222,7 @@ export function memNote() {
 export function renderParent(P) {
   const s = st.s,
     T = today(),
-    S = stars(P),
+    S = stars(st, P),
     B = bilan(P),
     t = B.t,
     nm = s.name.trim(),
@@ -286,14 +289,14 @@ export function renderParent(P) {
       ? `<h3 class="h3">${title}</h3>${arr.length ? `<ul class="bl">${arr.map(([d, x]) => `<li><b>${esc(dShort(d))}</b> ${esc(x)}</li>`).join('')}</ul>` : `<p class="small">${L('Rien de noté pour l’instant.', 'لا شيء مسجّل بعد.')}</p>`}`
       : '';
   const figs = [
-    [`${t.learned}/${TT()}`, L('versets mémorisés', 'الآيات المحفوظة'), has('h')],
+    [`${t.learned}/${TT(st)}`, L('versets mémorisés', 'الآيات المحفوظة'), has('h')],
     [`${t.juz}/${s.rev.l.length}`, L('sourates révisées', 'السور المراجَعة'), has('j')],
     [t.stories, L(pl(t.stories, 'histoire lue', 'histoires lues'), 'القصص المقروءة'), has('l')],
     [t.pages, L(pl(t.pages, 'page écrite', 'pages écrites'), 'الصفحات المكتوبة'), has('e')],
     [t.enDays, L(pl(t.enDays, 'jour d’anglais', 'jours d’anglais'), 'أيام الإنجليزية'), has('a')],
     [t.full, L(pl(t.full, 'journée complète', 'journées complètes'), 'الأيام المكتملة'), true],
   ]
-    .concat(s.tasks.filter(id => !IDS.includes(id)).map(id => [xDays(id), xLabel(id), true]))
+    .concat(s.tasks.filter(id => !IDS.includes(id)).map(id => [xDays(st, id), xLabel(id), true]))
     .filter(f => f[2])
     .map(([v, l]) => `<div class="pf"><b>${v}</b><span>${l}</span></div>`)
     .join('');
@@ -344,7 +347,7 @@ export function renderParent(P) {
     (has('h')
       ? `<div class="card wide" id="c-plan"><h2>${L('Planning de mémorisation', 'برنامج الحفظ')}</h2><p class="lead2">${L(`Choisissez le type de chaque journée${NB}: le planning se recalcule tout seul.`, 'يُرجى اختيار نوع كل يوم: يُعاد حساب البرنامج تلقائيًا.')}</p>${stp('per', L('Jour normal, versets par jour', 'يوم عادي، عدد الآيات يوميًا'), 1, 6)}${stp('cdl', L('Jour de centre de loisirs, versets', 'يوم مركز الترفيه، عدد الآيات'), 0, 6)}
       <p class="legend">${L(`<b>Centre</b>${NB}: jour de centre de loisirs, ${N(s.cdl, 'v')}. <b>Décalé</b>${NB}: pas de nouveaux versets, la suite glisse au lendemain. <b>Repos</b>${NB}: journée libre, aucune mission.`, `<b>مركز</b>: يوم مركز الترفيه، ${N(s.cdl, 'v')}. <b>تأجيل</b>: لا آيات جديدة، ينتقل الباقي إلى الغد. <b>راحة</b>: يوم حر، بلا مهام.`)}</p>
-      ${P.left > 0 ? `<p class="warn">${L(`Il manque ${N(P.left, 'v')} avant le week-\u2060end de récitation${NB}: repassez un jour en Normal ou augmentez le rythme.`, `ينقص ${N(P.left, 'v')} قبل عطلة التسميع: يُرجى إعادة يوم إلى «عادي» أو زيادة الوتيرة.`)}</p>` : `<p class="okm">${L(`Les ${TT()} versets tiennent avant le week-\u2060end de récitation.`, `كل الآيات (${TT()}) مبرمجة قبل عطلة التسميع.`)}</p>`}<div>${prow}</div></div>`
+      ${P.left > 0 ? `<p class="warn">${L(`Il manque ${N(P.left, 'v')} avant le week-\u2060end de récitation${NB}: repassez un jour en Normal ou augmentez le rythme.`, `ينقص ${N(P.left, 'v')} قبل عطلة التسميع: يُرجى إعادة يوم إلى «عادي» أو زيادة الوتيرة.`)}</p>` : `<p class="okm">${L(`Les ${TT(st)} versets tiennent avant le week-\u2060end de récitation.`, `كل الآيات (${TT(st)}) مبرمجة قبل عطلة التسميع.`)}</p>`}<div>${prow}</div></div>`
       : '') +
     (has('h')
       ? `<div class="card" id="c-sour"><h2>${L('Sourate à mémoriser', 'السورة المراد حفظها')}</h2><label class="lab" for="m-s">${L('Sourate', 'السورة')}</label><select class="in" id="m-s">${SFR.map((f, i) => `<option value="${i + 1}"${i + 1 === m.n ? ' selected' : ''}>${i + 1}. ${esc(L(f, SAR[i]))} (${N(SCN[i], 'v')})</option>`).join('')}</select>

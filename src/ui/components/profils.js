@@ -8,7 +8,7 @@ import {st, store} from '../../state/store.js';
 import {NB, esc} from '../../core/texte.js';
 import {ui} from '../../state/interface.js';
 import {initial, kidColor, kidName} from '../../state/enfant.js';
-import {recit} from '../../regles/memorisation.js';
+import {recit} from '../../core/memorisation.js';
 import {openSheet} from './fenetres.js';
 
 function kidFields(s, p) {

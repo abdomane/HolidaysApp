@@ -12,24 +12,22 @@ export function mesurer(page, jeu) {
   return page.evaluate(donnees => {
     const mv = window.__mv;
     mv.charger(donnees);
-    const enfants = mv.store.kids.map(k =>
-      mv.withKid(k, () => {
-        const P = mv.plan();
-        return {
-          nom: k.s.name,
-          plan: P.rows.map(r => [r.d, r.type, r.kind, r.n, r.from, r.to, r.planned]),
-          recitation: P.rec,
-          reste: P.left,
-          jours: P.all.map(d => {
-            const s = mv.dayStat(d, P);
-            return [d, s.req.join(' '), s.done.join(' '), s.n, s.full, s.rest];
-          }),
-          totaux: mv.totals(P),
-          etoiles: mv.stars(P),
-          badges: mv.badges(P).map(b => [b.id, b.cur, b.goal, b.ok]),
-        };
-      }),
-    );
+    const enfants = mv.store.kids.map(k => {
+      const P = mv.plan(k);
+      return {
+        nom: k.s.name,
+        plan: P.rows.map(r => [r.d, r.type, r.kind, r.n, r.from, r.to, r.planned]),
+        recitation: P.rec,
+        reste: P.left,
+        jours: P.all.map(d => {
+          const s = mv.dayStat(k, d, P);
+          return [d, s.req.join(' '), s.done.join(' '), s.n, s.full, s.rest];
+        }),
+        totaux: mv.totals(k, P),
+        etoiles: mv.stars(k, P),
+        badges: mv.badges(k, P).map(b => [b.id, b.cur, b.goal, b.ok]),
+      };
+    });
     const defis = Object.values(mv.store.fam.defis).map(df => ({
       id: df.id,
       classement: mv.ranked(mv.standings(df)),

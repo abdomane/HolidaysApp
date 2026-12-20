@@ -1,0 +1,64 @@
+// Les règles de core/ se calculent sans navigateur ni état : on retrouve les résultats figés.
+import {expect, test} from '@playwright/test';
+import {readFileSync} from 'node:fs';
+import {AUJOURDHUI, enCours, enfant, grandeFamille, jour, journee} from '../fixtures/jeux.js';
+
+const Reelle = Date;
+const fixe = new Reelle(`${AUJOURDHUI}T12:00:00+01:00`).getTime();
+
+test.beforeAll(() => {
+  globalThis.Date = class extends Reelle {
+    constructor(...args) {
+      super(...(args.length ? args : [fixe]));
+    }
+    static now() {
+      return fixe;
+    }
+  };
+});
+test.afterAll(() => {
+  globalThis.Date = Reelle;
+});
+
+const attendu = nom =>
+  JSON.parse(readFileSync(new URL(`../caracterisation/attendus/${nom}.json`, import.meta.url)));
+
+test('étoiles et badges d’un enfant, calculés sans application', async () => {
+  const {plan} = await import('../../src/core/memorisation.js');
+  const {stars, badges} = await import('../../src/core/etoiles.js');
+  const {malusSum} = await import('../../src/core/malus.js');
+  const jeu = enCours();
+  jeu.kids.forEach((k, i) => {
+    const P = plan(k);
+    const attenduK = attendu('enCours').enfants[i];
+    expect(stars(k, P, malusSum(jeu.fam.malus, k.gid))).toEqual(attenduK.etoiles);
+    expect(badges(k, P).map(b => [b.id, b.cur, b.goal, b.ok])).toEqual(attenduK.badges);
+  });
+});
+
+test('un enfant n’influence pas le calcul d’un autre', async () => {
+  const {plan} = await import('../../src/core/memorisation.js');
+  const {stars} = await import('../../src/core/etoiles.js');
+  const a = enfant('k1', 'A', {jours: {[jour(19)]: journee()}});
+  const b = enfant('k2', 'B');
+  const avant = stars(b, plan(b), 0);
+  stars(a, plan(a), 0);
+  expect(stars(b, plan(b), 0)).toEqual(avant);
+  expect(avant.earned).toBe(0);
+  expect(stars(a, plan(a), 0).earned).toBe(7);
+  expect(stars(a, plan(a), 3).avail).toBe(4);
+});
+
+test('classement équitable des défis de la grande famille, sans l’application', async () => {
+  const {standings, ranked} = await import('../../src/core/defis.js');
+  const jeu = grandeFamille();
+  const ctx = {
+    kids: jeu.kids,
+    enfants: jeu.fam.enfants,
+    nom: g => (jeu.kids.find(k => k.gid === g) || {s: {name: g}}).s.name,
+  };
+  const attenduDefis = attendu('grandeFamille').defis;
+  const defis = Object.values(jeu.fam.defis);
+  expect(defis.length).toBeGreaterThan(0);
+  expect(defis.map(df => ({id: df.id, classement: ranked(standings(df, ctx))}))).toEqual(attenduDefis);
+});

@@ -8,15 +8,16 @@ import {$} from '../dom.js';
 import {st} from '../../state/store.js';
 import {esc} from '../../core/texte.js';
 import {has} from '../../state/enfant.js';
-import {TT, dayStat, totals, xDays, xLabel} from '../../regles/memorisation.js';
+import {xLabel} from '../../regles/libelles.js';
+import {TT, dayStat, totals, xDays} from '../../core/memorisation.js';
 import {flower} from '../components/dessins.js';
 
 export function renderJardin(P) {
-  const t = totals(P),
+  const t = totals(st, P),
     T = today();
   const figs = [
     [t.full, L(pl(t.full, 'fleur éclose', 'fleurs écloses'), 'الزهرات المتفتّحة'), 1],
-    [`${t.learned}<small>/${TT()}</small>`, L('versets de ma sourate', 'آيات سورتي'), has('h')],
+    [`${t.learned}<small>/${TT(st)}</small>`, L('versets de ma sourate', 'آيات سورتي'), has('h')],
     [
       `${t.juz}<small>/${st.s.rev.l.length}</small>`,
       L('sourates révisées', 'السور المراجَعة'),
@@ -25,14 +26,14 @@ export function renderJardin(P) {
     [t.stories, L(pl(t.stories, 'histoire lue', 'histoires lues'), 'القصص المقروءة'), has('l')],
     [t.pages, L(pl(t.pages, 'page écrite', 'pages écrites'), 'الصفحات المكتوبة'), has('e')],
     [t.enDays, L(pl(t.enDays, 'jour d’anglais', 'jours d’anglais'), 'أيام الإنجليزية'), has('a')],
-  ].concat(st.s.tasks.filter(id => !IDS.includes(id)).map(id => [xDays(id), xLabel(id), 1]));
+  ].concat(st.s.tasks.filter(id => !IDS.includes(id)).map(id => [xDays(st, id), xLabel(id), 1]));
   $('#jfigs').innerHTML = figs
     .filter(f => f[2])
     .map(([v, l]) => `<div class="fig"><b>${v}</b><span>${l}</span></div>`)
     .join('');
   $('#garden').innerHTML = P.all
     .map(d => {
-      const ds = dayStat(d, P),
+      const ds = dayStat(st, d, P),
         isT = d === T,
         fut = d > T,
         rc = P.rec.includes(d);

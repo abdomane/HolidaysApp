@@ -17,11 +17,11 @@ JavaScript sans framework, construit par Vite. `index.html` : la structure des �
 | Dossier de `src/` | Contenu |
 |---|---|
 | `main.js` | Démarrage, et accès aux règles pour les tests |
-| `core/` | Dates, identifiants, texte : ni DOM, ni état, ni langue (vérifié par le lint) |
+| `core/` | Règles métier pures : dates, identifiants, planning, étoiles, badges, classement, défis, malus. L'enfant est passé en paramètre ; ni DOM, ni état, ni langue (vérifié par le lint) |
 | `data/` | Sourates, Juz, thèmes, icônes, valeurs par défaut, dates des vacances |
 | `i18n/` | `L`, `G`, `N`, dates affichées, textes fixes |
 | `state/` | Schéma, stockage, texte de sauvegarde, enfant affiché, état de l'écran |
-| `regles/` | Tâches, mémorisation, étoiles, famille. Lisent `st` : iront dans `core/` au lot L3 |
+| `regles/` | Liens entre `core/` et l'état de la tablette (malus de la famille, classement), et libellés de l'enfant affiché |
 | `sync/firebase/` | Synchronisation provisoire |
 | `ui/` | Écrans (`views/`), fenêtres (`components/`), actions, événements, `styles/` |
 | `vendor/`, `sw.js` | Encodeur QR, modèle du service worker |
@@ -29,7 +29,7 @@ JavaScript sans framework, construit par Vite. `index.html` : la structure des �
 `public/` : manifeste, polices, icônes. Les variables d'état réaffectées depuis un autre module passent par un
 accesseur (`setStore`, `setSt`, `setBadData`).
 
-- État global : `store` (tout le stockage), `st` (enfant courant, lu environ 216 fois), `ui`, `SY` (synchronisation). `withKid(k, fn)` échange `st` temporairement.
+- État global : `store` (tout le stockage), `st` (enfant affiché, lu seulement par les écrans et les libellés, jamais par `core/`), `ui`, `SY` (synchronisation). `withKid` n'existe plus : les calculs reçoivent l'enfant en paramètre.
 - Stockage : `localStorage`, clé `mesVacances.v2` (ancienne `mesVacances.v1`, migrée).
 - Interface : routage par `#hash`, 6 écrans, fenêtres via `openSheet`, actions via `data-act` + table `ACT` (92 actions). Toute valeur saisie passe par `esc()` avant `innerHTML`.
 - Espace parent protégé par un PIN et une porte de calcul mental. Le PIN est en clair dans les données (F-10).
