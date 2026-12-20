@@ -112,6 +112,7 @@ test('sauvegarde puis restauration : les données reviennent à l’identique', 
   await expect.poll(async () => (await lire(page)).kids[0].bonus).toBe(11);
   await page.fill('#bk-in', copie);
   await page.click('[data-act="bk-load"]');
+  await page.click('[data-act="bk-load-ok"]');
   await expect.poll(async () => (await lire(page)).kids[0].bonus).toBe(10);
 });
 
