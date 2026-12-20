@@ -22,5 +22,6 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run textes
+      - run: npm run taille
       - run: npx playwright install --with-deps chromium
       - run: npm test
