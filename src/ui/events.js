@@ -179,7 +179,7 @@ document.addEventListener('submit', e => {
     store.pin = pin;
     st.ok = true;
     applyTheme();
-    newBadges(plan(st));
+    newBadges(st, plan(st));
     saveNow();
     closeSheet(true);
     ui.day = today();

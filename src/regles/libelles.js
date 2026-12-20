@@ -11,7 +11,7 @@ import {sName, tName} from './taches.js';
 export const mTitle = () => L('Sourate ', 'سورة ') + sName(st.s.mem.n);
 export const mWhat = () => {
   const m = st.s.mem;
-  return mFull(st, st)
+  return mFull(st)
     ? L(`toute la sourate ${sName(m.n)}`, `سورة ${SAR[m.n - 1]} كاملة`)
     : L(
         `les versets ${m.a} à ${m.b} de la sourate ${sName(m.n)}`,
@@ -29,4 +29,4 @@ export function rName() {
 export const NAMEX = id => (id === 'h' ? mTitle() : id === 'j' ? rName() : tName(id));
 export const vv = (a, b) =>
   a === b ? L(`Verset ${a}`, `الآية ${a}`) : L(`Versets ${a} à ${b}`, `الآيات ${a} إلى ${b}`);
-export const xLabel = id => esc(tName(id)) + L(` (${pl(xDays(st, st, id), 'jour', 'jours')})`, ' (أيام)');
+export const xLabel = id => esc(tName(id)) + L(` (${pl(xDays(st, id), 'jour', 'jours')})`, ' (أيام)');

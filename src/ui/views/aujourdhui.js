@@ -34,7 +34,7 @@ export function bounds(P) {
   return [a.length && a[0] < T ? a[0] : T, a.length && a[a.length - 1] > T ? a[a.length - 1] : T];
 }
 function starPill(P) {
-  const S = stars(P),
+  const S = stars(st, P),
     el = $('#hstars');
   if (!el) return;
   const prev = ui.lastStars;

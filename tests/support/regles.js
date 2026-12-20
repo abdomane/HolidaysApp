@@ -25,8 +25,8 @@ export function mesurer(page, jeu) {
             return [d, s.req.join(' '), s.done.join(' '), s.n, s.full, s.rest];
           }),
           totaux: mv.totals(k, P),
-          etoiles: mv.stars(P),
-          badges: mv.badges(P).map(b => [b.id, b.cur, b.goal, b.ok]),
+          etoiles: mv.stars(k, P),
+          badges: mv.badges(k, P).map(b => [b.id, b.cur, b.goal, b.ok]),
         };
       }),
     );

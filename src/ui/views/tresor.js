@@ -9,11 +9,12 @@ import {esc} from '../../core/texte.js';
 import {rwName} from '../../regles/taches.js';
 import {ic} from '../icones.js';
 import {malName, malusList, mv} from '../../regles/famille.js';
-import {badge, badges, stars} from '../../regles/etoiles.js';
+import {badge} from '../components/badge.js';
+import {badges, stars} from '../../regles/etoiles.js';
 
 export function renderTresor(P) {
-  const S = stars(P),
-    B = badges(P);
+  const S = stars(st, P),
+    B = badges(st, P);
   $('#tr-lead').textContent = L(
     'Gagne des étoiles avec tes missions, puis échange-les contre des récompenses.',
     G('اربحي نجومًا بمهامك، ثم بدّليها بمكافآت.', 'اربح نجومًا بمهامك، ثم بدّلها بمكافآت.'),

@@ -45,7 +45,7 @@ function start(data) {
   store.kids.forEach(k => {
     const keep = st;
     setSt(k);
-    newBadges(plan(st));
+    newBadges(st, plan(st));
     setSt(keep);
   });
   $$('.tabs button').forEach(b => b.insertAdjacentHTML('afterbegin', ic(b.dataset.ic)));

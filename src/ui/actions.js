@@ -483,7 +483,7 @@ export const ACT = {
   },
   'rw-ask': b => {
     const r = st.rw.list.find(x => x.id === b.dataset.id);
-    if (!r || stars(plan(st)).avail < r.c) return;
+    if (!r || stars(st, plan(st)).avail < r.c) return;
     st.rw.req.push({
       id: 'q' + Date.now().toString(36),
       rid: r.id,

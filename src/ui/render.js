@@ -78,7 +78,7 @@ export function sync(full = true, extra = {}) {
     if (!pv.full && ds.full) cel.full = d;
   }
   ui.prev = {d, done: ds.done, full: ds.full};
-  const nb = newBadges(P);
+  const nb = newBadges(st, P);
   if (nb.length) cel.badges = nb;
   if (cel.full || cel.badges || cel.recit || cel.gift || cel.prize) setTimeout(() => celebrate(cel), 380);
   save();
@@ -126,7 +126,7 @@ export function switchKid(id) {
   ui.hEdit = null;
   ui.lDraft = '';
   ui.pickOpen = false;
-  newBadges(plan(st));
+  newBadges(st, plan(st));
   save();
 }
 export function setLang(v) {

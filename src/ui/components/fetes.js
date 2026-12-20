@@ -11,7 +11,7 @@ import {ui} from '../../state/interface.js';
 import {dfTitle} from '../../regles/famille.js';
 import {mWhat} from '../../regles/libelles.js';
 import {juzCount, plan} from '../../core/memorisation.js';
-import {badge} from '../../regles/etoiles.js';
+import {badge} from './badge.js';
 import {flower} from './dessins.js';
 import {buzz, sync} from '../render.js';
 import {openSheet} from './fenetres.js';

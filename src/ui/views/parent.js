@@ -96,7 +96,7 @@ export function bilanText() {
     b = bilan(P),
     s = st.s,
     nm = s.name.trim(),
-    S = stars(P),
+    S = stars(st, P),
     out = [],
     m = s.mem;
   out.push(
@@ -222,7 +222,7 @@ export function memNote() {
 export function renderParent(P) {
   const s = st.s,
     T = today(),
-    S = stars(P),
+    S = stars(st, P),
     B = bilan(P),
     t = B.t,
     nm = s.name.trim(),
