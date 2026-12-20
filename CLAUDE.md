@@ -12,7 +12,7 @@ Application web installable (PWA) de suivi du programme de vacances d'enfants (C
 
 ## État actuel (v4, tout est dans `index.html`)
 
-- Un seul fichier, JavaScript sans framework : `index.html` (~2 100 lignes, script de la ligne ~561 à la fin, 9 blocs `<style>` dans le corps). À côté : `sw.js` (service worker, cache `mes-vacances-v5`), `manifest.json`, `fonts.css` (3 polices WOFF2 en base64), 4 icônes, `LISEZMOI.txt` (guide parent).
+- Un seul fichier, JavaScript sans framework : `index.html` (~2 100 lignes, script de la ligne ~561 à la fin, 9 blocs `<style>` dans le corps). À côté : `sw.js` (service worker, cache `mes-vacances-v6`), `manifest.json`, `fonts.css` (3 polices WOFF2 en base64), 4 icônes, `LISEZMOI.txt` (guide parent).
 - État global : `store` (tout le stockage), `st` (enfant courant, lu environ 216 fois), `ui`, `SY` (synchronisation). `withKid(k, fn)` échange `st` temporairement.
 - Stockage : `localStorage`, clé `mesVacances.v2` (ancienne `mesVacances.v1`, migrée).
 - Interface : routage par `#hash`, 6 écrans, fenêtres via `openSheet`, actions via `data-act` + table `ACT` (92 actions). Toute valeur saisie passe par `esc()` avant `innerHTML`.
@@ -30,18 +30,18 @@ Les « tests de caractérisation » du lot L0 existent pour figer ces règles av
 - 13 badges. Limites : 8 enfants, programme ≤ 62 jours, ≤ 10 tâches (`MAXT`), ≤ 60 versets (`MAXV`), défi ≤ 8 participants, malus de 1 à 50. Identifiants : `/^[A-Za-z0-9]{4,40}$/`.
 - Clé de famille : 20 à 40 caractères alphanumériques (24 générés). Adresse de base : seulement `https://…firebaseio.com`, `https://…firebasedatabase.app`, ou `http://127.0.0.1` depuis une page locale (`okUrl`).
 
-## Défauts connus, à corriger au lot L1 (détails dans l'audit)
+## Défauts de l'audit
 
-| Réf. | Défaut | Repère |
+F-01 à F-06 et F-09 sont corrigés (lot L1), avec un test chacun dans `tests/e2e/`. Restent :
+
+| Réf. | Défaut | Quand |
 |---|---|---|
-| F-01 | `saveNow` avale les erreurs d'écriture | `index.html` ~l.885 |
-| F-02 | Un JSON illisible est écrasé à la première saisie | chargement du stockage |
-| F-03 | La restauration d'une sauvegarde ne fait pas de copie préalable | action `bk-load` ~l.1993 |
-| F-04 | La sauvegarde exportée contient `pin`, `sync.fam` et `gid` | à retirer, régénérer les identifiants à la restauration |
-| F-05 | Le service worker supprime **tous** les autres caches de l'origine | `sw.js`, événement `activate` : ne supprimer que les caches commençant par `mes-vacances-` |
-| F-06 | « Tout effacer » laisse des enfants fantômes dans la base en ligne | action `reset-ok` |
-| F-07 | Dates de vacances en dur | `const HS`, `HE` ~l.646 |
-| F-09 | `rid()` retombe sur `Math.random` | génération d'identifiants |
+| F-07 | Dates de vacances en dur (`const HS`, `HE`) | L2 |
+| F-08, F-10 | Pas d'identité de parent ; code parent en clair | Phase 2 |
+| F-11 | Pas d'annonce de mise à jour | L6 |
+
+Données locales : `mesVacances.v2`, plus deux copies de secours, `mesVacances.illisible.<horodatage>` et
+`mesVacances.avantRestauration`, effacées par « Tout effacer ».
 
 ## Plan de travail (ordre à respecter)
 
@@ -55,7 +55,7 @@ Les « tests de caractérisation » du lot L0 existent pour figer ces règles av
 - Une branche et une pull request par lot ou par correctif : `feature/…`, `fix/…`, `chore/…`, `docs/…`. Commits au format Conventional Commits (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`).
 - **Ne pousse rien et ne fusionne rien sans que le propriétaire l'ait demandé.**
 - Avant de modifier du code existant : lance les tests, et ajoute un test qui échoue pour chaque défaut corrigé.
-- Après toute modification de `index.html`, `fonts.css` ou des icônes : **incrémente le nom du cache dans `sw.js`** (`mes-vacances-v6`, etc.), sinon les tablettes gardent l'ancienne version.
+- Après toute modification de `index.html`, `fonts.css` ou des icônes : **incrémente le nom du cache dans `sw.js`** (`mes-vacances-v7`, etc.), sinon les tablettes gardent l'ancienne version.
 - Pas de framework d'interface. Surveille le poids : 225 Ko compressés aujourd'hui pour les 8 fichiers servis, icônes comprises. Un budget chiffré est à fixer au lot L0.
 - Reste lisible : pas de ligne de plus de 120 caractères dans le code nouveau (l'existant a des lignes de plus de 1 000 caractères, à découper au lot L2).
 

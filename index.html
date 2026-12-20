@@ -29,6 +29,11 @@ button:disabled{cursor:default;opacity:.4}
 .ar{font-family:var(--fd);direction:rtl;unicode-bidi:isolate}
 [dir=rtl] body{font-size:18px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.alerte{position:sticky;top:0;z-index:5;display:flex;gap:12px;align-items:center;padding:12px 16px;
+  background:#8C1D18;color:#fff;font-weight:700}
+.alerte[hidden]{display:none}
+.alerte button{flex:none;width:auto;margin-inline-start:auto;border:0;border-radius:10px;padding:8px 14px;
+  background:#fff;color:#8C1D18;font:inherit;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -112,6 +117,7 @@ select.in{cursor:pointer}
 </style>
 
 <main>
+<div class="alerte" id="alerte" role="alert" hidden></div>
 <style>
 /* Missions du jour : collier, fleur du jour, panneaux */
 .neck{max-width:1160px;margin:4px auto 0;min-height:150px}
@@ -570,7 +576,7 @@ const f1 = v => (Math.round(v * 10) / 10).toString();
 const obj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const wj = s => String(s).replace(/-/g, '-\u2060');
 const rng = (a, b) => { const o = []; for (let i = a; i <= b; i++) o.push(i); return o; };
-const rid = (n = 12) => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', r = new Uint32Array(n); try { crypto.getRandomValues(r); } catch (e) { for (let i = 0; i < n; i++) r[i] = Math.floor(Math.random() * 4294967295); } let s = ''; for (let i = 0; i < n; i++) s += a[r[i] % a.length]; return s; };
+const rid = (n = 12, strict = false) => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', r = new Uint32Array(n); try { crypto.getRandomValues(r); } catch (e) { if (strict) throw e; for (let i = 0; i < n; i++) r[i] = Math.floor(Math.random() * 4294967295); } let s = ''; for (let i = 0; i < n; i++) s += a[r[i] % a.length]; return s; };
 const okId = s => typeof s === 'string' && /^[A-Za-z0-9]{4,40}$/.test(s);
 
 /* ---------- Langue : français ou arabe ---------- */
@@ -880,12 +886,48 @@ function normStore(x) {
 const migrate = v1 => normStore({v: 2, pin: v1 && v1.s && v1.s.pin, cur: 'k1', kids: [{...v1, id: 'k1'}]});
 let LS = null;
 try { LS = window.localStorage; LS.setItem('mv-test', '1'); LS.removeItem('mv-test'); } catch (e) { LS = null; }
-const readLS = k => { try { const r = LS && LS.getItem(k); return r ? JSON.parse(r) : null; } catch (e) { return null; } };
+const BAD_KEY = 'mesVacances.illisible', UNDO_KEY = 'mesVacances.avantRestauration';
+let readOnly = false, saveFailed = false, badData = false;
+function showAlert() {
+  const box = $('#alerte');
+  const failed = saveFailed || readOnly || !LS;
+  box.hidden = !failed && !badData;
+  if (failed) {
+    box.textContent = L('L’enregistrement ne marche pas sur cette tablette. Préviens Papa ou Maman.',
+      'الحفظ لا يعمل على هذه اللوحة. أخبر بابا أو ماما.');
+  } else if (badData) {
+    box.innerHTML = `<span>${L('Les anciennes données n’ont pas pu être lues. Elles sont gardées : '
+      + 'Espace parent, puis Sauvegarde.', 'تعذّرت قراءة البيانات القديمة. إنها محفوظة: فضاء الوالدين، ثم النسخ '
+      + 'الاحتياطي.')}</span><button type="button" data-act="alert-ok">${L('Compris', 'فهمت')}</button>`;
+  }
+}
+const badKeys = () => (LS ? Object.keys(LS).filter(k => k.startsWith(BAD_KEY)).sort() : []);
+/* Des données illisibles sont copiées à part avant tout. Si la copie échoue, on n’écrit plus rien. */
+function setAside(raw) {
+  badData = true;
+  if (badKeys().some(k => LS.getItem(k) === raw)) return;
+  try { LS.setItem(`${BAD_KEY}.${Date.now()}`, raw); } catch (e) { readOnly = true; }
+}
+const readLS = k => {
+  const raw = LS && LS.getItem(k);
+  if (!raw) return null;
+  try {
+    const x = JSON.parse(raw);
+    if (obj(x) && (obj(x.s) || (Array.isArray(x.kids) && x.kids.some(obj)))) return x;
+  } catch (e) { /* traité ci-dessous */ }
+  setAside(raw);
+  return null;
+};
 let tSave = 0;
-const saveNow = () => { clearTimeout(tSave); try { if (LS) LS.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+function saveNow() {
+  clearTimeout(tSave);
+  if (!LS || readOnly) return showAlert();
+  try { LS.setItem(KEY, JSON.stringify(store)); saveFailed = false; } catch (e) { saveFailed = true; }
+  showAlert();
+}
 const save = () => { clearTimeout(tSave); tSave = setTimeout(saveNow, 200); syncSoon(); };
 let store = freshStore(), st = store.kids[0];
-const ui = {view: 'aujourdhui', day: today(), lastToday: today(), unlocked: false, hEdit: null, hVal: 0, anim: null, prev: null, hiddenAt: 0, lDraft: '', lastStars: null, sheet: null, gate: null, pickOpen: false, pend: null, thTouched: false, obDraft: null, df: null, mk: '', mtOpen: false, fbUrl: '', fbJoin: '', join: null, newPrize: null, later: false};
+const ui = {view: 'aujourdhui', day: today(), lastToday: today(), unlocked: false, hEdit: null, hVal: 0, anim: null, prev: null, hiddenAt: 0, lDraft: '', lastStars: null, sheet: null, gate: null, pickOpen: false, pend: null, thTouched: false, obDraft: null, df: null, mk: '', mtOpen: false, fbUrl: '', fbJoin: '', join: null, newPrize: null, later: false, pendBk: null};
 const day = d => { const x = (st.d[d] ||= {}); if (!Array.isArray(x.tk) || d >= today()) x.tk = [...st.s.tasks]; return x; };
 const retask = () => { const x = st.d[today()]; if (x) x.tk = [...st.s.tasks]; ui.prev = null; };
 const curKid = () => store.kids.find(k => k.id === store.cur) || store.kids[0];
@@ -901,6 +943,7 @@ function applyLang() {
   const ar = AR(), h = document.documentElement;
   h.lang = ar ? 'ar' : 'fr'; h.dir = ar ? 'rtl' : 'ltr';
   document.title = L('Programme des vacances', 'برنامج العطلة');
+  showAlert();
   $$('[data-t]').forEach(el => { const v = STAT[el.dataset.t]; if (v) el.textContent = v[ar ? 1 : 0]; });
   $$('[data-ta]').forEach(el => { const v = STATA[el.dataset.ta]; if (v) el.setAttribute('aria-label', v[ar ? 1 : 0]); });
 }
@@ -1378,6 +1421,35 @@ function memNote() {
   const sn = int(sel.value, 1, 114, 59), c = SCN[sn - 1], a = int(($('#m-a') || {}).value, 1, c, 1), b = int(($('#m-b') || {}).value, 1, c, c), T = Math.abs(b - a) + 1, dd = Math.ceil(T / st.s.per);
   n.textContent = T > MAXV ? L(`${MAXV} versets au plus par programme.`, `${MAXV} آية كحد أقصى لكل برنامج.`) : L(`${N(T, 'v')} au programme, environ ${N(dd, 'd')} à ${N(st.s.per, 'v')} par jour.`, `${N(T, 'v')} في البرنامج، حوالي ${N(dd, 'd')} بمعدل ${N(st.s.per, 'v')} يوميًا.`);
 }
+/* La sauvegarde ne contient ni code parent, ni clé de famille, ni les données des autres tablettes. */
+function exportText() {
+  const mine = new Set(store.kids.map(k => k.gid));
+  const keep = (o, ok) => Object.fromEntries(Object.entries(o).filter(([k, v]) => ok(k, v)));
+  const fam = {
+    defis: keep(store.fam.defis, (id, d) => d.k.some(g => mine.has(g))),
+    malus: keep(store.fam.malus, g => mine.has(g)),
+    enfants: {},
+    dirty: keep(store.fam.dirty, k => /^(defis|malus)\//.test(k)),
+  };
+  return JSON.stringify({...store, pin: '', sync: null, fam});
+}
+function afterRestore() { switchKid(store.cur); applyLang(); save(); saveNow(); render(); }
+/* Le code parent, la famille et les autres enfants restent ceux de la tablette. */
+function restore(x) {
+  const {pin, sync, fam} = store;
+  store = Array.isArray(x.kids) ? normStore(x) : migrate(x);
+  store.pin = pin; store.sync = sync; store.fam.enfants = fam.enfants;
+  store.kids.forEach(k => { k.ok = true; });
+  afterRestore();
+}
+function backupExtras() {
+  const undo = LS && LS.getItem(UNDO_KEY) ? `<button class="btn2" data-act="bk-undo">${
+    L('Annuler la dernière restauration', 'التراجع عن آخر استرجاع')}</button>` : '';
+  if (!badKeys().length) return undo;
+  return undo + `<p class="small">${L('Des données n’ont pas pu être lues. Copiez-les pour ne pas les perdre.',
+    'تعذّرت قراءة بعض البيانات. انسخوها حتى لا تضيع.')}</p><button class="btn2" data-act="bk-illisible">${
+    L('Copier les données illisibles', 'نسخ البيانات غير المقروءة')}</button>`;
+}
 function renderParent(P) {
   const s = st.s, T = today(), S = stars(P), B = bilan(P), t = B.t, nm = s.name.trim(), who = nm ? esc(nm) : L('votre enfant', 'طفلك'), m = s.mem, mc = SCN[m.n - 1], inL = new Set(s.rev.l);
   $('#p-sub').textContent = store.kids.length > 1 ? L(`Réglages et bilan de ${nm || 'cet enfant'}.`, `إعدادات وحصيلة ${nm || 'هذا الطفل'}.`) : L('Enfants, tâches, sourates, planning, récompenses et bilan.', 'الأطفال، المهام، السور، البرنامج، المكافآت والحصيلة.');
@@ -1437,7 +1509,7 @@ function renderParent(P) {
       ${lst(L('Histoires en arabe', 'قصص بالعربية'), B.stories, has('l'))}${lst(L('Écriture', 'الكتابة'), B.pages, has('e'))}${lst(L('Anglais', 'الإنجليزية'), B.eng, has('a'))}${xNotes}${lst(L('Malus', 'الخصومات'), malusList(st.gid).map(e => [e.d, `${malName(e)} −${mv(e)}${e.r ? L(' (rattrapé)', ' (تم تداركه)') : ''}`]), malusList(st.gid).length > 0)}
       <button class="btn2 main" data-act="bilan-copy">${L('Copier le bilan', 'نسخ الحصيلة')}</button></div>` +
     `<div class="card" id="c-bk"><h2>${L('Sauvegarde', 'النسخ الاحتياطي')}</h2><p class="small">${L(`Les données de tous les enfants restent sur cet appareil${NB}: rien n’est envoyé sur Internet. Copiez la sauvegarde de temps en temps.`, 'تبقى بيانات كل الأطفال على هذا الجهاز: لا يُرسَل أي شيء عبر الإنترنت. يُنصح بنسخ النسخة الاحتياطية من حين لآخر.')}</p><button class="btn2 main" data-act="bk-copy">${L('Copier la sauvegarde', 'نسخ النسخة الاحتياطية')}</button>${framed ? '' : `<button class="btn2" data-act="bk-dl">${L('Télécharger la sauvegarde', 'تنزيل النسخة الاحتياطية')}</button>`}
-      <label class="lab" for="bk-in">${L('Restaurer une sauvegarde', 'استرجاع نسخة احتياطية')}</label><textarea class="in ta" id="bk-in" rows="3" placeholder="${L('Collez ici le texte de la sauvegarde', 'ألصق هنا نص النسخة الاحتياطية')}"></textarea><button class="btn2" data-act="bk-load">${L('Restaurer', 'استرجاع')}</button><button class="btn2 danger" data-act="reset">${L('Tout effacer', 'مسح كل شيء')}</button></div>` +
+      <label class="lab" for="bk-in">${L('Restaurer une sauvegarde', 'استرجاع نسخة احتياطية')}</label><textarea class="in ta" id="bk-in" rows="3" placeholder="${L('Collez ici le texte de la sauvegarde', 'ألصق هنا نص النسخة الاحتياطية')}"></textarea><button class="btn2" data-act="bk-load">${L('Restaurer', 'استرجاع')}</button><button class="btn2 danger" data-act="reset">${L('Tout effacer', 'مسح كل شيء')}</button>${backupExtras()}</div>` +
     `<div class="card"><h2>${L('Installer sur la tablette', 'التثبيت على اللوحة')}</h2>${app ? `<p class="okm">${L('L’application est installée sur cet appareil.', 'التطبيق مثبّت على هذا الجهاز.')}</p>` : L(`<ol class="steps"><li>Sur la tablette, ouvrez l’adresse de l’application dans Chrome.</li><li>Menu ⋮, puis «${NB}Ajouter à l’écran d’accueil${NB}» ou «${NB}Installer l’application${NB}».</li><li>Avec Family Link, si Chrome n’autorise que certains sites, ajoutez l’adresse dans Family Link, Paramètres (ou Contrôles), Google Chrome et Web.</li></ol>`, '<ol class="steps"><li>افتح عنوان التطبيق في Chrome على اللوحة.</li><li>القائمة ⋮، ثم «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».</li><li>مع Family Link، إذا كان Chrome لا يسمح إلا ببعض المواقع، أضف العنوان في تطبيق Family Link، ضمن إعدادات Google Chrome والويب.</li></ol>')}${framed ? `<p class="small">${L(`Vous regardez l’aperçu${NB}: pour la tablette, utilisez la version installable.`, 'هذه معاينة: للوحة، استخدم النسخة القابلة للتثبيت.')}</p><claude-share></claude-share>` : ''}</div>`;
   $$('#v-parent .jump button').forEach(b => { b.hidden = !document.getElementById(b.dataset.v); });
   memNote();
@@ -1591,7 +1663,12 @@ async function famCreate() {
   const url = String(ui.fbUrl || ($('#fb-url') || {}).value || '').trim().replace(/\/+$/, '');
   if (!okUrl(url)) { toast(L('Adresse non reconnue : elle commence par https:// et finit par firebasedatabase.app.', 'العنوان غير صالح: يبدأ بـ https:// وينتهي بـ firebasedatabase.app.')); return; }
   toast(L('Connexion à la base…', 'جارٍ الاتصال بالقاعدة…'));
-  const fam = rid(24);
+  let fam;
+  try { fam = rid(24, true); } catch (e) {
+    toast(L('Ce navigateur ne sait pas créer une clé sûre : utilisez un navigateur à jour.',
+      'لا يستطيع هذا المتصفح إنشاء مفتاح آمن: استعملوا متصفحًا محدَّثًا.'));
+    return;
+  }
   try { await fbReq('PUT', `${url}/familles/${fam}/info.json`, {cree: Date.now(), v: 1}); }
   catch (e) { toast(L('La base ne répond pas : vérifiez l’adresse, les règles et Internet.', 'القاعدة لا تستجيب: يُرجى التحقق من العنوان والقواعد والإنترنت.')); return; }
   famReset(); store.sync = {url, fam, last: 0}; ui.fbUrl = ''; saveNow();
@@ -1872,6 +1949,12 @@ const ACT = {
     }
   },
   forgot: () => mathGate(),
+  'alert-ok': () => { badData = false; showAlert(); },
+  'bk-illisible': async () => {
+    const tx = badKeys().map(k => LS.getItem(k)).join('\n');
+    if (await copy(tx)) toast(L('Contenu copié', 'تم النسخ'));
+    else showText(L('Données illisibles', 'بيانات غير مقروءة'), tx);
+  },
   lock: () => { ui.unlocked = false; show('aujourdhui'); },
   type: b => { const d = b.dataset.d, t = b.dataset.t; if (t === 'n') delete st.s.types[d]; else st.s.types[d] = t; sync(); },
   st: b => { const k = b.dataset.k, lim = {per: [1, 6], cdl: [0, 6], goal: [1, 6]}[k]; if (!lim) return; st.s[k] = int(st.s[k] + Number(b.dataset.v), lim[0], lim[1], st.s[k]); sync(); },
@@ -1972,12 +2055,8 @@ const ACT = {
   'fam-quit': () => confirmSheet(L(`Déconnecter cette tablette${NB}?`, 'فصل هذه اللوحة؟'), L('Ses scores ne seront plus partagés et les défis avec les autres tablettes disparaîtront d’ici. Vous pourrez la relier de nouveau avec un lien d’invitation.', 'لن تُشارَك نتائجها بعد الآن، وستختفي من هنا التحديات مع اللوحات الأخرى. يمكن ربطها من جديد برابط دعوة.'), 'fam-quit-ok', '', L('Déconnecter', 'فصل'), true),
   'fam-quit-ok': () => {
     closeSheet(true);
-    const S = store.sync, lg = new Set(store.kids.map(k => k.gid)), patch = {}, now = Date.now();
-    if (S) {
-      for (const g of lg) { patch['enfants/' + g] = null; patch['malus/' + g] = null; }
-      for (const df of Object.values(store.fam.defis)) if (df.k.some(g => lg.has(g))) patch['defis/' + df.id] = df.k.every(g => lg.has(g)) ? {...df, x: 1, u: now} : {...df, k: df.k.filter(g => !lg.has(g)), u: now};
-      fbReq('PATCH', `${S.url}/familles/${S.fam}.json`, patch).catch(() => {});
-    }
+    const S = store.sync;
+    if (S) fbReq('PATCH', `${S.url}/familles/${S.fam}.json`, cloudRemoval()).catch(() => {});
     famReset(); saveNow(); render(); toast(L('Tablette déconnectée de la famille', 'تم فصل اللوحة عن العائلة'));
   },
   'fam-kick': b => { const f = famKid(b.dataset.id); confirmSheet(esc(L(`Retirer ${f.n} de la famille${NB}?`, `إزالة ${f.n} من العائلة؟`)), L('Ses scores, ses malus et sa place dans les défis disparaissent de toutes les tablettes. À utiliser si la tablette de cet enfant a été effacée ou n’est plus utilisée.', 'ستختفي نتائجه وخصوماته ومكانه في التحديات من كل اللوحات. استعمل هذا إذا مُسحت لوحة هذا الطفل أو لم تعد مستعملة.'), 'fam-kick-ok', b.dataset.id, L('Retirer de la famille', 'إزالة من العائلة'), true); },
@@ -1988,18 +2067,88 @@ const ACT = {
     sync(); toast(L('Enfant retiré de la famille', 'تمت إزالة الطفل من العائلة'));
   },
   'bilan-copy': async () => { const tx = bilanText(); if (await copy(tx)) toast(L('Bilan copié', 'تم نسخ الحصيلة')); else showText(L('Bilan des vacances', 'حصيلة العطلة'), tx); },
-  'bk-copy': async () => { const tx = JSON.stringify(store); if (await copy(tx)) toast(L('Sauvegarde copiée', 'تم نسخ النسخة الاحتياطية')); else showText(L('Sauvegarde', 'النسخة الاحتياطية'), tx); },
-  'bk-dl': () => { try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(store)], {type: 'application/json'})); a.download = `sauvegarde-vacances-${today()}.json`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800); } catch (e) { toast(L('Téléchargement impossible ici : utilisez Copier.', 'التنزيل غير ممكن هنا: استخدم النسخ.')); } },
+  'bk-copy': async () => {
+    const tx = exportText();
+    if (await copy(tx)) toast(L('Sauvegarde copiée', 'تم نسخ النسخة الاحتياطية'));
+    else showText(L('Sauvegarde', 'النسخة الاحتياطية'), tx);
+  },
+  'bk-dl': () => { try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([exportText()], {type: 'application/json'})); a.download = `sauvegarde-vacances-${today()}.json`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800); } catch (e) { toast(L('Téléchargement impossible ici : utilisez Copier.', 'التنزيل غير ممكن هنا: استخدم النسخ.')); } },
   'bk-load': () => {
     const v = (($('#bk-in') || {}).value || '').trim(); let x = null;
     try { x = JSON.parse(v); } catch (e) { x = null; }
-    if (!obj(x) || !(Array.isArray(x.kids) || obj(x.s))) { toast(L('Ce texte n’est pas une sauvegarde valide.', 'هذا النص ليس نسخة احتياطية صالحة.')); return; }
-    store = Array.isArray(x.kids) ? normStore(x) : migrate(x); store.kids.forEach(k => { k.ok = true; });
-    switchKid(store.cur); applyLang(); saveNow(); render(); toast(L('Sauvegarde restaurée', 'تم استرجاع النسخة الاحتياطية'));
+    if (!obj(x) || !(Array.isArray(x.kids) || obj(x.s))) {
+      toast(L('Ce texte n’est pas une sauvegarde valide.', 'هذا النص ليس نسخة احتياطية صالحة.'));
+      return;
+    }
+    ui.pendBk = x;
+    confirmSheet(L(`Restaurer cette sauvegarde${NB}?`, 'استرجاع هذه النسخة؟'),
+      L('Les données actuelles de tous les enfants seront remplacées. Elles sont d’abord mises de côté : vous '
+        + 'pourrez annuler.', 'ستُستبدَل البيانات الحالية لكل الأطفال. تُحفظ أولًا جانبًا، ويمكنكم التراجع.'),
+      'bk-load-ok', '', L('Restaurer', 'استرجاع'), true);
+  },
+  'bk-load-ok': () => {
+    const x = ui.pendBk; ui.pendBk = null; closeSheet(true);
+    if (!x) return;
+    saveNow();
+    try { LS.setItem(UNDO_KEY, JSON.stringify(store)); } catch (e) {
+      toast(L('Restauration annulée : impossible de mettre les données actuelles de côté.',
+        'أُلغي الاسترجاع: تعذّر حفظ البيانات الحالية جانبًا.'));
+      return;
+    }
+    restore(x);
+    toast(L('Sauvegarde restaurée', 'تم استرجاع النسخة الاحتياطية'));
+  },
+  'bk-undo': () => confirmSheet(L(`Annuler la dernière restauration${NB}?`, 'التراجع عن آخر استرجاع؟'),
+    L('Les données d’avant la restauration reviendront. Ce qui a été noté depuis sera perdu.',
+      'ستعود البيانات التي كانت قبل الاسترجاع. وسيضيع ما سُجّل بعده.'),
+    'bk-undo-ok', '', L('Annuler la restauration', 'التراجع'), true),
+  'bk-undo-ok': () => {
+    closeSheet(true);
+    const x = readLS(UNDO_KEY);
+    if (!x) return;
+    LS.removeItem(UNDO_KEY);
+    store = normStore(x); afterRestore();
+    toast(L('Restauration annulée', 'تم التراجع عن الاسترجاع'));
   },
   reset: () => openSheet(`<h2 id="sht">${L(`Tout effacer${NB}?`, 'مسح كل شيء؟')}</h2><p class="lead">${L('Les profils, les missions notées, les étoiles, les récompenses et les réglages seront supprimés de cet appareil. Pensez à copier la sauvegarde avant.', 'ستُحذف الملفات والمهام المسجّلة والنجوم والمكافآت والإعدادات من هذا الجهاز. يُنصح بنسخ النسخة الاحتياطية قبل ذلك.')}</p><button class="btn danger" data-act="reset-ok">${L('Oui, tout effacer', 'نعم، امسح كل شيء')}</button><button class="lnk" data-act="close">${L('Annuler', 'إلغاء')}</button>`),
-  'reset-ok': () => { const lg = store.lang; store = freshStore(); store.lang = lg; st = store.kids[0]; applyTheme(); ui.unlocked = false; ui.prev = null; ui.lastStars = null; saveNow(); closeSheet(true); show('aujourdhui'); onboard(); }
+  'reset-ok': async () => {
+    const S = store.sync;
+    closeSheet(true);
+    if (!S) return wipe();
+    clearTimeout(SY.timer); clearTimeout(SY.soon);
+    try { await fbReq('PATCH', `${S.url}/familles/${S.fam}.json`, cloudRemoval()); } catch (e) {
+      confirmSheet(L('La base ne répond pas', 'القاعدة لا تستجيب'),
+        L('Les enfants de cette tablette resteront visibles sur les autres tablettes. Réessayez avec Internet, ou '
+          + 'effacez quand même.', 'سيبقى أطفال هذه اللوحة ظاهرين على اللوحات الأخرى. أعيدوا المحاولة مع '
+          + 'الإنترنت، أو امسحوا رغم ذلك.'), 'reset-force', '', L('Effacer quand même', 'المسح رغم ذلك'), true);
+      return;
+    }
+    wipe();
+  },
+  'reset-force': () => { closeSheet(true); wipe(); }
 };
+
+function wipe() {
+  if (LS) [UNDO_KEY, KEY1, ...badKeys()].forEach(k => LS.removeItem(k));
+  badData = false;
+  const lg = store.lang;
+  store = freshStore(); store.lang = lg; st = store.kids[0];
+  applyTheme();
+  ui.unlocked = false; ui.prev = null; ui.lastStars = null;
+  saveNow(); closeSheet(true); show('aujourdhui'); onboard();
+}
+/* Ce qu’il faut retirer de la base quand cette tablette quitte la famille. */
+function cloudRemoval() {
+  const mine = new Set(store.kids.map(k => k.gid)), patch = {}, now = Date.now();
+  for (const g of mine) { patch['enfants/' + g] = null; patch['malus/' + g] = null; }
+  for (const df of Object.values(store.fam.defis)) {
+    if (!df.k.some(g => mine.has(g))) continue;
+    patch['defis/' + df.id] = df.k.every(g => mine.has(g))
+      ? {...df, x: 1, u: now}
+      : {...df, k: df.k.filter(g => !mine.has(g)), u: now};
+  }
+  return patch;
+}
 
 /* ---------- Événements ---------- */
 document.addEventListener('click', e => {
@@ -2105,6 +2254,7 @@ function start(data) {
   const ro = new ResizeObserver(es => { for (const en of es) { const el = en.target, w = Math.round(en.contentRect.width); if (w && String(w) !== el.dataset.w && !el.closest('[hidden]')) necklace(el, el.id === 'neck2'); } });
   ro.observe($('#neck1')); ro.observe($('#neck2'));
   if (v1 || v2) saveNow();
+  showAlert();
   if ('serviceWorker' in navigator && !isFramed() && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 const hot = window.claude && window.claude.hot;
