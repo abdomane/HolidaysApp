@@ -345,3 +345,43 @@
   height: 100%;
   pointer-events: none;
 }
+
+/* Bandeau « nouvelle version » */
+.maj {
+  position: fixed;
+  z-index: 60;
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  left: 8px;
+  right: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--ink);
+  color: #fff;
+  font: 700 16px/1.25 var(--fd);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+}
+.maj[hidden] {
+  display: none;
+}
+.maj button {
+  min-height: 40px;
+  padding: 6px 16px;
+  border-radius: 99px;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.maj-ok {
+  background: #fff;
+  color: var(--ink);
+}
+.maj-later {
+  background: transparent;
+  color: #fff;
+  text-decoration: underline;
+}

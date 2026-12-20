@@ -23,6 +23,7 @@ import {dayStat, plan, totals} from './core/memorisation.js';
 import {afficher, planDuJour} from './core/plans.js';
 import {badges, newBadges, stars} from './regles/etoiles.js';
 import {isFramed} from './ui/plateforme.js';
+import {surveillerMiseAJour, verifierRegulierement} from './ui/mise-a-jour.js';
 import {VIEWS, applyLang, applyTheme} from './ui/theme.js';
 import {necklace} from './ui/components/dessins.js';
 import {go, show} from './ui/render.js';
@@ -85,8 +86,14 @@ function start(data) {
   ro.observe($('#neck2'));
   if (v1 || v2) saveNow();
   showAlert();
-  if ('serviceWorker' in navigator && !isFramed() && location.protocol === 'https:')
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && !isFramed()) {
+    surveillerMiseAJour();
+    if (location.protocol === 'https:')
+      navigator.serviceWorker
+        .register('sw.js')
+        .then(verifierRegulierement)
+        .catch(() => {});
+  }
 }
 /* Accès aux règles pour les tests : ce bloc disparaît de l’application publiée. */
 if (import.meta.env.MODE === 'test') {

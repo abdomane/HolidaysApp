@@ -34,6 +34,7 @@ accesseur (`setStore`, `setSt`, `setBadData`).
 - Interface : routage par `#hash`, 6 écrans, fenêtres via `openSheet`, actions via `data-act` + table `ACT` (92 actions). Toute valeur saisie passe par `esc()` avant `innerHTML`.
 - Plans de vacances : l'espace parent (carte « Plans de vacances ») crée, affiche et retire des plans ; deux plans d'un même enfant ne se croisent pas (≤ 12). Un plan terminé se relit sans se modifier. Le parent ouvre le plan qu'il veut modifier (même futur) ; en quittant l'espace parent, l'enfant revoit le plan du jour. Les dates et les histoires par jour se règlent dans la carte des plans. Une tâche libre peut être rattachée à une langue (`lg`) avec un temps passé par jour (`m`).
 - Espace parent protégé par un PIN et une porte de calcul mental. Le PIN est en clair dans les données (F-10).
+- Mise à jour : quand une nouvelle version prend le relais, un bandeau « Recharger / Plus tard » s'affiche (jamais de rechargement automatique). L'espace parent indique la version (commit publié, `__VERSION__`). Une tablette laissée ouverte vérifie toutes les 30 min et à chaque retour.
 - Synchronisation **provisoire** : Firebase Realtime Database en REST (`familles/<clé>/{info, enfants/<gid>, defis/<id>, malus/<gid>/<id>}`), règles proposées dans `FB_RULES`, sondage toutes les 60 s, envoi 4 s après chaque `save()`. Elle sera remplacée par Supabase (Phase 4).
 
 ## Règles métier à ne jamais modifier sans accord explicite
@@ -49,12 +50,11 @@ Les « tests de caractérisation » du lot L0 existent pour figer ces règles av
 
 ## Défauts de l'audit
 
-F-01 à F-07 et F-09 sont corrigés (lots L1 et L2), avec un test chacun dans `tests/e2e/`. Restent :
+F-01 à F-07, F-09 et F-11 sont corrigés, avec un test chacun dans `tests/e2e/` (F-11 : bandeau « nouvelle version », voir `src/ui/mise-a-jour.js`). Restent :
 
 | Réf. | Défaut | Quand |
 |---|---|---|
 | F-08, F-10 | Pas d'identité de parent ; code parent en clair | Phase 2 |
-| F-11 | Pas d'annonce de mise à jour | L6 |
 
 Données locales : `mesVacances.v2`, plus trois copies de secours, `mesVacances.illisible.<horodatage>`,
 `mesVacances.avantRestauration` et `mesVacances.avantPlans` (données d'avant la version 3), effacées par « Tout effacer ».
