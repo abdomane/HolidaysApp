@@ -1,0 +1,172 @@
+/* Ma sourate : planning en étapes, certificats */
+.arh {
+  font-size: clamp(26px, 5vw, 34px);
+  line-height: 1.2;
+  opacity: 0.95;
+}
+.hsg {
+  display: grid;
+  gap: 26px;
+}
+@media (min-width: 900px) {
+  .hsg {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+.side {
+  display: grid;
+  gap: 26px;
+}
+.tl {
+  list-style: none;
+  padding: 0;
+  display: grid;
+}
+.tl li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 6px;
+  border-bottom: 2px dashed var(--pink-2);
+}
+.tl li:last-child {
+  border-bottom: 0;
+}
+.tl .dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2.5px dashed var(--h);
+  background: #fff;
+}
+.tl .dot.y {
+  border: 0;
+  background: radial-gradient(circle at 35% 30%, #fff, #ffeaf2 50%, #f3a8c8);
+  box-shadow: 0 2px 0 #f2bcd3;
+}
+.tl .rc .dot {
+  border-color: var(--gold-d);
+}
+.tl .rc .dot.y {
+  background: radial-gradient(circle at 35% 30%, #fff3c4, #ffc23d 60%, #e29700);
+  box-shadow: 0 2px 0 var(--gold-d);
+}
+.tl b {
+  font: 800 17px/1.2 var(--fd);
+}
+.tl p {
+  color: var(--ink-2);
+  font-size: 16px;
+}
+.tl li.now {
+  background: #fff8e6;
+  border-radius: 18px;
+  border-bottom-color: transparent;
+  box-shadow: 0 0 0 3px var(--gold);
+}
+.bd {
+  display: inline-block;
+  margin-inline-start: 8px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: var(--j-t);
+  color: var(--j-d);
+  font: 700 13px/1.3 var(--fd);
+  vertical-align: 2px;
+}
+.bd.now {
+  background: var(--gold);
+  color: var(--ink);
+}
+.ck {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--h);
+  color: #fff;
+  display: grid;
+  place-items: center;
+}
+.ck svg {
+  width: 16px;
+  height: 16px;
+}
+.steps2 {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  counter-reset: s;
+}
+.steps2 li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  counter-increment: s;
+  font-size: 16px;
+}
+.steps2 li::before {
+  content: counter(s);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 800 17px/1 var(--fd);
+  color: var(--h-d);
+  background: radial-gradient(circle at 35% 30%, #fff, #ffeaf2 50%, #f3a8c8);
+}
+.cert {
+  background: #fff;
+  border: 3px solid var(--gold);
+  border-radius: 30px;
+  padding: 26px 20px;
+  text-align: center;
+  box-shadow: 0 8px 0 var(--gold-d);
+}
+.cert .crn {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto;
+  color: var(--gold);
+}
+.cert .ar {
+  font-size: 38px;
+  color: var(--rasp);
+  line-height: 1.25;
+}
+.cert h3 {
+  font-size: clamp(26px, 4vw, 34px);
+  margin: 4px 0 12px;
+}
+.cert p {
+  font-size: 18px;
+}
+.mash {
+  font: 800 22px/1.2 var(--fd);
+  color: var(--rasp);
+  margin-top: 12px;
+}
+.cold {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 20px;
+  background: #fff;
+  border: 2px dashed var(--gold);
+}
+.cold svg {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  color: var(--gold);
+}
+.cold small {
+  display: block;
+  color: var(--ink-2);
+  font-size: 14px;
+}

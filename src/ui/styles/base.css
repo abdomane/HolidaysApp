@@ -1,0 +1,130 @@
+:root {
+  color-scheme: light;
+  --rasp: #c8175d;
+  --rasp-d: #930c45;
+  --pink: #ffe4ee;
+  --pink-2: #ffcfe0;
+  --ink: #3d0a24;
+  --ink-2: #7a3557;
+  --gold: #ffc23d;
+  --gold-d: #c98a00;
+  --h: #e8337f;
+  --h-t: #ffe3ee;
+  --h-d: #a50f4f;
+  --j: #8e5cf7;
+  --j-t: #efe7ff;
+  --j-d: #5a2bc4;
+  --l: #0f9e7e;
+  --l-t: #dbf5ee;
+  --l-d: #08705a;
+  --e: #f0612a;
+  --e-t: #ffe8dc;
+  --e-d: #b33f0f;
+  --a: #3b86f2;
+  --a-t: #e1edff;
+  --a-d: #1c5bb5;
+  --fd: 'Baloo Bhaijaan 2', 'Baloo 2', system-ui, sans-serif;
+  --fb: Andika, 'Baloo Bhaijaan 2', system-ui, sans-serif;
+  --gut: max(4vw, 16px);
+}
+:root[data-theme='light'],
+:root[data-theme='dark'] {
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--pink);
+  color: var(--ink);
+  font: 17px/1.5 var(--fb);
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+  padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--fd);
+  font-weight: 800;
+  line-height: 1.05;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+[hidden] {
+  display: none !important;
+}
+.ar {
+  font-family: var(--fd);
+  direction: rtl;
+  unicode-bidi: isolate;
+}
+[dir='rtl'] body {
+  font-size: 18px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.alerte {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 16px;
+  background: #8c1d18;
+  color: #fff;
+  font-weight: 700;
+}
+.alerte[hidden] {
+  display: none;
+}
+.alerte button {
+  flex: none;
+  width: auto;
+  margin-inline-start: auto;
+  border: 0;
+  border-radius: 10px;
+  padding: 8px 14px;
+  background: #fff;
+  color: #8c1d18;
+  font: inherit;
+  white-space: nowrap;
+}
