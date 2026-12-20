@@ -1,0 +1,39 @@
+/* Thème de l’enfant et langue de la page. */
+import {THEMES} from '../data/themes.js';
+import {AR, L} from '../i18n/langue.js';
+import {STAT, STATA} from '../i18n/textes-fixes.js';
+import {$, $$} from './dom.js';
+import {st} from '../state/store.js';
+import {showAlert} from './alerte.js';
+
+export const VIEWS = ['aujourdhui', 'hashr', 'jardin', 'tresor', 'defis', 'parent'];
+export function applyTheme() {
+  const t = THEMES[st.s.theme] || THEMES.rasp,
+    r = document.documentElement.style;
+  [
+    ['--rasp', t.m],
+    ['--rasp-d', t.d],
+    ['--pink', t.g],
+    ['--pink-2', t.g2],
+    ['--ink', t.i],
+    ['--ink-2', t.i2],
+  ].forEach(([k, v]) => r.setProperty(k, v));
+  const mt = $('meta[name="theme-color"]');
+  if (mt) mt.setAttribute('content', t.m);
+}
+export function applyLang() {
+  const ar = AR(),
+    h = document.documentElement;
+  h.lang = ar ? 'ar' : 'fr';
+  h.dir = ar ? 'rtl' : 'ltr';
+  document.title = L('Programme des vacances', 'برنامج العطلة');
+  showAlert();
+  $$('[data-t]').forEach(el => {
+    const v = STAT[el.dataset.t];
+    if (v) el.textContent = v[ar ? 1 : 0];
+  });
+  $$('[data-ta]').forEach(el => {
+    const v = STATA[el.dataset.ta];
+    if (v) el.setAttribute('aria-label', v[ar ? 1 : 0]);
+  });
+}

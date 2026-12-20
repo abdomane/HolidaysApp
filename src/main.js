@@ -1,0 +1,120 @@
+import {okId} from './core/ids.js';
+import {brancherLangue} from './i18n/langue.js';
+import {$, $$} from './ui/dom.js';
+import {
+  KEY,
+  KEY1,
+  curKid,
+  readLS,
+  saveNow,
+  setSt,
+  setStore,
+  st,
+  store,
+  surEnregistrement,
+} from './state/store.js';
+import {freshStore, migrate, normDefi, normKid, normMal, normStore, okUrl} from './state/schema.js';
+import {showAlert} from './ui/alerte.js';
+import {ic} from './ui/icones.js';
+import {ui} from './state/interface.js';
+import {daysOf, ranked, standings, withKid} from './regles/famille.js';
+import {dayStat, plan, totals} from './regles/memorisation.js';
+import {badges, newBadges, stars} from './regles/etoiles.js';
+import {isFramed} from './ui/plateforme.js';
+import {VIEWS, applyLang, applyTheme} from './ui/theme.js';
+import {necklace} from './ui/components/dessins.js';
+import {go, show} from './ui/render.js';
+import {awardPrizes, syncNow, syncSoon} from './sync/firebase/synchronisation.js';
+import {askJoin} from './sync/firebase/famille.js';
+import {kidChooser, onboard} from './ui/components/profils.js';
+import './ui/events.js';
+
+brancherLangue(
+  () => store.lang,
+  () => st.s.g,
+);
+surEnregistrement(() => syncSoon());
+
+function start(data) {
+  const v2 = readLS(KEY),
+    v1 = v2 ? null : readLS(KEY1);
+  setStore(v2 ? normStore(v2) : v1 ? migrate(v1) : data && data.store ? normStore(data.store) : freshStore());
+  setSt(curKid());
+  applyTheme();
+  applyLang();
+  store.kids.forEach(k => {
+    const keep = st;
+    setSt(k);
+    newBadges(plan());
+    setSt(keep);
+  });
+  $$('.tabs button').forEach(b => b.insertAdjacentHTML('afterbegin', ic(b.dataset.ic)));
+  $('#shx').innerHTML = ic('x');
+  try {
+    if (window.claude && window.claude.hot && window.claude.hot.snapshot)
+      window.claude.hot.snapshot(() => ({store: {...store, pin: '', sync: null}, view: ui.view}));
+  } catch (e) {}
+  const h = location.hash.slice(1),
+    v0 = (data && data.view) || h;
+  const jm = location.hash.match(/^#famille=(.+)$/);
+  if (jm) {
+    ui.join = jm[1];
+    try {
+      history.replaceState(null, '', location.pathname + location.search);
+    } catch (e) {}
+  }
+  show(VIEWS.includes(v0) && v0 !== 'parent' ? v0 : 'aujourdhui', true);
+  if (h === 'parent') go('parent');
+  const hasJoin = !!ui.join;
+  if (!st.ok) onboard();
+  else if (store.kids.length > 1 && h !== 'parent' && !hasJoin) kidChooser();
+  if (hasJoin && st.ok) setTimeout(askJoin, 400);
+  if (store.sync) {
+    awardPrizes();
+    syncNow();
+  }
+  const ro = new ResizeObserver(es => {
+    for (const en of es) {
+      const el = en.target,
+        w = Math.round(en.contentRect.width);
+      if (w && String(w) !== el.dataset.w && !el.closest('[hidden]')) necklace(el, el.id === 'neck2');
+    }
+  });
+  ro.observe($('#neck1'));
+  ro.observe($('#neck2'));
+  if (v1 || v2) saveNow();
+  showAlert();
+  if ('serviceWorker' in navigator && !isFramed() && location.protocol === 'https:')
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+/* Accès aux règles pour les tests : ce bloc disparaît de l’application publiée. */
+if (import.meta.env.MODE === 'test') {
+  window.__mv = {
+    plan,
+    dayStat,
+    stars,
+    badges,
+    totals,
+    standings,
+    ranked,
+    daysOf,
+    awardPrizes,
+    normStore,
+    normKid,
+    normMal,
+    normDefi,
+    okUrl,
+    okId,
+    withKid,
+    get store() {
+      return store;
+    },
+    charger(x) {
+      setStore(normStore(x));
+      setSt(curKid());
+    },
+  };
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.ready) hot.ready(start);
+else start((hot && hot.data) || {});

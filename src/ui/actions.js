@@ -1,0 +1,962 @@
+/* Actions déclenchées par les boutons (data-act). */
+import {QR} from '../vendor/qr.js';
+import {SAR, SCN, SFR} from '../data/sourates.js';
+import {JUZ} from '../data/juz.js';
+import {IDEAS, MAXT, MAXV} from '../data/programme.js';
+import {FB_RULES} from '../data/regles-firebase.js';
+import {add, okISO, span, today} from '../core/dates.js';
+import {okId, rid} from '../core/ids.js';
+import {AR, G, L} from '../i18n/langue.js';
+import {$, $$} from './dom.js';
+import {obj, rng} from '../core/outils.js';
+import {
+  KEY1,
+  LS,
+  UNDO_KEY,
+  badKeys,
+  readLS,
+  save,
+  saveNow,
+  setBadData,
+  setSt,
+  setStore,
+  st,
+  store,
+} from '../state/store.js';
+import {autoKeys, freshStore, int, jNames, normStore} from '../state/schema.js';
+import {showAlert} from './alerte.js';
+import {exportText} from '../state/sauvegarde.js';
+import {NB, esc, wj} from '../core/texte.js';
+import {freeCol, rwName, tName} from '../regles/taches.js';
+import {ui} from '../state/interface.js';
+import {day, kidName, retask} from '../state/enfant.js';
+import {dfTitle, dirty, famKid, malName, ranked, standings} from '../regles/famille.js';
+import {PK, learned, mine, plan} from '../regles/memorisation.js';
+import {stars} from '../regles/etoiles.js';
+import {isFramed} from './plateforme.js';
+import {applyTheme} from './theme.js';
+import {bounds, hMax} from './views/aujourdhui.js';
+import {bilanText} from './views/parent.js';
+import {afterRestore, restore} from './restauration.js';
+import {bump, buzz, go, render, setLang, show, switchKid, sync} from './render.js';
+import {SY, fbReq} from '../sync/firebase/client.js';
+import {afterFam, awardPrizes, syncNow, syncSoon} from '../sync/firebase/synchronisation.js';
+import {famCreate, famJoin, famReset, joinLink} from '../sync/firebase/famille.js';
+import {dfDraft} from './views/parent-famille.js';
+import {closeSheet, confirmSheet, copy, openSheet, showText, toast} from './components/fenetres.js';
+import {kidChooser, kidSheet, onboard, radioVal} from './components/profils.js';
+import {gate, mathGate, unlockOk} from './components/porte.js';
+import {juzSheet} from './components/fetes.js';
+
+function setLearned(n) {
+  const old = learned(),
+    x = day(ui.day),
+    h = mine(x) ? x.h : {};
+  x.h = {...h, n, at: Date.now(), p: PK()};
+  const nw = learned();
+  ui.anim = nw > old ? [old, nw] : null;
+  sync();
+  setTimeout(() => {
+    ui.anim = null;
+  }, 2000);
+}
+function moveDay(k) {
+  const [lo, hi] = bounds(plan()),
+    d = add(ui.day, k);
+  if (d < lo || d > hi) return;
+  ui.day = d;
+  ui.hEdit = null;
+  ui.lDraft = '';
+  render();
+}
+function grant(qid) {
+  const q = st.rw.req.find(x => x.id === qid);
+  if (!q) return;
+  st.rw.req = st.rw.req.filter(x => x.id !== qid);
+  st.rw.got.push({...q, at: Date.now()});
+  sync(true, {gift: rwName(q)});
+}
+export function setDates() {
+  const a = ($('#p-start') || {}).value,
+    b = ($('#p-end') || {}).value;
+  if (!okISO(a) || !okISO(b) || b < a) {
+    toast(L('Le dernier jour doit être après le premier.', 'يجب أن يكون اليوم الأخير بعد اليوم الأول.'));
+    render();
+    return;
+  }
+  st.s.start = a;
+  st.s.end = span(a, b).length > 62 ? add(a, 61) : b;
+  ui.day = today();
+  sync();
+}
+function setRev(list) {
+  const r = st.s.rev;
+  r.l = [...new Set(list)].sort((a, b) => b - a);
+  const ks = autoKeys(r.l);
+  if (ks) {
+    r.auto = true;
+    r.j = ks;
+    r.t = jNames(ks, 0);
+  }
+  sync();
+}
+function applyMem(n, a, b) {
+  const m = st.s.mem;
+  if (m.n === n && m.a === a && m.b === b) {
+    toast(L('Rien à changer', 'لا شيء للتغيير'));
+    return;
+  }
+  if (st.rec) {
+    st.old.push(st.rec);
+    st.rec = null;
+  }
+  st.s.mem = {n, a, b};
+  ui.prev = null;
+  ui.hEdit = null;
+  sync();
+  toast(L(`Programme${NB}: sourate ${SFR[n - 1]}`, `البرنامج: سورة ${SAR[n - 1]}`));
+}
+function moveTask(id, k) {
+  const t = st.s.tasks,
+    i = t.indexOf(id),
+    j = i + k;
+  if (i < 0 || j < 0 || j >= t.length) return;
+  [t[i], t[j]] = [t[j], t[i]];
+  retask();
+  sync();
+}
+export const ACT = {
+  tab: b => go(b.dataset.v),
+  close: () => closeSheet(true),
+  prev: () => moveDay(-1),
+  next: () => moveDay(1),
+  lang: () => setLang(AR() ? 'fr' : 'ar'),
+  jump: b => {
+    const el = document.getElementById(b.dataset.v);
+    if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'});
+  },
+  who: () => kidChooser(),
+  kid: b => {
+    switchKid(b.dataset.id);
+    closeSheet(true);
+    show('aujourdhui');
+  },
+  pkid: b => {
+    switchKid(b.dataset.id);
+    render();
+  },
+  'kid-add': () => {
+    ui.thTouched = false;
+    kidSheet('add');
+  },
+  'kid-edit': () => {
+    ui.thTouched = true;
+    kidSheet('edit');
+  },
+  'kid-del': () =>
+    openSheet(
+      `<h2 id="sht">${L(`Supprimer le profil de ${esc(kidName(st))}${NB}?`, `حذف ملف ${esc(kidName(st))}؟`)}</h2><p class="lead">${L('Ses missions, ses étoiles et ses récompenses seront effacées de cet appareil. Pensez à copier la sauvegarde avant.', G('ستُمحى مهامها ونجومها ومكافآتها من هذا الجهاز. يُنصح بنسخ النسخة الاحتياطية قبل ذلك.', 'ستُمحى مهامه ونجومه ومكافآته من هذا الجهاز. يُنصح بنسخ النسخة الاحتياطية قبل ذلك.'))}</p><button class="btn danger" data-act="kid-del-ok">${L('Oui, supprimer', 'نعم، احذف')}</button><button class="lnk" data-act="close">${L('Annuler', 'إلغاء')}</button>`,
+    ),
+  'kid-del-ok': () => {
+    if (store.kids.length < 2) return;
+    const id = st.id,
+      gid = st.gid;
+    store.kids = store.kids.filter(k => k.id !== id);
+    delete store.fam.malus[gid];
+    if (store.sync) {
+      dirty('enfants/' + gid, 'del');
+      dirty('malus/' + gid, 'del');
+      syncSoon();
+    }
+    switchKid(store.kids[0].id);
+    saveNow();
+    closeSheet(true);
+    render();
+    toast(L('Profil supprimé', 'تم حذف الملف'));
+  },
+  'go-today': () => {
+    ui.day = today();
+    ui.hEdit = null;
+    render();
+  },
+  'open-day': b => {
+    ui.day = b.dataset.d;
+    ui.hEdit = null;
+    ui.lDraft = '';
+    show('aujourdhui');
+  },
+  'h-ok': () => {
+    const r = plan().by[ui.day];
+    if (r && r.n) setLearned(r.n);
+  },
+  'h-other': () => {
+    const xd = st.d[ui.day],
+      x = mine(xd) ? xd.h : {},
+      r = plan().by[ui.day];
+    ui.hEdit = ui.day;
+    ui.hVal = typeof x.n === 'number' ? x.n : r && r.kind === 'learn' ? r.n : Math.min(st.s.per, hMax());
+    render();
+  },
+  'h-minus': () => {
+    ui.hVal = Math.max(0, ui.hVal - 1);
+    const o = $('#h-val');
+    if (o) o.textContent = ui.hVal;
+  },
+  'h-plus': () => {
+    ui.hVal = Math.min(hMax(), ui.hVal + 1);
+    const o = $('#h-val');
+    if (o) o.textContent = ui.hVal;
+  },
+  'h-save': () => {
+    ui.hEdit = null;
+    setLearned(ui.hVal);
+  },
+  'h-cancel': () => {
+    ui.hEdit = null;
+    render();
+  },
+  'h-rev': () => {
+    const x = day(ui.day),
+      h = mine(x) ? x.h : {};
+    x.h = {...h, r: !h.r, p: PK()};
+    sync();
+  },
+  recite: () =>
+    gate(() => {
+      const m = st.s.mem;
+      st.rec = {d: ui.day, at: Date.now(), n: m.n, a: m.a, b: m.b};
+      sync(true, {recit: true});
+    }, 'recit'),
+  'see-cert': () => {
+    closeSheet(true);
+    show('hashr');
+    setTimeout(() => {
+      const c = $('#cert');
+      if (c) c.scrollIntoView({block: 'center', behavior: 'smooth'});
+    }, 120);
+  },
+  juz: () => juzSheet(),
+  'juz-t': b => {
+    const n = Number(b.dataset.n),
+      x = day(ui.day),
+      set = new Set(x.j || []);
+    if (set.has(n)) set.delete(n);
+    else set.add(n);
+    x.j = [...set].sort((a, c) => c - a);
+    const on = set.has(n);
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on);
+    buzz(8);
+    save();
+  },
+  'l-add': () => {
+    const inp = $('#l-in'),
+      t = (inp ? inp.value : '').trim().slice(0, 80);
+    (day(ui.day).l ||= []).push({t, at: Date.now()});
+    ui.lDraft = '';
+    sync();
+  },
+  'l-del': b => {
+    const l = day(ui.day).l || [];
+    l.splice(Number(b.dataset.i), 1);
+    sync();
+  },
+  'e-p': b => {
+    const e = (day(ui.day).e ||= {}),
+      n = Number(b.dataset.n);
+    e.p = e.p === n ? 0 : n;
+    sync();
+  },
+  'a-k': b => {
+    const a = (day(ui.day).a ||= {}),
+      k = b.dataset.k,
+      s = new Set(a.k || []);
+    if (s.has(k)) s.delete(k);
+    else s.add(k);
+    a.k = [...s];
+    sync();
+  },
+  'a-m': b => {
+    const a = (day(ui.day).a ||= {}),
+      mn = Number(b.dataset.m);
+    a.m = a.m === mn ? 0 : mn;
+    sync();
+  },
+  'x-k': b => {
+    const id = b.dataset.id,
+      x = day(ui.day),
+      v = ((x.x ||= {})[id] ||= {});
+    v.k = !v.k;
+    v.at = Date.now();
+    sync();
+  },
+  kp: b => {
+    const gt = ui.gate;
+    if (!gt) return;
+    const k = b.dataset.k;
+    gt.v = k === 'del' ? (gt.v || '').slice(0, -1) : ((gt.v || '') + k).slice(0, 4);
+    $$('#dots i').forEach((i, n) => i.classList.toggle('y', n < gt.v.length));
+    if (gt.v.length === 4) {
+      if (gt.v === store.pin) unlockOk();
+      else {
+        bump($('#dots'), 'shake');
+        buzz(90);
+        gt.v = '';
+        setTimeout(() => $$('#dots i').forEach(i => i.classList.remove('y')), 350);
+      }
+    }
+  },
+  forgot: () => mathGate(),
+  'alert-ok': () => {
+    setBadData(false);
+    showAlert();
+  },
+  'bk-illisible': async () => {
+    const tx = badKeys()
+      .map(k => LS.getItem(k))
+      .join('\n');
+    if (await copy(tx)) toast(L('Contenu copié', 'تم النسخ'));
+    else showText(L('Données illisibles', 'بيانات غير مقروءة'), tx);
+  },
+  lock: () => {
+    ui.unlocked = false;
+    show('aujourdhui');
+  },
+  type: b => {
+    const d = b.dataset.d,
+      t = b.dataset.t;
+    if (t === 'n') delete st.s.types[d];
+    else st.s.types[d] = t;
+    sync();
+  },
+  st: b => {
+    const k = b.dataset.k,
+      lim = {per: [1, 6], cdl: [0, 6], goal: [1, 6]}[k];
+    if (!lim) return;
+    st.s[k] = int(st.s[k] + Number(b.dataset.v), lim[0], lim[1], st.s[k]);
+    sync();
+  },
+  'tk-up': b => moveTask(b.dataset.id, -1),
+  'tk-down': b => moveTask(b.dataset.id, 1),
+  'tk-del': b => {
+    if (st.s.tasks.length < 2) {
+      toast(L('Gardez au moins une tâche.', 'يجب إبقاء مهمة واحدة على الأقل.'));
+      return;
+    }
+    const id = b.dataset.id,
+      nm = tName(id);
+    st.s.tasks = st.s.tasks.filter(x => x !== id);
+    retask();
+    sync();
+    toast(L(`Tâche retirée${NB}: ${nm}`, `أُزيلت المهمة: ${nm}`));
+  },
+  'tk-on': b => {
+    if (st.s.tasks.length >= MAXT) {
+      toast(L(`${MAXT} tâches au plus.`, `${MAXT} مهام كحد أقصى.`));
+      return;
+    }
+    const id = b.dataset.id;
+    if (!st.s.tasks.includes(id)) st.s.tasks.push(id);
+    retask();
+    sync();
+    toast(L(`Tâche remise${NB}: ${tName(id)}`, `أُعيدت المهمة: ${tName(id)}`));
+  },
+  'tk-idea': b => {
+    const it = IDEAS.find(x => x[0] === b.dataset.k);
+    if (!it) return;
+    const n = $('#tk-name');
+    if (n) {
+      n.value = L(it[1], it[2]);
+      n.dataset.k = it[0];
+    }
+    const r1 = document.querySelector(`input[name="tk-ic"][value="${it[3]}"]`),
+      r2 = document.querySelector(`input[name="tk-col"][value="${freeCol(it[4])}"]`);
+    if (r1) r1.checked = true;
+    if (r2) r2.checked = true;
+  },
+  'tk-add': () => {
+    const n = $('#tk-name'),
+      t = (n ? n.value : '').trim().slice(0, 40);
+    if (!t) {
+      toast(L('Indiquez un nom de tâche.', 'يُرجى كتابة اسم المهمة.'));
+      if (n) n.focus();
+      return;
+    }
+    if (st.s.tasks.length >= MAXT) {
+      toast(L(`${MAXT} tâches au plus.`, `${MAXT} مهام كحد أقصى.`));
+      return;
+    }
+    const id = 'c' + Date.now().toString(36),
+      it = IDEAS.find(x => x[0] === (n.dataset.k || ''));
+    st.s.cust[id] = {
+      t,
+      ic: radioVal('tk-ic') || 'star',
+      col: radioVal('tk-col') || 'rose',
+      note: !!($('#tk-note') || {}).checked,
+      k: it && (t === it[1] || t === it[2]) ? it[0] : '',
+    };
+    st.s.tasks.push(id);
+    retask();
+    sync();
+    if (n) {
+      n.value = '';
+      n.dataset.k = '';
+    }
+    toast(L(`Tâche ajoutée${NB}: ${t}`, `أُضيفت المهمة: ${t}`));
+  },
+  'mem-ok': () => {
+    const n = int(($('#m-s') || {}).value, 1, 114, 59),
+      c = SCN[n - 1];
+    let a = int(($('#m-a') || {}).value, 1, c, 1),
+      b = int(($('#m-b') || {}).value, 1, c, c);
+    if (b < a) [a, b] = [b, a];
+    if (b - a + 1 > MAXV) {
+      toast(L(`${MAXV} versets au plus par programme.`, `${MAXV} آية كحد أقصى لكل برنامج.`));
+      return;
+    }
+    const m = st.s.mem,
+      newProg = n !== m.n || a !== m.a;
+    if (newProg && (learned() > 0 || st.rec)) {
+      ui.pend = [n, a, b];
+      const who = esc(st.s.name.trim() || L('votre enfant', 'طفلك'));
+      openSheet(
+        `<h2 id="sht">${L(`Nouvelle sourate${NB}?`, 'سورة جديدة؟')}</h2><p class="lead">${L(`Le collier de ${who} repart à zéro pour la sourate ${esc(wj(SFR[n - 1]))}, versets ${a} à ${b}. Les versets déjà notés pour ${esc(wj(SFR[m.n - 1]))} restent dans l’historique, les étoiles gagnées sont gardées${st.rec ? ' et le certificat est conservé' : ''}.`, `سيبدأ عقد ${who} من الصفر لسورة ${SAR[n - 1]}، الآيات ${a} إلى ${b}. تبقى الآيات المسجّلة لسورة ${SAR[m.n - 1]} في السجل، وتُحفظ النجوم المكتسبة${st.rec ? ' والشهادة' : ''}.`)}</p><button class="btn" data-act="mem-yes">${L('Oui, changer de sourate', 'نعم، غيّر السورة')}</button><button class="lnk" data-act="close">${L('Annuler', 'إلغاء')}</button>`,
+      );
+      return;
+    }
+    applyMem(n, a, b);
+  },
+  'mem-yes': () => {
+    const p = ui.pend;
+    ui.pend = null;
+    closeSheet(true);
+    if (p) applyMem(p[0], p[1], p[2]);
+  },
+  juzp: b => {
+    const J = JUZ.find(j => String(j[0]) === b.dataset.k);
+    if (!J) return;
+    const set = new Set(st.s.rev.l),
+      r = rng(J[3], J[4]),
+      all = r.every(n => set.has(n));
+    r.forEach(n => {
+      if (all) set.delete(n);
+      else set.add(n);
+    });
+    setRev([...set]);
+  },
+  revt: b => {
+    const n = Number(b.dataset.n),
+      set = new Set(st.s.rev.l);
+    if (set.has(n)) set.delete(n);
+    else set.add(n);
+    setRev([...set]);
+  },
+  'pin-save': () => {
+    const v = ($('#p-pin') || {}).value || '';
+    if (!/^\d{4}$/.test(v)) {
+      toast(L('Le code doit avoir 4 chiffres.', 'يجب أن يتكوّن الرمز من 4 أرقام.'));
+      return;
+    }
+    store.pin = v;
+    saveNow();
+    render();
+    toast(L('Code parent enregistré', 'تم حفظ رمز الوالدين'));
+  },
+  'pin-del': () => {
+    store.pin = '';
+    saveNow();
+    render();
+    toast(L('Code parent supprimé', 'تم حذف رمز الوالدين'));
+  },
+  'rec-ok': () => {
+    const m = st.s.mem;
+    st.rec = {d: today(), at: Date.now(), n: m.n, a: m.a, b: m.b};
+    sync(true, {recit: true});
+  },
+  'rec-undo': () => {
+    st.rec = null;
+    sync();
+  },
+  bonus: b => {
+    st.bonus = int((st.bonus || 0) + Number(b.dataset.v), 0, 999, 0);
+    sync();
+  },
+  'rw-ask': b => {
+    const r = st.rw.list.find(x => x.id === b.dataset.id);
+    if (!r || stars(plan()).avail < r.c) return;
+    st.rw.req.push({
+      id: 'q' + Date.now().toString(36),
+      rid: r.id,
+      k: r.k || '',
+      t: r.t || L('Récompense', 'مكافأة'),
+      c: r.c,
+      at: Date.now(),
+    });
+    sync();
+    toast(L('Demande envoyée à Papa ou Maman', 'أُرسل الطلب إلى بابا أو ماما'));
+  },
+  'rw-cancel': b => {
+    st.rw.req = st.rw.req.filter(q => q.id !== b.dataset.id);
+    sync();
+  },
+  'rw-ok': b => {
+    const id = b.dataset.id;
+    gate(() => grant(id), 'reward');
+  },
+  'rw-grant': b => grant(b.dataset.id),
+  'rw-refuse': b => {
+    st.rw.req = st.rw.req.filter(q => q.id !== b.dataset.id);
+    sync();
+    toast(L('Demande refusée', 'رُفض الطلب'));
+  },
+  'rw-add': () => {
+    const id = 'r' + Date.now().toString(36);
+    st.rw.list.push({id, k: '', t: L('Nouvelle récompense', 'مكافأة جديدة'), c: 10});
+    sync();
+    setTimeout(() => {
+      const el = $('#rwt-' + CSS.escape(id));
+      if (el) {
+        el.focus();
+        el.select();
+      }
+    }, 60);
+  },
+  'rw-del': b => {
+    st.rw.list = st.rw.list.filter(r => r.id !== b.dataset.id);
+    sync();
+  },
+  'rw-c': b => {
+    const r = st.rw.list.find(x => x.id === b.dataset.id);
+    if (!r) return;
+    const up = Number(b.dataset.v) > 0;
+    r.c = int(r.c + (up ? (r.c >= 10 ? 5 : 1) : -(r.c > 10 ? 5 : 1)), 1, 200, r.c);
+    sync();
+  },
+  /* Malus */
+  mk: b => {
+    ui.mk = b.dataset.g;
+    render();
+  },
+  'mal-add': b => {
+    const m = store.mty.find(x => x.id === b.dataset.id),
+      g = ui.mk || st.gid;
+    if (!m) return;
+    const now = Date.now(),
+      id = rid(10);
+    (store.fam.malus[g] ||= {})[id] = {id, d: today(), k: m.k, t: m.t, v: m.v, r: 0, x: 0, at: now, u: now};
+    dirty(`malus/${g}/${id}`);
+    sync();
+    buzz(30);
+    toast(
+      L(
+        `Malus pour ${famKid(g).n}${NB}: ${malName(m)} (−${m.v})`,
+        `خصم على ${famKid(g).n}: ${malName(m)} (−${m.v})`,
+      ),
+    );
+  },
+  'mal-r': b => {
+    const e = (store.fam.malus[b.dataset.g] || {})[b.dataset.id];
+    if (!e) return;
+    e.r = e.r ? 0 : 1;
+    e.u = Date.now();
+    dirty(`malus/${b.dataset.g}/${e.id}`);
+    sync();
+  },
+  'mal-del': b => {
+    const e = (store.fam.malus[b.dataset.g] || {})[b.dataset.id];
+    if (!e) return;
+    e.x = 1;
+    e.u = Date.now();
+    dirty(`malus/${b.dataset.g}/${e.id}`);
+    sync();
+    toast(L('Malus supprimé', 'تم حذف الخصم'));
+  },
+  'mt-v': b => {
+    const m = store.mty.find(x => x.id === b.dataset.id);
+    if (!m) return;
+    m.v = int(m.v + Number(b.dataset.v), 1, 20, m.v);
+    save();
+    render();
+  },
+  'mt-del': b => {
+    if (store.mty.length < 2) return;
+    store.mty = store.mty.filter(x => x.id !== b.dataset.id);
+    save();
+    render();
+  },
+  'mt-add': () => {
+    if (store.mty.length >= 12) return;
+    const id = 'm' + Date.now().toString(36);
+    store.mty.push({id, k: '', t: L('Nouveau malus', 'خصم جديد'), v: 2});
+    ui.mtOpen = true;
+    save();
+    render();
+    setTimeout(() => {
+      const el = document.querySelector(`[data-mt="${id}"]`);
+      if (el) {
+        el.focus();
+        el.select();
+      }
+    }, 60);
+  },
+  /* Défis */
+  'df-b': b => {
+    const D = dfDraft(),
+      up = Number(b.dataset.v) > 0;
+    D.b = int(D.b + (up ? (D.b >= 10 ? 5 : 1) : -(D.b > 10 ? 5 : 1)), 0, 100, D.b);
+    render();
+  },
+  'df-o': b => {
+    const D = dfDraft();
+    D.o = int(D.o + Number(b.dataset.v), 1, 999, D.o);
+    D.oT = 1;
+    render();
+  },
+  'df-add': () => {
+    const D = dfDraft();
+    if (D.k.length < 2) {
+      toast(L('Choisissez au moins deux enfants.', 'يُرجى اختيار طفلين على الأقل.'));
+      return;
+    }
+    if (!okISO(D.d1) || !okISO(D.d2) || D.d2 < D.d1) {
+      toast(L('Vérifiez les dates.', 'يُرجى التحقق من التواريخ.'));
+      return;
+    }
+    const id = rid(10),
+      now = Date.now();
+    store.fam.defis[id] = {
+      id,
+      t: D.t.trim().slice(0, 60),
+      ty: D.ty,
+      d1: D.d1,
+      d2: D.d2,
+      k: [...D.k],
+      pr: D.pr.trim().slice(0, 80),
+      b: D.b,
+      o: D.o,
+      u: now,
+      x: 0,
+      fin: null,
+    };
+    dirty('defis/' + id);
+    ui.df = null;
+    sync();
+    toast(
+      L(
+        'Défi lancé : il apparaît dans l’onglet Défis de chaque enfant.',
+        'تم إطلاق التحدي: يظهر في تبويب التحديات لكل طفل.',
+      ),
+    );
+  },
+  'df-close': b => {
+    const df = store.fam.defis[b.dataset.id];
+    if (df)
+      confirmSheet(
+        esc(L(`Clôturer « ${dfTitle(df)} »${NB}?`, `إنهاء «${dfTitle(df)}»؟`)),
+        L(
+          'Le résultat est figé et annoncé sur les tablettes. Les étoiles bonus sont données tout de suite.',
+          'تُثبَّت النتيجة وتُعلَن على اللوحات، وتُمنح النجوم الإضافية فورًا.',
+        ),
+        'df-close-ok',
+        df.id,
+        L('Clôturer et annoncer', 'إنهاء وإعلان النتيجة'),
+      );
+  },
+  'df-close-ok': b => {
+    closeSheet(true);
+    const df = store.fam.defis[b.dataset.id];
+    if (!df || df.fin) return;
+    const S = ranked(standings(df)),
+      tot = S.reduce((a, s) => a + s.f, 0);
+    df.fin = {
+      at: Date.now(),
+      ok: tot >= df.o,
+      w: S.length && S[0].pct > 0 ? S.filter(s => s.r === 1).map(s => s.g) : [],
+      cl: S.map(s => [s.g, Math.round(s.pct * 1000) / 1000, s.f]),
+    };
+    df.u = Date.now();
+    dirty('defis/' + df.id);
+    awardPrizes();
+    sync();
+    afterFam();
+    toast(L('Défi clôturé', 'تم إنهاء التحدي'));
+  },
+  'df-del': b => {
+    const df = store.fam.defis[b.dataset.id];
+    if (df)
+      confirmSheet(
+        esc(L(`Supprimer « ${dfTitle(df)} »${NB}?`, `حذف «${dfTitle(df)}»؟`)),
+        L(
+          'Il disparaît de toutes les tablettes. Les étoiles bonus déjà données sont gardées.',
+          'سيختفي من كل اللوحات. تبقى النجوم الإضافية الممنوحة.',
+        ),
+        'df-del-ok',
+        df.id,
+        L('Oui, supprimer', 'نعم، احذف'),
+        true,
+      );
+  },
+  'df-del-ok': b => {
+    closeSheet(true);
+    const df = store.fam.defis[b.dataset.id];
+    if (!df) return;
+    df.x = 1;
+    df.u = Date.now();
+    dirty('defis/' + df.id);
+    sync();
+  },
+  /* Famille connectée */
+  'fam-create': () => famCreate(),
+  'fam-join': () => famJoin(ui.fbJoin || ($('#fb-join') || {}).value),
+  'join-ok': b => {
+    closeSheet(true);
+    famJoin(b.dataset.code);
+  },
+  'fam-sync': async () => {
+    await syncNow();
+    toast(
+      SY.ok
+        ? L('Scores à jour', 'النتائج محدّثة')
+        : L('Pas de connexion : réessayez plus tard.', 'لا يوجد اتصال: يُرجى المحاولة لاحقًا.'),
+    );
+  },
+  'fam-inv': () => {
+    if (!store.sync) return;
+    const link = joinLink();
+    if (location.protocol === 'file:') {
+      openSheet(
+        `<h2 id="sht">${L('Inviter une tablette', 'دعوة لوحة')}</h2><p class="warn">${L('L’application est ouverte depuis un fichier de cet appareil : un lien d’invitation ne fonctionnerait pas sur une autre tablette. Ouvrez l’application depuis son adresse web (https://…) pour inviter une tablette.', 'التطبيق مفتوح من ملف على هذا الجهاز: لن يعمل رابط الدعوة على لوحة أخرى. افتح التطبيق من عنوانه على الويب (https://…) لدعوة لوحة.')}</p><p class="lab">${L('Code de la famille, à garder : il se colle dans « Rejoindre une famille » sur l’application en ligne', 'رمز العائلة، احتفظ به: يُلصق في «الانضمام إلى عائلة» في التطبيق على الإنترنت')}</p><textarea class="in ta code" rows="3" readonly aria-label="${L('Code de la famille', 'رمز العائلة')}">${esc(store.sync.url + '~' + store.sync.fam)}</textarea><button class="btn" data-act="fam-copy-code">${L('Copier le code', 'نسخ الرمز')}</button>`,
+      );
+      return;
+    }
+    openSheet(
+      `<h2 id="sht">${L('Inviter une tablette', 'دعوة لوحة')}</h2><p class="lead">${L('Sur la tablette de l’autre enfant, scannez ce code avec l’appareil photo ou Google Lens. Le lien s’ouvre dans Chrome et l’application propose de relier la tablette.', 'على لوحة الطفل الآخر، امسح هذا الرمز بالكاميرا أو Google Lens. يُفتح الرابط في Chrome ويقترح التطبيق ربط اللوحة.')}</p><div class="qrw">${QR.svg(link, L('QR code d’invitation', 'رمز QR للدعوة'))}</div><p class="lab">${L('Ou envoyez ce lien', 'أو أرسل هذا الرابط')}</p><textarea class="in ta code" rows="3" readonly aria-label="${L('Lien d’invitation', 'رابط الدعوة')}">${esc(link)}</textarea><button class="btn" data-act="fam-copy">${L('Copier le lien', 'نسخ الرابط')}</button>${isFramed() ? `<p class="warn" style="margin-top:14px">${L('Ceci est l’aperçu : ce lien ouvre l’aperçu, pas l’application installée. Invitez les tablettes depuis l’application installée.', 'هذه معاينة: هذا الرابط يفتح المعاينة وليس التطبيق المثبت. يُرجى دعوة اللوحات من التطبيق المثبت.')}</p>` : ''}`,
+    );
+  },
+  'fam-copy-code': async () => {
+    if (!store.sync) return;
+    const t = store.sync.url + '~' + store.sync.fam;
+    if (await copy(t)) toast(L('Code copié', 'تم نسخ الرمز'));
+    else showText(L('Code de la famille', 'رمز العائلة'), t);
+  },
+  'fam-copy': async () => {
+    const t = joinLink();
+    if (await copy(t)) toast(L('Lien copié', 'تم نسخ الرابط'));
+    else showText(L('Lien d’invitation', 'رابط الدعوة'), t);
+  },
+  'fb-rules': async () => {
+    if (await copy(FB_RULES)) toast(L('Règles copiées', 'تم نسخ القواعد'));
+    else showText(L('Règles Firebase', 'قواعد Firebase'), FB_RULES);
+  },
+  'fam-quit': () =>
+    confirmSheet(
+      L(`Déconnecter cette tablette${NB}?`, 'فصل هذه اللوحة؟'),
+      L(
+        'Ses scores ne seront plus partagés et les défis avec les autres tablettes disparaîtront d’ici. Vous pourrez la relier de nouveau avec un lien d’invitation.',
+        'لن تُشارَك نتائجها بعد الآن، وستختفي من هنا التحديات مع اللوحات الأخرى. يمكن ربطها من جديد برابط دعوة.',
+      ),
+      'fam-quit-ok',
+      '',
+      L('Déconnecter', 'فصل'),
+      true,
+    ),
+  'fam-quit-ok': () => {
+    closeSheet(true);
+    const S = store.sync;
+    if (S) fbReq('PATCH', `${S.url}/familles/${S.fam}.json`, cloudRemoval()).catch(() => {});
+    famReset();
+    saveNow();
+    render();
+    toast(L('Tablette déconnectée de la famille', 'تم فصل اللوحة عن العائلة'));
+  },
+  'fam-kick': b => {
+    const f = famKid(b.dataset.id);
+    confirmSheet(
+      esc(L(`Retirer ${f.n} de la famille${NB}?`, `إزالة ${f.n} من العائلة؟`)),
+      L(
+        'Ses scores, ses malus et sa place dans les défis disparaissent de toutes les tablettes. À utiliser si la tablette de cet enfant a été effacée ou n’est plus utilisée.',
+        'ستختفي نتائجه وخصوماته ومكانه في التحديات من كل اللوحات. استعمل هذا إذا مُسحت لوحة هذا الطفل أو لم تعد مستعملة.',
+      ),
+      'fam-kick-ok',
+      b.dataset.id,
+      L('Retirer de la famille', 'إزالة من العائلة'),
+      true,
+    );
+  },
+  'fam-kick-ok': b => {
+    closeSheet(true);
+    const g = b.dataset.id;
+    if (!okId(g) || store.kids.some(k => k.gid === g)) return;
+    delete store.fam.enfants[g];
+    delete store.fam.malus[g];
+    dirty('enfants/' + g, 'del');
+    dirty('malus/' + g, 'del');
+    for (const df of Object.values(store.fam.defis))
+      if (df.k.includes(g)) {
+        df.k = df.k.filter(x => x !== g);
+        df.u = Date.now();
+        dirty('defis/' + df.id);
+      }
+    sync();
+    toast(L('Enfant retiré de la famille', 'تمت إزالة الطفل من العائلة'));
+  },
+  'bilan-copy': async () => {
+    const tx = bilanText();
+    if (await copy(tx)) toast(L('Bilan copié', 'تم نسخ الحصيلة'));
+    else showText(L('Bilan des vacances', 'حصيلة العطلة'), tx);
+  },
+  'bk-copy': async () => {
+    const tx = exportText();
+    if (await copy(tx)) toast(L('Sauvegarde copiée', 'تم نسخ النسخة الاحتياطية'));
+    else showText(L('Sauvegarde', 'النسخة الاحتياطية'), tx);
+  },
+  'bk-dl': () => {
+    try {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([exportText()], {type: 'application/json'}));
+      a.download = `sauvegarde-vacances-${today()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        URL.revokeObjectURL(a.href);
+        a.remove();
+      }, 800);
+    } catch (e) {
+      toast(L('Téléchargement impossible ici : utilisez Copier.', 'التنزيل غير ممكن هنا: استخدم النسخ.'));
+    }
+  },
+  'bk-load': () => {
+    const v = (($('#bk-in') || {}).value || '').trim();
+    let x = null;
+    try {
+      x = JSON.parse(v);
+    } catch (e) {
+      x = null;
+    }
+    if (!obj(x) || !(Array.isArray(x.kids) || obj(x.s))) {
+      toast(L('Ce texte n’est pas une sauvegarde valide.', 'هذا النص ليس نسخة احتياطية صالحة.'));
+      return;
+    }
+    ui.pendBk = x;
+    confirmSheet(
+      L(`Restaurer cette sauvegarde${NB}?`, 'استرجاع هذه النسخة؟'),
+      L(
+        'Les données actuelles de tous les enfants seront remplacées. Elles sont d’abord mises de côté : vous ' +
+          'pourrez annuler.',
+        'ستُستبدَل البيانات الحالية لكل الأطفال. تُحفظ أولًا جانبًا، ويمكنكم التراجع.',
+      ),
+      'bk-load-ok',
+      '',
+      L('Restaurer', 'استرجاع'),
+      true,
+    );
+  },
+  'bk-load-ok': () => {
+    const x = ui.pendBk;
+    ui.pendBk = null;
+    closeSheet(true);
+    if (!x) return;
+    saveNow();
+    try {
+      LS.setItem(UNDO_KEY, JSON.stringify(store));
+    } catch (e) {
+      toast(
+        L(
+          'Restauration annulée : impossible de mettre les données actuelles de côté.',
+          'أُلغي الاسترجاع: تعذّر حفظ البيانات الحالية جانبًا.',
+        ),
+      );
+      return;
+    }
+    restore(x);
+    toast(L('Sauvegarde restaurée', 'تم استرجاع النسخة الاحتياطية'));
+  },
+  'bk-undo': () =>
+    confirmSheet(
+      L(`Annuler la dernière restauration${NB}?`, 'التراجع عن آخر استرجاع؟'),
+      L(
+        'Les données d’avant la restauration reviendront. Ce qui a été noté depuis sera perdu.',
+        'ستعود البيانات التي كانت قبل الاسترجاع. وسيضيع ما سُجّل بعده.',
+      ),
+      'bk-undo-ok',
+      '',
+      L('Annuler la restauration', 'التراجع'),
+      true,
+    ),
+  'bk-undo-ok': () => {
+    closeSheet(true);
+    const x = readLS(UNDO_KEY);
+    if (!x) return;
+    LS.removeItem(UNDO_KEY);
+    setStore(normStore(x));
+    afterRestore();
+    toast(L('Restauration annulée', 'تم التراجع عن الاسترجاع'));
+  },
+  reset: () =>
+    openSheet(
+      `<h2 id="sht">${L(`Tout effacer${NB}?`, 'مسح كل شيء؟')}</h2><p class="lead">${L('Les profils, les missions notées, les étoiles, les récompenses et les réglages seront supprimés de cet appareil. Pensez à copier la sauvegarde avant.', 'ستُحذف الملفات والمهام المسجّلة والنجوم والمكافآت والإعدادات من هذا الجهاز. يُنصح بنسخ النسخة الاحتياطية قبل ذلك.')}</p><button class="btn danger" data-act="reset-ok">${L('Oui, tout effacer', 'نعم، امسح كل شيء')}</button><button class="lnk" data-act="close">${L('Annuler', 'إلغاء')}</button>`,
+    ),
+  'reset-ok': async () => {
+    const S = store.sync;
+    closeSheet(true);
+    if (!S) return wipe();
+    clearTimeout(SY.timer);
+    clearTimeout(SY.soon);
+    try {
+      await fbReq('PATCH', `${S.url}/familles/${S.fam}.json`, cloudRemoval());
+    } catch (e) {
+      confirmSheet(
+        L('La base ne répond pas', 'القاعدة لا تستجيب'),
+        L(
+          'Les enfants de cette tablette resteront visibles sur les autres tablettes. Réessayez avec Internet, ou ' +
+            'effacez quand même.',
+          'سيبقى أطفال هذه اللوحة ظاهرين على اللوحات الأخرى. أعيدوا المحاولة مع ' +
+            'الإنترنت، أو امسحوا رغم ذلك.',
+        ),
+        'reset-force',
+        '',
+        L('Effacer quand même', 'المسح رغم ذلك'),
+        true,
+      );
+      return;
+    }
+    wipe();
+  },
+  'reset-force': () => {
+    closeSheet(true);
+    wipe();
+  },
+};
+function wipe() {
+  if (LS) [UNDO_KEY, KEY1, ...badKeys()].forEach(k => LS.removeItem(k));
+  setBadData(false);
+  const lg = store.lang;
+  setStore(freshStore());
+  store.lang = lg;
+  setSt(store.kids[0]);
+  applyTheme();
+  ui.unlocked = false;
+  ui.prev = null;
+  ui.lastStars = null;
+  saveNow();
+  closeSheet(true);
+  show('aujourdhui');
+  onboard();
+}
+/* Ce qu’il faut retirer de la base quand cette tablette quitte la famille. */
+function cloudRemoval() {
+  const mine = new Set(store.kids.map(k => k.gid)),
+    patch = {},
+    now = Date.now();
+  for (const g of mine) {
+    patch['enfants/' + g] = null;
+    patch['malus/' + g] = null;
+  }
+  for (const df of Object.values(store.fam.defis)) {
+    if (!df.k.some(g => mine.has(g))) continue;
+    patch['defis/' + df.id] = df.k.every(g => mine.has(g))
+      ? {...df, x: 1, u: now}
+      : {...df, k: df.k.filter(g => !mine.has(g)), u: now};
+  }
+  return patch;
+}

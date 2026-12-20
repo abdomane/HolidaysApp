@@ -1,0 +1,127 @@
+/* Envoi et réception des données de la famille. */
+import {okId} from '../../core/ids.js';
+import {AR, L} from '../../i18n/langue.js';
+import {$} from '../../ui/dom.js';
+import {obj} from '../../core/outils.js';
+import {saveNow, st, store} from '../../state/store.js';
+import {normDefi, normEnf, normMal} from '../../state/schema.js';
+import {NB} from '../../core/texte.js';
+import {ui} from '../../state/interface.js';
+import {daysOf, dfTitle, malName, malusList, mv, upFrom} from '../../regles/famille.js';
+import {render} from '../../ui/render.js';
+import {SY, famUrl, fbReq, mergeU} from './client.js';
+import {toast} from '../../ui/components/fenetres.js';
+import {celebrate} from '../../ui/components/fetes.js';
+
+const famSig = () => JSON.stringify([store.fam.defis, store.fam.malus, store.fam.enfants]);
+const kidUp = k => ({
+  p: {n: k.s.name.trim(), g: k.s.g, th: k.s.theme},
+  j: daysOf(k, upFrom(k)),
+  u: Date.now(),
+});
+export const hm = t =>
+  new Date(t).toLocaleTimeString(AR() ? 'ar-u-nu-latn' : 'fr-FR', {hour: '2-digit', minute: '2-digit'});
+export function awardPrizes() {
+  for (const k of store.kids)
+    for (const df of Object.values(store.fam.defis)) {
+      if (df.x || !df.fin || !df.b || !k.ok || k.prix.some(p => p.id === df.id)) continue;
+      if (df.ty === 'e' ? df.fin.ok && df.k.includes(k.gid) : df.fin.w.includes(k.gid)) {
+        k.prix.push({id: df.id, t: dfTitle(df), v: df.b, at: Date.now()});
+        if (k === st) ui.newPrize = df.id;
+      }
+    }
+}
+export function isTyping() {
+  const a = document.activeElement;
+  return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !/^(radio|checkbox|button)$/.test(a.type);
+}
+function softRender() {
+  if (isTyping()) ui.later = true;
+  else render();
+}
+export function afterFam() {
+  if (ui.newPrize && $('#sheet').hidden) {
+    const df = store.fam.defis[ui.newPrize];
+    ui.newPrize = null;
+    if (df) setTimeout(() => celebrate({prize: df}), 300);
+  }
+}
+function schedule() {
+  clearTimeout(SY.timer);
+  if (store.sync && !document.hidden) SY.timer = setTimeout(syncNow, 60000);
+}
+export function syncSoon() {
+  if (!store.sync) return;
+  clearTimeout(SY.soon);
+  SY.soon = setTimeout(syncNow, 4000);
+}
+export async function syncNow() {
+  if (!store.sync) return;
+  if (SY.busy) {
+    SY.again = true;
+    return;
+  }
+  SY.busy = true;
+  SY.again = false;
+  clearTimeout(SY.timer);
+  clearTimeout(SY.soon);
+  const before = famSig(),
+    known = new Set(Object.keys(store.fam.malus[st.gid] || {}));
+  try {
+    const cloud = (await fbReq('GET', famUrl())) || {};
+    if (!obj(cloud.info)) throw new Error('famille');
+    mergeU(store.fam.defis, cloud.defis, normDefi);
+    if (obj(cloud.malus))
+      for (const [g, m] of Object.entries(cloud.malus))
+        if (okId(g) && store.fam.dirty['malus/' + g] !== 'del')
+          mergeU((store.fam.malus[g] ||= {}), m, normMal);
+    const lg = new Set(store.kids.map(k => k.gid)),
+      ens = {};
+    if (obj(cloud.enfants))
+      for (const [g, e] of Object.entries(cloud.enfants))
+        if (okId(g) && !lg.has(g) && store.fam.dirty['enfants/' + g] !== 'del') {
+          const n = normEnf(e);
+          if (n) ens[g] = n;
+        }
+    store.fam.enfants = ens;
+    const patch = {},
+      sent = {...store.fam.dirty};
+    for (const k of store.kids) if (k.ok) patch['enfants/' + k.gid] = kidUp(k);
+    for (const [key, v] of Object.entries(sent)) {
+      if (v === 'del') {
+        patch[key] = null;
+        continue;
+      }
+      const p = key.split('/'),
+        val =
+          p[0] === 'defis'
+            ? store.fam.defis[p[1]]
+            : p[0] === 'malus'
+              ? (store.fam.malus[p[1]] || {})[p[2]]
+              : undefined;
+      if (val) patch[key] = val;
+    }
+    await fbReq('PATCH', famUrl(), patch);
+    for (const key of Object.keys(sent)) if (store.fam.dirty[key] === sent[key]) delete store.fam.dirty[key];
+    store.sync.last = Date.now();
+    SY.ok = true;
+  } catch (e) {
+    SY.ok = false;
+  }
+  SY.busy = false;
+  if (!store.sync) return;
+  awardPrizes();
+  const fresh = malusList(st.gid).filter(e => !known.has(e.id) && Date.now() - e.at < 864e5);
+  saveNow();
+  if (famSig() !== before || ui.view === 'parent' || ui.view === 'defis') softRender();
+  if (fresh.length)
+    toast(
+      L(
+        `Nouveau malus${NB}: ${malName(fresh[0])} (−${mv(fresh[0])})`,
+        `خصم جديد: ${malName(fresh[0])} (−${mv(fresh[0])})`,
+      ),
+    );
+  afterFam();
+  if (SY.again) syncSoon();
+  else schedule();
+}
