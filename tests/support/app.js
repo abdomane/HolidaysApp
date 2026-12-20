@@ -5,12 +5,30 @@ import {AUJOURDHUI} from '../fixtures/jeux.js';
 export const CLE = 'mesVacances.v2';
 export const PIN = '1234';
 
+function decalerLaDate(depart) {
+  const Reelle = Date;
+  const ecart = depart - Reelle.now();
+  window.Date = class extends Reelle {
+    constructor(...args) {
+      if (args.length) super(...args);
+      else super(Reelle.now() + ecart);
+    }
+    static now() {
+      return Reelle.now() + ecart;
+    }
+  };
+}
+
 // Ouvre l'application à une date fixe, avec éventuellement des données déjà enregistrées.
-export async function ouvrir(page, donnees, {url = '/index.html'} = {}) {
+export async function ouvrir(page, donnees, {horlogeQuiAvance = false} = {}) {
   const erreurs = [];
   page.on('pageerror', e => erreurs.push(e.message));
   await page.setViewportSize({width: 390, height: 844});
-  await page.clock.setFixedTime(new Date(`${AUJOURDHUI}T12:00:00+01:00`));
+  const maintenant = new Date(`${AUJOURDHUI}T12:00:00+01:00`);
+  // La synchronisation compare des horodatages : entre tablettes, le temps doit avancer.
+  // On décale seulement la date ; les minuteries et les animations restent réelles.
+  if (horlogeQuiAvance) await page.addInitScript(decalerLaDate, maintenant.getTime());
+  else await page.clock.setFixedTime(maintenant);
   if (donnees !== undefined) {
     const brut = typeof donnees === 'string' ? donnees : JSON.stringify(donnees);
     await page.addInitScript(
@@ -22,7 +40,7 @@ export async function ouvrir(page, donnees, {url = '/index.html'} = {}) {
       [CLE, brut],
     );
   }
-  await page.goto(url);
+  await page.goto('/index.html');
   return erreurs;
 }
 

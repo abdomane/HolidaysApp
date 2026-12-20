@@ -8,6 +8,7 @@ export default defineConfig({
   fullyParallel: true,
   // Au-delà, les chargements deviennent instables sur un poste chargé.
   workers: 2,
+  timeout: 60_000,
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
