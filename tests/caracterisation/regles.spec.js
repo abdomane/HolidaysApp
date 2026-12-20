@@ -132,3 +132,20 @@ test('adresse de base : Firebase en https, ou 127.0.0.1 depuis une page locale',
   );
   expect(vu).toEqual([true, true, true, false, false, false]);
 });
+
+test('classement : à pourcentage égal, les journées complètes départagent', async ({page}) => {
+  // Même nombre de missions faites : groupées en une journée complète, ou éparpillées.
+  const fleurie = enfant('k1', 'Zoé', {jours: {[jour(19)]: journee()}});
+  const eparse = enfant('k2', 'Adam', {
+    jours: {
+      [jour(19)]: journee({versets: 0, anglais: false}),
+      [jour(20)]: journee({versets: 0, sourates: 0, histoires: 0}),
+    },
+  });
+  const fam = {defis: {defitest01: defi('defitest01', 'c', [eparse.gid, fleurie.gid])}};
+  const [{classement}] = (await mesurer(page, famille([fleurie, eparse], {fam}))).defis;
+  expect(classement.map(c => [c.g, c.n, c.f, c.r])).toEqual([
+    [fleurie.gid, 5, 1, 1],
+    [eparse.gid, 5, 0, 2],
+  ]);
+});
