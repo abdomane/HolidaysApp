@@ -24,5 +24,5 @@ jobs:
       - run: npm run textes
       - run: npm run build
       - run: npm run taille
-      - run: npx playwright install --with-deps chromium
+      # Les tests utilisent le Chrome déjà installé sur les machines GitHub : rien à télécharger.
       - run: npm test

@@ -6,15 +6,15 @@ export default defineConfig({
   testDir: 'tests',
   testMatch: '**/*.spec.js',
   fullyParallel: true,
-  // Au-delà, les chargements deviennent instables sur un poste chargé.
-  workers: 2,
+  // Au-delà de 2, les chargements deviennent instables sur un poste chargé. La CI a sa machine pour elle.
+  workers: process.env.CI ? 4 : 2,
   timeout: 60_000,
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
-    // En local on réutilise Chrome ; la CI installe Chromium.
-    channel: process.env.CI ? undefined : 'chrome',
+    // Chrome, comme sur les tablettes : présent en local et sur les machines GitHub.
+    channel: 'chrome',
     locale: 'fr-FR',
     timezoneId: 'Europe/Paris',
   },
