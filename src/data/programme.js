@@ -27,3 +27,6 @@ export const IDEAS = [
   ['aider', 'Aider à la maison', 'المساعدة في البيت', 'heart', 'lime'],
   ['priere', 'Prière', 'الصلاة', 'h', 'prune'],
 ];
+/* Plans de vacances : au plus 12 par enfant ; langues dont on compte le temps passé. */
+export const MAXP = 12;
+export const LANGUES = ['en', 'fr', 'ar'];

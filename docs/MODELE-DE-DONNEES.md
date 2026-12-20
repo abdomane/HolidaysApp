@@ -6,7 +6,7 @@ L'ancienne clé `mesVacances.v1` est migrée au démarrage si `v2` est absente.
 
 ```
 store = {
-  v: 2,
+  v: 3,                                   // 3 : plans de vacances (kid.pl)
   lang: 'fr' | 'ar',
   pin: '1234' | '',                        // code parent en clair (F-10)
   cur: identifiant du profil affiché,
@@ -21,9 +21,11 @@ kid = {
   gid,                                     // identifiant partagé avec la famille
   ok,                                      // profil créé
   prix: [ { id, t, v, at } ],
-  s: { name, g: 'f'|'m', theme, start, end, per, cdl, goal,
+  pl: [ { s, d, rec, old } ],              // autres plans de vacances, 11 au plus
+  s: { pid, t,                             // identifiant et titre du plan
+       name, g: 'f'|'m', theme, start, end, per, cdl, goal,
        tasks: [ 'h','j','l','e','a','c…' ],
-       cust: { id: { t, ic, col, note, k } },
+       cust: { id: { t, ic, col, note, k, lg } },   // lg : 'en' | 'fr' | 'ar' | ''
        types: { date: 'n'|'c'|'d'|'r' },
        mem: { n, a, b },                   // sourate, versets a à b
        rev: { t, auto, j, l: [ n° de sourates ] } },
@@ -41,7 +43,7 @@ journée = {
   l: [ { t, at } ],                        // histoires
   e: { p, b },                             // pages, cahier
   a: { k, m, n },                          // anglais
-  x: { idTâche: { k, n, at } }             // tâches libres
+  x: { idTâche: { k, n, at, m } }          // tâches libres, m : minutes (si langue)
 }
 ```
 

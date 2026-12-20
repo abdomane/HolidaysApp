@@ -4,6 +4,7 @@ import {$, $$} from './ui/dom.js';
 import {
   KEY,
   KEY1,
+  copieAvantPlans,
   curKid,
   readLS,
   saveNow,
@@ -38,6 +39,7 @@ surEnregistrement(() => syncSoon());
 function start(data) {
   const v2 = readLS(KEY),
     v1 = v2 ? null : readLS(KEY1);
+  if (v2 && !(Number(v2.v) >= 3)) copieAvantPlans();
   setStore(v2 ? normStore(v2) : v1 ? migrate(v1) : data && data.store ? normStore(data.store) : freshStore());
   setSt(curKid());
   applyTheme();

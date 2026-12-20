@@ -32,7 +32,8 @@ test('étoiles et badges d’un enfant, calculés sans application', async () =>
     const P = plan(k);
     const attenduK = attendu('enCours').enfants[i];
     expect(stars(k, P, malusSum(jeu.fam.malus, k.gid))).toEqual(attenduK.etoiles);
-    expect(badges(k, P).map(b => [b.id, b.cur, b.goal, b.ok])).toEqual(attenduK.badges);
+    const origine = badges(k, P).filter(b => !/^(mem|rev|en|fr|ar)\d/.test(b.id));
+    expect(origine.map(b => [b.id, b.cur, b.goal, b.ok])).toEqual(attenduK.badges);
   });
 });
 

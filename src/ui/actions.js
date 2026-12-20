@@ -12,6 +12,7 @@ import {obj, rng} from '../core/outils.js';
 import {
   KEY1,
   LS,
+  PLANS_KEY,
   UNDO_KEY,
   badKeys,
   readLS,
@@ -928,7 +929,7 @@ export const ACT = {
   },
 };
 function wipe() {
-  if (LS) [UNDO_KEY, KEY1, ...badKeys()].forEach(k => LS.removeItem(k));
+  if (LS) [UNDO_KEY, PLANS_KEY, KEY1, ...badKeys()].forEach(k => LS.removeItem(k));
   setBadData(false);
   const lg = store.lang;
   setStore(freshStore());

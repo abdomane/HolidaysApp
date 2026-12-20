@@ -30,7 +30,7 @@ JavaScript sans framework, construit par Vite. `index.html` : la structure des �
 accesseur (`setStore`, `setSt`, `setBadData`).
 
 - État global : `store` (tout le stockage), `st` (enfant affiché, lu seulement par les écrans et les libellés, jamais par `core/`), `ui`, `SY` (synchronisation). `withKid` n'existe plus : les calculs reçoivent l'enfant en paramètre.
-- Stockage : `localStorage`, clé `mesVacances.v2` (ancienne `mesVacances.v1`, migrée).
+- Stockage : `localStorage`, clé `mesVacances.v2` (ancienne `mesVacances.v1`, migrée) ; le format interne est la version 3 (`store.v`) : un enfant a son plan affiché (`s`, `d`, `rec`, `old`) et ses autres plans dans `pl`.
 - Interface : routage par `#hash`, 6 écrans, fenêtres via `openSheet`, actions via `data-act` + table `ACT` (92 actions). Toute valeur saisie passe par `esc()` avant `innerHTML`.
 - Espace parent protégé par un PIN et une porte de calcul mental. Le PIN est en clair dans les données (F-10).
 - Synchronisation **provisoire** : Firebase Realtime Database en REST (`familles/<clé>/{info, enfants/<gid>, defis/<id>, malus/<gid>/<id>}`), règles proposées dans `FB_RULES`, sondage toutes les 60 s, envoi 4 s après chaque `save()`. Elle sera remplacée par Supabase (Phase 4).
@@ -43,7 +43,7 @@ Les « tests de caractérisation » du lot L0 existent pour figer ces règles av
 - **Étoiles disponibles** = max(0, gagnées − dépensées (récompenses obtenues) − réservées (demandes en attente) − malus). Aujourd'hui l'excédent de malus est perdu, il ne devient pas une dette (décision ouverte, voir plus bas).
 - **Malus** : valeur `v`, ou `floor(v/2)` si le malus est marqué « racheté ».
 - **Classement équitable** : réussi / requis, de d1 à min(d2, aujourd'hui). **Défi d'équipe** réussi si le total de journées complètes atteint `o`, le bonus `b` va aux participants. Les prix sont idempotents (`prix.some(id)`).
-- 13 badges. Limites : 8 enfants, programme ≤ 62 jours, ≤ 10 tâches (`MAXT`), ≤ 60 versets (`MAXV`), défi ≤ 8 participants, malus de 1 à 50. Identifiants : `/^[A-Za-z0-9]{4,40}$/`.
+- 13 badges de plan, plus des badges cumulés sur tous les plans : sourates mémorisées (3, 5, 10 sourates entières), sourates révisées (20, 37, 80 distinctes), heures par langue (2, 5, 10, 20 h ; anglais, français, arabe), visibles si l'enfant a l'activité. Étoiles, récompenses, bonus et badges se cumulent d'un plan à l'autre. Limites : 8 enfants, programme ≤ 62 jours, ≤ 10 tâches (`MAXT`), ≤ 60 versets (`MAXV`), défi ≤ 8 participants, malus de 1 à 50. Identifiants : `/^[A-Za-z0-9]{4,40}$/`.
 - Clé de famille : 20 à 40 caractères alphanumériques (24 générés). Adresse de base : seulement `https://…firebaseio.com`, `https://…firebasedatabase.app`, ou `http://127.0.0.1` depuis une page locale (`okUrl`).
 
 ## Défauts de l'audit
@@ -55,8 +55,8 @@ F-01 à F-07 et F-09 sont corrigés (lots L1 et L2), avec un test chacun dans `t
 | F-08, F-10 | Pas d'identité de parent ; code parent en clair | Phase 2 |
 | F-11 | Pas d'annonce de mise à jour | L6 |
 
-Données locales : `mesVacances.v2`, plus deux copies de secours, `mesVacances.illisible.<horodatage>` et
-`mesVacances.avantRestauration`, effacées par « Tout effacer ».
+Données locales : `mesVacances.v2`, plus trois copies de secours, `mesVacances.illisible.<horodatage>`,
+`mesVacances.avantRestauration` et `mesVacances.avantPlans` (données d'avant la version 3), effacées par « Tout effacer ».
 
 ## Plan de travail (ordre à respecter)
 

@@ -1,9 +1,11 @@
 /* Étoiles et badges d’un enfant : des valeurs seulement, les libellés sont dans regles/etoiles.js. */
-import {IDS} from '../data/programme.js';
-import {TT, dayStat, isDone, totals} from './memorisation.js';
+import {IDS, LANGUES} from '../data/programme.js';
+import {TT, dayStat, isDone, plan, totals} from './memorisation.js';
+import {fait, langues, minutes, revisees, sourates, vues} from './plans.js';
 
 /* mal : total des étoiles retirées par les malus. */
-export function stars(k, P, mal) {
+/* Les étoiles d'un plan : missions, journées complètes et récitations. */
+function etoilesDuPlan(k, P) {
   let e = 0;
   const days = new Set(Object.keys(k.d));
   if (k.rec) P.rec.forEach(d => days.add(d));
@@ -12,7 +14,13 @@ export function stars(k, P, mal) {
     const row = P.by[d];
     e += all.filter(id => isDone(k, d, id, row)).length + (dayStat(k, d, P).full ? 2 : 0);
   }
-  e += 10 * ((k.rec ? 1 : 0) + k.old.length) + (k.bonus || 0) + (k.prix || []).reduce((a, x) => a + x.v, 0);
+  return e + 10 * ((k.rec ? 1 : 0) + k.old.length);
+}
+/* P : le plan affiché de k ; les autres plans sont calculés ici, les étoiles se cumulent. */
+export function stars(k, P, mal) {
+  const [, ...autres] = vues(k);
+  let e = etoilesDuPlan(k, P) + autres.reduce((a, v) => a + etoilesDuPlan(v, plan(v)), 0);
+  e += (k.bonus || 0) + (k.prix || []).reduce((a, x) => a + x.v, 0);
   const spent = k.rw.got.reduce((a, x) => a + x.c, 0),
     held = k.rw.req.reduce((a, x) => a + x.c, 0);
   return {earned: e, spent, held, mal, avail: Math.max(0, e - spent - held - mal)};
@@ -30,6 +38,26 @@ const TACHE = {
   plume: 'e',
   english: 'a',
 };
+/* Badges cumulés sur tous les plans : sourates mémorisées, sourates révisées, heures par langue.
+   [identifiant, couleur, icône, valeur atteinte, seuil] ; visibles si l'enfant a l'activité dans un de ses plans. */
+const LANGUE_ICN = {en: 'a', fr: 'e', ar: 'l'};
+export function badgesCumules(k) {
+  const lg = langues(k),
+    mn = minutes(k),
+    out = [];
+  if (fait(k, 'h')) for (const g of [3, 5, 10]) out.push([`mem${g}`, 'h', 'pearl', sourates(k), g]);
+  if (fait(k, 'j')) for (const g of [20, 37, 80]) out.push([`rev${g}`, 'j', 'j', revisees(k), g]);
+  for (const l of LANGUES)
+    if (lg.has(l)) for (const h of [2, 5, 10, 20]) out.push([`${l}${h}h`, 'a', LANGUE_ICN[l], mn[l], h * 60]);
+  return out.map(([id, col, icn, cur, goal]) => ({
+    id,
+    col,
+    icn,
+    cur: Math.min(cur, goal),
+    goal,
+    ok: cur >= goal,
+  }));
+}
 export function badges(k, P) {
   const t = totals(k, P),
     T = TT(k),
@@ -56,7 +84,8 @@ export function badges(k, P) {
       ([id, , , , goal]) =>
         (!TACHE[id] || k.s.tasks.includes(TACHE[id])) && (TACHE[id] !== 'j' || L0 > 0) && goal > 0,
     )
-    .map(([id, col, icn, cur, goal]) => ({id, col, icn, cur: Math.min(cur, goal), goal, ok: cur >= goal}));
+    .map(([id, col, icn, cur, goal]) => ({id, col, icn, cur: Math.min(cur, goal), goal, ok: cur >= goal}))
+    .concat(badgesCumules(k));
 }
 /* Badges obtenus depuis la dernière fois ; les retient sur l’enfant. */
 export function newBadges(k, P) {
