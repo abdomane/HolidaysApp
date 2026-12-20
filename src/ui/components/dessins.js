@@ -1,4 +1,4 @@
-/* Collier de la sourate et fleur du jour. */
+/* Collier de la sourate (ou médaille pour les garçons) et fleur du jour. */
 import {IDS} from '../../data/programme.js';
 import {today} from '../../core/dates.js';
 import {AR, L} from '../../i18n/langue.js';
@@ -6,6 +6,7 @@ import {st} from '../../state/store.js';
 import {esc, f1} from '../../core/texte.js';
 import {tColor} from '../../regles/taches.js';
 import {spk} from '../icones.js';
+import {medaille} from './medaille.js';
 import {ui} from '../../state/interface.js';
 import {TT, dayStat, learned, plan} from '../../regles/memorisation.js';
 
@@ -26,6 +27,8 @@ export function necklace(box, big) {
     tf = row.from;
     tt = row.to;
   }
+  if (st.s.g === 'm')
+    return medaille(box, big, W, {T, A, appris: Lr, tf, tt, anim: ui.anim, sens: rtl ? -1 : 1});
   const narrow = W < 620,
     sag = narrow ? Math.min(W * 0.42, 210) : Math.min(W * 0.19, big ? 200 : 150);
   const top = 22,

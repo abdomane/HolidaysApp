@@ -465,3 +465,22 @@
 .done .pgb:not([aria-pressed='true']) {
   border-color: #fff;
 }
+/* Médaille des garçons */
+.med text {
+  text-anchor: middle;
+  dominant-baseline: middle;
+  font-family: var(--fd);
+  font-weight: 800;
+}
+.med .med-nom {
+  fill: var(--ink);
+}
+.med .med-titre {
+  fill: var(--ink-2);
+}
+.med .pe.has .pb {
+  fill: url(#gGold);
+}
+.med .pe.has .pn {
+  fill: var(--ink);
+}
