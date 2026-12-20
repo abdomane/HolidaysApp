@@ -84,3 +84,25 @@ test('une activité de langue garde le temps passé et compte pour les badges', 
   await onglet(page, 'tresor');
   await expect(page.locator('#tr-badges')).toContainText('2 heures');
 });
+
+test('en arabe, les badges cumulés et les plans s’accordent correctement', async ({page}) => {
+  const k = unEnfant();
+  const a = enfant('k9', 'Enfant A', {reglages: {start: jour(1), end: jour(10), pid: 'plananc1'}});
+  k.pl = [{s: a.s, d: a.d, rec: null, old: []}];
+  const donnees = famille([k]);
+  donnees.lang = 'ar';
+  const erreurs = await ouvrir(page, donnees);
+  await onglet(page, 'tresor');
+  const badges = page.locator('#tr-badges');
+  await expect(badges).toContainText('ساعتان'); // 2 heures
+  await expect(badges).toContainText('20 ساعة'); // 20 heures
+  await expect(badges).toContainText('20 سورة مراجَعة');
+  await expect(badges).toContainText('3 سور');
+  await expect(badges).not.toContainText('20 ساعات');
+  await espaceParent(page);
+  await expect(page.locator('#c-plans h2')).toHaveText('خطط العطلة');
+  await expect(page.locator('#c-plans .plrow')).toHaveCount(2);
+  await page.click('[data-act="plan-new"]');
+  await expect(page.locator('#sht')).toHaveText('خطة عطلة جديدة');
+  expect(erreurs).toEqual([]);
+});
