@@ -17,7 +17,7 @@ import {freshStore, migrate, normDefi, normKid, normMal, normStore, okUrl} from 
 import {showAlert} from './ui/alerte.js';
 import {ic} from './ui/icones.js';
 import {ui} from './state/interface.js';
-import {daysOf, ranked, standings, withKid} from './regles/famille.js';
+import {daysOf, ranked, standings} from './regles/famille.js';
 import {dayStat, plan, totals} from './core/memorisation.js';
 import {badges, newBadges, stars} from './regles/etoiles.js';
 import {isFramed} from './ui/plateforme.js';
@@ -42,12 +42,7 @@ function start(data) {
   setSt(curKid());
   applyTheme();
   applyLang();
-  store.kids.forEach(k => {
-    const keep = st;
-    setSt(k);
-    newBadges(st, plan(st));
-    setSt(keep);
-  });
+  store.kids.forEach(k => newBadges(k, plan(k)));
   $$('.tabs button').forEach(b => b.insertAdjacentHTML('afterbegin', ic(b.dataset.ic)));
   $('#shx').innerHTML = ic('x');
   try {
@@ -105,7 +100,6 @@ if (import.meta.env.MODE === 'test') {
     normDefi,
     okUrl,
     okId,
-    withKid,
     get store() {
       return store;
     },
