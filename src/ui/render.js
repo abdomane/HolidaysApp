@@ -6,6 +6,7 @@ import {ui} from '../state/interface.js';
 import {has} from '../state/enfant.js';
 import {myDefis} from '../regles/famille.js';
 import {dayStat, plan} from '../core/memorisation.js';
+import {afficher, planDuJour} from '../core/plans.js';
 import {newBadges} from '../regles/etoiles.js';
 import {VIEWS, applyLang, applyTheme} from './theme.js';
 import {refresh, renderToday} from './views/aujourdhui.js';
@@ -126,6 +127,7 @@ export function switchKid(id) {
   ui.hEdit = null;
   ui.lDraft = '';
   ui.pickOpen = false;
+  afficher(st, planDuJour(st));
   newBadges(st, plan(st));
   save();
 }

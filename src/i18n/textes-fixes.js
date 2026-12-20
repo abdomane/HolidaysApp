@@ -14,6 +14,7 @@ export const STAT = {
   pt: ['Espace parent', 'ركن الوالدين'],
   lock: ['Verrouiller', 'قفل'],
   jk: ['Enfants', 'الأطفال'],
+  jpl: ['Plans', 'الخطط'],
   jtk: ['Tâches', 'المهام'],
   jp: ['Planning', 'البرنامج'],
   jso: ['Sourates', 'السور'],

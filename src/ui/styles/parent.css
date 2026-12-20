@@ -580,3 +580,39 @@ claude-share {
   display: inline-block;
   margin-top: 10px;
 }
+
+/* Plans de vacances */
+.pllist {
+  list-style: none;
+  margin: 10px 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.plrow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #ecd5df;
+  border-radius: 14px;
+  background: #fff;
+}
+.plrow > div:first-child {
+  display: grid;
+  gap: 2px;
+}
+.plrow.fini {
+  opacity: 0.8;
+}
+.pla {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.plon {
+  font-weight: 700;
+  color: #0f9e7e;
+}
