@@ -2,12 +2,10 @@ import {QR} from './vendor/qr.js';
 import {SAR, SCN, SFR} from './data/sourates.js';
 import {JUZ} from './data/juz.js';
 import {CCOL, THEMES} from './data/themes.js';
-import {I, ICN} from './data/icones.js';
+import {ICN} from './data/icones.js';
 import {EN, IDEAS, IDS, MAXT, MAXV, MINS, TYPES} from './data/programme.js';
-import {RW0} from './data/recompenses-defaut.js';
-import {MAL0} from './data/malus-defaut.js';
 import {FB_RULES} from './data/regles-firebase.js';
-import {add, dow, iso, okISO, parse, span, today} from './core/dates.js';
+import {add, iso, okISO, parse, span, today} from './core/dates.js';
 import {okId, rid} from './core/ids.js';
 import {AR, G, L, brancherLangue} from './i18n/langue.js';
 import {N, pl} from './i18n/nombres.js';
@@ -19,6 +17,14 @@ import {KEY, KEY1, LS, UNDO_KEY, badKeys, curKid, readLS, save, saveNow, setBadD
 import {autoKeys, freshKid, freshStore, int, jNames, migrate, normDefi, normEnf, normKid, normMal, normStore, okUrl} from './state/schema.js';
 import {showAlert} from './ui/alerte.js';
 import {exportText} from './state/sauvegarde.js';
+import {NB, esc, f1, wj} from './core/texte.js';
+import {enL, freeCol, rwName, sName, tColor, tIcon, tName, tStyle, tSub} from './regles/taches.js';
+import {ic, spk} from './ui/icones.js';
+import {ui} from './state/interface.js';
+import {day, has, initial, kidColor, kidName, retask} from './state/enfant.js';
+import {dStats, daysOf, dfTitle, dirty, famKid, famKids, malName, malusList, malusSum, mv, myDefis, pctTxt, ranked, standings, upFrom, withKid} from './regles/famille.js';
+import {NAMEX, PK, TT, dayStat, isDone, juzCount, learned, mFull, mTitle, mWhat, mine, plan, rName, recit, totals, vv, xDays, xLabel} from './regles/memorisation.js';
+import {badge, badges, newBadges, stars} from './regles/etoiles.js';
 
 
 brancherLangue(() => store.lang, () => st.s.g);
@@ -26,35 +32,15 @@ surEnregistrement(() => syncSoon());
 
 /* ---------- Outils ---------- */
 
-const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
-const NB = '\u00a0';
-const f1 = v => (Math.round(v * 10) / 10).toString();
-
-const wj = s => String(s).replace(/-/g, '-\u2060');
-
 const isFramed = () => { try { return window.top !== window.self; } catch (e) { return true; } };
 const isApp = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
 
 /* ---------- Contenu ---------- */
 
-const sName = n => (AR() ? SAR[n - 1] : wj(SFR[n - 1]));
-const enL = k => { const e = EN.find(x => x[0] === k); return e ? L(e[1], e[2]) : ''; };
 const VIEWS = ['aujourdhui', 'hashr', 'jardin', 'tresor', 'defis', 'parent'];
-/* une couleur que les tâches actives n'utilisent pas encore, pour que chaque pétale reste reconnaissable */
-const freeCol = pref => { const u = new Set(st.s.tasks.map(tColor)), order = [pref, 'prune', 'turq', 'indigo', 'lime', 'ambre', ...Object.keys(CCOL)]; return order.find(k => k && CCOL[k] && !u.has(CCOL[k][0])) || pref || 'rose'; };
-
-const ic = k => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${I[k] || I.star}</svg>`;
-const spk = (x, y, s, c) => `<path fill="${c}" d="M${f1(x)} ${f1(y - s)}L${f1(x + s * .27)} ${f1(y - s * .27)} ${f1(x + s)} ${f1(y)} ${f1(x + s * .27)} ${f1(y + s * .27)} ${f1(x)} ${f1(y + s)} ${f1(x - s * .27)} ${f1(y + s * .27)} ${f1(x - s)} ${f1(y)} ${f1(x - s * .27)} ${f1(y - s * .27)}Z"/>`;
 
 /* ---------- État : une famille, un profil par enfant ---------- */
 
-const ui = {view: 'aujourdhui', day: today(), lastToday: today(), unlocked: false, hEdit: null, hVal: 0, anim: null, prev: null, hiddenAt: 0, lDraft: '', lastStars: null, sheet: null, gate: null, pickOpen: false, pend: null, thTouched: false, obDraft: null, df: null, mk: '', mtOpen: false, fbUrl: '', fbJoin: '', join: null, newPrize: null, later: false, pendBk: null};
-const day = d => { const x = (st.d[d] ||= {}); if (!Array.isArray(x.tk) || d >= today()) x.tk = [...st.s.tasks]; return x; };
-const retask = () => { const x = st.d[today()]; if (x) x.tk = [...st.s.tasks]; ui.prev = null; };
-
-const initial = k => (Array.from((k.s.name || '').trim())[0] || '?').toUpperCase();
-const kidColor = k => (THEMES[k.s.theme] || THEMES.rasp).m;
-const kidName = k => k.s.name.trim() || L('Sans prénom', 'بدون اسم');
 function applyTheme() {
   const t = THEMES[st.s.theme] || THEMES.rasp, r = document.documentElement.style;
   [['--rasp', t.m], ['--rasp-d', t.d], ['--pink', t.g], ['--pink-2', t.g2], ['--ink', t.i], ['--ink-2', t.i2]].forEach(([k, v]) => r.setProperty(k, v));
@@ -70,185 +56,12 @@ function applyLang() {
 }
 
 /* ---------- Famille : enfants de toutes les tablettes ---------- */
-const kidAv = (n, th) => ({i: (Array.from(String(n || '').trim())[0] || '?').toUpperCase(), c: (THEMES[th] || THEMES.rasp).m});
-function famKids() {
-  const out = store.kids.filter(k => k.ok).map(k => ({gid: k.gid, n: kidName(k), g: k.s.g, th: k.s.theme, k, ...kidAv(k.s.name, k.s.theme)}));
-  for (const [g, e] of Object.entries(store.fam.enfants)) if (!out.some(o => o.gid === g)) out.push({gid: g, n: e.p.n || '?', g: e.p.g, th: e.p.th, k: null, ...kidAv(e.p.n, e.p.th)});
-  return out;
-}
-const famKid = g => famKids().find(o => o.gid === g) || {gid: g, n: L('Enfant', 'طفل'), g: 'f', th: 'rasp', k: null, i: '?', c: '#A88'};
-function withKid(k, fn) { const keep = st; setSt( k); try { return fn(); } finally { setSt( keep); } }
-/* Une ligne par jour : [missions faites, missions demandées, journée fleurie] */
-function daysOf(k, from) {
-  return withKid(k, () => {
-    const T = today(), a0 = add(T, -91), lo = from || st.s.start, a = lo > a0 ? lo : a0, P = plan(), out = {};
-    for (const d of span(a, T)) { const ds = dayStat(d, P); out[d] = [ds.n, ds.req.length, ds.full ? 1 : 0]; }
-    return out;
-  });
-}
-const upFrom = k => Object.values(store.fam.defis).reduce((a, d) => (!d.x && d.k.includes(k.gid) && d.d1 < a ? d.d1 : a), k.s.start);
-function dStats(g, df) {
-  const T = today(), b = df.d2 < T ? df.d2 : T, lk = store.kids.find(k => k.gid === g);
-  const j = lk ? daysOf(lk, df.d1) : ((store.fam.enfants[g] || {}).j || {});
-  let n = 0, r = 0, f = 0;
-  for (const d of span(df.d1, b)) { const v = j[d]; if (v) { n += v[0]; r += v[1]; f += v[2]; } }
-  return {g, n, r, f, pct: r ? n / r : 0};
-}
-const standings = df => df.k.map(g => dStats(g, df)).sort((a, b) => b.pct - a.pct || b.f - a.f || famKid(a.g).n.localeCompare(famKid(b.g).n));
-function ranked(S) { let r = 0; return S.map((s, i) => { if (i === 0 || Math.round(s.pct * 1000) !== Math.round(S[i - 1].pct * 1000) || s.f !== S[i - 1].f) r = i + 1; return {...s, r}; }); }
-const teamTotal = df => df.k.reduce((a, g) => a + dStats(g, df).f, 0);
-const myDefis = () => Object.values(store.fam.defis).filter(d => !d.x && d.k.includes(st.gid)).sort((a, b) => (a.fin ? 1 : 0) - (b.fin ? 1 : 0) || a.d1.localeCompare(b.d1));
-const pctTxt = p => { const n = Math.round(p * 100); return L(`${n}${NB}%`, `${n}%`); };
-const dfTitle = df => df.t || (df.ty === 'e' ? L('Défi de la famille', 'تحدي العائلة') : L('Compétition des vacances', 'مسابقة العطلة'));
-/* Malus : retirent des étoiles, jamais des points de compétition ; rattrapé = divisé par deux */
-const mv = e => (e.r ? Math.floor(e.v / 2) : e.v);
-const malusList = g => Object.values(store.fam.malus[g] || {}).filter(e => !e.x).sort((a, b) => b.at - a.at);
-const malusSum = g => malusList(g).reduce((a, e) => a + mv(e), 0);
-const malName = m => { const d0 = m.k && MAL0.find(q => q[0] === m.k); return d0 && (m.t === d0[1] || m.t === d0[2]) ? L(d0[1], d0[2]) : (m.t || L('Malus', 'خصم')); };
-const dirty = (key, v = 1) => { store.fam.dirty[key] = v; };
 
 /* ---------- Tâches ---------- */
-const has = id => st.s.tasks.includes(id);
-const cName = c => { const it = c.k && IDEAS.find(i => i[0] === c.k); return it && (c.t === it[1] || c.t === it[2]) ? L(it[1], it[2]) : c.t; };
-const rwName = r => { const d0 = r.k && RW0.find(q => q[0] === r.k); return d0 && (r.t === d0[1] || r.t === d0[2]) ? L(d0[1], d0[2]) : (r.t || L('Récompense', 'مكافأة')); };
-const BCOL = {h: '#E8337F', j: '#8E5CF7', l: '#0F9E7E', e: '#F0612A', a: '#3B86F2'};
-const tColor = id => BCOL[id] || (CCOL[(st.s.cust[id] || {}).col] || CCOL.rose)[0];
-const tIcon = id => (IDS.includes(id) ? id : (st.s.cust[id] || {}).ic || 'star');
-const tStyle = id => { const k = CCOL[(st.s.cust[id] || {}).col] || CCOL.rose; return `--c:${k[0]};--t:${k[1]};--cd:${k[2]}`; };
-function tName(id) {
-  if (id === 'h') return L('Mémorisation', 'الحفظ');
-  if (id === 'j') return L('Révision', 'المراجعة');
-  if (id === 'l') return L('Histoires en arabe', 'قصص بالعربية');
-  if (id === 'e') return L('Écriture', 'الكتابة');
-  if (id === 'a') return L('Anglais', 'الإنجليزية');
-  const c = st.s.cust[id]; return c ? cName(c) : '';
-}
-function tSub(id) {
-  if (id === 'h') return mTitle();
-  if (id === 'j') return rName();
-  if (id === 'l') return L('Asafeer', 'أصافير');
-  if (id === 'a') return 'Preply';
-  if (id === 'e') return L('1, 2 ou 3 pages', 'صفحة إلى 3 صفحات');
-  const c = st.s.cust[id]; return c && c.note ? L('Case à cocher et note', 'خانة إنجاز مع ملاحظة') : L('Case à cocher', 'خانة إنجاز');
-}
 
 /* ---------- Programme de mémorisation ---------- */
-const TT = () => st.s.mem.b - st.s.mem.a + 1;
-const PK = () => `${st.s.mem.n}:${st.s.mem.a}`;
-const mine = x => !!(x && x.h) && (x.h.p || '59:1') === PK();
-const mFull = () => st.s.mem.a === 1 && st.s.mem.b === SCN[st.s.mem.n - 1];
-const mTitle = () => L('Sourate ', 'سورة ') + sName(st.s.mem.n);
-const mWhat = () => { const m = st.s.mem; return mFull() ? L(`toute la sourate ${sName(m.n)}`, `سورة ${SAR[m.n - 1]} كاملة`) : L(`les versets ${m.a} à ${m.b} de la sourate ${sName(m.n)}`, `الآيات من ${m.a} إلى ${m.b} من سورة ${SAR[m.n - 1]}`); };
-function rName() {
-  const r = st.s.rev;
-  if (r.auto) { const ks = autoKeys(r.l) || r.j; if (ks && ks.length) return jNames(ks, AR() ? 1 : 0); }
-  return r.t || L('Révision', 'المراجعة');
-}
-const NAMEX = id => (id === 'h' ? mTitle() : id === 'j' ? rName() : tName(id));
-const learned = () => Math.min(TT(), Object.values(st.d).reduce((a, x) => a + (mine(x) ? Number(x.h.n) || 0 : 0), 0));
-const vv = (a, b) => (a === b ? L(`Verset ${a}`, `الآية ${a}`) : L(`Versets ${a} à ${b}`, `الآيات ${a} إلى ${b}`));
-function recit(all) {
-  if (!all.length) return [];
-  for (let i = all.length - 1; i > 0; i--) if (dow(all[i]) === 6) return all.slice(i, i + 2);
-  return [all[all.length - 1]];
-}
-function plan() {
-  const s = st.s, T = TT(), A = s.mem.a, D = today(), all = span(s.start, s.end), rec = recit(all), r0 = rec[0] || '9999-99-99';
-  let cum = 0; const rows = [], by = {};
-  for (const d of all) {
-    const type = s.types[d] || 'n', x = st.d[d], got = mine(x) ? x.h.n : undefined, hs = typeof got === 'number';
-    const rem = Math.max(0, T - cum);
-    let n, kind, planned = false;
-    if (d >= r0) { n = Math.min(hs ? got : 0, rem); kind = rec.includes(d) ? 'recit' : 'rev'; }
-    else if (d < D || hs) {
-      n = Math.min(hs ? got : 0, rem);
-      kind = n > 0 ? 'learn' : rem === 0 ? (type === 'r' ? 'rest' : 'rev') : type === 'r' ? 'rest' : type === 'd' ? 'shift' : hs ? 'zero' : 'missed';
-    } else {
-      n = Math.min(type === 'n' ? s.per : type === 'c' ? s.cdl : 0, rem); planned = true;
-      kind = n > 0 ? 'learn' : rem === 0 ? (type === 'r' ? 'rest' : 'rev') : type === 'r' ? 'rest' : 'shift';
-    }
-    const row = {d, type, kind, n, from: A + cum, to: A + cum + n - 1, planned};
-    rows.push(row); by[d] = row; cum += n;
-  }
-  return {rows, by, rec, all, left: Math.max(0, T - cum)};
-}
-function isDone(d, id, row) {
-  const x = st.d[d] || {};
-  if (id === 'h') return row && row.kind === 'recit' ? !!st.rec : row && row.kind === 'rev' ? !!(x.h && x.h.r) : (Number(x.h && x.h.n) > 0) || !!(x.h && x.h.r);
-  if (id === 'j') return (x.j || []).length > 0;
-  if (id === 'l') return (x.l || []).length >= st.s.goal;
-  if (id === 'e') return Number(x.e && x.e.p) > 0;
-  if (id === 'a') return (x.a && x.a.k || []).length > 0 || !!(x.a && x.a.n || '').trim();
-  return !!(x.x && x.x[id] && x.x[id].k);
-}
-function dayStat(d, P) {
-  const row = P.by[d], type = st.s.types[d] || 'n', x = st.d[d];
-  const on = d < today() && x && Array.isArray(x.tk) && x.tk.length ? x.tk : st.s.tasks;
-  const rest = type === 'r' && !(row && row.kind === 'recit');
-  const req = rest ? [] : on.filter(id => (id !== 'h' || (row && row.kind !== 'shift' && row.kind !== 'rest')) && (id !== 'j' || st.s.rev.l.length));
-  const done = on.filter(id => isDone(d, id, row));
-  const n = req.filter(id => done.includes(id)).length;
-  return {row, req, done, n, full: req.length > 0 && n === req.length, rest, on};
-}
-function juzCount() { const c = {}; for (const x of Object.values(st.d)) for (const n of ((x && x.j) || [])) if (SCN[n - 1]) c[n] = (c[n] || 0) + 1; return c; }
-const xDays = id => Object.values(st.d).filter(x => x && x.x && x.x[id] && x.x[id].k).length;
-const xLabel = id => esc(tName(id)) + L(` (${pl(xDays(id), 'jour', 'jours')})`, ' (أيام)');
-function totals(P) {
-  let stories = 0, pages = 0, enDays = 0, enMin = 0;
-  for (const x of Object.values(st.d)) {
-    if (!x) continue;
-    stories += (x.l || []).length; pages += Number(x.e && x.e.p) || 0;
-    if ((x.a && x.a.k || []).length || (x.a && x.a.n || '').trim()) { enDays++; enMin += Number(x.a.m) || 0; }
-  }
-  let full = 0, run = 0, streak = 0; const T = today();
-  for (const d of P.all) { if (d > T) break; const ds = dayStat(d, P); if (ds.rest) continue; if (ds.full) { full++; run++; streak = Math.max(streak, run); } else run = 0; }
-  const c = juzCount();
-  return {stories, pages, enDays, enMin, full, streak, juz: st.s.rev.l.filter(n => c[n]).length, learned: learned()};
-}
 
 /* ---------- Étoiles et badges ---------- */
-function stars(P) {
-  let e = 0;
-  const days = new Set(Object.keys(st.d)); if (st.rec) P.rec.forEach(d => days.add(d));
-  const all = IDS.concat(Object.keys(st.s.cust));
-  for (const d of days) { const row = P.by[d]; e += all.filter(id => isDone(d, id, row)).length + (dayStat(d, P).full ? 2 : 0); }
-  e += 10 * ((st.rec ? 1 : 0) + st.old.length) + (st.bonus || 0) + (st.prix || []).reduce((a, x) => a + x.v, 0);
-  const spent = st.rw.got.reduce((a, x) => a + x.c, 0), held = st.rw.req.reduce((a, x) => a + x.c, 0), mal = malusSum(st.gid);
-  return {earned: e, spent, held, mal, avail: Math.max(0, e - spent - held - mal)};
-}
-const BMIS = {perle1: 'h', perle12: 'h', perle24: 'h', recit: 'h', juz10: 'j', juz37: 'j', lect5: 'l', lect15: 'l', plume: 'e', english: 'a'};
-const COL = {h: '#E8337F', j: '#8E5CF7', l: '#0F9E7E', e: '#F0612A', a: '#3B86F2', gold: '#E9A400'};
-function badges(P) {
-  const t = totals(P), T = TT(), L0 = st.s.rev.l.length, half = Math.ceil(T / 2), hx = Math.max(1, Math.min(10, Math.ceil(L0 / 2)));
-  return [
-    ['perle1', L('Première perle', 'أول لؤلؤة'), G(L('Apprendre ton premier verset', 'احفظي أول آية'), L('Apprendre ton premier verset', 'احفظ أول آية')), 'h', 'pearl', t.learned, 1],
-    ['perle12', L('Mi-chemin', 'نصف الطريق'), L(`Apprendre ${N(half, 'v')}`, G(`احفظي ${N(half, 'v', 1)}`, `احفظ ${N(half, 'v', 1)}`)), 'h', 'neck', t.learned, half],
-    ['perle24', L('Toutes les perles', 'كل اللآلئ'), L(`Apprendre les ${T} versets`, G(`احفظي كل الآيات (${T})`, `احفظ كل الآيات (${T})`)), 'h', 'neck', t.learned, T],
-    ['recit', L('Couronne', 'التاج'), L('Réciter ta sourate à Papa ou Maman', G('سمّعي سورتك لبابا أو ماما', 'سمّع سورتك لبابا أو ماما')), 'gold', 'crown', (st.rec ? 1 : 0) + st.old.length, 1],
-    ['fleur1', L('Première fleur', 'أول زهرة'), L('Faire toutes les missions d’une journée', G('أنجزي كل مهام يوم واحد', 'أنجز كل مهام يوم واحد')), 'rasp', 'flower', t.full, 1],
-    ['serie3', L('Trois de suite', 'ثلاثة متتالية'), L('Trois journées fleuries de suite', 'ثلاثة أيام متفتّحة متتالية'), 'gold', 'flower', t.streak, 3],
-    ['fleur7', L('Bouquet', 'باقة'), L('Sept journées fleuries', 'سبعة أيام متفتّحة'), 'rasp', 'cal', t.full, 7],
-    ['juz10', L(G('Exploratrice', 'Explorateur'), G('مستكشفة', 'مستكشف')), L(`Réviser ${N(hx, 's')}`, G(`راجعي ${N(hx, 's', 1)}`, `راجع ${N(hx, 's', 1)}`)), 'j', 'j', t.juz, hx],
-    ['juz37', L('Révision complète', 'مراجعة كاملة'), L(`Réviser les ${L0} sourates de la liste`, G(`راجعي كل سور القائمة (${L0})`, `راجع كل سور القائمة (${L0})`)), 'j', 'star', t.juz, L0],
-    ['lect5', L(G('Petite lectrice', 'Petit lecteur'), G('قارئة صغيرة', 'قارئ صغير')), L('Lire 5 histoires en arabe', G('اقرئي 5 قصص بالعربية', 'اقرأ 5 قصص بالعربية')), 'l', 'l', t.stories, 5],
-    ['lect15', L(G('Grande lectrice', 'Grand lecteur'), G('قارئة كبيرة', 'قارئ كبير')), L('Lire 15 histoires en arabe', G('اقرئي 15 قصة بالعربية', 'اقرأ 15 قصة بالعربية')), 'l', 'l', t.stories, 15],
-    ['plume', L('Plume d’or', 'القلم الذهبي'), L('Écrire 10 pages', G('اكتبي 10 صفحات', 'اكتب 10 صفحات')), 'e', 'e', t.pages, 10],
-    ['english', 'English star', L('Pratiquer l’anglais 5 jours', G('تدرّبي على الإنجليزية 5 أيام', 'تدرّب على الإنجليزية 5 أيام')), 'a', 'a', t.enDays, 5]
-  ].filter(b => (!BMIS[b[0]] || has(BMIS[b[0]])) && (BMIS[b[0]] !== 'j' || L0 > 0) && b[6] > 0)
-   .map(([id, n, desc, col, icn, cur, goal]) => ({id, n, desc, col, icn, cur: Math.min(cur, goal), goal, ok: cur >= goal}));
-}
-function newBadges(P) {
-  const ok = badges(P).filter(b => b.ok);
-  if (!Array.isArray(st.seen)) { st.seen = ok.map(b => b.id); return []; }
-  const nw = ok.filter(b => !st.seen.includes(b.id));
-  nw.forEach(b => st.seen.push(b.id));
-  return nw;
-}
-const ROS = (() => { const n = 14, r = 38, br = r * Math.sin(Math.PI / n) * 1.08; let d = ''; for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2 - Math.PI / 2, x = f1(r * Math.cos(a)), y = f1(r * Math.sin(a)); d += i ? `A${f1(br)} ${f1(br)} 0 0 1 ${x} ${y}` : `M${x} ${y}`; } return d + 'Z'; })();
-function badge(b, size) {
-  const c = b.ok ? (b.col === 'rasp' ? kidColor(st) : COL[b.col]) : '#ECD5DF', rib = b.ok ? c : '#E3C7D4';
-  return `<svg class="bdg" viewBox="-50 -46 100 104" width="${size}" height="${Math.round(size * 1.04)}" aria-hidden="true" focusable="false"><path d="M-21 20L-31 56-17 50-9 60 0 26Z" fill="${rib}" opacity=".8"/><path d="M21 20L31 56 17 50 9 60 0 26Z" fill="${rib}" opacity=".8"/><path d="${ROS}" fill="${c}"/><circle r="27" fill="none" stroke="#fff" stroke-width="2.5" ${b.ok ? '' : 'stroke-dasharray="3 4"'} opacity=".9"/>${b.ok ? '<ellipse cx="-15" cy="-21" rx="10" ry="5" fill="#fff" opacity=".3" transform="rotate(-32 -15 -21)"/>' : ''}<g transform="translate(-16 -16) scale(1.333)" style="color:${b.ok ? '#fff' : '#C7A2B4'};--c:${c}">${I[b.icn]}</g></svg>`;
-}
 
 /* ---------- Dessins : collier et fleur ---------- */
 function necklace(box, big) {
