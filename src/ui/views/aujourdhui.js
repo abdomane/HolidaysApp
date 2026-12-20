@@ -15,6 +15,7 @@ import {ui} from '../../state/interface.js';
 import {has, initial} from '../../state/enfant.js';
 import {NAMEX, mWhat, vv} from '../../regles/libelles.js';
 import {TT, dayStat, isDone, juzCount, learned, mFull, mine} from '../../core/memorisation.js';
+import {termine} from '../../core/plans.js';
 import {stars} from '../../regles/etoiles.js';
 import {flower, necklace} from '../components/dessins.js';
 import {bump} from '../render.js';
@@ -90,7 +91,7 @@ export function renderToday(P) {
     rtl = AR();
   $('#dayhead').innerHTML =
     `<div class="dfl" id="dflower">${flower(d, P)}</div><div class="dht"><h2>${isT ? L('Mes missions du jour', 'مهامي اليوم') : esc(dLong(d))}</h2><p id="dcount">${esc(countText(ds))}</p>${isT ? '' : `<button class="back" data-act="go-today">${L('Revenir à aujourd’hui', 'العودة إلى اليوم')}</button>`}</div><div class="dnav"><button class="rb" data-act="prev" aria-label="${L('Jour précédent', 'اليوم السابق')}" ${d <= lo ? 'disabled' : ''}>${ic(rtl ? 'right' : 'left')}</button><button class="rb" data-act="next" aria-label="${L('Jour suivant', 'اليوم التالي')}" ${d >= hi ? 'disabled' : ''}>${ic(rtl ? 'left' : 'right')}</button></div>`;
-  const ro = d > T;
+  const ro = d > T || termine(st);
   $('#panels').innerHTML = ds.on.map(id => (PAN[id] || pX)(d, P, ro, id)).join('');
   const li = $('#l-in');
   if (li && ui.lDraft) li.value = ui.lDraft;
@@ -320,6 +321,11 @@ function pX(d, P, ro, id) {
     : done
       ? `<p class="yay">${L(`Super${NB}!`, 'رائع!')}</p><button class="lnk" data-act="x-k" data-id="${esc(id)}">${L('Je ne l’ai pas encore fait', 'لم أنجزها بعد')}</button>`
       : `<button class="btn" data-act="x-k" data-id="${esc(id)}">${L('Je l’ai fait', 'أنجزتُها')}</button>`;
+  if (c.lg && !ro)
+    body += `<p class="lab">${L('Temps passé', 'الوقت المستغرق')}</p><div class="chips">${MINS.map(
+      mn =>
+        `<button class="chip" data-act="x-m" data-id="${esc(id)}" data-m="${mn}" aria-pressed="${v.m === mn}">${L(`${mn} min`, N(mn, 'mn'))}</button>`,
+    ).join('')}</div>`;
   if (c.note)
     body += `<label class="lab" for="xn-${esc(id)}">${L('Ce que j’ai fait (facultatif)', 'ماذا فعلتُ (اختياري)')}</label><textarea class="in ta" id="xn-${esc(id)}" data-xn="${esc(id)}" dir="auto" rows="2" maxlength="200" ${ro ? 'disabled' : ''}>${esc(v.n || '')}</textarea>`;
   return wrap(id, sub, body, done);

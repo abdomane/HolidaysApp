@@ -5,7 +5,7 @@ import {fait, langues, minutes, revisees, sourates, vues} from './plans.js';
 
 /* mal : total des étoiles retirées par les malus. */
 /* Les étoiles d'un plan : missions, journées complètes et récitations. */
-function etoilesDuPlan(k, P) {
+export function etoilesDuPlan(k, P) {
   let e = 0;
   const days = new Set(Object.keys(k.d));
   if (k.rec) P.rec.forEach(d => days.add(d));

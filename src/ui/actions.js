@@ -2,7 +2,7 @@
 import {QR} from '../vendor/qr.js';
 import {SAR, SCN, SFR} from '../data/sourates.js';
 import {JUZ} from '../data/juz.js';
-import {IDEAS, MAXT, MAXV} from '../data/programme.js';
+import {IDEAS, LANGUES, MAXP, MAXT, MAXV} from '../data/programme.js';
 import {FB_RULES} from '../data/regles-firebase.js';
 import {add, okISO, span, today} from '../core/dates.js';
 import {okId, rid} from '../core/ids.js';
@@ -34,6 +34,8 @@ import {day, kidName, retask} from '../state/enfant.js';
 import {dfTitle, dirty, famKid, malName, ranked, standings} from '../regles/famille.js';
 import {PK, learned, mine, plan} from '../core/memorisation.js';
 import {stars} from '../regles/etoiles.js';
+import {afficher, chevauche, creer, retirer} from '../core/plans.js';
+import {planSheet} from './views/parent-plans.js';
 import {isFramed} from './plateforme.js';
 import {applyTheme} from './theme.js';
 import {bounds, hMax} from './views/aujourdhui.js';
@@ -82,6 +84,11 @@ export function setDates() {
     b = ($('#p-end') || {}).value;
   if (!okISO(a) || !okISO(b) || b < a) {
     toast(L('Le dernier jour doit être après le premier.', 'يجب أن يكون اليوم الأخير بعد اليوم الأول.'));
+    render();
+    return;
+  }
+  if (chevauche(st, a, b, st.s.pid)) {
+    toast(L('Ces dates croisent un autre plan.', 'هذه التواريخ تتقاطع مع خطة أخرى.'));
     render();
     return;
   }
@@ -283,6 +290,64 @@ export const ACT = {
     a.m = a.m === mn ? 0 : mn;
     sync();
   },
+  'plan-new': () => openSheet(planSheet()),
+  'plan-add': () => {
+    const t = ($('#pl-t') || {}).value || '',
+      a = ($('#pl-start') || {}).value,
+      b = ($('#pl-end') || {}).value,
+      tasks = $$('input[name="pl-tk"]:checked').map(x => x.value);
+    const r = okISO(a) && okISO(b) ? creer(st, {t: t.trim(), start: a, end: b, tasks}) : {refus: 'dates'};
+    const msg = {
+      dates: L('Le dernier jour doit être après le premier.', 'يجب أن يكون اليوم الأخير بعد اليوم الأول.'),
+      duree: L('62 jours au plus.', '62 يومًا كحد أقصى.'),
+      trop: L(`${MAXP} plans au plus.`, `${MAXP} خطة كحد أقصى.`),
+      chevauche: L('Ces dates croisent un autre plan.', 'هذه التواريخ تتقاطع مع خطة أخرى.'),
+      taches: L('Choisissez au moins une activité.', 'اختاروا نشاطًا واحدًا على الأقل.'),
+    }[r.refus];
+    if (msg) return toast(msg);
+    afficher(st, r.pid);
+    closeSheet(true);
+    ui.day = today();
+    ui.prev = null;
+    sync();
+    toast(
+      L(
+        'Plan créé. Réglez maintenant la sourate et les activités.',
+        'تم إنشاء الخطة. اضبطوا السورة والأنشطة الآن.',
+      ),
+    );
+  },
+  'plan-show': b => {
+    if (!afficher(st, b.dataset.id)) return;
+    ui.day = today();
+    ui.prev = null;
+    ui.hEdit = null;
+    ui.lDraft = '';
+    sync();
+  },
+  'plan-del': b =>
+    confirmSheet(
+      L('Retirer ce plan ?', 'إزالة هذه الخطة؟'),
+      L(
+        'Il ne contient aucune donnée. Les autres plans ne changent pas.',
+        'لا تحتوي على أي بيانات. لا تتغير الخطط الأخرى.',
+      ),
+      'plan-del-ok',
+      b.dataset.id,
+      L('Retirer', 'إزالة'),
+      true,
+    ),
+  'plan-del-ok': b => {
+    retirer(st, b.dataset.id);
+    closeSheet(true);
+    sync();
+  },
+  'x-m': b => {
+    const v = ((day(ui.day).x ||= {})[b.dataset.id] ||= {}),
+      mn = Number(b.dataset.m);
+    v.m = v.m === mn ? 0 : mn;
+    sync();
+  },
   'x-k': b => {
     const id = b.dataset.id,
       x = day(ui.day),
@@ -394,6 +459,7 @@ export const ACT = {
       ic: radioVal('tk-ic') || 'star',
       col: radioVal('tk-col') || 'rose',
       note: !!($('#tk-note') || {}).checked,
+      lg: LANGUES.includes(radioVal('tk-lg')) ? radioVal('tk-lg') : '',
       k: it && (t === it[1] || t === it[2]) ? it[0] : '',
     };
     st.s.tasks.push(id);

@@ -24,6 +24,8 @@ import {stars} from '../../regles/etoiles.js';
 import {isApp, isFramed} from '../plateforme.js';
 import {backupExtras} from '../restauration.js';
 import {defisCard, famCard, malusCard} from './parent-famille.js';
+import {plansCard} from './parent-plans.js';
+import {termine} from '../../core/plans.js';
 
 function bilan(P) {
   const cnt = juzCount(st),
@@ -329,11 +331,13 @@ export function renderParent(P) {
       ? `<div class="card wide"><h2>${L('Demandes de récompense', 'طلبات المكافآت')}</h2><p class="lead2">${L(`${who} aimerait échanger ses étoiles.`, G(`تودّ ${who} استبدال نجومها.`, `يودّ ${who} استبدال نجومه.`))}</p>${reqs}</div>`
       : '') +
     `<div class="card wide" id="c-kids"><h2>${L('Enfants', 'الأطفال')}</h2><div class="kidrow">${kids}<button class="kch add" data-act="kid-add"><span class="av">+</span>${L('Ajouter un enfant', 'إضافة طفل')}</button></div><p class="small">${L(`Les réglages ci-dessous concernent <b>${who}</b>. Chaque enfant a son programme, ses étoiles et ses récompenses${store.kids.length > 1 ? '. Au lancement, l’application demande «\u00a0Qui es-tu\u00a0?\u00a0»' : ''}.`, `الإعدادات أدناه تخصّ <b>${who}</b>. لكل طفل برنامجه ونجومه ومكافآته${store.kids.length > 1 ? '. عند الفتح، يسأل التطبيق «من أنت؟»' : ''}.`)}</p><button class="btn2" data-act="kid-edit">${L('Modifier le profil', 'تعديل الملف')}</button>${store.kids.length > 1 ? `<button class="btn2 danger" data-act="kid-del">${L('Supprimer ce profil', 'حذف هذا الملف')}</button>` : ''}</div>` +
+    plansCard() +
     `<div class="card wide" id="c-tasks"><h2>${L('Tâches du programme', 'مهام البرنامج')}</h2><p class="lead2">${L(`Ajoutez, retirez ou changez l’ordre des tâches de ${who}. Chaque tâche est un pétale de la fleur du jour et rapporte une étoile.`, `يمكن إضافة مهام ${who} أو إزالتها أو تغيير ترتيبها. كل مهمة بتلة من زهرة اليوم وتربح نجمة.`)}</p><div class="tkl">${tlist}</div>
       ${removed.length ? `<p class="lab">${L('Tâches retirées : touchez pour les remettre', 'مهام مُزالة: اضغط لإرجاعها')}</p><div class="chips">${removed.map(id => `<button class="chip" data-act="tk-on" data-id="${esc(id)}">+ ${esc(tName(id))}</button>`).join('')}</div>` : ''}
       <h3 class="h3">${L('Ajouter une tâche', 'إضافة مهمة')}</h3><label class="lab" for="tk-name">${L('Nom de la tâche', 'اسم المهمة')}</label><input class="in" id="tk-name" dir="auto" maxlength="40" autocomplete="off" placeholder="${L('Par exemple : Lecture en français', 'مثلًا: القراءة بالفرنسية')}">
       <p class="lab">${L('Idées', 'أفكار')}</p><div class="chips">${IDEAS.map(([k, f, a]) => `<button class="chip" data-act="tk-idea" data-k="${k}">${esc(L(f, a))}</button>`).join('')}</div>
       <p class="lab" id="tk-icl">${L('Icône', 'الأيقونة')}</p><div class="icg" role="radiogroup" aria-labelledby="tk-icl">${ICN.map(([k, f, a], i) => `<label><input type="radio" name="tk-ic" value="${k}" ${i === 0 ? 'checked' : ''} aria-label="${esc(L(f, a))}"><span>${ic(k)}</span></label>`).join('')}</div>
+      <p class="lab" id="tk-lg">${L('Langue travaillée (facultatif)', 'اللغة المتعلَّمة (اختياري)')}</p><div class="seg2" role="radiogroup" aria-labelledby="tk-lg"><label><input type="radio" name="tk-lg" value="" checked><span>${L('Aucune', 'لا شيء')}</span></label><label><input type="radio" name="tk-lg" value="en"><span>${L('Anglais', 'الإنجليزية')}</span></label><label><input type="radio" name="tk-lg" value="fr"><span>${L('Français', 'الفرنسية')}</span></label><label><input type="radio" name="tk-lg" value="ar"><span>${L('Arabe', 'العربية')}</span></label></div>
       <p class="lab" id="tk-col">${L('Couleur', 'اللون')}</p><div class="cog" role="radiogroup" aria-labelledby="tk-col">${Object.entries(
         CCOL,
       )
@@ -389,6 +393,13 @@ export function renderParent(P) {
     `<div class="card" id="c-bk"><h2>${L('Sauvegarde', 'النسخ الاحتياطي')}</h2><p class="small">${L(`Les données de tous les enfants restent sur cet appareil${NB}: rien n’est envoyé sur Internet. Copiez la sauvegarde de temps en temps.`, 'تبقى بيانات كل الأطفال على هذا الجهاز: لا يُرسَل أي شيء عبر الإنترنت. يُنصح بنسخ النسخة الاحتياطية من حين لآخر.')}</p><button class="btn2 main" data-act="bk-copy">${L('Copier la sauvegarde', 'نسخ النسخة الاحتياطية')}</button>${framed ? '' : `<button class="btn2" data-act="bk-dl">${L('Télécharger la sauvegarde', 'تنزيل النسخة الاحتياطية')}</button>`}
       <label class="lab" for="bk-in">${L('Restaurer une sauvegarde', 'استرجاع نسخة احتياطية')}</label><textarea class="in ta" id="bk-in" rows="3" placeholder="${L('Collez ici le texte de la sauvegarde', 'ألصق هنا نص النسخة الاحتياطية')}"></textarea><button class="btn2" data-act="bk-load">${L('Restaurer', 'استرجاع')}</button><button class="btn2 danger" data-act="reset">${L('Tout effacer', 'مسح كل شيء')}</button>${backupExtras()}</div>` +
     `<div class="card"><h2>${L('Installer sur la tablette', 'التثبيت على اللوحة')}</h2>${app ? `<p class="okm">${L('L’application est installée sur cet appareil.', 'التطبيق مثبّت على هذا الجهاز.')}</p>` : L(`<ol class="steps"><li>Sur la tablette, ouvrez l’adresse de l’application dans Chrome.</li><li>Menu ⋮, puis «${NB}Ajouter à l’écran d’accueil${NB}» ou «${NB}Installer l’application${NB}».</li><li>Avec Family Link, si Chrome n’autorise que certains sites, ajoutez l’adresse dans Family Link, Paramètres (ou Contrôles), Google Chrome et Web.</li></ol>`, '<ol class="steps"><li>افتح عنوان التطبيق في Chrome على اللوحة.</li><li>القائمة ⋮، ثم «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».</li><li>مع Family Link، إذا كان Chrome لا يسمح إلا ببعض المواقع، أضف العنوان في تطبيق Family Link، ضمن إعدادات Google Chrome والويب.</li></ol>')}${framed ? `<p class="small">${L(`Vous regardez l’aperçu${NB}: pour la tablette, utilisez la version installable.`, 'هذه معاينة: للوحة، استخدم النسخة القابلة للتثبيت.')}</p><claude-share></claude-share>` : ''}</div>`;
+  if (termine(st)) {
+    for (const id of ['c-tasks', 'c-sour', 'c-rev', 'c-rec']) {
+      const carte = document.getElementById(id);
+      if (carte) carte.hidden = true;
+    }
+    $$('#p-start, #p-end').forEach(i => (i.disabled = true));
+  }
   $$('#v-parent .jump button').forEach(b => {
     b.hidden = !document.getElementById(b.dataset.v);
   });

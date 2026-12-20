@@ -17,7 +17,7 @@ JavaScript sans framework, construit par Vite. `index.html` : la structure des �
 | Dossier de `src/` | Contenu |
 |---|---|
 | `main.js` | Démarrage, et accès aux règles pour les tests |
-| `core/` | Règles métier pures : dates, identifiants, planning, étoiles, badges, classement, défis, malus. L'enfant est passé en paramètre ; ni DOM, ni état, ni langue (vérifié par le lint) |
+| `core/` | Règles métier pures : dates, identifiants, planning, plans de vacances, étoiles, badges, classement, défis, malus. L'enfant est passé en paramètre ; ni DOM, ni état, ni langue (vérifié par le lint) |
 | `data/` | Sourates, Juz, thèmes, icônes, valeurs par défaut, dates des vacances |
 | `i18n/` | `L`, `G`, `N`, dates affichées, textes fixes |
 | `state/` | Schéma, stockage, texte de sauvegarde, enfant affiché, état de l'écran |
@@ -32,6 +32,7 @@ accesseur (`setStore`, `setSt`, `setBadData`).
 - État global : `store` (tout le stockage), `st` (enfant affiché, lu seulement par les écrans et les libellés, jamais par `core/`), `ui`, `SY` (synchronisation). `withKid` n'existe plus : les calculs reçoivent l'enfant en paramètre.
 - Stockage : `localStorage`, clé `mesVacances.v2` (ancienne `mesVacances.v1`, migrée) ; le format interne est la version 3 (`store.v`) : un enfant a son plan affiché (`s`, `d`, `rec`, `old`) et ses autres plans dans `pl`.
 - Interface : routage par `#hash`, 6 écrans, fenêtres via `openSheet`, actions via `data-act` + table `ACT` (92 actions). Toute valeur saisie passe par `esc()` avant `innerHTML`.
+- Plans de vacances : l'espace parent (carte « Plans de vacances ») crée, affiche et retire des plans ; deux plans d'un même enfant ne se croisent pas (≤ 12). Un plan terminé se relit sans se modifier. Une tâche libre peut être rattachée à une langue (`lg`) avec un temps passé par jour (`m`).
 - Espace parent protégé par un PIN et une porte de calcul mental. Le PIN est en clair dans les données (F-10).
 - Synchronisation **provisoire** : Firebase Realtime Database en REST (`familles/<clé>/{info, enfants/<gid>, defis/<id>, malus/<gid>/<id>}`), règles proposées dans `FB_RULES`, sondage toutes les 60 s, envoi 4 s après chaque `save()`. Elle sera remplacée par Supabase (Phase 4).
 

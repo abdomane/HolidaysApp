@@ -65,24 +65,22 @@ const NOM_LANGUE = {
   ar: ['l’arabe', 'العربية'],
 };
 function textesCumules(b) {
-  const h = b.goal / 60;
+  const g = b.goal,
+    h = g / 60;
   if (b.id.startsWith('mem'))
     return [
-      L(`${b.goal} sourates`, `${b.goal} سور`),
-      L(`Réciter ${b.goal} sourates entières`, G(`سمّعي ${b.goal} سور كاملة`, `سمّع ${b.goal} سور كاملة`)),
+      N(g, 's'),
+      L(`Réciter ${N(g, 's')} entières`, G(`سمّعي ${N(g, 's', 1)} كاملة`, `سمّع ${N(g, 's', 1)} كاملة`)),
     ];
   if (b.id.startsWith('rev'))
     return [
-      L(`${b.goal} sourates révisées`, `${b.goal} سور مراجَعة`),
-      L(
-        `Réviser ${b.goal} sourates différentes`,
-        G(`راجعي ${b.goal} سورة مختلفة`, `راجع ${b.goal} سورة مختلفة`),
-      ),
+      L(`${N(g, 's')} révisées`, `${N(g, 's')} مراجَعة`),
+      L(`Réviser ${N(g, 's')} différentes`, G(`راجعي ${N(g, 's', 1)} مختلفة`, `راجع ${N(g, 's', 1)} مختلفة`)),
     ];
   const [fr, ar] = NOM_LANGUE[b.id.slice(0, 2)];
   return [
-    L(`${h} heures`, `${h} ساعات`),
-    L(`Passer ${h} heures sur ${fr}`, G(`اقضي ${h} ساعات في ${ar}`, `اقض ${h} ساعات في ${ar}`)),
+    N(h, 'hr'),
+    L(`Passer ${N(h, 'hr')} sur ${fr}`, G(`اقضي ${N(h, 'hr', 1)} في ${ar}`, `اقض ${N(h, 'hr', 1)} في ${ar}`)),
   ];
 }
 const nommer = b => {

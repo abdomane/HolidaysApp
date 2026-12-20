@@ -20,6 +20,7 @@ import {ic} from './ui/icones.js';
 import {ui} from './state/interface.js';
 import {daysOf, ranked, standings} from './regles/famille.js';
 import {dayStat, plan, totals} from './core/memorisation.js';
+import {afficher, planDuJour} from './core/plans.js';
 import {badges, newBadges, stars} from './regles/etoiles.js';
 import {isFramed} from './ui/plateforme.js';
 import {VIEWS, applyLang, applyTheme} from './ui/theme.js';
@@ -44,7 +45,10 @@ function start(data) {
   setSt(curKid());
   applyTheme();
   applyLang();
-  store.kids.forEach(k => newBadges(k, plan(k)));
+  store.kids.forEach(k => {
+    afficher(k, planDuJour(k));
+    newBadges(k, plan(k));
+  });
   $$('.tabs button').forEach(b => b.insertAdjacentHTML('afterbegin', ic(b.dataset.ic)));
   $('#shx').innerHTML = ic('x');
   try {
