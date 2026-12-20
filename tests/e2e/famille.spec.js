@@ -1,0 +1,121 @@
+// Famille connectée entre deux tablettes, contre le faux serveur.
+import {expect, test} from '@playwright/test';
+import {enfant, famille} from '../fixtures/jeux.js';
+import {demarrerFauxFirebase} from '../faux-serveur/firebase.js';
+import {espaceParent, lire, onglet, ouvrir} from '../support/app.js';
+
+let fb;
+let erreurs;
+const tablettes = [];
+
+test.beforeEach(async () => {
+  fb = await demarrerFauxFirebase();
+  erreurs = [];
+});
+test.afterEach(async () => {
+  for (const contexte of tablettes.splice(0)) await contexte.close();
+  await fb.arreter();
+  expect(erreurs.flat()).toEqual([]);
+});
+
+async function tablette(browser, nom, id) {
+  const contexte = await browser.newContext();
+  tablettes.push(contexte);
+  const page = await contexte.newPage();
+  const k = enfant(id, nom, {bonus: 10});
+  erreurs.push(await ouvrir(page, famille([k]), {horlogeQuiAvance: true}));
+  return page;
+}
+
+async function synchroniser(page) {
+  await espaceParent(page);
+  await page.click('#c-fam [data-act="fam-sync"]');
+  await expect(page.locator('#toast')).toContainText('Scores à jour');
+}
+
+// A crée la famille, B la rejoint avec le code.
+async function relier(browser) {
+  const a = await tablette(browser, 'Enfant A', 'k1');
+  const b = await tablette(browser, 'Enfant B', 'k2');
+  await espaceParent(a);
+  await a.fill('#fb-url', fb.url);
+  await a.click('[data-act="fam-create"]');
+  await expect.poll(async () => (await lire(a)).sync?.fam).toMatch(/^[A-Za-z0-9]{20,40}$/);
+  const cle = (await lire(a)).sync.fam;
+  await espaceParent(b);
+  await b.fill('#fb-join', `${fb.url}~${cle}`);
+  await b.click('[data-act="fam-join"]');
+  const prenoms = () => Object.values(fb.famille(cle)?.enfants ?? {}).map(e => e.p.n);
+  await expect.poll(() => prenoms().sort()).toEqual(['Enfant A', 'Enfant B']);
+  await synchroniser(a);
+  return {a, b, cle, prenoms};
+}
+
+const gid = async page => (await lire(page)).kids[0].gid;
+
+test('deux tablettes reliées se voient', async ({browser}) => {
+  const {a, b} = await relier(browser);
+  const vus = async p => Object.values((await lire(p)).fam.enfants).map(e => e.p.n);
+  await expect.poll(() => vus(a)).toContain('Enfant B');
+  await expect.poll(() => vus(b)).toContain('Enfant A');
+});
+
+test('un défi créé sur une tablette arrive sur l’autre, avec le classement', async ({browser}) => {
+  const {a, b, cle} = await relier(browser);
+  await espaceParent(a);
+  await a.fill('#df-t', 'Duel');
+  await a.click('[data-act="df-add"]');
+  await expect.poll(() => Object.values(fb.famille(cle).defis ?? {}).map(d => d.t)).toEqual(['Duel']);
+  await synchroniser(b);
+  await onglet(b, 'defis');
+  await expect(b.locator('#df-body .dfc h2')).toContainText(['Duel']);
+  await expect(b.locator('#df-body .rk')).toHaveCount(2);
+});
+
+test('un malus donné à distance retire des étoiles, puis seulement la moitié une fois rattrapé', async ({
+  browser,
+}) => {
+  const {a, b} = await relier(browser);
+  const cible = await gid(b);
+  await espaceParent(a);
+  await a.click(`[data-act="mk"][data-g="${cible}"]`);
+  await a.click('[data-act="mal-add"] >> nth=0');
+  const etoiles = async attendu => {
+    await synchroniser(b);
+    await onglet(b, 'aujourdhui');
+    await expect(b.locator('#hstars')).toHaveText(new RegExp(`\\b${attendu}\\b`));
+  };
+  await synchroniser(a);
+  await etoiles(8);
+  await espaceParent(a);
+  await a.click('[data-act="mal-r"] >> nth=0');
+  await synchroniser(a);
+  await etoiles(9);
+});
+
+test('base injoignable : un message, et les données restent', async ({browser}) => {
+  const {b} = await relier(browser);
+  fb.etat.enPanne = true;
+  await espaceParent(b);
+  await b.click('#c-fam [data-act="fam-sync"]');
+  await expect(b.locator('#toast')).toContainText('Pas de connexion');
+  expect((await lire(b)).kids[0].bonus).toBe(10);
+});
+
+test('quitter la famille retire les enfants de la tablette de la base', async ({browser}) => {
+  const {b, prenoms} = await relier(browser);
+  await espaceParent(b);
+  await b.click('[data-act="fam-quit"]');
+  await b.click('[data-act="fam-quit-ok"]');
+  await expect.poll(prenoms).toEqual(['Enfant A']);
+  await expect.poll(async () => (await lire(b)).sync).toBeNull();
+});
+
+test('F-06 : « Tout effacer » retire aussi les enfants de la base', async ({browser}) => {
+  test.fail(true, 'F-06, correctif prévu au lot L1');
+  const {b, prenoms} = await relier(browser);
+  await espaceParent(b);
+  await b.click('[data-act="reset"]');
+  await b.click('[data-act="reset-ok"]');
+  await expect.poll(prenoms, {timeout: 3000}).toEqual(['Enfant A']);
+});

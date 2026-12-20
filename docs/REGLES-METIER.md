@@ -1,0 +1,39 @@
+# Règles métier (comportement actuel)
+
+Ces règles sont figées par `tests/caracterisation/`. Ne les change pas sans accord explicite.
+
+## Étoiles
+
+- **Gagnées** : +1 par mission faite, +2 par journée complète, +10 par récitation (en cours et anciennes),
+  plus le bonus parental et les prix de défis.
+- **Disponibles** : `max(0, gagnées − dépensées − réservées − malus)`. L'excédent de malus est perdu.
+- **Malus** : `v`, ou `floor(v/2)` s'il est marqué « rattrapé ». Il ne touche pas aux points de compétition.
+
+## Journées
+
+- Une journée est complète si toutes les missions demandées ce jour-là sont faites (au moins une demandée).
+- Un jour de repos ne demande rien et n'interrompt pas la série.
+
+## Défis
+
+- **Classement** : missions faites ÷ missions demandées, de `d1` à `min(d2, aujourd'hui)`.
+  Départage : journées complètes, puis prénom.
+- **Défi d'équipe** : réussi si le total de journées complètes atteint `o`. Chaque participant reçoit `b`.
+- Un prix n'est attribué qu'une fois par défi et par enfant.
+
+## Badges et limites
+
+- 13 badges au plus, filtrés selon les tâches actives.
+- 8 enfants, programme de 62 jours, 10 tâches, 60 versets, 8 participants par défi, malus de 1 à 50.
+- Identifiants : `/^[A-Za-z0-9]{4,40}$/`.
+- Clé de famille : 20 à 40 caractères alphanumériques (24 générés).
+- Adresse de base : `https://…firebaseio.com`, `https://…firebasedatabase.app`, ou `http://127.0.0.1`
+  depuis une page locale.
+
+## À trancher (figé tel quel en attendant)
+
+| Comportement constaté                                                   | Question          |
+| ----------------------------------------------------------------------- | ----------------- |
+| Une mission faite hors de la liste du jour rapporte 1 étoile            | Voulu ?           |
+| Une récitation prévue sur 2 jours rapporte 12 étoiles (10 + 2 missions) | Voulu, ou 10 ?    |
+| L'excédent de malus est perdu                                           | Perdu, ou dette ? |

@@ -1,0 +1,2740 @@
+{
+ "enfants": [
+  {
+   "nom": "Enfant 1",
+   "plan": [
+    [
+     "2026-12-19",
+     "n",
+     "learn",
+     1,
+     1,
+     1,
+     false
+    ],
+    [
+     "2026-12-20",
+     "n",
+     "missed",
+     0,
+     2,
+     1,
+     false
+    ],
+    [
+     "2026-12-21",
+     "n",
+     "learn",
+     1,
+     2,
+     2,
+     false
+    ],
+    [
+     "2026-12-22",
+     "n",
+     "missed",
+     0,
+     3,
+     2,
+     false
+    ],
+    [
+     "2026-12-23",
+     "n",
+     "learn",
+     1,
+     3,
+     3,
+     false
+    ],
+    [
+     "2026-12-24",
+     "n",
+     "learn",
+     3,
+     4,
+     6,
+     true
+    ],
+    [
+     "2026-12-25",
+     "n",
+     "learn",
+     3,
+     7,
+     9,
+     true
+    ],
+    [
+     "2026-12-26",
+     "n",
+     "recit",
+     0,
+     10,
+     9,
+     false
+    ],
+    [
+     "2026-12-27",
+     "n",
+     "recit",
+     0,
+     10,
+     9,
+     false
+    ],
+    [
+     "2026-12-28",
+     "n",
+     "rev",
+     0,
+     10,
+     9,
+     false
+    ],
+    [
+     "2026-12-29",
+     "n",
+     "rev",
+     0,
+     10,
+     9,
+     false
+    ],
+    [
+     "2026-12-30",
+     "n",
+     "rev",
+     0,
+     10,
+     9,
+     false
+    ],
+    [
+     "2026-12-31",
+     "n",
+     "rev",
+     0,
+     10,
+     9,
+     false
+    ]
+   ],
+   "recitation": [
+    "2026-12-26",
+    "2026-12-27"
+   ],
+   "reste": 15,
+   "jours": [
+    [
+     "2026-12-19",
+     "h j l e a",
+     "h j a",
+     3,
+     false,
+     false
+    ],
+    [
+     "2026-12-20",
+     "h j l e a",
+     "j e",
+     2,
+     false,
+     false
+    ],
+    [
+     "2026-12-21",
+     "h j l e a",
+     "h a",
+     2,
+     false,
+     false
+    ],
+    [
+     "2026-12-22",
+     "h j l e a",
+     "j e a",
+     3,
+     false,
+     false
+    ],
+    [
+     "2026-12-23",
+     "h j l e a",
+     "h j a",
+     3,
+     false,
+     false
+    ],
+    [
+     "2026-12-24",
+     "h j l e a",
+     "e a",
+     2,
+     false,
+     false
+    ],
+    [
+     "2026-12-25",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-26",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-27",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-28",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-29",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-30",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-31",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ]
+   ],
+   "totaux": {
+    "stories": 6,
+    "pages": 3,
+    "enDays": 5,
+    "enMin": 100,
+    "full": 0,
+    "streak": 0,
+    "juz": 3,
+    "learned": 3
+   },
+   "etoiles": {
+    "earned": 15,
+    "spent": 0,
+    "held": 0,
+    "mal": 0,
+    "avail": 15
+   },
+   "badges": [
+    [
+     "perle1",
+     1,
+     1,
+     true
+    ],
+    [
+     "perle12",
+     3,
+     12,
+     false
+    ],
+    [
+     "perle24",
+     3,
+     24,
+     false
+    ],
+    [
+     "recit",
+     0,
+     1,
+     false
+    ],
+    [
+     "fleur1",
+     0,
+     1,
+     false
+    ],
+    [
+     "serie3",
+     0,
+     3,
+     false
+    ],
+    [
+     "fleur7",
+     0,
+     7,
+     false
+    ],
+    [
+     "juz10",
+     3,
+     10,
+     false
+    ],
+    [
+     "juz37",
+     3,
+     37,
+     false
+    ],
+    [
+     "lect5",
+     5,
+     5,
+     true
+    ],
+    [
+     "lect15",
+     6,
+     15,
+     false
+    ],
+    [
+     "plume",
+     3,
+     10,
+     false
+    ],
+    [
+     "english",
+     5,
+     5,
+     true
+    ]
+   ]
+  },
+  {
+   "nom": "Enfant 2",
+   "plan": [
+    [
+     "2026-12-19",
+     "n",
+     "learn",
+     2,
+     1,
+     2,
+     false
+    ],
+    [
+     "2026-12-20",
+     "n",
+     "missed",
+     0,
+     3,
+     2,
+     false
+    ],
+    [
+     "2026-12-21",
+     "n",
+     "learn",
+     2,
+     3,
+     4,
+     false
+    ],
+    [
+     "2026-12-22",
+     "n",
+     "learn",
+     2,
+     5,
+     6,
+     false
+    ],
+    [
+     "2026-12-23",
+     "n",
+     "missed",
+     0,
+     7,
+     6,
+     false
+    ],
+    [
+     "2026-12-24",
+     "n",
+     "learn",
+     2,
+     7,
+     8,
+     false
+    ],
+    [
+     "2026-12-25",
+     "n",
+     "learn",
+     3,
+     9,
+     11,
+     true
+    ],
+    [
+     "2026-12-26",
+     "n",
+     "recit",
+     0,
+     12,
+     11,
+     false
+    ],
+    [
+     "2026-12-27",
+     "n",
+     "recit",
+     0,
+     12,
+     11,
+     false
+    ],
+    [
+     "2026-12-28",
+     "n",
+     "rev",
+     0,
+     12,
+     11,
+     false
+    ],
+    [
+     "2026-12-29",
+     "n",
+     "rev",
+     0,
+     12,
+     11,
+     false
+    ],
+    [
+     "2026-12-30",
+     "n",
+     "rev",
+     0,
+     12,
+     11,
+     false
+    ],
+    [
+     "2026-12-31",
+     "n",
+     "rev",
+     0,
+     12,
+     11,
+     false
+    ]
+   ],
+   "recitation": [
+    "2026-12-26",
+    "2026-12-27"
+   ],
+   "reste": 13,
+   "jours": [
+    [
+     "2026-12-19",
+     "h j l e a",
+     "h j l e a",
+     5,
+     true,
+     false
+    ],
+    [
+     "2026-12-20",
+     "h j l e a",
+     "l e",
+     2,
+     false,
+     false
+    ],
+    [
+     "2026-12-21",
+     "h j l e a",
+     "h j l a",
+     4,
+     false,
+     false
+    ],
+    [
+     "2026-12-22",
+     "h j l e a",
+     "h j l e a",
+     5,
+     true,
+     false
+    ],
+    [
+     "2026-12-23",
+     "h j l e a",
+     "l e a",
+     3,
+     false,
+     false
+    ],
+    [
+     "2026-12-24",
+     "h j l e a",
+     "h j l a",
+     4,
+     false,
+     false
+    ],
+    [
+     "2026-12-25",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-26",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-27",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-28",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-29",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-30",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-31",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ]
+   ],
+   "totaux": {
+    "stories": 18,
+    "pages": 4,
+    "enDays": 5,
+    "enMin": 100,
+    "full": 2,
+    "streak": 1,
+    "juz": 3,
+    "learned": 8
+   },
+   "etoiles": {
+    "earned": 27,
+    "spent": 0,
+    "held": 0,
+    "mal": 0,
+    "avail": 27
+   },
+   "badges": [
+    [
+     "perle1",
+     1,
+     1,
+     true
+    ],
+    [
+     "perle12",
+     8,
+     12,
+     false
+    ],
+    [
+     "perle24",
+     8,
+     24,
+     false
+    ],
+    [
+     "recit",
+     0,
+     1,
+     false
+    ],
+    [
+     "fleur1",
+     1,
+     1,
+     true
+    ],
+    [
+     "serie3",
+     1,
+     3,
+     false
+    ],
+    [
+     "fleur7",
+     2,
+     7,
+     false
+    ],
+    [
+     "juz10",
+     3,
+     10,
+     false
+    ],
+    [
+     "juz37",
+     3,
+     37,
+     false
+    ],
+    [
+     "lect5",
+     5,
+     5,
+     true
+    ],
+    [
+     "lect15",
+     15,
+     15,
+     true
+    ],
+    [
+     "plume",
+     4,
+     10,
+     false
+    ],
+    [
+     "english",
+     5,
+     5,
+     true
+    ]
+   ]
+  },
+  {
+   "nom": "Enfant 3",
+   "plan": [
+    [
+     "2026-12-19",
+     "n",
+     "learn",
+     3,
+     1,
+     3,
+     false
+    ],
+    [
+     "2026-12-20",
+     "n",
+     "learn",
+     3,
+     4,
+     6,
+     false
+    ],
+    [
+     "2026-12-21",
+     "n",
+     "learn",
+     3,
+     7,
+     9,
+     false
+    ],
+    [
+     "2026-12-22",
+     "n",
+     "missed",
+     0,
+     10,
+     9,
+     false
+    ],
+    [
+     "2026-12-23",
+     "n",
+     "learn",
+     3,
+     10,
+     12,
+     false
+    ],
+    [
+     "2026-12-24",
+     "n",
+     "learn",
+     3,
+     13,
+     15,
+     false
+    ],
+    [
+     "2026-12-25",
+     "n",
+     "learn",
+     3,
+     16,
+     18,
+     true
+    ],
+    [
+     "2026-12-26",
+     "n",
+     "recit",
+     0,
+     19,
+     18,
+     false
+    ],
+    [
+     "2026-12-27",
+     "n",
+     "recit",
+     0,
+     19,
+     18,
+     false
+    ],
+    [
+     "2026-12-28",
+     "n",
+     "rev",
+     0,
+     19,
+     18,
+     false
+    ],
+    [
+     "2026-12-29",
+     "n",
+     "rev",
+     0,
+     19,
+     18,
+     false
+    ],
+    [
+     "2026-12-30",
+     "n",
+     "rev",
+     0,
+     19,
+     18,
+     false
+    ],
+    [
+     "2026-12-31",
+     "n",
+     "rev",
+     0,
+     19,
+     18,
+     false
+    ]
+   ],
+   "recitation": [
+    "2026-12-26",
+    "2026-12-27"
+   ],
+   "reste": 6,
+   "jours": [
+    [
+     "2026-12-19",
+     "h j l e a",
+     "h l a",
+     3,
+     false,
+     false
+    ],
+    [
+     "2026-12-20",
+     "h j l e a",
+     "h j l e",
+     4,
+     false,
+     false
+    ],
+    [
+     "2026-12-21",
+     "h j l e a",
+     "h j l e a",
+     5,
+     true,
+     false
+    ],
+    [
+     "2026-12-22",
+     "h j l e a",
+     "l e a",
+     3,
+     false,
+     false
+    ],
+    [
+     "2026-12-23",
+     "h j l e a",
+     "h j l a",
+     4,
+     false,
+     false
+    ],
+    [
+     "2026-12-24",
+     "h j l e a",
+     "h j l e a",
+     5,
+     true,
+     false
+    ],
+    [
+     "2026-12-25",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-26",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-27",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-28",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-29",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-30",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-31",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ]
+   ],
+   "totaux": {
+    "stories": 18,
+    "pages": 4,
+    "enDays": 5,
+    "enMin": 100,
+    "full": 2,
+    "streak": 1,
+    "juz": 3,
+    "learned": 15
+   },
+   "etoiles": {
+    "earned": 28,
+    "spent": 0,
+    "held": 0,
+    "mal": 0,
+    "avail": 28
+   },
+   "badges": [
+    [
+     "perle1",
+     1,
+     1,
+     true
+    ],
+    [
+     "perle12",
+     12,
+     12,
+     true
+    ],
+    [
+     "perle24",
+     15,
+     24,
+     false
+    ],
+    [
+     "recit",
+     0,
+     1,
+     false
+    ],
+    [
+     "fleur1",
+     1,
+     1,
+     true
+    ],
+    [
+     "serie3",
+     1,
+     3,
+     false
+    ],
+    [
+     "fleur7",
+     2,
+     7,
+     false
+    ],
+    [
+     "juz10",
+     3,
+     10,
+     false
+    ],
+    [
+     "juz37",
+     3,
+     37,
+     false
+    ],
+    [
+     "lect5",
+     5,
+     5,
+     true
+    ],
+    [
+     "lect15",
+     15,
+     15,
+     true
+    ],
+    [
+     "plume",
+     4,
+     10,
+     false
+    ],
+    [
+     "english",
+     5,
+     5,
+     true
+    ]
+   ]
+  },
+  {
+   "nom": "Enfant 4",
+   "plan": [
+    [
+     "2026-12-19",
+     "n",
+     "learn",
+     1,
+     1,
+     1,
+     false
+    ],
+    [
+     "2026-12-20",
+     "n",
+     "learn",
+     1,
+     2,
+     2,
+     false
+    ],
+    [
+     "2026-12-21",
+     "n",
+     "learn",
+     1,
+     3,
+     3,
+     false
+    ],
+    [
+     "2026-12-22",
+     "n",
+     "missed",
+     0,
+     4,
+     3,
+     false
+    ],
+    [
+     "2026-12-23",
+     "n",
+     "learn",
+     1,
+     4,
+     4,
+     false
+    ],
+    [
+     "2026-12-24",
+     "n",
+     "learn",
+     1,
+     5,
+     5,
+     false
+    ],
+    [
+     "2026-12-25",
+     "n",
+     "learn",
+     3,
+     6,
+     8,
+     true
+    ],
+    [
+     "2026-12-26",
+     "n",
+     "recit",
+     0,
+     9,
+     8,
+     false
+    ],
+    [
+     "2026-12-27",
+     "n",
+     "recit",
+     0,
+     9,
+     8,
+     false
+    ],
+    [
+     "2026-12-28",
+     "n",
+     "rev",
+     0,
+     9,
+     8,
+     false
+    ],
+    [
+     "2026-12-29",
+     "n",
+     "rev",
+     0,
+     9,
+     8,
+     false
+    ],
+    [
+     "2026-12-30",
+     "n",
+     "rev",
+     0,
+     9,
+     8,
+     false
+    ],
+    [
+     "2026-12-31",
+     "n",
+     "rev",
+     0,
+     9,
+     8,
+     false
+    ]
+   ],
+   "recitation": [
+    "2026-12-26",
+    "2026-12-27"
+   ],
+   "reste": 16,
+   "jours": [
+    [
+     "2026-12-19",
+     "h j l e a",
+     "h j l e a",
+     5,
+     true,
+     false
+    ],
+    [
+     "2026-12-20",
+     "h j l e a",
+     "h j l e",
+     4,
+     false,
+     false
+    ],
+    [
+     "2026-12-21",
+     "h j l e a",
+     "h l e a",
+     4,
+     false,
+     false
+    ],
+    [
+     "2026-12-22",
+     "h j l e a",
+     "j l e a",
+     4,
+     false,
+     false
+    ],
+    [
+     "2026-12-23",
+     "h j l e a",
+     "h j l a",
+     4,
+     false,
+     false
+    ],
+    [
+     "2026-12-24",
+     "h j l e a",
+     "h l e a",
+     4,
+     false,
+     false
+    ],
+    [
+     "2026-12-25",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-26",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-27",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-28",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-29",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-30",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-31",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ]
+   ],
+   "totaux": {
+    "stories": 18,
+    "pages": 5,
+    "enDays": 5,
+    "enMin": 100,
+    "full": 1,
+    "streak": 1,
+    "juz": 3,
+    "learned": 5
+   },
+   "etoiles": {
+    "earned": 27,
+    "spent": 0,
+    "held": 0,
+    "mal": 0,
+    "avail": 27
+   },
+   "badges": [
+    [
+     "perle1",
+     1,
+     1,
+     true
+    ],
+    [
+     "perle12",
+     5,
+     12,
+     false
+    ],
+    [
+     "perle24",
+     5,
+     24,
+     false
+    ],
+    [
+     "recit",
+     0,
+     1,
+     false
+    ],
+    [
+     "fleur1",
+     1,
+     1,
+     true
+    ],
+    [
+     "serie3",
+     1,
+     3,
+     false
+    ],
+    [
+     "fleur7",
+     1,
+     7,
+     false
+    ],
+    [
+     "juz10",
+     3,
+     10,
+     false
+    ],
+    [
+     "juz37",
+     3,
+     37,
+     false
+    ],
+    [
+     "lect5",
+     5,
+     5,
+     true
+    ],
+    [
+     "lect15",
+     15,
+     15,
+     true
+    ],
+    [
+     "plume",
+     5,
+     10,
+     false
+    ],
+    [
+     "english",
+     5,
+     5,
+     true
+    ]
+   ]
+  },
+  {
+   "nom": "Enfant 5",
+   "plan": [
+    [
+     "2026-12-19",
+     "n",
+     "learn",
+     2,
+     1,
+     2,
+     false
+    ],
+    [
+     "2026-12-20",
+     "n",
+     "missed",
+     0,
+     3,
+     2,
+     false
+    ],
+    [
+     "2026-12-21",
+     "n",
+     "learn",
+     2,
+     3,
+     4,
+     false
+    ],
+    [
+     "2026-12-22",
+     "n",
+     "learn",
+     2,
+     5,
+     6,
+     false
+    ],
+    [
+     "2026-12-23",
+     "n",
+     "learn",
+     2,
+     7,
+     8,
+     false
+    ],
+    [
+     "2026-12-24",
+     "n",
+     "learn",
+     2,
+     9,
+     10,
+     false
+    ],
+    [
+     "2026-12-25",
+     "n",
+     "learn",
+     3,
+     11,
+     13,
+     true
+    ],
+    [
+     "2026-12-26",
+     "n",
+     "recit",
+     0,
+     14,
+     13,
+     false
+    ],
+    [
+     "2026-12-27",
+     "n",
+     "recit",
+     0,
+     14,
+     13,
+     false
+    ],
+    [
+     "2026-12-28",
+     "n",
+     "rev",
+     0,
+     14,
+     13,
+     false
+    ],
+    [
+     "2026-12-29",
+     "n",
+     "rev",
+     0,
+     14,
+     13,
+     false
+    ],
+    [
+     "2026-12-30",
+     "n",
+     "rev",
+     0,
+     14,
+     13,
+     false
+    ],
+    [
+     "2026-12-31",
+     "n",
+     "rev",
+     0,
+     14,
+     13,
+     false
+    ]
+   ],
+   "recitation": [
+    "2026-12-26",
+    "2026-12-27"
+   ],
+   "reste": 11,
+   "jours": [
+    [
+     "2026-12-19",
+     "h j l e a",
+     "h j e",
+     3,
+     false,
+     false
+    ],
+    [
+     "2026-12-20",
+     "h j l e a",
+     "e",
+     1,
+     false,
+     false
+    ],
+    [
+     "2026-12-21",
+     "h j l e a",
+     "h j",
+     2,
+     false,
+     false
+    ],
+    [
+     "2026-12-22",
+     "h j l e a",
+     "h j e",
+     3,
+     false,
+     false
+    ],
+    [
+     "2026-12-23",
+     "h j l e a",
+     "h e",
+     2,
+     false,
+     false
+    ],
+    [
+     "2026-12-24",
+     "h j l e a",
+     "h j e",
+     3,
+     false,
+     false
+    ],
+    [
+     "2026-12-25",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-26",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-27",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-28",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-29",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-30",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-31",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ]
+   ],
+   "totaux": {
+    "stories": 6,
+    "pages": 5,
+    "enDays": 0,
+    "enMin": 0,
+    "full": 0,
+    "streak": 0,
+    "juz": 3,
+    "learned": 10
+   },
+   "etoiles": {
+    "earned": 14,
+    "spent": 0,
+    "held": 0,
+    "mal": 0,
+    "avail": 14
+   },
+   "badges": [
+    [
+     "perle1",
+     1,
+     1,
+     true
+    ],
+    [
+     "perle12",
+     10,
+     12,
+     false
+    ],
+    [
+     "perle24",
+     10,
+     24,
+     false
+    ],
+    [
+     "recit",
+     0,
+     1,
+     false
+    ],
+    [
+     "fleur1",
+     0,
+     1,
+     false
+    ],
+    [
+     "serie3",
+     0,
+     3,
+     false
+    ],
+    [
+     "fleur7",
+     0,
+     7,
+     false
+    ],
+    [
+     "juz10",
+     3,
+     10,
+     false
+    ],
+    [
+     "juz37",
+     3,
+     37,
+     false
+    ],
+    [
+     "lect5",
+     5,
+     5,
+     true
+    ],
+    [
+     "lect15",
+     6,
+     15,
+     false
+    ],
+    [
+     "plume",
+     5,
+     10,
+     false
+    ],
+    [
+     "english",
+     0,
+     5,
+     false
+    ]
+   ]
+  },
+  {
+   "nom": "Enfant 6",
+   "plan": [
+    [
+     "2026-12-19",
+     "n",
+     "learn",
+     3,
+     1,
+     3,
+     false
+    ],
+    [
+     "2026-12-20",
+     "n",
+     "learn",
+     3,
+     4,
+     6,
+     false
+    ],
+    [
+     "2026-12-21",
+     "n",
+     "learn",
+     3,
+     7,
+     9,
+     false
+    ],
+    [
+     "2026-12-22",
+     "n",
+     "learn",
+     3,
+     10,
+     12,
+     false
+    ],
+    [
+     "2026-12-23",
+     "n",
+     "missed",
+     0,
+     13,
+     12,
+     false
+    ],
+    [
+     "2026-12-24",
+     "n",
+     "learn",
+     3,
+     13,
+     15,
+     false
+    ],
+    [
+     "2026-12-25",
+     "n",
+     "learn",
+     3,
+     16,
+     18,
+     true
+    ],
+    [
+     "2026-12-26",
+     "n",
+     "recit",
+     0,
+     19,
+     18,
+     false
+    ],
+    [
+     "2026-12-27",
+     "n",
+     "recit",
+     0,
+     19,
+     18,
+     false
+    ],
+    [
+     "2026-12-28",
+     "n",
+     "rev",
+     0,
+     19,
+     18,
+     false
+    ],
+    [
+     "2026-12-29",
+     "n",
+     "rev",
+     0,
+     19,
+     18,
+     false
+    ],
+    [
+     "2026-12-30",
+     "n",
+     "rev",
+     0,
+     19,
+     18,
+     false
+    ],
+    [
+     "2026-12-31",
+     "n",
+     "rev",
+     0,
+     19,
+     18,
+     false
+    ]
+   ],
+   "recitation": [
+    "2026-12-26",
+    "2026-12-27"
+   ],
+   "reste": 6,
+   "jours": [
+    [
+     "2026-12-19",
+     "h j l e a",
+     "h l e a",
+     4,
+     false,
+     false
+    ],
+    [
+     "2026-12-20",
+     "h j l e a",
+     "h j l e",
+     4,
+     false,
+     false
+    ],
+    [
+     "2026-12-21",
+     "h j l e a",
+     "h j l e a",
+     5,
+     true,
+     false
+    ],
+    [
+     "2026-12-22",
+     "h j l e a",
+     "h l e a",
+     4,
+     false,
+     false
+    ],
+    [
+     "2026-12-23",
+     "h j l e a",
+     "j l e a",
+     4,
+     false,
+     false
+    ],
+    [
+     "2026-12-24",
+     "h j l e a",
+     "h j l a",
+     4,
+     false,
+     false
+    ],
+    [
+     "2026-12-25",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-26",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-27",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-28",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-29",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-30",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-31",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ]
+   ],
+   "totaux": {
+    "stories": 18,
+    "pages": 5,
+    "enDays": 5,
+    "enMin": 100,
+    "full": 1,
+    "streak": 1,
+    "juz": 3,
+    "learned": 15
+   },
+   "etoiles": {
+    "earned": 27,
+    "spent": 0,
+    "held": 0,
+    "mal": 0,
+    "avail": 27
+   },
+   "badges": [
+    [
+     "perle1",
+     1,
+     1,
+     true
+    ],
+    [
+     "perle12",
+     12,
+     12,
+     true
+    ],
+    [
+     "perle24",
+     15,
+     24,
+     false
+    ],
+    [
+     "recit",
+     0,
+     1,
+     false
+    ],
+    [
+     "fleur1",
+     1,
+     1,
+     true
+    ],
+    [
+     "serie3",
+     1,
+     3,
+     false
+    ],
+    [
+     "fleur7",
+     1,
+     7,
+     false
+    ],
+    [
+     "juz10",
+     3,
+     10,
+     false
+    ],
+    [
+     "juz37",
+     3,
+     37,
+     false
+    ],
+    [
+     "lect5",
+     5,
+     5,
+     true
+    ],
+    [
+     "lect15",
+     15,
+     15,
+     true
+    ],
+    [
+     "plume",
+     5,
+     10,
+     false
+    ],
+    [
+     "english",
+     5,
+     5,
+     true
+    ]
+   ]
+  },
+  {
+   "nom": "Enfant 7",
+   "plan": [
+    [
+     "2026-12-19",
+     "n",
+     "learn",
+     1,
+     1,
+     1,
+     false
+    ],
+    [
+     "2026-12-20",
+     "n",
+     "learn",
+     1,
+     2,
+     2,
+     false
+    ],
+    [
+     "2026-12-21",
+     "n",
+     "learn",
+     1,
+     3,
+     3,
+     false
+    ],
+    [
+     "2026-12-22",
+     "n",
+     "learn",
+     1,
+     4,
+     4,
+     false
+    ],
+    [
+     "2026-12-23",
+     "n",
+     "learn",
+     1,
+     5,
+     5,
+     false
+    ],
+    [
+     "2026-12-24",
+     "n",
+     "learn",
+     1,
+     6,
+     6,
+     false
+    ],
+    [
+     "2026-12-25",
+     "n",
+     "learn",
+     3,
+     7,
+     9,
+     true
+    ],
+    [
+     "2026-12-26",
+     "n",
+     "recit",
+     0,
+     10,
+     9,
+     false
+    ],
+    [
+     "2026-12-27",
+     "n",
+     "recit",
+     0,
+     10,
+     9,
+     false
+    ],
+    [
+     "2026-12-28",
+     "n",
+     "rev",
+     0,
+     10,
+     9,
+     false
+    ],
+    [
+     "2026-12-29",
+     "n",
+     "rev",
+     0,
+     10,
+     9,
+     false
+    ],
+    [
+     "2026-12-30",
+     "n",
+     "rev",
+     0,
+     10,
+     9,
+     false
+    ],
+    [
+     "2026-12-31",
+     "n",
+     "rev",
+     0,
+     10,
+     9,
+     false
+    ]
+   ],
+   "recitation": [
+    "2026-12-26",
+    "2026-12-27"
+   ],
+   "reste": 15,
+   "jours": [
+    [
+     "2026-12-19",
+     "h j l e a",
+     "h j l a",
+     4,
+     false,
+     false
+    ],
+    [
+     "2026-12-20",
+     "h j l e a",
+     "h j l e",
+     4,
+     false,
+     false
+    ],
+    [
+     "2026-12-21",
+     "h j l e a",
+     "h l e a",
+     4,
+     false,
+     false
+    ],
+    [
+     "2026-12-22",
+     "h j l e a",
+     "h j l e a",
+     5,
+     true,
+     false
+    ],
+    [
+     "2026-12-23",
+     "h j l e a",
+     "h j l e a",
+     5,
+     true,
+     false
+    ],
+    [
+     "2026-12-24",
+     "h j l e a",
+     "h l e a",
+     4,
+     false,
+     false
+    ],
+    [
+     "2026-12-25",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-26",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-27",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-28",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-29",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-30",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-31",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ]
+   ],
+   "totaux": {
+    "stories": 18,
+    "pages": 5,
+    "enDays": 5,
+    "enMin": 100,
+    "full": 2,
+    "streak": 2,
+    "juz": 3,
+    "learned": 6
+   },
+   "etoiles": {
+    "earned": 30,
+    "spent": 0,
+    "held": 0,
+    "mal": 0,
+    "avail": 30
+   },
+   "badges": [
+    [
+     "perle1",
+     1,
+     1,
+     true
+    ],
+    [
+     "perle12",
+     6,
+     12,
+     false
+    ],
+    [
+     "perle24",
+     6,
+     24,
+     false
+    ],
+    [
+     "recit",
+     0,
+     1,
+     false
+    ],
+    [
+     "fleur1",
+     1,
+     1,
+     true
+    ],
+    [
+     "serie3",
+     2,
+     3,
+     false
+    ],
+    [
+     "fleur7",
+     2,
+     7,
+     false
+    ],
+    [
+     "juz10",
+     3,
+     10,
+     false
+    ],
+    [
+     "juz37",
+     3,
+     37,
+     false
+    ],
+    [
+     "lect5",
+     5,
+     5,
+     true
+    ],
+    [
+     "lect15",
+     15,
+     15,
+     true
+    ],
+    [
+     "plume",
+     5,
+     10,
+     false
+    ],
+    [
+     "english",
+     5,
+     5,
+     true
+    ]
+   ]
+  },
+  {
+   "nom": "Enfant 8",
+   "plan": [
+    [
+     "2026-12-19",
+     "n",
+     "learn",
+     2,
+     1,
+     2,
+     false
+    ],
+    [
+     "2026-12-20",
+     "n",
+     "missed",
+     0,
+     3,
+     2,
+     false
+    ],
+    [
+     "2026-12-21",
+     "n",
+     "learn",
+     2,
+     3,
+     4,
+     false
+    ],
+    [
+     "2026-12-22",
+     "n",
+     "learn",
+     2,
+     5,
+     6,
+     false
+    ],
+    [
+     "2026-12-23",
+     "n",
+     "learn",
+     2,
+     7,
+     8,
+     false
+    ],
+    [
+     "2026-12-24",
+     "n",
+     "learn",
+     2,
+     9,
+     10,
+     false
+    ],
+    [
+     "2026-12-25",
+     "n",
+     "learn",
+     3,
+     11,
+     13,
+     true
+    ],
+    [
+     "2026-12-26",
+     "n",
+     "recit",
+     0,
+     14,
+     13,
+     false
+    ],
+    [
+     "2026-12-27",
+     "n",
+     "recit",
+     0,
+     14,
+     13,
+     false
+    ],
+    [
+     "2026-12-28",
+     "n",
+     "rev",
+     0,
+     14,
+     13,
+     false
+    ],
+    [
+     "2026-12-29",
+     "n",
+     "rev",
+     0,
+     14,
+     13,
+     false
+    ],
+    [
+     "2026-12-30",
+     "n",
+     "rev",
+     0,
+     14,
+     13,
+     false
+    ],
+    [
+     "2026-12-31",
+     "n",
+     "rev",
+     0,
+     14,
+     13,
+     false
+    ]
+   ],
+   "recitation": [
+    "2026-12-26",
+    "2026-12-27"
+   ],
+   "reste": 11,
+   "jours": [
+    [
+     "2026-12-19",
+     "h j l e a",
+     "h j l e a",
+     5,
+     true,
+     false
+    ],
+    [
+     "2026-12-20",
+     "h j l e a",
+     "l e",
+     2,
+     false,
+     false
+    ],
+    [
+     "2026-12-21",
+     "h j l e a",
+     "h j l a",
+     4,
+     false,
+     false
+    ],
+    [
+     "2026-12-22",
+     "h j l e a",
+     "h j l e a",
+     5,
+     true,
+     false
+    ],
+    [
+     "2026-12-23",
+     "h j l e a",
+     "h l e a",
+     4,
+     false,
+     false
+    ],
+    [
+     "2026-12-24",
+     "h j l e a",
+     "h j l e a",
+     5,
+     true,
+     false
+    ],
+    [
+     "2026-12-25",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-26",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-27",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-28",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-29",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-30",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ],
+    [
+     "2026-12-31",
+     "h j l e a",
+     "",
+     0,
+     false,
+     false
+    ]
+   ],
+   "totaux": {
+    "stories": 18,
+    "pages": 5,
+    "enDays": 5,
+    "enMin": 100,
+    "full": 3,
+    "streak": 1,
+    "juz": 3,
+    "learned": 10
+   },
+   "etoiles": {
+    "earned": 31,
+    "spent": 0,
+    "held": 0,
+    "mal": 0,
+    "avail": 31
+   },
+   "badges": [
+    [
+     "perle1",
+     1,
+     1,
+     true
+    ],
+    [
+     "perle12",
+     10,
+     12,
+     false
+    ],
+    [
+     "perle24",
+     10,
+     24,
+     false
+    ],
+    [
+     "recit",
+     0,
+     1,
+     false
+    ],
+    [
+     "fleur1",
+     1,
+     1,
+     true
+    ],
+    [
+     "serie3",
+     1,
+     3,
+     false
+    ],
+    [
+     "fleur7",
+     3,
+     7,
+     false
+    ],
+    [
+     "juz10",
+     3,
+     10,
+     false
+    ],
+    [
+     "juz37",
+     3,
+     37,
+     false
+    ],
+    [
+     "lect5",
+     5,
+     5,
+     true
+    ],
+    [
+     "lect15",
+     15,
+     15,
+     true
+    ],
+    [
+     "plume",
+     5,
+     10,
+     false
+    ],
+    [
+     "english",
+     5,
+     5,
+     true
+    ]
+   ]
+  }
+ ],
+ "defis": [
+  {
+   "id": "defiequite01",
+   "classement": [
+    {
+     "g": "GIDAILLEURS1",
+     "n": 9,
+     "r": 1,
+     "f": 1,
+     "pct": 0.9
+    },
+    {
+     "g": "GIDTEST000k7",
+     "n": 26,
+     "r": 2,
+     "f": 2,
+     "pct": 0.8666666666666667
+    },
+    {
+     "g": "GIDTEST000k4",
+     "n": 25,
+     "r": 3,
+     "f": 1,
+     "pct": 0.8333333333333334
+    },
+    {
+     "g": "GIDTEST000k6",
+     "n": 25,
+     "r": 3,
+     "f": 1,
+     "pct": 0.8333333333333334
+    },
+    {
+     "g": "GIDTEST000k3",
+     "n": 24,
+     "r": 5,
+     "f": 2,
+     "pct": 0.8
+    },
+    {
+     "g": "GIDTEST000k2",
+     "n": 23,
+     "r": 6,
+     "f": 2,
+     "pct": 0.7666666666666667
+    },
+    {
+     "g": "GIDTEST000k1",
+     "n": 15,
+     "r": 7,
+     "f": 0,
+     "pct": 0.5
+    },
+    {
+     "g": "GIDTEST000k5",
+     "n": 14,
+     "r": 8,
+     "f": 0,
+     "pct": 0.4666666666666667
+    }
+   ]
+  },
+  {
+   "id": "defiequipe01",
+   "classement": [
+    {
+     "g": "GIDTEST000k4",
+     "n": 25,
+     "r": 1,
+     "f": 1,
+     "pct": 0.8333333333333334
+    },
+    {
+     "g": "GIDTEST000k3",
+     "n": 24,
+     "r": 2,
+     "f": 2,
+     "pct": 0.8
+    },
+    {
+     "g": "GIDTEST000k2",
+     "n": 23,
+     "r": 3,
+     "f": 2,
+     "pct": 0.7666666666666667
+    },
+    {
+     "g": "GIDTEST000k1",
+     "n": 15,
+     "r": 4,
+     "f": 0,
+     "pct": 0.5
+    }
+   ]
+  }
+ ]
+}

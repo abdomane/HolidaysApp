@@ -1,0 +1,66 @@
+# Modèle de données
+
+## Sur l'appareil : `localStorage`, clé `mesVacances.v2`
+
+L'ancienne clé `mesVacances.v1` est migrée au démarrage si `v2` est absente.
+
+```
+store = {
+  v: 2,
+  lang: 'fr' | 'ar',
+  pin: '1234' | '',                        // code parent en clair (F-10)
+  cur: identifiant du profil affiché,
+  kids: [ kid, … ],                        // 8 au plus
+  fam:  { defis, malus, enfants, dirty },  // copie locale de la base en ligne
+  sync: { url, fam, last } | null,         // fam = clé de famille
+  mty:  [ { id, k, t, v } ]                // motifs de malus, 12 au plus
+}
+
+kid = {
+  id,                                      // local : 'k1', 'k…'
+  gid,                                     // identifiant partagé avec la famille
+  ok,                                      // profil créé
+  prix: [ { id, t, v, at } ],
+  s: { name, g: 'f'|'m', theme, start, end, per, cdl, goal,
+       tasks: [ 'h','j','l','e','a','c…' ],
+       cust: { id: { t, ic, col, note, k } },
+       types: { date: 'n'|'c'|'d'|'r' },
+       mem: { n, a, b },                   // sourate, versets a à b
+       rev: { t, auto, j, l: [ n° de sourates ] } },
+  d: { 'AAAA-MM-JJ': journée },
+  rec: { d, at, n, a, b } | null,          // récitation en cours
+  old: [ récitations ],
+  bonus, seen: [ badges vus ],
+  rw: { list, req, got }                   // catalogue, demandes, obtenues
+}
+
+journée = {
+  tk: [ tâches de ce jour-là ],
+  h: { n, at, p, r },                      // mémorisation
+  j: [ n° de sourates révisées ],
+  l: [ { t, at } ],                        // histoires
+  e: { p, b },                             // pages, cahier
+  a: { k, m, n },                          // anglais
+  x: { idTâche: { k, n, at } }             // tâches libres
+}
+```
+
+Dates calendaires locales `AAAA-MM-JJ` ; horodatages en millisecondes.
+
+## En ligne (Firebase, provisoire)
+
+```
+familles/<clé>/
+  info                    { cree, v }
+  enfants/<gid>           { p: { n, g, th }, j: { date: [faites, demandées, complète] }, u }
+  defis/<id>              { id, t, ty: 'c'|'e', d1, d2, k: [gid], pr, b, o, u, x, fin }
+  malus/<gid>/<id>        { id, d, k, t, v, r, x, at, u }
+```
+
+En cas de conflit, l'entrée au `u` le plus récent l'emporte. `x: 1` marque une suppression.
+Récits, notes et sourates ne quittent pas la tablette.
+
+## Partager une sauvegarde
+
+Une sauvegarde exportée contient le code parent et la clé de famille (F-04).
+Passe-la d'abord par `node scripts/anonymiser.mjs entree.json sortie.json`, puis relis le résultat.

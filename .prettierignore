@@ -1,0 +1,15 @@
+# Code existant : reformaté au lot L2 seulement
+/index.html
+/sw.js
+/manifest.json
+/fonts.css
+/LISEZMOI.txt
+/README.md
+/CLAUDE.md
+/docs/PHASE-0-AUDIT.md
+/docs/ORGANISATION-DU-REPO.md
+/tests/legacy/
+/tests/caracterisation/attendus/
+package-lock.json
+test-results/
+playwright-report/
