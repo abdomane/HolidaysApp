@@ -10,13 +10,25 @@ Application web installable (PWA) de suivi du programme de vacances d'enfants (C
 - Textes de l'application : **« tu »** pour ce que lit l'enfant, **« vous »** pour l'espace parent.
 - Chaque texte visible est une paire `L('français', 'arabe')`. Ne crée jamais un texte avec une seule langue. Les accords féminin/masculin passent par `G(f, m)`, les nombres par `N` et `pl`.
 
-## État actuel (v4, tout est dans `index.html`)
+## État actuel (v4, découpée en modules au lot L2)
 
-- JavaScript sans framework, construit par Vite (découpage du lot L2 en cours). `index.html` : écrans et CSS.
-  `src/app.js` : le code pas encore découpé. `src/core/` : dates et identifiants (ni DOM, ni état, ni langue).
-  `src/i18n/` : `L`, `G`, `N`, dates affichées, textes fixes. `src/data/` : sourates, Juz, thèmes, icônes, valeurs par défaut,
-  dates des vacances. `src/vendor/qr.js` : encodeur QR. `src/sw.js` et `public/` : service worker, manifeste,
-  polices, icônes.
+JavaScript sans framework, construit par Vite. `index.html` : la structure des écrans seulement.
+
+| Dossier de `src/` | Contenu |
+|---|---|
+| `main.js` | Démarrage, et accès aux règles pour les tests |
+| `core/` | Dates, identifiants, texte : ni DOM, ni état, ni langue (vérifié par le lint) |
+| `data/` | Sourates, Juz, thèmes, icônes, valeurs par défaut, dates des vacances |
+| `i18n/` | `L`, `G`, `N`, dates affichées, textes fixes |
+| `state/` | Schéma, stockage, texte de sauvegarde, enfant affiché, état de l'écran |
+| `regles/` | Tâches, mémorisation, étoiles, famille. Lisent `st` : iront dans `core/` au lot L3 |
+| `sync/firebase/` | Synchronisation provisoire |
+| `ui/` | Écrans (`views/`), fenêtres (`components/`), actions, événements, `styles/` |
+| `vendor/`, `sw.js` | Encodeur QR, modèle du service worker |
+
+`public/` : manifeste, polices, icônes. Les variables d'état réaffectées depuis un autre module passent par un
+accesseur (`setStore`, `setSt`, `setBadData`).
+
 - État global : `store` (tout le stockage), `st` (enfant courant, lu environ 216 fois), `ui`, `SY` (synchronisation). `withKid(k, fn)` échange `st` temporairement.
 - Stockage : `localStorage`, clé `mesVacances.v2` (ancienne `mesVacances.v1`, migrée).
 - Interface : routage par `#hash`, 6 écrans, fenêtres via `openSheet`, actions via `data-act` + table `ACT` (92 actions). Toute valeur saisie passe par `esc()` avant `innerHTML`.
@@ -61,7 +73,7 @@ Données locales : `mesVacances.v2`, plus deux copies de secours, `mesVacances.i
 - Le nom du cache du service worker est calculé à la construction (`scripts/service-worker.mjs`) : rien à
   incrémenter. Les fichiers copiés tels quels sont dans `public/`, le modèle du service worker dans `src/sw.js`.
 - Pas de framework d'interface. Surveille le poids : 225 Ko compressés aujourd'hui pour les 8 fichiers servis, icônes comprises. Un budget chiffré est à fixer au lot L0.
-- Reste lisible : pas de ligne de plus de 120 caractères dans le code nouveau (l'existant a des lignes de plus de 1 000 caractères, à découper au lot L2).
+- Reste lisible : pas de ligne de plus de 120 caractères dans le code nouveau (quelques gabarits HTML repris de l'ancien fichier les dépassent encore : lot L4).
 
 ## Confidentialité et sécurité (le dépôt sera public)
 
