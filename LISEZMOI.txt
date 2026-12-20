@@ -1,0 +1,103 @@
+MES VACANCES : installer l'application sur la tablette
+
+Ce dossier contient l'application complète. Elle fonctionne hors connexion
+et garde les données sur la tablette. Rien n'est envoyé sur Internet, sauf si
+vous reliez plusieurs tablettes (voir la partie 4).
+
+
+1. Mettre le dossier en ligne (une seule fois, sur un ordinateur)
+
+   Il faut une adresse en https. Deux solutions gratuites :
+   - Netlify : ouvrez app.netlify.com/drop, créez un compte gratuit et
+     glissez-y ce dossier dézippé. Vous obtenez une adresse du type
+     https://quelque-chose.netlify.app
+   - GitHub Pages : créez un dépôt, déposez ces fichiers
+     (Add file > Upload files), puis Settings > Pages > Branch : main > Save.
+
+
+2. Installer sur la tablette de votre fille
+
+   - Ouvrez l'adresse dans Chrome sur sa tablette.
+   - Menu ⋮ puis « Ajouter à l'écran d'accueil » (ou « Installer l'application »).
+   - L'icône « Mes vacances » apparaît sur l'écran d'accueil.
+   - Family Link : si Chrome n'autorise que les sites approuvés, ajoutez
+     l'adresse dans l'appli Family Link > votre fille > Paramètres
+     (ou Contrôles) > Google Chrome et Web.
+
+
+3. Premier lancement
+
+   Créez le profil de votre enfant (prénom, fille ou garçon, couleur), les dates
+   des vacances et un code parent à 4 chiffres (commun à toute la famille).
+   Dans l'Espace parent (onglet Parent), vous pouvez ensuite :
+   - ajouter d'autres enfants : chacun a son programme, ses étoiles et ses
+     récompenses, et l'appli demande « Qui es-tu ? » au lancement ;
+   - choisir la sourate à mémoriser (et la plage de versets) et la liste des
+     sourates à réviser (Juz 28, 29, 30 ou sourate par sourate) ;
+   - ajouter ou retirer des tâches (carte « Tâches du programme ») : idées
+     prêtes comme Langue arabe, Mathématiques ou Sport, ou une tâche à vous,
+     avec son icône et sa couleur. Une tâche retirée se remet d'un geste ;
+   - indiquer les jours de centre de loisirs et régler les récompenses.
+
+   Langue : l'application existe en français et en arabe, Espace parent
+   compris. Bouton « ع » en haut de l'écran Missions, ou Espace parent >
+   Réglages > Langue de l'application. Le choix vaut pour toute la famille.
+
+
+4. Compétitions entre enfants, malus et tablettes reliées
+
+   Tout se règle dans l'Espace parent (onglet Parent).
+
+   Malus (carte « Malus »)
+   - Choisissez l'enfant, puis touchez un motif : prière oubliée, comportement
+     non adéquat, dispute ou gros mot, écran sans permission. La liste des
+     motifs et le nombre d'étoiles retirées se modifient (« Modifier la liste »).
+   - Un malus retire des étoiles, jamais des points de compétition.
+   - « Rattrapé » (prière rattrapée, excuses) divise le malus par deux.
+     La croix le supprime.
+   - L'enfant voit ses malus dans l'onglet Étoiles. Rien n'est noté
+     automatiquement : c'est toujours un parent qui saisit.
+
+   Compétitions (carte « Compétitions et défis »)
+   - Classement juste : chaque enfant est jugé sur le pourcentage de SON
+     programme réalisé, un petit peut donc battre un grand. Le gagnant reçoit
+     les étoiles bonus choisies.
+   - Défi d'équipe : les enfants additionnent leurs fleurs (journées complètes)
+     pour atteindre un objectif commun. Si c'est réussi, chacun reçoit les
+     étoiles bonus.
+   - « Clôturer » fige le résultat, l'annonce sur les tablettes et donne les
+     étoiles. Un onglet « Défis » apparaît chez les enfants concernés.
+   - Avec une seule tablette, les enfants de cette tablette peuvent déjà
+     s'affronter, sans rien d'autre à installer.
+
+   Relier des tablettes (carte « Famille connectée »), pour que des enfants qui
+   ont chacun leur tablette jouent ensemble. Il faut une base en ligne gratuite
+   de Google (Firebase), créée une seule fois sur un ordinateur, environ 10
+   minutes. Les étapes détaillées et le texte des règles à copier sont dans la
+   carte elle-même. Résumé :
+   a) console.firebase.google.com : créer un projet (sans Google Analytics) ;
+   b) Créer > Realtime Database, emplacement Belgique, mode verrouillé ;
+   c) onglet Règles : coller les règles données par l'appli, puis Publier ;
+   d) copier l'adresse de la base (finit par firebasedatabase.app) dans l'appli,
+      puis « Créer la famille » ;
+   e) sur la tablette suivante : « Inviter une tablette » affiche un QR code et
+      un lien ; scannez-le avec l'autre tablette (appareil photo ou Google Lens),
+      ou collez le lien dans la carte Famille connectée. Saisissez le code parent
+      de cette tablette pour confirmer.
+   Ce qui est partagé : prénoms, scores des jours, défis et malus. Les récits, les
+   écrits et les sourates restent sur chaque tablette.
+   Attention : le lien d'invitation donne accès aux données de la famille. Ne
+   l'envoyez qu'à vos propres appareils. Toute tablette reliée peut, avec son
+   code parent, donner un malus ou lancer un défi pour n'importe quel enfant de
+   la famille.
+   Si la tablette d'un enfant est effacée, retirez l'ancien profil avec la croix
+   à côté de son prénom (carte Famille connectée), puis reliez la tablette de nouveau.
+
+
+Sauvegarde : Espace parent > Sauvegarde > Copier la sauvegarde.
+Si les données de Chrome sont effacées sur la tablette, la progression est
+perdue : gardez une copie de temps en temps.
+
+Mise à jour : remplacez tous les fichiers sur l'hébergement (sur Netlify,
+glissez à nouveau le dossier). Les données de la tablette sont gardées. La
+tablette prend la nouvelle version au lancement suivant (parfois au deuxième).

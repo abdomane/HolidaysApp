@@ -1,0 +1,19 @@
+{
+  "name": "Mes vacances",
+  "short_name": "Mes vacances",
+  "description": "Les missions des vacances : sourate Al-Hashr, Juz Amma, histoires en arabe, écriture et anglais, avec étoiles et récompenses.",
+  "lang": "fr",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFE4EE",
+  "theme_color": "#C8175D",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
