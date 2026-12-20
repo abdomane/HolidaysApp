@@ -1,7 +1,7 @@
 import {expect, test} from '@playwright/test';
 
 test('F-05 : la mise à jour ne supprime que les anciens caches de l’application', async ({page}) => {
-  await page.goto('/LISEZMOI.txt');
+  await page.goto('/index.html');
   const restants = await page.evaluate(async () => {
     await caches.open('autre-site-v1');
     await caches.open('mes-vacances-v1');
