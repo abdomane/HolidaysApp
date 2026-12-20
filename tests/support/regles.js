@@ -14,17 +14,17 @@ export function mesurer(page, jeu) {
     mv.charger(donnees);
     const enfants = mv.store.kids.map(k =>
       mv.withKid(k, () => {
-        const P = mv.plan();
+        const P = mv.plan(k);
         return {
           nom: k.s.name,
           plan: P.rows.map(r => [r.d, r.type, r.kind, r.n, r.from, r.to, r.planned]),
           recitation: P.rec,
           reste: P.left,
           jours: P.all.map(d => {
-            const s = mv.dayStat(d, P);
+            const s = mv.dayStat(k, d, P);
             return [d, s.req.join(' '), s.done.join(' '), s.n, s.full, s.rest];
           }),
-          totaux: mv.totals(P),
+          totaux: mv.totals(k, P),
           etoiles: mv.stars(P),
           badges: mv.badges(P).map(b => [b.id, b.cur, b.goal, b.ok]),
         };

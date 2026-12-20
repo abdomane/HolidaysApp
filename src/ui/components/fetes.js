@@ -9,7 +9,8 @@ import {NB, esc, wj} from '../../core/texte.js';
 import {ic} from '../icones.js';
 import {ui} from '../../state/interface.js';
 import {dfTitle} from '../../regles/famille.js';
-import {juzCount, mWhat, plan} from '../../regles/memorisation.js';
+import {mWhat} from '../../regles/libelles.js';
+import {juzCount, plan} from '../../core/memorisation.js';
 import {badge} from '../../regles/etoiles.js';
 import {flower} from './dessins.js';
 import {buzz, sync} from '../render.js';
@@ -17,7 +18,7 @@ import {openSheet} from './fenetres.js';
 
 export function juzSheet() {
   const d = ui.day,
-    cnt = juzCount(),
+    cnt = juzCount(st),
     sel = new Set((st.d[d] || {}).j || []),
     list = st.s.rev.l;
   const idea = list
@@ -32,7 +33,7 @@ export function juzSheet() {
   );
 }
 export function celebrate(o) {
-  const P = plan(),
+  const P = plan(st),
     nm = st.s.name.trim(),
     bs = (o.badges || []).map(b => `<div class="celb">${badge(b, 86)}<b>${esc(b.n)}</b></div>`).join('');
   const nb =

@@ -7,7 +7,7 @@ import {st} from '../state/store.js';
 import {f1} from '../core/texte.js';
 import {has, kidColor} from '../state/enfant.js';
 import {malusSum} from './famille.js';
-import {TT, dayStat, isDone, totals} from './memorisation.js';
+import {TT, dayStat, isDone, totals} from '../core/memorisation.js';
 
 export function stars(P) {
   let e = 0;
@@ -16,7 +16,7 @@ export function stars(P) {
   const all = IDS.concat(Object.keys(st.s.cust));
   for (const d of days) {
     const row = P.by[d];
-    e += all.filter(id => isDone(d, id, row)).length + (dayStat(d, P).full ? 2 : 0);
+    e += all.filter(id => isDone(st, d, id, row)).length + (dayStat(st, d, P).full ? 2 : 0);
   }
   e +=
     10 * ((st.rec ? 1 : 0) + st.old.length) + (st.bonus || 0) + (st.prix || []).reduce((a, x) => a + x.v, 0);
@@ -39,8 +39,8 @@ const BMIS = {
 };
 const COL = {h: '#E8337F', j: '#8E5CF7', l: '#0F9E7E', e: '#F0612A', a: '#3B86F2', gold: '#E9A400'};
 export function badges(P) {
-  const t = totals(P),
-    T = TT(),
+  const t = totals(st, P),
+    T = TT(st),
     L0 = st.s.rev.l.length,
     half = Math.ceil(T / 2),
     hx = Math.max(1, Math.min(10, Math.ceil(L0 / 2)));

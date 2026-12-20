@@ -31,7 +31,7 @@ import {freeCol, rwName, tName} from '../regles/taches.js';
 import {ui} from '../state/interface.js';
 import {day, kidName, retask} from '../state/enfant.js';
 import {dfTitle, dirty, famKid, malName, ranked, standings} from '../regles/famille.js';
-import {PK, learned, mine, plan} from '../regles/memorisation.js';
+import {PK, learned, mine, plan} from '../core/memorisation.js';
 import {stars} from '../regles/etoiles.js';
 import {isFramed} from './plateforme.js';
 import {applyTheme} from './theme.js';
@@ -49,11 +49,11 @@ import {gate, mathGate, unlockOk} from './components/porte.js';
 import {juzSheet} from './components/fetes.js';
 
 function setLearned(n) {
-  const old = learned(),
+  const old = learned(st),
     x = day(ui.day),
-    h = mine(x) ? x.h : {};
-  x.h = {...h, n, at: Date.now(), p: PK()};
-  const nw = learned();
+    h = mine(st, x) ? x.h : {};
+  x.h = {...h, n, at: Date.now(), p: PK(st)};
+  const nw = learned(st);
   ui.anim = nw > old ? [old, nw] : null;
   sync();
   setTimeout(() => {
@@ -61,7 +61,7 @@ function setLearned(n) {
   }, 2000);
 }
 function moveDay(k) {
-  const [lo, hi] = bounds(plan()),
+  const [lo, hi] = bounds(plan(st)),
     d = add(ui.day, k);
   if (d < lo || d > hi) return;
   ui.day = d;
@@ -186,13 +186,13 @@ export const ACT = {
     show('aujourdhui');
   },
   'h-ok': () => {
-    const r = plan().by[ui.day];
+    const r = plan(st).by[ui.day];
     if (r && r.n) setLearned(r.n);
   },
   'h-other': () => {
     const xd = st.d[ui.day],
-      x = mine(xd) ? xd.h : {},
-      r = plan().by[ui.day];
+      x = mine(st, xd) ? xd.h : {},
+      r = plan(st).by[ui.day];
     ui.hEdit = ui.day;
     ui.hVal = typeof x.n === 'number' ? x.n : r && r.kind === 'learn' ? r.n : Math.min(st.s.per, hMax());
     render();
@@ -217,8 +217,8 @@ export const ACT = {
   },
   'h-rev': () => {
     const x = day(ui.day),
-      h = mine(x) ? x.h : {};
-    x.h = {...h, r: !h.r, p: PK()};
+      h = mine(st, x) ? x.h : {};
+    x.h = {...h, r: !h.r, p: PK(st)};
     sync();
   },
   recite: () =>
@@ -416,7 +416,7 @@ export const ACT = {
     }
     const m = st.s.mem,
       newProg = n !== m.n || a !== m.a;
-    if (newProg && (learned() > 0 || st.rec)) {
+    if (newProg && (learned(st) > 0 || st.rec)) {
       ui.pend = [n, a, b];
       const who = esc(st.s.name.trim() || L('votre enfant', 'طفلك'));
       openSheet(
@@ -483,7 +483,7 @@ export const ACT = {
   },
   'rw-ask': b => {
     const r = st.rw.list.find(x => x.id === b.dataset.id);
-    if (!r || stars(plan()).avail < r.c) return;
+    if (!r || stars(plan(st)).avail < r.c) return;
     st.rw.req.push({
       id: 'q' + Date.now().toString(36),
       rid: r.id,

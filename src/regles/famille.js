@@ -6,7 +6,7 @@ import {L} from '../i18n/langue.js';
 import {setSt, st, store} from '../state/store.js';
 import {NB} from '../core/texte.js';
 import {kidName} from '../state/enfant.js';
-import {dayStat, plan} from './memorisation.js';
+import {dayStat, plan} from '../core/memorisation.js';
 
 const kidAv = (n, th) => ({
   i: (Array.from(String(n || '').trim())[0] || '?').toUpperCase(),
@@ -47,10 +47,10 @@ export function daysOf(k, from) {
       a0 = add(T, -91),
       lo = from || st.s.start,
       a = lo > a0 ? lo : a0,
-      P = plan(),
+      P = plan(st),
       out = {};
     for (const d of span(a, T)) {
-      const ds = dayStat(d, P);
+      const ds = dayStat(st, d, P);
       out[d] = [ds.n, ds.req.length, ds.full ? 1 : 0];
     }
     return out;

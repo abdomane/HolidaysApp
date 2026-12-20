@@ -18,7 +18,7 @@ import {showAlert} from './ui/alerte.js';
 import {ic} from './ui/icones.js';
 import {ui} from './state/interface.js';
 import {daysOf, ranked, standings, withKid} from './regles/famille.js';
-import {dayStat, plan, totals} from './regles/memorisation.js';
+import {dayStat, plan, totals} from './core/memorisation.js';
 import {badges, newBadges, stars} from './regles/etoiles.js';
 import {isFramed} from './ui/plateforme.js';
 import {VIEWS, applyLang, applyTheme} from './ui/theme.js';
@@ -45,7 +45,7 @@ function start(data) {
   store.kids.forEach(k => {
     const keep = st;
     setSt(k);
-    newBadges(plan());
+    newBadges(plan(st));
     setSt(keep);
   });
   $$('.tabs button').forEach(b => b.insertAdjacentHTML('afterbegin', ic(b.dataset.ic)));

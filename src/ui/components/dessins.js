@@ -8,17 +8,17 @@ import {tColor} from '../../regles/taches.js';
 import {spk} from '../icones.js';
 import {medaille} from './medaille.js';
 import {ui} from '../../state/interface.js';
-import {TT, dayStat, learned, plan} from '../../regles/memorisation.js';
+import {TT, dayStat, learned, plan} from '../../core/memorisation.js';
 
 export function necklace(box, big) {
   if (!box) return;
   const W = Math.round(box.clientWidth);
   if (W < 60) return;
   box.dataset.w = W;
-  const T = TT(),
+  const T = TT(st),
     A = st.s.mem.a,
-    Lr = learned(),
-    P = plan(),
+    Lr = learned(st),
+    P = plan(st),
     row = P.by[big ? today() : ui.day],
     rtl = AR();
   let tf = 0,
@@ -102,7 +102,7 @@ export function necklace(box, big) {
 }
 const PET = 'M0,-7 C-17,-15 -12,-41 0,-41 C12,-41 17,-15 0,-7Z';
 export function flower(d, P, cls = '') {
-  const ds = dayStat(d, P),
+  const ds = dayStat(st, d, P),
     on = ds.on,
     k = on.length || 1;
   const gp = on
