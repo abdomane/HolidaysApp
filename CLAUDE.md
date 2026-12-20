@@ -13,7 +13,8 @@ Application web installable (PWA) de suivi du programme de vacances d'enfants (C
 ## État actuel (v4, tout est dans `index.html`)
 
 - JavaScript sans framework, construit par Vite (découpage du lot L2 en cours). `index.html` : écrans et CSS.
-  `src/app.js` : le code pas encore découpé. `src/data/` : sourates, Juz, thèmes, icônes, valeurs par défaut,
+  `src/app.js` : le code pas encore découpé. `src/core/` : dates et identifiants (ni DOM, ni état, ni langue).
+  `src/i18n/` : `L`, `G`, `N`, dates affichées, textes fixes. `src/data/` : sourates, Juz, thèmes, icônes, valeurs par défaut,
   dates des vacances. `src/vendor/qr.js` : encodeur QR. `src/sw.js` et `public/` : service worker, manifeste,
   polices, icônes.
 - État global : `store` (tout le stockage), `st` (enfant courant, lu environ 216 fois), `ui`, `SY` (synchronisation). `withKid(k, fn)` échange `st` temporairement.

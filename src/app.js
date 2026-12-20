@@ -8,72 +8,25 @@ import {RW0} from './data/recompenses-defaut.js';
 import {MAL0} from './data/malus-defaut.js';
 import {FB_RULES} from './data/regles-firebase.js';
 import {HS, HE} from './data/vacances.config.js';
+import {iso, parse, add, today, span, dow, okISO} from './core/dates.js';
+import {rid, okId} from './core/ids.js';
+import {brancherLangue, AR, L, G} from './i18n/langue.js';
+import {pl, N} from './i18n/nombres.js';
+import {fmt, dLong, dLow, dShort, dWeek} from './i18n/dates.js';
+import {STAT, STATA} from './i18n/textes-fixes.js';
+
+brancherLangue(() => store.lang, () => st.s.g);
 
 /* ---------- Outils ---------- */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
 const NB = '\u00a0';
-const pl = (n, a, b) => (n > 1 ? b : a);
 const f1 = v => (Math.round(v * 10) / 10).toString();
 const obj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const wj = s => String(s).replace(/-/g, '-\u2060');
 const rng = (a, b) => { const o = []; for (let i = a; i <= b; i++) o.push(i); return o; };
-const rid = (n = 12, strict = false) => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', r = new Uint32Array(n); try { crypto.getRandomValues(r); } catch (e) { if (strict) throw e; for (let i = 0; i < n; i++) r[i] = Math.floor(Math.random() * 4294967295); } let s = ''; for (let i = 0; i < n; i++) s += a[r[i] % a.length]; return s; };
-const okId = s => typeof s === 'string' && /^[A-Za-z0-9]{4,40}$/.test(s);
 
-/* ---------- Langue : français ou arabe ---------- */
-const AR = () => store.lang === 'ar';
-const L = (f, a) => (store.lang === 'ar' ? a : f);
-const G = (f, m) => (st.s.g === 'm' ? m : f);
-/* nom : [fr singulier, fr pluriel, ar 1, ar 2, ar 2 après verbe ou préposition, ar 3 à 10, ar 11 et plus] */
-const NOUN = {
-  v: ['verset', 'versets', 'آية واحدة', 'آيتان', 'آيتين', 'آيات', 'آية'],
-  s: ['sourate', 'sourates', 'سورة واحدة', 'سورتان', 'سورتين', 'سور', 'سورة'],
-  st: ['étoile', 'étoiles', 'نجمة واحدة', 'نجمتان', 'نجمتين', 'نجوم', 'نجمة'],
-  m: ['mission', 'missions', 'مهمة واحدة', 'مهمتان', 'مهمتين', 'مهام', 'مهمة'],
-  h: ['histoire', 'histoires', 'قصة واحدة', 'قصتان', 'قصتين', 'قصص', 'قصة'],
-  p: ['page', 'pages', 'صفحة واحدة', 'صفحتان', 'صفحتين', 'صفحات', 'صفحة'],
-  d: ['jour', 'jours', 'يوم واحد', 'يومان', 'يومين', 'أيام', 'يومًا'],
-  mn: ['minute', 'minutes', 'دقيقة واحدة', 'دقيقتان', 'دقيقتين', 'دقائق', 'دقيقة'],
-  k: ['enfant', 'enfants', 'طفل واحد', 'طفلان', 'طفلين', 'أطفال', 'طفلًا'],
-  f: ['fleur', 'fleurs', 'زهرة واحدة', 'زهرتان', 'زهرتين', 'زهرات', 'زهرة']
-};
-const N = (n, k, obl) => {
-  const w = NOUN[k];
-  if (!AR()) return `${n} ${n > 1 ? w[1] : w[0]}`;
-  if (n === 1) return w[2];
-  if (n === 2) return obl ? w[4] : w[3];
-  if (n >= 3 && n <= 10) return `${n} ${w[5]}`;
-  return `${n} ${n === 0 && k === 'd' ? 'يوم' : w[6]}`;
-};
-const STAT = {
-  jt: ['Mon jardin des vacances', 'حديقة عطلتي'], js: ['Une fleur par jour. Quand toutes les missions sont faites, elle fleurit.', 'زهرة لكل يوم. عندما تُنجَز كل المهام، تتفتّح.'],
-  et: ['Mes étoiles', 'نجومي'], e1: ['pour chaque mission faite', 'لكل مهمة منجزة'], e2: ['quand ta fleur du jour fleurit', 'عندما تتفتّح زهرة يومك'], e3: ['pour la récitation de ta sourate', 'لتسميع سورتك'], e4: ['des bonus de Papa ou Maman', 'مكافآت من بابا أو ماما'],
-  rwt: ['Mes récompenses', 'مكافآتي'], bgt: ['Mes badges', 'شاراتي'],
-  pt: ['Espace parent', 'ركن الوالدين'], lock: ['Verrouiller', 'قفل'],
-  jk: ['Enfants', 'الأطفال'], jtk: ['Tâches', 'المهام'], jp: ['Planning', 'البرنامج'], jso: ['Sourates', 'السور'], jr: ['Récompenses', 'المكافآت'], jb: ['Bilan', 'الحصيلة'], jst: ['Réglages', 'الإعدادات'], jsv: ['Sauvegarde', 'النسخ الاحتياطي'],
-  n1: ['Missions', 'مهامي'], n2: ['Sourate', 'سورتي'], n3: ['Jardin', 'حديقتي'], n4: ['Étoiles', 'نجومي'], n5: ['Parent', 'الوالدان'], n6: ['Défis', 'تحدياتي'],
-  dt: ['Mes défis', 'تحدياتي'], e5: ['quand Papa ou Maman donne un malus', 'عندما يعطيك بابا أو ماما خصمًا'],
-  jm: ['Malus', 'الخصومات'], jd: ['Défis', 'التحديات'], jf: ['Famille', 'العائلة']
-};
-const STATA = {nav: ['Écrans', 'الشاشات'], close: ['Fermer', 'إغلاق'], stars: ['Mes étoiles', 'نجومي']};
-
-/* ---------- Dates locales (jamais toISOString) ---------- */
-const pad = n => String(n).padStart(2, '0');
-const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const parse = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
-const add = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
-const today = () => iso(new Date());
-const span = (a, b) => { const o = []; for (let d = a; d <= b && o.length < 92; d = add(d, 1)) o.push(d); return o; };
-const dow = s => parse(s).getDay();
-const fmt = (s, o) => parse(s).toLocaleDateString(AR() ? 'ar-u-nu-latn' : 'fr-FR', o);
-const up1 = s => s.charAt(0).toUpperCase() + s.slice(1);
-const dLong = s => up1(fmt(s, {weekday: 'long', day: 'numeric', month: 'long'}));
-const dLow = s => fmt(s, {weekday: 'long', day: 'numeric', month: 'long'});
-const dShort = s => up1(fmt(s, {weekday: 'short', day: 'numeric', month: 'short'}));
-const dWeek = s => up1(fmt(s, {weekday: 'short'}));
-const okISO = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '') && !isNaN(parse(s).getTime());
 const isFramed = () => { try { return window.top !== window.self; } catch (e) { return true; } };
 const isApp = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
 

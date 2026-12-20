@@ -33,7 +33,7 @@ export default [
     files: ['src/core/**'],
     rules: {
       'no-restricted-globals': ['error', 'document', 'window', 'localStorage', 'fetch', 'location'],
-      'no-restricted-imports': ['error', {patterns: ['**/ui/**', '**/state/**', '**/sync/**']}],
+      'no-restricted-imports': ['error', {patterns: ['**/ui/**', '**/state/**', '**/sync/**', '**/i18n/**']}],
     },
   },
 ];
