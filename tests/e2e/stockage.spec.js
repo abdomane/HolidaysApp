@@ -60,3 +60,23 @@ test('F-02 : si la mise de côté échoue, l’original n’est pas écrasé', a
   await expect(page.locator('#alerte')).toContainText('L’enregistrement ne marche pas');
   expect(await page.evaluate(cle => localStorage.getItem(cle), CLE)).toBe(abime);
 });
+
+for (const lang of ['fr', 'ar']) {
+  test(`le bandeau d’alerte ne gêne ni les fenêtres ni son propre bouton (${lang})`, async ({page}) => {
+    await ouvrir(page, '{"v":2,');
+    await creerProfil(page);
+    if (lang === 'ar') await page.click('#lgb');
+    await expect(page.locator('#alerte')).toContainText(lang === 'ar' ? 'البيانات' : 'données');
+    const debord = await page
+      .locator('#alerte button')
+      .evaluate(
+        b => b.scrollWidth - b.clientWidth + Math.max(0, b.getBoundingClientRect().right - innerWidth),
+      );
+    expect(debord).toBeLessThanOrEqual(0);
+    await espaceParent(page);
+    await page.fill('#bk-in', JSON.stringify(jeu()));
+    await page.click('[data-act="bk-load"]');
+    await page.click('[data-act="bk-load-ok"]', {timeout: 5000});
+    await expect(page.locator('#toast')).toBeVisible();
+  });
+}
