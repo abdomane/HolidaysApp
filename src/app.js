@@ -1,37 +1,42 @@
 import {QR} from './vendor/qr.js';
-import {SFR, SAR, SCN} from './data/sourates.js';
-import {JUZ, JNAME} from './data/juz.js';
-import {THEMES, CCOL} from './data/themes.js';
+import {SAR, SCN, SFR} from './data/sourates.js';
+import {JUZ} from './data/juz.js';
+import {CCOL, THEMES} from './data/themes.js';
 import {I, ICN} from './data/icones.js';
-import {IDS, MAXT, MAXV, EN, MINS, TYPES, IDEAS} from './data/programme.js';
+import {EN, IDEAS, IDS, MAXT, MAXV, MINS, TYPES} from './data/programme.js';
 import {RW0} from './data/recompenses-defaut.js';
 import {MAL0} from './data/malus-defaut.js';
 import {FB_RULES} from './data/regles-firebase.js';
-import {HS, HE} from './data/vacances.config.js';
-import {iso, parse, add, today, span, dow, okISO} from './core/dates.js';
-import {rid, okId} from './core/ids.js';
-import {brancherLangue, AR, L, G} from './i18n/langue.js';
-import {pl, N} from './i18n/nombres.js';
-import {fmt, dLong, dLow, dShort, dWeek} from './i18n/dates.js';
+import {add, dow, iso, okISO, parse, span, today} from './core/dates.js';
+import {okId, rid} from './core/ids.js';
+import {AR, G, L, brancherLangue} from './i18n/langue.js';
+import {N, pl} from './i18n/nombres.js';
+import {dLong, dLow, dShort, dWeek, fmt} from './i18n/dates.js';
 import {STAT, STATA} from './i18n/textes-fixes.js';
+import {$, $$} from './ui/dom.js';
+import {obj, rng} from './core/outils.js';
+import {KEY, KEY1, LS, UNDO_KEY, badKeys, curKid, readLS, save, saveNow, setBadData, setSt, setStore, st, store, surEnregistrement} from './state/store.js';
+import {autoKeys, freshKid, freshStore, int, jNames, migrate, normDefi, normEnf, normKid, normMal, normStore, okUrl} from './state/schema.js';
+import {showAlert} from './ui/alerte.js';
+import {exportText} from './state/sauvegarde.js';
+
 
 brancherLangue(() => store.lang, () => st.s.g);
+surEnregistrement(() => syncSoon());
 
 /* ---------- Outils ---------- */
-const $ = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
 const NB = '\u00a0';
 const f1 = v => (Math.round(v * 10) / 10).toString();
-const obj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+
 const wj = s => String(s).replace(/-/g, '-\u2060');
-const rng = (a, b) => { const o = []; for (let i = a; i <= b; i++) o.push(i); return o; };
 
 const isFramed = () => { try { return window.top !== window.self; } catch (e) { return true; } };
 const isApp = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
 
 /* ---------- Contenu ---------- */
-const KEY = 'mesVacances.v2', KEY1 = 'mesVacances.v1';
+
 const sName = n => (AR() ? SAR[n - 1] : wj(SFR[n - 1]));
 const enL = k => { const e = EN.find(x => x[0] === k); return e ? L(e[1], e[2]) : ''; };
 const VIEWS = ['aujourdhui', 'hashr', 'jardin', 'tresor', 'defis', 'parent'];
@@ -42,140 +47,11 @@ const ic = k => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">$
 const spk = (x, y, s, c) => `<path fill="${c}" d="M${f1(x)} ${f1(y - s)}L${f1(x + s * .27)} ${f1(y - s * .27)} ${f1(x + s)} ${f1(y)} ${f1(x + s * .27)} ${f1(y + s * .27)} ${f1(x)} ${f1(y + s)} ${f1(x - s * .27)} ${f1(y + s * .27)} ${f1(x - s)} ${f1(y)} ${f1(x - s * .27)} ${f1(y - s * .27)}Z"/>`;
 
 /* ---------- État : une famille, un profil par enfant ---------- */
-const int = (v, lo, hi, df) => { v = Math.round(Number(v)); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : df; };
-function autoKeys(list) {
-  const inc = JUZ.filter(j => rng(j[3], j[4]).every(n => list.includes(n))), cnt = inc.reduce((a, j) => a + j[4] - j[3] + 1, 0);
-  return inc.length && cnt === list.length ? inc.map(j => j[0]) : null;
-}
-const jNames = (ks, k) => ks.map(x => JNAME[x][k]).join(k ? ' و' : ' et ');
-function autoName(list, li) { const ks = autoKeys(list); return ks ? jNames(ks, li === undefined ? (AR() ? 1 : 0) : li) : ''; }
-function freshKid(id = 'k1') {
-  const t = today(), inH = t <= HE;
-  return {id, gid: rid(12), ok: false, prix: [],
-    s: {name: '', g: 'f', theme: 'rasp', start: inH ? (t < HS ? HS : t) : t, end: inH ? HE : add(t, 13), per: 3, cdl: 2, goal: 3,
-      tasks: [...IDS], cust: {}, types: {}, mem: {n: 59, a: 1, b: 24}, rev: {t: 'Juz Amma', auto: true, l: rng(78, 114).reverse()}},
-    d: {}, rec: null, old: [], bonus: 0, seen: null,
-    rw: {list: RW0.map(([k, f, a, c], i) => ({id: 'r' + (i + 1), k, t: f, c})), req: [], got: []}};
-}
-function normRec(r) { if (!obj(r) || !okISO(r.d)) return null; const n = int(r.n, 1, 114, 59), c = SCN[n - 1]; return {d: r.d, at: Number(r.at) || 0, n, a: int(r.a, 1, c, 1), b: int(r.b, 1, c, n === 59 ? 24 : c)}; }
-function normKid(x, id) {
-  const f = freshKid(id);
-  if (!obj(x) || !obj(x.s)) return f;
-  const s = {...f.s, ...x.s};
-  s.types = obj(x.s.types) ? {...x.s.types} : {};
-  if (!okISO(s.start)) s.start = f.s.start;
-  if (!okISO(s.end) || s.end < s.start) s.end = add(s.start, 14);
-  if (span(s.start, s.end).length > 62) s.end = add(s.start, 61);
-  s.per = int(s.per, 1, 6, 3); s.cdl = int(s.cdl, 0, 6, 2); s.goal = int(s.goal, 1, 6, 3);
-  s.name = String(s.name || '').slice(0, 30); s.g = s.g === 'm' ? 'm' : 'f';
-  if (!THEMES[s.theme]) s.theme = s.g === 'm' ? 'ocean' : 'rasp';
-  const m = obj(x.s.mem) ? x.s.mem : f.s.mem, mn = int(m.n, 1, 114, 59), mc = SCN[mn - 1], ma = int(m.a, 1, mc, 1);
-  s.mem = {n: mn, a: ma, b: int(m.b, ma, Math.min(mc, ma + MAXV - 1), Math.min(mc, ma + MAXV - 1))};
-  const r = obj(x.s.rev) ? x.s.rev : f.s.rev, rl = (Array.isArray(r.l) ? [...new Set(r.l.map(Number).filter(n => n >= 1 && n <= 114))] : f.s.rev.l).sort((a, b) => b - a);
-  const rj = Array.isArray(r.j) ? r.j.map(Number).filter(k => JNAME[k]) : (autoKeys(rl) || []);
-  s.rev = {t: String(r.t || 'Révision').slice(0, 40), auto: typeof r.auto === 'boolean' ? r.auto : String(r.t || '') === autoName(rl, 0), j: rj, l: rl};
-  const cust = {};
-  if (obj(x.s.cust)) for (const [k, v] of Object.entries(x.s.cust)) if (/^c[a-z0-9]{1,16}$/.test(k) && obj(v)) cust[k] = {t: String(v.t || '').slice(0, 40) || 'Tâche', ic: ICN.some(i => i[0] === v.ic) ? v.ic : 'star', col: CCOL[v.col] ? v.col : 'rose', note: !!v.note, k: IDEAS.some(i => i[0] === v.k) ? v.k : ''};
-  let tasks = Array.isArray(x.s.tasks) ? x.s.tasks : IDS.filter(t => !(obj(x.s.on) && x.s.on[t] === false));
-  tasks = [...new Set(tasks)].filter(t => IDS.includes(t) || cust[t]).slice(0, MAXT);
-  s.tasks = tasks.length ? tasks : ['h']; s.cust = cust;
-  delete s.pin; delete s.total; delete s.on;
-  /* chaque journée garde la liste des tâches de ce jour-là : ajouter une tâche ne retire pas d’étoiles passées */
-  const dd = obj(x.d) ? x.d : {};
-  for (const [k, v] of Object.entries(dd)) {
-    if (!okISO(k) || !obj(v)) { delete dd[k]; continue; }
-    v.tk = Array.isArray(v.tk) ? v.tk.filter(t => IDS.includes(t) || cust[t]) : [...s.tasks];
-  }
-  const rw = obj(x.rw) ? x.rw : f.rw;
-  const lst = a => (Array.isArray(a) ? a : []).filter(v => obj(v) && v.id).map(v => { const t = String(v.t || '').slice(0, 60), d0 = RW0.find(q => q[0] === v.k || q[1] === t || q[2] === t); return {...v, t, k: d0 && (t === d0[1] || t === d0[2]) ? d0[0] : '', c: int(v.c, 1, 200, 5)}; });
-  const prix = (Array.isArray(x.prix) ? x.prix : []).filter(p => obj(p) && okId(p.id)).map(p => ({id: p.id, t: String(p.t || '').slice(0, 60), v: int(p.v, 0, 100, 0), at: Number(p.at) || 0}));
-  return {id, gid: okId(x.gid) && x.gid.length >= 8 ? x.gid : f.gid, ok: !!x.ok, prix, s, d: dd, rec: normRec(x.rec), old: (Array.isArray(x.old) ? x.old : []).map(normRec).filter(Boolean), bonus: int(x.bonus, 0, 999, 0), seen: Array.isArray(x.seen) ? x.seen : null,
-    rw: {list: Array.isArray(rw.list) ? lst(rw.list) : f.rw.list, req: lst(rw.req), got: lst(rw.got)}};
-}
-/* Famille : défis, malus et enfants des autres tablettes (cache local de la base en ligne) */
-function normDefi(d, id) {
-  if (!obj(d) || !okId(id)) return null;
-  const ty = d.ty === 'e' ? 'e' : 'c', d1 = okISO(d.d1) ? d.d1 : today(), d2 = okISO(d.d2) && d.d2 >= d1 ? d.d2 : d1;
-  const arr = v => (Array.isArray(v) ? v : obj(v) ? Object.values(v) : []);
-  const fin = obj(d.fin) ? {at: Number(d.fin.at) || 0, ok: !!d.fin.ok, w: arr(d.fin.w).filter(okId), cl: arr(d.fin.cl).map(arr).filter(c => okId(c[0])).map(c => [c[0], Math.max(0, Math.min(1, Number(c[1]) || 0)), int(c[2], 0, 999, 0)])} : null;
-  return {id, t: String(d.t || '').slice(0, 60), ty, d1, d2, k: [...new Set(arr(d.k).filter(okId))].slice(0, 8), pr: String(d.pr || '').slice(0, 80), b: int(d.b, 0, 100, 0), o: int(d.o, 1, 999, 20), u: Number(d.u) || 0, x: d.x ? 1 : 0, fin};
-}
-function normMal(e, id) {
-  if (!obj(e) || !okId(id)) return null;
-  return {id, d: okISO(e.d) ? e.d : today(), k: MAL0.some(m => m[0] === e.k) ? e.k : '', t: String(e.t || '').slice(0, 60), v: int(e.v, 1, 50, 1), r: e.r ? 1 : 0, x: e.x ? 1 : 0, at: Number(e.at) || 0, u: Number(e.u) || 0};
-}
-function normEnf(e) {
-  if (!obj(e) || !obj(e.p)) return null;
-  const j = {};
-  if (obj(e.j)) for (const [d, v] of Object.entries(e.j)) if (okISO(d) && (Array.isArray(v) || obj(v))) { const a = Object.values(v); j[d] = [int(a[0], 0, 30, 0), int(a[1], 0, 30, 0), a[2] ? 1 : 0]; }
-  return {p: {n: String(e.p.n || '').slice(0, 30), g: e.p.g === 'm' ? 'm' : 'f', th: THEMES[e.p.th] ? e.p.th : 'rasp'}, j, u: Number(e.u) || 0};
-}
-function normFam(f) {
-  const o = {defis: {}, malus: {}, enfants: {}, dirty: {}};
-  if (!obj(f)) return o;
-  if (obj(f.defis)) for (const [id, d] of Object.entries(f.defis)) { const n = normDefi(d, id); if (n) o.defis[id] = n; }
-  if (obj(f.malus)) for (const [g, m] of Object.entries(f.malus)) if (okId(g) && obj(m)) { const mm = {}; for (const [id, e] of Object.entries(m)) { const n = normMal(e, id); if (n) mm[id] = n; } o.malus[g] = mm; }
-  if (obj(f.enfants)) for (const [g, e] of Object.entries(f.enfants)) { const n = normEnf(e); if (n && okId(g)) o.enfants[g] = n; }
-  if (obj(f.dirty)) for (const [k, v] of Object.entries(f.dirty)) if (/^(defis|malus|enfants)(\/[A-Za-z0-9]+){1,2}$/.test(k)) o.dirty[k] = v === 'del' ? 'del' : 1;
-  return o;
-}
-const okUrl = u => /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.(firebaseio\.com|firebasedatabase\.app)$/i.test(u) || (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && /^http:\/\/127\.0\.0\.1:\d+$/.test(u));
-function normSync(s) { if (!obj(s)) return null; const url = String(s.url || '').trim().replace(/\/+$/, ''); return okUrl(url) && /^[A-Za-z0-9]{20,40}$/.test(s.fam || '') ? {url, fam: s.fam, last: Number(s.last) || 0} : null; }
-const normMty = a => (Array.isArray(a) ? a : MAL0.map(([k, f, , v], i) => ({id: 'm' + (i + 1), k, t: f, v}))).filter(m => obj(m) && m.id).slice(0, 12).map(m => { const t = String(m.t || '').slice(0, 50), d0 = MAL0.find(q => q[0] === m.k || q[1] === t || q[2] === t); return {id: String(m.id).slice(0, 20), k: d0 && (t === d0[1] || t === d0[2]) ? d0[0] : '', t, v: int(m.v, 1, 20, 2)}; });
-const freshStore = () => ({v: 2, lang: 'fr', pin: '', cur: 'k1', kids: [freshKid('k1')], fam: normFam(null), sync: null, mty: normMty(null)});
-function normStore(x) {
-  if (!obj(x) || !Array.isArray(x.kids) || !x.kids.length) return freshStore();
-  const ids = new Set(), gids = new Set(), kids = x.kids.filter(obj).slice(0, 8).map((k, i) => { let id = String(k.id || 'k' + (i + 1)).slice(0, 20); if (ids.has(id)) id += '-' + i; ids.add(id); const n = normKid(k, id); if (gids.has(n.gid)) n.gid = rid(12); gids.add(n.gid); return n; });
-  return {v: 2, lang: x.lang === 'ar' ? 'ar' : 'fr', pin: /^\d{4}$/.test(x.pin || '') ? x.pin : '', cur: kids.some(k => k.id === x.cur) ? x.cur : kids[0].id, kids, fam: normFam(x.fam), sync: normSync(x.sync), mty: normMty(x.mty)};
-}
-const migrate = v1 => normStore({v: 2, pin: v1 && v1.s && v1.s.pin, cur: 'k1', kids: [{...v1, id: 'k1'}]});
-let LS = null;
-try { LS = window.localStorage; LS.setItem('mv-test', '1'); LS.removeItem('mv-test'); } catch (e) { LS = null; }
-const BAD_KEY = 'mesVacances.illisible', UNDO_KEY = 'mesVacances.avantRestauration';
-let readOnly = false, saveFailed = false, badData = false;
-function showAlert() {
-  const box = $('#alerte');
-  const failed = saveFailed || readOnly || !LS;
-  box.hidden = !failed && !badData;
-  if (failed) {
-    box.textContent = L('L’enregistrement ne marche pas sur cette tablette. Préviens Papa ou Maman.',
-      'الحفظ لا يعمل على هذه اللوحة. أخبر بابا أو ماما.');
-  } else if (badData) {
-    box.innerHTML = `<span>${L('Les anciennes données n’ont pas pu être lues. Elles sont gardées : '
-      + 'Espace parent, puis Sauvegarde.', 'تعذّرت قراءة البيانات القديمة. إنها محفوظة: فضاء الوالدين، ثم النسخ '
-      + 'الاحتياطي.')}</span><button type="button" data-act="alert-ok">${L('Compris', 'فهمت')}</button>`;
-  }
-}
-const badKeys = () => (LS ? Object.keys(LS).filter(k => k.startsWith(BAD_KEY)).sort() : []);
-/* Des données illisibles sont copiées à part avant tout. Si la copie échoue, on n’écrit plus rien. */
-function setAside(raw) {
-  badData = true;
-  if (badKeys().some(k => LS.getItem(k) === raw)) return;
-  try { LS.setItem(`${BAD_KEY}.${Date.now()}`, raw); } catch (e) { readOnly = true; }
-}
-const readLS = k => {
-  const raw = LS && LS.getItem(k);
-  if (!raw) return null;
-  try {
-    const x = JSON.parse(raw);
-    if (obj(x) && (obj(x.s) || (Array.isArray(x.kids) && x.kids.some(obj)))) return x;
-  } catch (e) { /* traité ci-dessous */ }
-  setAside(raw);
-  return null;
-};
-let tSave = 0;
-function saveNow() {
-  clearTimeout(tSave);
-  if (!LS || readOnly) return showAlert();
-  try { LS.setItem(KEY, JSON.stringify(store)); saveFailed = false; } catch (e) { saveFailed = true; }
-  showAlert();
-}
-const save = () => { clearTimeout(tSave); tSave = setTimeout(saveNow, 200); syncSoon(); };
-let store = freshStore(), st = store.kids[0];
+
 const ui = {view: 'aujourdhui', day: today(), lastToday: today(), unlocked: false, hEdit: null, hVal: 0, anim: null, prev: null, hiddenAt: 0, lDraft: '', lastStars: null, sheet: null, gate: null, pickOpen: false, pend: null, thTouched: false, obDraft: null, df: null, mk: '', mtOpen: false, fbUrl: '', fbJoin: '', join: null, newPrize: null, later: false, pendBk: null};
 const day = d => { const x = (st.d[d] ||= {}); if (!Array.isArray(x.tk) || d >= today()) x.tk = [...st.s.tasks]; return x; };
 const retask = () => { const x = st.d[today()]; if (x) x.tk = [...st.s.tasks]; ui.prev = null; };
-const curKid = () => store.kids.find(k => k.id === store.cur) || store.kids[0];
+
 const initial = k => (Array.from((k.s.name || '').trim())[0] || '?').toUpperCase();
 const kidColor = k => (THEMES[k.s.theme] || THEMES.rasp).m;
 const kidName = k => k.s.name.trim() || L('Sans prénom', 'بدون اسم');
@@ -201,7 +77,7 @@ function famKids() {
   return out;
 }
 const famKid = g => famKids().find(o => o.gid === g) || {gid: g, n: L('Enfant', 'طفل'), g: 'f', th: 'rasp', k: null, i: '?', c: '#A88'};
-function withKid(k, fn) { const keep = st; st = k; try { return fn(); } finally { st = keep; } }
+function withKid(k, fn) { const keep = st; setSt( k); try { return fn(); } finally { setSt( keep); } }
 /* Une ligne par jour : [missions faites, missions demandées, journée fleurie] */
 function daysOf(k, from) {
   return withKid(k, () => {
@@ -666,23 +542,12 @@ function memNote() {
   const sn = int(sel.value, 1, 114, 59), c = SCN[sn - 1], a = int(($('#m-a') || {}).value, 1, c, 1), b = int(($('#m-b') || {}).value, 1, c, c), T = Math.abs(b - a) + 1, dd = Math.ceil(T / st.s.per);
   n.textContent = T > MAXV ? L(`${MAXV} versets au plus par programme.`, `${MAXV} آية كحد أقصى لكل برنامج.`) : L(`${N(T, 'v')} au programme, environ ${N(dd, 'd')} à ${N(st.s.per, 'v')} par jour.`, `${N(T, 'v')} في البرنامج، حوالي ${N(dd, 'd')} بمعدل ${N(st.s.per, 'v')} يوميًا.`);
 }
-/* La sauvegarde ne contient ni code parent, ni clé de famille, ni les données des autres tablettes. */
-function exportText() {
-  const mine = new Set(store.kids.map(k => k.gid));
-  const keep = (o, ok) => Object.fromEntries(Object.entries(o).filter(([k, v]) => ok(k, v)));
-  const fam = {
-    defis: keep(store.fam.defis, (id, d) => d.k.some(g => mine.has(g))),
-    malus: keep(store.fam.malus, g => mine.has(g)),
-    enfants: {},
-    dirty: keep(store.fam.dirty, k => /^(defis|malus)\//.test(k)),
-  };
-  return JSON.stringify({...store, pin: '', sync: null, fam});
-}
+
 function afterRestore() { switchKid(store.cur); applyLang(); save(); saveNow(); render(); }
 /* Le code parent, la famille et les autres enfants restent ceux de la tablette. */
 function restore(x) {
   const {pin, sync, fam} = store;
-  store = Array.isArray(x.kids) ? normStore(x) : migrate(x);
+  setStore( Array.isArray(x.kids) ? normStore(x) : migrate(x));
   store.pin = pin; store.sync = sync; store.fam.enfants = fam.enfants;
   store.kids.forEach(k => { k.ok = true; });
   afterRestore();
@@ -815,7 +680,7 @@ function go(v) {
 }
 function switchKid(id) {
   const k = store.kids.find(x => x.id === id); if (!k) return;
-  store.cur = k.id; st = k; applyTheme();
+  store.cur = k.id; setSt( k); applyTheme();
   ui.day = today(); ui.prev = null; ui.lastStars = null; ui.hEdit = null; ui.lDraft = ''; ui.pickOpen = false;
   newBadges(plan()); save();
 }
@@ -1194,7 +1059,7 @@ const ACT = {
     }
   },
   forgot: () => mathGate(),
-  'alert-ok': () => { badData = false; showAlert(); },
+  'alert-ok': () => { setBadData( false); showAlert(); },
   'bk-illisible': async () => {
     const tx = badKeys().map(k => LS.getItem(k)).join('\n');
     if (await copy(tx)) toast(L('Contenu copié', 'تم النسخ'));
@@ -1352,7 +1217,7 @@ const ACT = {
     const x = readLS(UNDO_KEY);
     if (!x) return;
     LS.removeItem(UNDO_KEY);
-    store = normStore(x); afterRestore();
+    setStore( normStore(x)); afterRestore();
     toast(L('Restauration annulée', 'تم التراجع عن الاسترجاع'));
   },
   reset: () => openSheet(`<h2 id="sht">${L(`Tout effacer${NB}?`, 'مسح كل شيء؟')}</h2><p class="lead">${L('Les profils, les missions notées, les étoiles, les récompenses et les réglages seront supprimés de cet appareil. Pensez à copier la sauvegarde avant.', 'ستُحذف الملفات والمهام المسجّلة والنجوم والمكافآت والإعدادات من هذا الجهاز. يُنصح بنسخ النسخة الاحتياطية قبل ذلك.')}</p><button class="btn danger" data-act="reset-ok">${L('Oui, tout effacer', 'نعم، امسح كل شيء')}</button><button class="lnk" data-act="close">${L('Annuler', 'إلغاء')}</button>`),
@@ -1375,9 +1240,9 @@ const ACT = {
 
 function wipe() {
   if (LS) [UNDO_KEY, KEY1, ...badKeys()].forEach(k => LS.removeItem(k));
-  badData = false;
+  setBadData( false);
   const lg = store.lang;
-  store = freshStore(); store.lang = lg; st = store.kids[0];
+  setStore( freshStore()); store.lang = lg; setSt( store.kids[0]);
   applyTheme();
   ui.unlocked = false; ui.prev = null; ui.lastStars = null;
   saveNow(); closeSheet(true); show('aujourdhui'); onboard();
@@ -1481,9 +1346,9 @@ addEventListener('claude:export', e => { try { e.detail.setRows('#garden', plan(
 /* ---------- Démarrage ---------- */
 function start(data) {
   const v2 = readLS(KEY), v1 = v2 ? null : readLS(KEY1);
-  store = v2 ? normStore(v2) : v1 ? migrate(v1) : data && data.store ? normStore(data.store) : freshStore();
-  st = curKid(); applyTheme(); applyLang();
-  store.kids.forEach(k => { const keep = st; st = k; newBadges(plan()); st = keep; });
+  setStore( v2 ? normStore(v2) : v1 ? migrate(v1) : data && data.store ? normStore(data.store) : freshStore());
+  setSt( curKid()); applyTheme(); applyLang();
+  store.kids.forEach(k => { const keep = st; setSt( k); newBadges(plan()); setSt( keep); });
   $$('.tabs button').forEach(b => b.insertAdjacentHTML('afterbegin', ic(b.dataset.ic)));
   $('#shx').innerHTML = ic('x');
   try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({store: {...store, pin: '', sync: null}, view: ui.view})); } catch (e) {}
@@ -1508,7 +1373,7 @@ if (import.meta.env.MODE === 'test') {
     plan, dayStat, stars, badges, totals, standings, ranked, daysOf, awardPrizes,
     normStore, normKid, normMal, normDefi, okUrl, okId, withKid,
     get store() { return store; },
-    charger(x) { store = normStore(x); st = curKid(); },
+    charger(x) { setStore( normStore(x)); setSt( curKid()); },
   };
 }
 const hot = window.claude && window.claude.hot;
