@@ -20,7 +20,7 @@ export default defineConfig({
   },
   webServer: {
     // Les tests portent sur l’application construite, celle qui sera publiée.
-    command: `npx vite build && node scripts/serveur.mjs ${PORT}`,
+    command: `npx vite build --mode test --outDir dist-test && node scripts/serveur.mjs ${PORT} dist-test`,
     url: `http://127.0.0.1:${PORT}/index.html`,
     reuseExistingServer: false,
   },

@@ -10,4 +10,5 @@ Thumbs.db
 sauvegarde*.json
 mes-vacances-sauvegarde*.json
 test-results/
+dist-test/
 playwright-report/

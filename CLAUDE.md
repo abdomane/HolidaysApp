@@ -12,7 +12,10 @@ Application web installable (PWA) de suivi du programme de vacances d'enfants (C
 
 ## État actuel (v4, tout est dans `index.html`)
 
-- Un seul fichier, JavaScript sans framework : `index.html` (~2 100 lignes, script de la ligne ~561 à la fin, 9 blocs `<style>` dans le corps). À côté : `sw.js` (service worker, cache `mes-vacances-v6`), `manifest.json`, `fonts.css` (3 polices WOFF2 en base64), 4 icônes, `LISEZMOI.txt` (guide parent).
+- JavaScript sans framework, construit par Vite (découpage du lot L2 en cours). `index.html` : écrans et CSS.
+  `src/app.js` : le code pas encore découpé. `src/data/` : sourates, Juz, thèmes, icônes, valeurs par défaut,
+  dates des vacances. `src/vendor/qr.js` : encodeur QR. `src/sw.js` et `public/` : service worker, manifeste,
+  polices, icônes.
 - État global : `store` (tout le stockage), `st` (enfant courant, lu environ 216 fois), `ui`, `SY` (synchronisation). `withKid(k, fn)` échange `st` temporairement.
 - Stockage : `localStorage`, clé `mesVacances.v2` (ancienne `mesVacances.v1`, migrée).
 - Interface : routage par `#hash`, 6 écrans, fenêtres via `openSheet`, actions via `data-act` + table `ACT` (92 actions). Toute valeur saisie passe par `esc()` avant `innerHTML`.
@@ -32,11 +35,10 @@ Les « tests de caractérisation » du lot L0 existent pour figer ces règles av
 
 ## Défauts de l'audit
 
-F-01 à F-06 et F-09 sont corrigés (lot L1), avec un test chacun dans `tests/e2e/`. Restent :
+F-01 à F-07 et F-09 sont corrigés (lots L1 et L2), avec un test chacun dans `tests/e2e/`. Restent :
 
 | Réf. | Défaut | Quand |
 |---|---|---|
-| F-07 | Dates de vacances en dur (`const HS`, `HE`) | L2 |
 | F-08, F-10 | Pas d'identité de parent ; code parent en clair | Phase 2 |
 | F-11 | Pas d'annonce de mise à jour | L6 |
 

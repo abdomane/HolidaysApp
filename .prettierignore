@@ -1,6 +1,11 @@
 # Code existant : reformaté au lot L2 seulement
 /index.html
 /src/sw.js
+# Code repris tel quel : reformaté à la fin du lot L2
+/src/app.js
+/src/data/
+/src/vendor/
+/dist-test/
 /public/
 /dist/
 /LISEZMOI.txt
