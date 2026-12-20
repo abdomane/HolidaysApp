@@ -5,14 +5,14 @@ et garde les données sur la tablette. Rien n'est envoyé sur Internet, sauf si
 vous reliez plusieurs tablettes (voir la partie 4).
 
 
-1. Mettre le dossier en ligne (une seule fois, sur un ordinateur)
+1. Mettre l'application en ligne (une seule fois, sur un ordinateur)
 
-   Il faut une adresse en https. Deux solutions gratuites :
-   - Netlify : ouvrez app.netlify.com/drop, créez un compte gratuit et
-     glissez-y ce dossier dézippé. Vous obtenez une adresse du type
-     https://quelque-chose.netlify.app
-   - GitHub Pages : créez un dépôt, déposez ces fichiers
-     (Add file > Upload files), puis Settings > Pages > Branch : main > Save.
+   L'application est publiée par GitHub Pages, après une construction
+   automatique. Dans le dépôt : Settings > Pages > Source : « GitHub Actions ».
+   Chaque modification de la branche main est testée puis publiée.
+
+   Pour un autre hébergeur en https (Netlify par exemple) : installez Node.js,
+   lancez « npm ci » puis « npm run build », et déposez le dossier « dist ».
 
 
 2. Installer sur la tablette de votre fille
@@ -105,6 +105,7 @@ Restaurer remplace les données actuelles : elles sont mises de côté, et
 Si l'application annonce que des données n'ont pas pu être lues, allez dans
 Espace parent > Sauvegarde et copiez-les avant tout.
 
-Mise à jour : remplacez tous les fichiers sur l'hébergement (sur Netlify,
-glissez à nouveau le dossier). Les données de la tablette sont gardées. La
+Mise à jour : elle est publiée automatiquement. Avec un autre hébergeur,
+reconstruisez puis déposez à nouveau le dossier « dist ». Les données de la
+tablette sont gardées. La
 tablette prend la nouvelle version au lancement suivant (parfois au deuxième).

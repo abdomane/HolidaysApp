@@ -8,7 +8,8 @@ Il faut Node 24 ou plus, et Google Chrome pour les tests en local.
 
     npm ci
     npm run verifier                 # lint, format, textes, taille, tests
-    node scripts/serveur.mjs         # puis http://127.0.0.1:8765/
+    npm run dev                      # développer
+    npm run build                    # construire dist/, puis node scripts/serveur.mjs
 
 ## Documentation
 
