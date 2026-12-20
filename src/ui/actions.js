@@ -139,6 +139,13 @@ export const ACT = {
   prev: () => moveDay(-1),
   next: () => moveDay(1),
   lang: () => setLang(AR() ? 'fr' : 'ar'),
+  'maj-ok': () => {
+    saveNow();
+    location.reload();
+  },
+  'maj-later': () => {
+    $('#maj').hidden = true;
+  },
   jump: b => {
     const el = document.getElementById(b.dataset.v);
     if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'});

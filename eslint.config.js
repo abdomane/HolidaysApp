@@ -19,7 +19,7 @@ export default [
     // Code repris tel quel de l’ancien index.html.
     files: ['src/**/*.js'],
     ignores: ['src/sw.js'],
-    languageOptions: {globals: {...globals.browser}},
+    languageOptions: {globals: {...globals.browser, __VERSION__: 'readonly'}},
     // Défauts connus (audit) : signalés sans bloquer, à traiter aux lots L4 et L7.
     rules: {
       'no-empty': 'warn',
