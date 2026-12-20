@@ -6,6 +6,8 @@ export default defineConfig({
   testDir: 'tests',
   testMatch: '**/*.spec.js',
   fullyParallel: true,
+  // Au-delà, les chargements deviennent instables sur un poste chargé.
+  workers: 2,
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? 'github' : 'list',
   use: {

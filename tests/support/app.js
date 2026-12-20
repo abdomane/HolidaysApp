@@ -1,0 +1,71 @@
+// Pilotage de l'application comme le ferait un parent ou un enfant.
+import {expect} from '@playwright/test';
+import {AUJOURDHUI} from '../fixtures/jeux.js';
+
+export const CLE = 'mesVacances.v2';
+export const PIN = '1234';
+
+// Ouvre l'application à une date fixe, avec éventuellement des données déjà enregistrées.
+export async function ouvrir(page, donnees, {url = '/index.html'} = {}) {
+  const erreurs = [];
+  page.on('pageerror', e => erreurs.push(e.message));
+  await page.setViewportSize({width: 390, height: 844});
+  await page.clock.setFixedTime(new Date(`${AUJOURDHUI}T12:00:00+01:00`));
+  if (donnees !== undefined) {
+    const brut = typeof donnees === 'string' ? donnees : JSON.stringify(donnees);
+    await page.addInitScript(
+      ([cle, valeur]) => {
+        if (sessionStorage.getItem('amorce')) return;
+        localStorage.setItem(cle, valeur);
+        sessionStorage.setItem('amorce', '1');
+      },
+      [CLE, brut],
+    );
+  }
+  await page.goto(url);
+  return erreurs;
+}
+
+export const lire = page => page.evaluate(cle => JSON.parse(localStorage.getItem(cle)), CLE);
+
+export async function fermer(page) {
+  const feuille = page.locator('#sheet');
+  if (await feuille.isVisible()) {
+    const bouton = page.locator('#shc [data-act="close"]');
+    if (await bouton.count()) await bouton.first().click();
+    else await page.keyboard.press('Escape');
+    await expect(feuille).toBeHidden();
+  }
+}
+
+export const onglet = async (page, vue) => {
+  await fermer(page);
+  await page.click(`.tabs [data-v="${vue}"]`);
+  await expect(page.locator(`#v-${vue}`)).toBeVisible();
+};
+
+// Les félicitations s'ouvrent avec un léger délai : on les attend avant de fermer.
+export async function fermerFelicitations(page) {
+  await expect(page.locator('#sheet')).toBeVisible();
+  await fermer(page);
+}
+
+export async function composer(page, code = PIN) {
+  for (const chiffre of code) await page.click(`[data-act="kp"][data-k="${chiffre}"]`);
+}
+
+export async function espaceParent(page) {
+  await fermer(page);
+  await page.click('.tabs [data-v="parent"]');
+  const clavier = page.locator('[data-act="kp"]').first();
+  await expect(page.locator('[data-act="kp"][data-k="1"]:visible, #v-parent:visible')).toBeVisible();
+  if (await clavier.isVisible()) await composer(page);
+  await expect(page.locator('#v-parent')).toBeVisible();
+}
+
+export async function creerProfil(page, {nom = 'Enfant A', code = PIN} = {}) {
+  await page.fill('#ob-name', nom);
+  await page.fill('#ob-pin', code);
+  await page.click('#ob button[type=submit]');
+  await expect(page.locator('#sheet')).toBeHidden();
+}
