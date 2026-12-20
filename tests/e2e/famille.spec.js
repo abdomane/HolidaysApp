@@ -112,10 +112,36 @@ test('quitter la famille retire les enfants de la tablette de la base', async ({
 });
 
 test('F-06 : « Tout effacer » retire aussi les enfants de la base', async ({browser}) => {
-  test.fail(true, 'F-06, correctif prévu au lot L1');
   const {b, prenoms} = await relier(browser);
   await espaceParent(b);
   await b.click('[data-act="reset"]');
   await b.click('[data-act="reset-ok"]');
-  await expect.poll(prenoms, {timeout: 3000}).toEqual(['Enfant A']);
+  await expect.poll(prenoms).toEqual(['Enfant A']);
+  await expect(b.locator('#ob')).toBeVisible();
+});
+
+test('F-06 : base injoignable, « Tout effacer » prévient avant de continuer', async ({browser}) => {
+  const {b} = await relier(browser);
+  fb.etat.enPanne = true;
+  await espaceParent(b);
+  await b.click('[data-act="reset"]');
+  await b.click('[data-act="reset-ok"]');
+  await expect(b.locator('#shc')).toContainText('resteront visibles');
+  expect((await lire(b)).kids[0].s.name).toBe('Enfant B');
+  await b.click('[data-act="reset-force"]');
+  await expect(b.locator('#ob')).toBeVisible();
+});
+
+test('F-09 : sans générateur sûr, aucune famille n’est créée', async ({browser}) => {
+  const a = await tablette(browser, 'Enfant A', 'k1');
+  await a.evaluate(() => {
+    crypto.getRandomValues = () => {
+      throw new Error('indisponible');
+    };
+  });
+  await espaceParent(a);
+  await a.fill('#fb-url', fb.url);
+  await a.click('[data-act="fam-create"]');
+  await expect(a.locator('#toast')).toContainText('clé sûre');
+  expect((await lire(a)).sync).toBeNull();
 });

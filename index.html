@@ -576,7 +576,7 @@ const f1 = v => (Math.round(v * 10) / 10).toString();
 const obj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const wj = s => String(s).replace(/-/g, '-\u2060');
 const rng = (a, b) => { const o = []; for (let i = a; i <= b; i++) o.push(i); return o; };
-const rid = (n = 12) => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', r = new Uint32Array(n); try { crypto.getRandomValues(r); } catch (e) { for (let i = 0; i < n; i++) r[i] = Math.floor(Math.random() * 4294967295); } let s = ''; for (let i = 0; i < n; i++) s += a[r[i] % a.length]; return s; };
+const rid = (n = 12, strict = false) => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', r = new Uint32Array(n); try { crypto.getRandomValues(r); } catch (e) { if (strict) throw e; for (let i = 0; i < n; i++) r[i] = Math.floor(Math.random() * 4294967295); } let s = ''; for (let i = 0; i < n; i++) s += a[r[i] % a.length]; return s; };
 const okId = s => typeof s === 'string' && /^[A-Za-z0-9]{4,40}$/.test(s);
 
 /* ---------- Langue : français ou arabe ---------- */
@@ -1662,7 +1662,12 @@ async function famCreate() {
   const url = String(ui.fbUrl || ($('#fb-url') || {}).value || '').trim().replace(/\/+$/, '');
   if (!okUrl(url)) { toast(L('Adresse non reconnue : elle commence par https:// et finit par firebasedatabase.app.', 'العنوان غير صالح: يبدأ بـ https:// وينتهي بـ firebasedatabase.app.')); return; }
   toast(L('Connexion à la base…', 'جارٍ الاتصال بالقاعدة…'));
-  const fam = rid(24);
+  let fam;
+  try { fam = rid(24, true); } catch (e) {
+    toast(L('Ce navigateur ne sait pas créer une clé sûre : utilisez un navigateur à jour.',
+      'لا يستطيع هذا المتصفح إنشاء مفتاح آمن: استعملوا متصفحًا محدَّثًا.'));
+    return;
+  }
   try { await fbReq('PUT', `${url}/familles/${fam}/info.json`, {cree: Date.now(), v: 1}); }
   catch (e) { toast(L('La base ne répond pas : vérifiez l’adresse, les règles et Internet.', 'القاعدة لا تستجيب: يُرجى التحقق من العنوان والقواعد والإنترنت.')); return; }
   famReset(); store.sync = {url, fam, last: 0}; ui.fbUrl = ''; saveNow();
@@ -2049,12 +2054,8 @@ const ACT = {
   'fam-quit': () => confirmSheet(L(`Déconnecter cette tablette${NB}?`, 'فصل هذه اللوحة؟'), L('Ses scores ne seront plus partagés et les défis avec les autres tablettes disparaîtront d’ici. Vous pourrez la relier de nouveau avec un lien d’invitation.', 'لن تُشارَك نتائجها بعد الآن، وستختفي من هنا التحديات مع اللوحات الأخرى. يمكن ربطها من جديد برابط دعوة.'), 'fam-quit-ok', '', L('Déconnecter', 'فصل'), true),
   'fam-quit-ok': () => {
     closeSheet(true);
-    const S = store.sync, lg = new Set(store.kids.map(k => k.gid)), patch = {}, now = Date.now();
-    if (S) {
-      for (const g of lg) { patch['enfants/' + g] = null; patch['malus/' + g] = null; }
-      for (const df of Object.values(store.fam.defis)) if (df.k.some(g => lg.has(g))) patch['defis/' + df.id] = df.k.every(g => lg.has(g)) ? {...df, x: 1, u: now} : {...df, k: df.k.filter(g => !lg.has(g)), u: now};
-      fbReq('PATCH', `${S.url}/familles/${S.fam}.json`, patch).catch(() => {});
-    }
+    const S = store.sync;
+    if (S) fbReq('PATCH', `${S.url}/familles/${S.fam}.json`, cloudRemoval()).catch(() => {});
     famReset(); saveNow(); render(); toast(L('Tablette déconnectée de la famille', 'تم فصل اللوحة عن العائلة'));
   },
   'fam-kick': b => { const f = famKid(b.dataset.id); confirmSheet(esc(L(`Retirer ${f.n} de la famille${NB}?`, `إزالة ${f.n} من العائلة؟`)), L('Ses scores, ses malus et sa place dans les défis disparaissent de toutes les tablettes. À utiliser si la tablette de cet enfant a été effacée ou n’est plus utilisée.', 'ستختفي نتائجه وخصوماته ومكانه في التحديات من كل اللوحات. استعمل هذا إذا مُسحت لوحة هذا الطفل أو لم تعد مستعملة.'), 'fam-kick-ok', b.dataset.id, L('Retirer de la famille', 'إزالة من العائلة'), true); },
@@ -2109,8 +2110,44 @@ const ACT = {
     toast(L('Restauration annulée', 'تم التراجع عن الاسترجاع'));
   },
   reset: () => openSheet(`<h2 id="sht">${L(`Tout effacer${NB}?`, 'مسح كل شيء؟')}</h2><p class="lead">${L('Les profils, les missions notées, les étoiles, les récompenses et les réglages seront supprimés de cet appareil. Pensez à copier la sauvegarde avant.', 'ستُحذف الملفات والمهام المسجّلة والنجوم والمكافآت والإعدادات من هذا الجهاز. يُنصح بنسخ النسخة الاحتياطية قبل ذلك.')}</p><button class="btn danger" data-act="reset-ok">${L('Oui, tout effacer', 'نعم، امسح كل شيء')}</button><button class="lnk" data-act="close">${L('Annuler', 'إلغاء')}</button>`),
-  'reset-ok': () => { [UNDO_KEY, KEY1, ...badKeys()].forEach(k => { if (LS) LS.removeItem(k); }); const lg = store.lang; store = freshStore(); store.lang = lg; st = store.kids[0]; applyTheme(); ui.unlocked = false; ui.prev = null; ui.lastStars = null; saveNow(); closeSheet(true); show('aujourdhui'); onboard(); }
+  'reset-ok': async () => {
+    const S = store.sync;
+    closeSheet(true);
+    if (!S) return wipe();
+    clearTimeout(SY.timer); clearTimeout(SY.soon);
+    try { await fbReq('PATCH', `${S.url}/familles/${S.fam}.json`, cloudRemoval()); } catch (e) {
+      confirmSheet(L('La base ne répond pas', 'القاعدة لا تستجيب'),
+        L('Les enfants de cette tablette resteront visibles sur les autres tablettes. Réessayez avec Internet, ou '
+          + 'effacez quand même.', 'سيبقى أطفال هذه اللوحة ظاهرين على اللوحات الأخرى. أعيدوا المحاولة مع '
+          + 'الإنترنت، أو امسحوا رغم ذلك.'), 'reset-force', '', L('Effacer quand même', 'المسح رغم ذلك'), true);
+      return;
+    }
+    wipe();
+  },
+  'reset-force': () => { closeSheet(true); wipe(); }
 };
+
+function wipe() {
+  if (LS) [UNDO_KEY, KEY1, ...badKeys()].forEach(k => LS.removeItem(k));
+  badData = false;
+  const lg = store.lang;
+  store = freshStore(); store.lang = lg; st = store.kids[0];
+  applyTheme();
+  ui.unlocked = false; ui.prev = null; ui.lastStars = null;
+  saveNow(); closeSheet(true); show('aujourdhui'); onboard();
+}
+/* Ce qu’il faut retirer de la base quand cette tablette quitte la famille. */
+function cloudRemoval() {
+  const mine = new Set(store.kids.map(k => k.gid)), patch = {}, now = Date.now();
+  for (const g of mine) { patch['enfants/' + g] = null; patch['malus/' + g] = null; }
+  for (const df of Object.values(store.fam.defis)) {
+    if (!df.k.some(g => mine.has(g))) continue;
+    patch['defis/' + df.id] = df.k.every(g => mine.has(g))
+      ? {...df, x: 1, u: now}
+      : {...df, k: df.k.filter(g => !mine.has(g)), u: now};
+  }
+  return patch;
+}
 
 /* ---------- Événements ---------- */
 document.addEventListener('click', e => {
