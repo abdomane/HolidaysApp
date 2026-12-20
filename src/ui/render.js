@@ -85,7 +85,17 @@ export function sync(full = true, extra = {}) {
   save();
 }
 export function show(v, replace) {
-  if (ui.view === 'parent' && v !== 'parent') ui.unlocked = false;
+  if (ui.view === 'parent' && v !== 'parent') {
+    ui.unlocked = false;
+    /* le parent a pu ouvrir un autre plan pour le modifier : l'enfant revoit le plan du jour */
+    if (afficher(st, planDuJour(st))) {
+      ui.day = today();
+      ui.prev = null;
+      ui.hEdit = null;
+      ui.lDraft = '';
+      save();
+    }
+  }
   ui.view = v;
   VIEWS.forEach(x => {
     const el = $('#v-' + x);
