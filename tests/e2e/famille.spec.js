@@ -62,7 +62,7 @@ test('deux tablettes reliées se voient', async ({browser}) => {
 
 test('un défi créé sur une tablette arrive sur l’autre, avec le classement', async ({browser}) => {
   const {a, b, cle} = await relier(browser);
-  await espaceParent(a);
+  await espaceParent(a, 'defis');
   await a.fill('#df-t', 'Duel');
   await a.click('[data-act="df-add"]');
   await expect.poll(() => Object.values(fb.famille(cle).defis ?? {}).map(d => d.t)).toEqual(['Duel']);
@@ -77,7 +77,7 @@ test('un malus donné à distance retire des étoiles, puis seulement la moitié
 }) => {
   const {a, b} = await relier(browser);
   const cible = await gid(b);
-  await espaceParent(a);
+  await espaceParent(a, 'defis');
   await a.click(`[data-act="mk"][data-g="${cible}"]`);
   await a.click('[data-act="mal-add"] >> nth=0');
   const etoiles = async attendu => {
@@ -87,7 +87,7 @@ test('un malus donné à distance retire des étoiles, puis seulement la moitié
   };
   await synchroniser(a);
   await etoiles(8);
-  await espaceParent(a);
+  await espaceParent(a, 'defis');
   await a.click('[data-act="mal-r"] >> nth=0');
   await synchroniser(a);
   await etoiles(9);
@@ -113,7 +113,7 @@ test('quitter la famille retire les enfants de la tablette de la base', async ({
 
 test('F-06 : « Tout effacer » retire aussi les enfants de la base', async ({browser}) => {
   const {b, prenoms} = await relier(browser);
-  await espaceParent(b);
+  await espaceParent(b, 'reglages');
   await b.click('[data-act="reset"]');
   await b.click('[data-act="reset-ok"]');
   await expect.poll(prenoms).toEqual(['Enfant A']);
@@ -123,7 +123,7 @@ test('F-06 : « Tout effacer » retire aussi les enfants de la base', async ({br
 test('F-06 : base injoignable, « Tout effacer » prévient avant de continuer', async ({browser}) => {
   const {b} = await relier(browser);
   fb.etat.enPanne = true;
-  await espaceParent(b);
+  await espaceParent(b, 'reglages');
   await b.click('[data-act="reset"]');
   await b.click('[data-act="reset-ok"]');
   await expect(b.locator('#shc')).toContainText('resteront visibles');

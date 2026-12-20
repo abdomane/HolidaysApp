@@ -9,6 +9,7 @@ import {
   fermer,
   fermerFelicitations,
   lire,
+  rubrique,
   onglet,
   ouvrir,
 } from '../support/app.js';
@@ -66,7 +67,7 @@ test('récompense : demandée par l’enfant, accordée par le parent', async ({
   await page.click('[data-act="rw-ask"]');
   await expect.poll(async () => (await lire(page)).kids[0].rw.req).toHaveLength(1);
   await expect(page.locator('#tr-n')).toHaveText('4');
-  await espaceParent(page);
+  await espaceParent(page, 'recompenses');
   await page.click('[data-act="rw-grant"]');
   await expect.poll(async () => (await lire(page)).kids[0].rw.got).toHaveLength(1);
   expect((await lire(page)).kids[0].rw.req).toEqual([]);
@@ -74,7 +75,7 @@ test('récompense : demandée par l’enfant, accordée par le parent', async ({
 
 test('programme : type de jour, tâche ajoutée puis retirée', async ({page}) => {
   await ouvrir(page, unEnfant());
-  await espaceParent(page);
+  await espaceParent(page, 'plans');
   await page.click('[data-act="type"][data-d="2026-12-26"][data-t="r"]');
   await page.fill('#tk-name', 'Sport');
   await page.click('[data-act="tk-add"]');
@@ -104,12 +105,14 @@ test('deuxième enfant : profil séparé et choix au lancement', async ({page}) 
 test('sauvegarde puis restauration : les données reviennent à l’identique', async ({page, context}) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await ouvrir(page, unEnfant({bonus: 10}));
-  await espaceParent(page);
+  await espaceParent(page, 'reglages');
   await page.click('[data-act="bk-copy"]');
   await expect(page.locator('#toast')).toContainText('Sauvegarde copiée');
   const copie = await page.evaluate(() => navigator.clipboard.readText());
+  await rubrique(page, 'recompenses');
   await page.click('[data-act="bonus"][data-v="1"]');
   await expect.poll(async () => (await lire(page)).kids[0].bonus).toBe(11);
+  await rubrique(page, 'reglages');
   await page.fill('#bk-in', copie);
   await page.click('[data-act="bk-load"]');
   await page.click('[data-act="bk-load-ok"]');
@@ -118,7 +121,7 @@ test('sauvegarde puis restauration : les données reviennent à l’identique', 
 
 test('une sauvegarde invalide ne change rien', async ({page}) => {
   await ouvrir(page, unEnfant({bonus: 10}));
-  await espaceParent(page);
+  await espaceParent(page, 'reglages');
   const avant = await page.evaluate(cle => localStorage.getItem(cle), CLE);
   await page.fill('#bk-in', '{"kids": ');
   await page.click('[data-act="bk-load"]');

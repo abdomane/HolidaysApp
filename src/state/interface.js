@@ -16,6 +16,7 @@ export const ui = {
   sheet: null,
   gate: null,
   pickOpen: false,
+  pr: '',
   pend: null,
   thTouched: false,
   obDraft: null,

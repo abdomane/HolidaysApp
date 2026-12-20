@@ -37,7 +37,7 @@ test('la conversion se demande dans les récompenses et le parent l’accorde', 
   // les 8 pièces demandées sont réservées : plus rien à convertir tant que le parent n'a pas répondu
   await expect(page.locator('#tr-pc [data-act="pc-ask"]')).toHaveCount(0);
   await expect(page.locator('#tr-n')).toHaveText('7');
-  await espaceParent(page);
+  await espaceParent(page, 'recompenses');
   await page.click('#c-pcreq [data-act="pc-grant"]');
   await onglet(page, 'tresor');
   await expect(page.locator('#tr-n')).toHaveText('9'); // 7 + 2 étoiles
@@ -49,7 +49,7 @@ test('le parent peut refuser une conversion : les pièces sont rendues', async (
   await ouvrir(page, famille([unEnfant(4)]));
   await onglet(page, 'tresor');
   await page.click('#tr-pc [data-act="pc-ask"]');
-  await espaceParent(page);
+  await espaceParent(page, 'recompenses');
   await page.click('#c-pcreq [data-act="pc-refuse"]');
   await onglet(page, 'tresor');
   await expect(page.locator('#tr-pc [data-act="pc-ask"]')).toHaveCount(1);
@@ -58,7 +58,7 @@ test('le parent peut refuser une conversion : les pièces sont rendues', async (
 
 test('le parent règle le catalogue et donne des pièces lui-même', async ({page}) => {
   await ouvrir(page, famille([enfant('k1', 'Enfant A', {jours: {[jour(19)]: journee()}})]));
-  await espaceParent(page);
+  await espaceParent(page, 'recompenses');
   await expect(page.locator('#c-ba .prw')).toHaveCount(3);
   await page.click('#c-ba [data-act="ba-add"]');
   await expect(page.locator('#c-ba .prw')).toHaveCount(4);

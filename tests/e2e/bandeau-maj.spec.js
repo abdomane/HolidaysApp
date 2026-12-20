@@ -49,6 +49,6 @@ test('en arabe, le bandeau est traduit', async ({page}) => {
 
 test('la version de l’application est affichée dans l’espace parent', async ({page}) => {
   await ouvrir(page, debutante());
-  await espaceParent(page);
+  await espaceParent(page, 'reglages');
   await expect(page.locator('#p-ver')).toContainText(/Version de l’application\s*: ([0-9a-f]{7}|dev)/);
 });
