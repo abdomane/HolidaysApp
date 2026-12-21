@@ -2,7 +2,7 @@
 import {rid} from '../../core/ids.js';
 import {L} from '../../i18n/langue.js';
 import {$} from '../../ui/dom.js';
-import {obj} from '../../core/outils.js';
+import {obj, safely} from '../../core/outils.js';
 import {saveNow, store} from '../../state/store.js';
 import {okUrl} from '../../state/schema.js';
 import {NB, esc} from '../../core/texte.js';
@@ -22,12 +22,8 @@ function parseJoin(s) {
   if (m) s = m[1];
   const i = s.lastIndexOf('~');
   if (i < 1) return null;
-  let url;
-  try {
-    url = decodeURIComponent(s.slice(0, i)).trim().replace(/\/+$/, '');
-  } catch (e) {
-    return null;
-  }
+  const url = safely(() => decodeURIComponent(s.slice(0, i)).trim().replace(/\/+$/, ''), null);
+  if (url === null) return null;
   const fam = s.slice(i + 1);
   return okUrl(url) && /^[A-Za-z0-9]{20,40}$/.test(fam) ? {url, fam} : null;
 }
@@ -43,7 +39,7 @@ export function famReset() {
   for (const g of Object.keys(store.fam.malus)) if (!lg.has(g)) delete store.fam.malus[g];
   for (const k of Object.keys(store.fam.dirty)) if (!/^(defis|malus)\//.test(k)) delete store.fam.dirty[k];
   /* ce qui a été créé sur cette tablette repart vers la nouvelle famille */
-  for (const [id, d] of Object.entries(store.fam.defis)) store.fam.dirty['defis/' + id] = 1;
+  for (const id of Object.keys(store.fam.defis)) store.fam.dirty['defis/' + id] = 1;
   for (const [g, m] of Object.entries(store.fam.malus))
     for (const id of Object.keys(m)) store.fam.dirty[`malus/${g}/${id}`] = 1;
 }
@@ -64,7 +60,7 @@ export async function famCreate() {
   let fam;
   try {
     fam = rid(24, true);
-  } catch (e) {
+  } catch {
     toast(
       L(
         'Ce navigateur ne sait pas créer une clé sûre : utilisez un navigateur à jour.',
@@ -75,7 +71,7 @@ export async function famCreate() {
   }
   try {
     await fbReq('PUT', `${url}/familles/${fam}/info.json`, {cree: Date.now(), v: 1});
-  } catch (e) {
+  } catch {
     toast(
       L(
         'La base ne répond pas : vérifiez l’adresse, les règles et Internet.',
@@ -107,7 +103,7 @@ export async function famJoin(code) {
   try {
     const info = await fbReq('GET', `${p.url}/familles/${p.fam}/info.json`);
     if (!obj(info)) throw new Error('absent');
-  } catch (e) {
+  } catch {
     toast(
       L(
         'Famille introuvable : vérifiez le lien et la connexion Internet.',

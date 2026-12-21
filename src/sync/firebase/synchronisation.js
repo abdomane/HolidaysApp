@@ -105,7 +105,7 @@ export async function syncNow() {
     for (const key of Object.keys(sent)) if (store.fam.dirty[key] === sent[key]) delete store.fam.dirty[key];
     store.sync.last = Date.now();
     SY.ok = true;
-  } catch (e) {
+  } catch {
     SY.ok = false;
   }
   SY.busy = false;

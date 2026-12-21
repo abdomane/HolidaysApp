@@ -2,6 +2,7 @@
 import {L} from '../../i18n/langue.js';
 import {$} from '../dom.js';
 import {esc} from '../../core/texte.js';
+import {safely, safelyAsync} from '../../core/outils.js';
 import {ui} from '../../state/interface.js';
 
 export const confirmSheet = (title, text, act, id, label, danger) =>
@@ -18,10 +19,7 @@ export function openSheet(html, opts = {}) {
   $('.sh').scrollTop = 0;
   setTimeout(() => {
     const f = sh.querySelector('[data-focus]') || sh.querySelector('#shc button, #shc input');
-    if (f)
-      try {
-        f.focus({preventScroll: true});
-      } catch (e) {}
+    if (f) safely(() => f.focus({preventScroll: true}));
   }, 80);
 }
 export function closeSheet(ok) {
@@ -41,11 +39,8 @@ export function toast(msg) {
   toast.t = setTimeout(() => t.classList.remove('on'), 2400);
 }
 export async function copy(text) {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch (e) {}
-  try {
+  if (await safelyAsync(async () => (await navigator.clipboard.writeText(text)) ?? true, false)) return true;
+  return safely(() => {
     const ta = document.createElement('textarea');
     ta.value = text;
     ta.setAttribute('readonly', '');
@@ -56,9 +51,7 @@ export async function copy(text) {
     const ok = document.execCommand('copy');
     ta.remove();
     return ok;
-  } catch (e) {
-    return false;
-  }
+  }, false);
 }
 export function showText(title, text) {
   openSheet(

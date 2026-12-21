@@ -1,5 +1,6 @@
 /* Écoute du document et de la fenêtre. */
 import {SCN} from '../data/sourates.js';
+import {safely} from '../core/outils.js';
 import {THEMES} from '../data/themes.js';
 import {IDEAS, MAXV} from '../data/programme.js';
 import {add, okISO, span, today} from '../core/dates.js';
@@ -196,10 +197,10 @@ document.addEventListener('submit', e => {
     ui.day = today();
     show('aujourdhui', true);
     if (ui.join) setTimeout(askJoin, 600);
-    try {
+    safely(() => {
       if (!isFramed() && navigator.storage && navigator.storage.persist)
         navigator.storage.persist().catch(() => {});
-    } catch (err) {}
+    });
   } else if (f.id === 'kf') {
     const nm = $('#kf-name').value.trim().slice(0, 30),
       gg = radioVal('kf-g') === 'm' ? 'm' : 'f',
@@ -283,13 +284,13 @@ document.addEventListener('visibilitychange', () => {
 });
 addEventListener('pagehide', saveNow);
 addEventListener('claude:export', e => {
-  try {
+  safely(() =>
     e.detail.setRows(
       '#garden',
       plan(st).all.map(d => ({
         [L('Jour', 'اليوم')]: dShort(d),
         [L('Missions', 'المهام')]: dayLine(d) || L('Rien de noté', 'لا شيء'),
       })),
-    );
-  } catch (err) {}
+    ),
+  );
 });

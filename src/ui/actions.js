@@ -9,7 +9,7 @@ import {okId, rid} from '../core/ids.js';
 import {AR, G, L} from '../i18n/langue.js';
 import {N} from '../i18n/nombres.js';
 import {$, $$} from './dom.js';
-import {obj, rng} from '../core/outils.js';
+import {obj, rng, safely} from '../core/outils.js';
 import {
   KEY1,
   LS,
@@ -241,6 +241,18 @@ function moveTask(id, k) {
   retask();
   sync();
 }
+/* Une action qui demande confirmation (`nom`), puis agit (`nom-ok`) ; la fenêtre se ferme avant `fait`.
+   decrire(b) renvoie {titre, texte, bouton, danger, id} ou rien (alors aucune fenêtre ne s'ouvre). */
+const confirmee = (nom, decrire, fait) => ({
+  [nom]: b => {
+    const d = decrire(b);
+    if (d) confirmSheet(d.titre, d.texte, `${nom}-ok`, d.id ?? '', d.bouton, d.danger);
+  },
+  [`${nom}-ok`]: b => {
+    closeSheet(true);
+    return fait(b);
+  },
+});
 export const ACT = {
   tab: b => go(b.dataset.v),
   close: () => closeSheet(true),
@@ -463,23 +475,23 @@ export const ACT = {
     ui.lDraft = '';
     sync();
   },
-  'plan-del': b =>
-    confirmSheet(
-      L('Retirer ce plan ?', 'إزالة هذه الخطة؟'),
-      L(
+  ...confirmee(
+    'plan-del',
+    b => ({
+      titre: L('Retirer ce plan ?', 'إزالة هذه الخطة؟'),
+      texte: L(
         'Il ne contient aucune donnée. Les autres plans ne changent pas.',
         'لا تحتوي على أي بيانات. لا تتغير الخطط الأخرى.',
       ),
-      'plan-del-ok',
-      b.dataset.id,
-      L('Retirer', 'إزالة'),
-      true,
-    ),
-  'plan-del-ok': b => {
-    retirer(st, b.dataset.id);
-    closeSheet(true);
-    sync();
-  },
+      id: b.dataset.id,
+      bouton: L('Retirer', 'إزالة'),
+      danger: true,
+    }),
+    b => {
+      retirer(st, b.dataset.id);
+      sync();
+    },
+  ),
   'x-m': b => {
     const v = ((day(ui.day).x ||= {})[b.dataset.id] ||= {}),
       mn = Number(b.dataset.m);
@@ -949,63 +961,67 @@ export const ACT = {
       ),
     );
   },
-  'df-close': b => {
-    const df = store.fam.defis[b.dataset.id];
-    if (df)
-      confirmSheet(
-        esc(L(`Clôturer « ${dfTitle(df)} »${NB}?`, `إنهاء «${dfTitle(df)}»؟`)),
-        L(
-          'Le résultat est figé et annoncé sur les tablettes. Les étoiles bonus sont données tout de suite.',
-          'تُثبَّت النتيجة وتُعلَن على اللوحات، وتُمنح النجوم الإضافية فورًا.',
-        ),
-        'df-close-ok',
-        df.id,
-        L('Clôturer et annoncer', 'إنهاء وإعلان النتيجة'),
+  ...confirmee(
+    'df-close',
+    b => {
+      const df = store.fam.defis[b.dataset.id];
+      return (
+        df && {
+          titre: esc(L(`Clôturer « ${dfTitle(df)} »${NB}?`, `إنهاء «${dfTitle(df)}»؟`)),
+          texte: L(
+            'Le résultat est figé et annoncé sur les tablettes. Les étoiles bonus sont données tout de suite.',
+            'تُثبَّت النتيجة وتُعلَن على اللوحات، وتُمنح النجوم الإضافية فورًا.',
+          ),
+          id: df.id,
+          bouton: L('Clôturer et annoncer', 'إنهاء وإعلان النتيجة'),
+        }
       );
-  },
-  'df-close-ok': b => {
-    closeSheet(true);
-    const df = store.fam.defis[b.dataset.id];
-    if (!df || df.fin) return;
-    const S = ranked(standings(df)),
-      tot = S.reduce((a, s) => a + s.f, 0);
-    df.fin = {
-      at: Date.now(),
-      ok: tot >= df.o,
-      w: S.length && S[0].pct > 0 ? S.filter(s => s.r === 1).map(s => s.g) : [],
-      cl: S.map(s => [s.g, Math.round(s.pct * 1000) / 1000, s.f]),
-    };
-    df.u = Date.now();
-    dirty('defis/' + df.id);
-    awardPrizes();
-    sync();
-    afterFam();
-    toast(L('Défi clôturé', 'تم إنهاء التحدي'));
-  },
-  'df-del': b => {
-    const df = store.fam.defis[b.dataset.id];
-    if (df)
-      confirmSheet(
-        esc(L(`Supprimer « ${dfTitle(df)} »${NB}?`, `حذف «${dfTitle(df)}»؟`)),
-        L(
-          'Il disparaît de toutes les tablettes. Les étoiles bonus déjà données sont gardées.',
-          'سيختفي من كل اللوحات. تبقى النجوم الإضافية الممنوحة.',
-        ),
-        'df-del-ok',
-        df.id,
-        L('Oui, supprimer', 'نعم، احذف'),
-        true,
+    },
+    b => {
+      const df = store.fam.defis[b.dataset.id];
+      if (!df || df.fin) return;
+      const S = ranked(standings(df)),
+        tot = S.reduce((a, s) => a + s.f, 0);
+      df.fin = {
+        at: Date.now(),
+        ok: tot >= df.o,
+        w: S.length && S[0].pct > 0 ? S.filter(s => s.r === 1).map(s => s.g) : [],
+        cl: S.map(s => [s.g, Math.round(s.pct * 1000) / 1000, s.f]),
+      };
+      df.u = Date.now();
+      dirty('defis/' + df.id);
+      awardPrizes();
+      sync();
+      afterFam();
+      toast(L('Défi clôturé', 'تم إنهاء التحدي'));
+    },
+  ),
+  ...confirmee(
+    'df-del',
+    b => {
+      const df = store.fam.defis[b.dataset.id];
+      return (
+        df && {
+          titre: esc(L(`Supprimer « ${dfTitle(df)} »${NB}?`, `حذف «${dfTitle(df)}»؟`)),
+          texte: L(
+            'Il disparaît de toutes les tablettes. Les étoiles bonus déjà données sont gardées.',
+            'سيختفي من كل اللوحات. تبقى النجوم الإضافية الممنوحة.',
+          ),
+          id: df.id,
+          bouton: L('Oui, supprimer', 'نعم، احذف'),
+          danger: true,
+        }
       );
-  },
-  'df-del-ok': b => {
-    closeSheet(true);
-    const df = store.fam.defis[b.dataset.id];
-    if (!df) return;
-    df.x = 1;
-    df.u = Date.now();
-    dirty('defis/' + df.id);
-    sync();
-  },
+    },
+    b => {
+      const df = store.fam.defis[b.dataset.id];
+      if (!df) return;
+      df.x = 1;
+      df.u = Date.now();
+      dirty('defis/' + df.id);
+      sync();
+    },
+  ),
   /* Famille connectée */
   'fam-create': () => famCreate(),
   'fam-join': () => famJoin(ui.fbJoin || ($('#fb-join') || {}).value),
@@ -1049,58 +1065,58 @@ export const ACT = {
     if (await copy(FB_RULES)) toast(L('Règles copiées', 'تم نسخ القواعد'));
     else showText(L('Règles Firebase', 'قواعد Firebase'), FB_RULES);
   },
-  'fam-quit': () =>
-    confirmSheet(
-      L(`Déconnecter cette tablette${NB}?`, 'فصل هذه اللوحة؟'),
-      L(
+  ...confirmee(
+    'fam-quit',
+    () => ({
+      titre: L(`Déconnecter cette tablette${NB}?`, 'فصل هذه اللوحة؟'),
+      texte: L(
         'Ses scores ne seront plus partagés et les défis avec les autres tablettes disparaîtront d’ici. Vous pourrez la relier de nouveau avec un lien d’invitation.',
         'لن تُشارَك نتائجها بعد الآن، وستختفي من هنا التحديات مع اللوحات الأخرى. يمكن ربطها من جديد برابط دعوة.',
       ),
-      'fam-quit-ok',
-      '',
-      L('Déconnecter', 'فصل'),
-      true,
-    ),
-  'fam-quit-ok': () => {
-    closeSheet(true);
-    const S = store.sync;
-    if (S) fbReq('PATCH', `${S.url}/familles/${S.fam}.json`, cloudRemoval()).catch(() => {});
-    famReset();
-    saveNow();
-    render();
-    toast(L('Tablette déconnectée de la famille', 'تم فصل اللوحة عن العائلة'));
-  },
-  'fam-kick': b => {
-    const f = famKid(b.dataset.id);
-    confirmSheet(
-      esc(L(`Retirer ${f.n} de la famille${NB}?`, `إزالة ${f.n} من العائلة؟`)),
-      L(
-        'Ses scores, ses malus et sa place dans les défis disparaissent de toutes les tablettes. À utiliser si la tablette de cet enfant a été effacée ou n’est plus utilisée.',
-        'ستختفي نتائجه وخصوماته ومكانه في التحديات من كل اللوحات. استعمل هذا إذا مُسحت لوحة هذا الطفل أو لم تعد مستعملة.',
-      ),
-      'fam-kick-ok',
-      b.dataset.id,
-      L('Retirer de la famille', 'إزالة من العائلة'),
-      true,
-    );
-  },
-  'fam-kick-ok': b => {
-    closeSheet(true);
-    const g = b.dataset.id;
-    if (!okId(g) || store.kids.some(k => k.gid === g)) return;
-    delete store.fam.enfants[g];
-    delete store.fam.malus[g];
-    dirty('enfants/' + g, 'del');
-    dirty('malus/' + g, 'del');
-    for (const df of Object.values(store.fam.defis))
-      if (df.k.includes(g)) {
-        df.k = df.k.filter(x => x !== g);
-        df.u = Date.now();
-        dirty('defis/' + df.id);
-      }
-    sync();
-    toast(L('Enfant retiré de la famille', 'تمت إزالة الطفل من العائلة'));
-  },
+      bouton: L('Déconnecter', 'فصل'),
+      danger: true,
+    }),
+    () => {
+      const S = store.sync;
+      if (S) fbReq('PATCH', `${S.url}/familles/${S.fam}.json`, cloudRemoval()).catch(() => {});
+      famReset();
+      saveNow();
+      render();
+      toast(L('Tablette déconnectée de la famille', 'تم فصل اللوحة عن العائلة'));
+    },
+  ),
+  ...confirmee(
+    'fam-kick',
+    b => {
+      const f = famKid(b.dataset.id);
+      return {
+        titre: esc(L(`Retirer ${f.n} de la famille${NB}?`, `إزالة ${f.n} من العائلة؟`)),
+        texte: L(
+          'Ses scores, ses malus et sa place dans les défis disparaissent de toutes les tablettes. À utiliser si la tablette de cet enfant a été effacée ou n’est plus utilisée.',
+          'ستختفي نتائجه وخصوماته ومكانه في التحديات من كل اللوحات. استعمل هذا إذا مُسحت لوحة هذا الطفل أو لم تعد مستعملة.',
+        ),
+        id: b.dataset.id,
+        bouton: L('Retirer de la famille', 'إزالة من العائلة'),
+        danger: true,
+      };
+    },
+    b => {
+      const g = b.dataset.id;
+      if (!okId(g) || store.kids.some(k => k.gid === g)) return;
+      delete store.fam.enfants[g];
+      delete store.fam.malus[g];
+      dirty('enfants/' + g, 'del');
+      dirty('malus/' + g, 'del');
+      for (const df of Object.values(store.fam.defis))
+        if (df.k.includes(g)) {
+          df.k = df.k.filter(x => x !== g);
+          df.u = Date.now();
+          dirty('defis/' + df.id);
+        }
+      sync();
+      toast(L('Enfant retiré de la famille', 'تمت إزالة الطفل من العائلة'));
+    },
+  ),
   'bilan-copy': async () => {
     const tx = bilanText();
     if (await copy(tx)) toast(L('Bilan copié', 'تم نسخ الحصيلة'));
@@ -1122,77 +1138,78 @@ export const ACT = {
         URL.revokeObjectURL(a.href);
         a.remove();
       }, 800);
-    } catch (e) {
+    } catch {
       toast(L('Téléchargement impossible ici : utilisez Copier.', 'التنزيل غير ممكن هنا: استخدم النسخ.'));
     }
   },
-  'bk-load': () => {
-    const v = (($('#bk-in') || {}).value || '').trim();
-    let x = null;
-    try {
-      x = JSON.parse(v);
-    } catch (e) {
-      x = null;
-    }
-    if (!obj(x) || !(Array.isArray(x.kids) || obj(x.s))) {
-      toast(L('Ce texte n’est pas une sauvegarde valide.', 'هذا النص ليس نسخة احتياطية صالحة.'));
-      return;
-    }
-    ui.pendBk = x;
-    confirmSheet(
-      L(`Restaurer cette sauvegarde${NB}?`, 'استرجاع هذه النسخة؟'),
-      L(
-        'Les données actuelles de tous les enfants seront remplacées. Elles sont d’abord mises de côté : vous ' +
-          'pourrez annuler.',
-        'ستُستبدَل البيانات الحالية لكل الأطفال. تُحفظ أولًا جانبًا، ويمكنكم التراجع.',
-      ),
-      'bk-load-ok',
-      '',
-      L('Restaurer', 'استرجاع'),
-      true,
-    );
-  },
-  'bk-load-ok': () => {
-    const x = ui.pendBk;
-    ui.pendBk = null;
-    closeSheet(true);
-    if (!x) return;
-    saveNow();
-    try {
-      LS.setItem(UNDO_KEY, JSON.stringify(store));
-    } catch (e) {
-      toast(
-        L(
-          'Restauration annulée : impossible de mettre les données actuelles de côté.',
-          'أُلغي الاسترجاع: تعذّر حفظ البيانات الحالية جانبًا.',
+  ...confirmee(
+    'bk-load',
+    () => {
+      const v = (($('#bk-in') || {}).value || '').trim();
+      const x = safely(() => JSON.parse(v), null);
+      if (!obj(x) || !(Array.isArray(x.kids) || obj(x.s))) {
+        toast(L('Ce texte n’est pas une sauvegarde valide.', 'هذا النص ليس نسخة احتياطية صالحة.'));
+        return;
+      }
+      ui.pendBk = x; // la sauvegarde attend la réponse du parent
+      return {
+        titre: L(`Restaurer cette sauvegarde${NB}?`, 'استرجاع هذه النسخة؟'),
+        texte: L(
+          'Les données actuelles de tous les enfants seront remplacées. Elles sont d’abord mises de côté : vous ' +
+            'pourrez annuler.',
+          'ستُستبدَل البيانات الحالية لكل الأطفال. تُحفظ أولًا جانبًا، ويمكنكم التراجع.',
         ),
+        bouton: L('Restaurer', 'استرجاع'),
+        danger: true,
+      };
+    },
+    () => {
+      const x = ui.pendBk;
+      ui.pendBk = null;
+      if (!x) return;
+      saveNow();
+      try {
+        LS.setItem(UNDO_KEY, JSON.stringify(store));
+      } catch {
+        toast(
+          L(
+            'Restauration annulée : impossible de mettre les données actuelles de côté.',
+            'أُلغي الاسترجاع: تعذّر حفظ البيانات الحالية جانبًا.',
+          ),
+        );
+        return;
+      }
+      const corrigees = restore(x).length;
+      toast(
+        corrigees
+          ? L(
+              `Sauvegarde restaurée (${corrigees} valeur(s) abîmée(s) corrigée(s))`,
+              `تم استرجاع النسخة الاحتياطية (تصحيح ${corrigees} قيمة تالفة)`,
+            )
+          : L('Sauvegarde restaurée', 'تم استرجاع النسخة الاحتياطية'),
       );
-      return;
-    }
-    restore(x);
-    toast(L('Sauvegarde restaurée', 'تم استرجاع النسخة الاحتياطية'));
-  },
-  'bk-undo': () =>
-    confirmSheet(
-      L(`Annuler la dernière restauration${NB}?`, 'التراجع عن آخر استرجاع؟'),
-      L(
+    },
+  ),
+  ...confirmee(
+    'bk-undo',
+    () => ({
+      titre: L(`Annuler la dernière restauration${NB}?`, 'التراجع عن آخر استرجاع؟'),
+      texte: L(
         'Les données d’avant la restauration reviendront. Ce qui a été noté depuis sera perdu.',
         'ستعود البيانات التي كانت قبل الاسترجاع. وسيضيع ما سُجّل بعده.',
       ),
-      'bk-undo-ok',
-      '',
-      L('Annuler la restauration', 'التراجع'),
-      true,
-    ),
-  'bk-undo-ok': () => {
-    closeSheet(true);
-    const x = readLS(UNDO_KEY);
-    if (!x) return;
-    LS.removeItem(UNDO_KEY);
-    setStore(normStore(x));
-    afterRestore();
-    toast(L('Restauration annulée', 'تم التراجع عن الاسترجاع'));
-  },
+      bouton: L('Annuler la restauration', 'التراجع'),
+      danger: true,
+    }),
+    () => {
+      const x = readLS(UNDO_KEY);
+      if (!x) return;
+      LS.removeItem(UNDO_KEY);
+      setStore(normStore(x));
+      afterRestore();
+      toast(L('Restauration annulée', 'تم التراجع عن الاسترجاع'));
+    },
+  ),
   reset: () =>
     openSheet(
       `<h2 id="sht">${L(`Tout effacer${NB}?`, 'مسح كل شيء؟')}</h2><p class="lead">${L('Les profils, les missions notées, les étoiles, les récompenses et les réglages seront supprimés de cet appareil. Pensez à copier la sauvegarde avant.', 'ستُحذف الملفات والمهام المسجّلة والنجوم والمكافآت والإعدادات من هذا الجهاز. يُنصح بنسخ النسخة الاحتياطية قبل ذلك.')}</p><button class="btn danger" data-act="reset-ok">${L('Oui, tout effacer', 'نعم، امسح كل شيء')}</button><button class="lnk" data-act="close">${L('Annuler', 'إلغاء')}</button>`,
@@ -1205,7 +1222,7 @@ export const ACT = {
     clearTimeout(SY.soon);
     try {
       await fbReq('PATCH', `${S.url}/familles/${S.fam}.json`, cloudRemoval());
-    } catch (e) {
+    } catch {
       confirmSheet(
         L('La base ne répond pas', 'القاعدة لا تستجيب'),
         L(

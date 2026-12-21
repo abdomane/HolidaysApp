@@ -2,6 +2,7 @@
 import {L} from '../i18n/langue.js';
 import {LS, UNDO_KEY, badKeys, save, saveNow, setStore, store} from '../state/store.js';
 import {migrate, normStore} from '../state/schema.js';
+import {avecRapport} from '../core/normaliser.js';
 import {applyLang} from './theme.js';
 import {render, switchKid} from './render.js';
 
@@ -12,10 +13,12 @@ export function afterRestore() {
   saveNow();
   render();
 }
-/* Le code parent, la famille et les autres enfants restent ceux de la tablette. */
+/* Le code parent, la famille et les autres enfants restent ceux de la tablette.
+   Renvoie les valeurs que la lecture a dû corriger. */
 export function restore(x) {
   const {pin, sync, fam} = store;
-  setStore(Array.isArray(x.kids) ? normStore(x) : migrate(x));
+  const {valeur, anomalies} = avecRapport(() => (Array.isArray(x.kids) ? normStore(x) : migrate(x)));
+  setStore(valeur);
   store.pin = pin;
   store.sync = sync;
   store.fam.enfants = fam.enfants;
@@ -23,6 +26,7 @@ export function restore(x) {
     k.ok = true;
   });
   afterRestore();
+  return anomalies;
 }
 export function backupExtras() {
   const undo =

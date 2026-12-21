@@ -24,6 +24,6 @@ self.addEventListener('fetch', e => {
     const net = fetch(req, {cache: 'no-cache'}).then(r => { if (r && r.ok) c.put(req, r.clone()); return r; });
     if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
     try { return await net; }
-    catch (err) { return (await c.match('./index.html')) || Response.error(); }
+    catch { return (await c.match('./index.html')) || Response.error(); }
   })());
 });

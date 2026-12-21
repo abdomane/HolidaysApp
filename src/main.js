@@ -1,4 +1,6 @@
 import {okId} from './core/ids.js';
+import {safely} from './core/outils.js';
+import {avecRapport, resume} from './core/normaliser.js';
 import {brancherLangue} from './i18n/langue.js';
 import {$, $$} from './ui/dom.js';
 import {
@@ -42,7 +44,12 @@ function start(data) {
   const v2 = readLS(KEY),
     v1 = v2 ? null : readLS(KEY1);
   if (v2 && !(Number(v2.v) >= 3)) copieAvantPlans();
-  setStore(v2 ? normStore(v2) : v1 ? migrate(v1) : data && data.store ? normStore(data.store) : freshStore());
+  /* des valeurs corrigées à la lecture ne bloquent rien : on les signale dans la console, pour qui cherche */
+  const {valeur, anomalies} = avecRapport(() =>
+    v2 ? normStore(v2) : v1 ? migrate(v1) : data && data.store ? normStore(data.store) : freshStore(),
+  );
+  if (anomalies.length) console.warn('[données]', resume(anomalies), anomalies);
+  setStore(valeur);
   setSt(curKid());
   applyTheme();
   applyLang();
@@ -52,18 +59,16 @@ function start(data) {
   });
   $$('.tabs button').forEach(b => b.insertAdjacentHTML('afterbegin', ic(b.dataset.ic)));
   $('#shx').innerHTML = ic('x');
-  try {
+  safely(() => {
     if (window.claude && window.claude.hot && window.claude.hot.snapshot)
       window.claude.hot.snapshot(() => ({store: {...store, pin: '', sync: null}, view: ui.view}));
-  } catch (e) {}
+  });
   const h = location.hash.slice(1),
     v0 = (data && data.view) || h;
   const jm = location.hash.match(/^#famille=(.+)$/);
   if (jm) {
     ui.join = jm[1];
-    try {
-      history.replaceState(null, '', location.pathname + location.search);
-    } catch (e) {}
+    safely(() => history.replaceState(null, '', location.pathname + location.search));
   }
   show(VIEWS.includes(v0) && v0 !== 'parent' ? v0 : 'aujourdhui', true);
   if (h === 'parent') go('parent');
