@@ -51,7 +51,7 @@ function colonneEtoiles(P, S) {
       ? ligne(
           ic('crown'),
           L('Récitation de sourate', 'تسميع سورة'),
-          N(D.recit / 10, 's'),
+          N(D.recitations, 's'),
           D.recit,
           'var(--gold)',
         )
@@ -71,6 +71,7 @@ function colonneEtoiles(P, S) {
     S.spent ? bilan(L('Dépensées en récompenses', 'صُرفت في المكافآت'), '−' + S.spent) : '',
     S.held ? bilan(L('Réservées (demandes en attente)', 'محجوزة (طلبات قيد الانتظار)'), '−' + S.held) : '',
     S.mal ? bilan(L('Retirées par les malus', 'خُصمت بالخصومات'), '−' + S.mal) : '',
+    S.dette ? bilan(L('Dette à rembourser', 'دَين يجب سداده'), S.dette) : '',
     bilan(L('À dépenser', 'يمكنك صرفها'), S.avail, 'tot'),
   ].join('');
   return `${rows ? `<ul class="dtl">${rows}</ul>` : `<p class="small">${L('Pas encore d’étoile : fais ta première mission !', G('لا نجوم بعد: أنجزي مهمتك الأولى!', 'لا نجوم بعد: أنجز مهمتك الأولى!'))}</p>`}<ul class="dtb">${reste}</ul>`;
@@ -84,10 +85,12 @@ export function renderTresor(P) {
     G('اربحي نجومًا بمهامك، ثم بدّليها بمكافآت.', 'اربح نجومًا بمهامك، ثم بدّلها بمكافآت.'),
   );
   $('#tr-n').textContent = S.avail;
-  $('#tr-sub').textContent = L(
-    `${pl(S.avail, 'étoile', 'étoiles')} à dépenser` + (S.held ? `, ${S.held} en attente` : ''),
-    'نجوم يمكنك صرفها' + (S.held ? `، ${S.held} قيد الانتظار` : ''),
-  );
+  $('#tr-sub').textContent = S.dette
+    ? L(`dette de ${N(S.dette, 'st')}`, `دَين: ${N(S.dette, 'st')}`)
+    : L(
+        `${pl(S.avail, 'étoile', 'étoiles')} à dépenser` + (S.held ? `, ${S.held} en attente` : ''),
+        'نجوم يمكنك صرفها' + (S.held ? `، ${S.held} قيد الانتظار` : ''),
+      );
   const pc = possedees(st);
   $('#tr-c').textContent = pc;
   $('#tr-csub').textContent = L(pl(pc, 'pièce d’or', 'pièces d’or'), N(pc, 'pc').replace(/^\d+ /, ''));
@@ -125,6 +128,11 @@ export function renderTresor(P) {
   $('#tr-mal').innerHTML = ML.length
     ? `<ul class="mals">${ML.map(e => `<li class="${e.r ? 'r' : ''}"><span><b>${esc(malName(e))}</b><small>${esc(dLow(e.d))}${e.r ? L(', rattrapé : la moitié est effacée', '، تم تداركه: مُحي نصفه') : ''}</small></span><b class="v">−${mv(e)}</b></li>`).join('')}</ul><p class="small" style="margin-top:10px">${L('Un malus rattrapé (une prière rattrapée, des excuses…) est divisé par deux : parles-en avec Papa ou Maman.', G('الخصم الذي تم تداركه (قضاء صلاة، اعتذار…) يُقسَم على اثنين: تحدثي مع بابا أو ماما.', 'الخصم الذي تم تداركه (قضاء صلاة، اعتذار…) يُقسَم على اثنين: تحدث مع بابا أو ماما.'))}</p>`
     : `<p class="small">${L('Aucun malus : continue comme ça !', G('لا توجد خصومات: واصلي هكذا!', 'لا توجد خصومات: واصل هكذا!'))}</p>`;
+  if (S.dette)
+    $('#tr-mal').insertAdjacentHTML(
+      'afterbegin',
+      `<p class="dette">${L(`Tu as une dette de ${N(S.dette, 'st')} : les prochaines étoiles que tu gagneras la rembourseront. Si Papa ou Maman supprime le malus, elle disparaît.`, `عليك دَين قدره ${N(S.dette, 'st')}: النجوم التي ستربحها لاحقًا ستسدّده. وإذا حذف بابا أو ماما الخصم فإنه يزول.`)}</p>`,
+    );
   $('#tr-badges').innerHTML = B.map(
     b =>
       `<div class="bg${b.ok ? ' ok' : ''}">${badge(b, 92)}<b>${esc(b.n)}</b><small>${esc(b.desc)}</small>${b.ok ? '' : `<div class="mini" aria-label="${L(`${b.cur} sur ${b.goal}`, `${b.cur} من ${b.goal}`)}"><i style="width:${Math.round((b.cur / b.goal) * 100)}%"></i></div>`}</div>`,

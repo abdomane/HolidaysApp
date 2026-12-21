@@ -114,3 +114,53 @@ test('des données abîmées ne créent jamais d’étoile en trop', async () =>
   // 400 pièces « converties » alors que 4 seulement ont été gagnées : 1 étoile, pas 100
   expect(P.etoilesConverties(k)).toBe(1);
 });
+
+// Une mission faite hors de la liste du jour rapporte des pièces d'or (1 par défaut, réglable par tâche).
+const horsListe = (reglages = {}, tk = ['h', 'j']) =>
+  enfant('k1', 'Enfant A', {reglages, jours: {[jour(19)]: {e: {p: 2}, a: {k: ['voc'], m: 5}, tk}}});
+
+test('hors liste : 1 pièce par mission par défaut, aucune étoile', async () => {
+  const P = await import('../../src/core/pieces.js');
+  const E = await import('../../src/core/etoiles.js');
+  const {plan} = await import('../../src/core/memorisation.js');
+  const k = horsListe();
+  expect(P.gagnees(k)).toBe(2); // écriture et anglais, 1 pièce chacune
+  expect(P.possedees(k)).toBe(2);
+  expect(E.stars(k, plan(k), 0).earned).toBe(0);
+});
+
+test('hors liste : la valeur se règle par tâche, jusqu’à 0', async () => {
+  const P = await import('../../src/core/pieces.js');
+  const k = horsListe({pcm: {e: 3, a: 0}});
+  expect(P.gagnees(k)).toBe(3);
+});
+
+test('une mission de la liste du jour rapporte une étoile et pas de pièce', async () => {
+  const P = await import('../../src/core/pieces.js');
+  const E = await import('../../src/core/etoiles.js');
+  const {plan} = await import('../../src/core/memorisation.js');
+  const k = horsListe({}, ['h', 'j', 'e', 'a']);
+  expect(P.gagnees(k)).toBe(0);
+  expect(E.stars(k, plan(k), 0).earned).toBe(2);
+});
+
+test('hors liste : les pièces s’ajoutent à celles des bonnes actions et se convertissent', async () => {
+  const P = await import('../../src/core/pieces.js');
+  const k = horsListe({pcm: {e: 2, a: 2}});
+  k.ba = {...vide(), got: [{id: 'gain0aaaa', t: 'x', k: '', n: 3, at: 1}]};
+  expect(P.gagnees(k)).toBe(7);
+  expect(P.blocsLibres(k)).toBe(1);
+});
+
+test('récitation de 3 jours : 10, puis 2 par jour suivant, soit 14', async () => {
+  const E = await import('../../src/core/etoiles.js');
+  const k = enfant('k1', 'Enfant A', {rec: {d: jour(24), at: 1, n: 59, a: 1, b: 24}});
+  const jours = [jour(22), jour(23), jour(24)];
+  const P = {
+    rec: jours,
+    all: jours,
+    by: Object.fromEntries(jours.map(d => [d, {d, kind: 'recit', type: 'n'}])),
+  };
+  // aucune autre mission faite : seulement la récitation
+  expect(E.etoilesDuPlan(k, P)).toBe(14);
+});

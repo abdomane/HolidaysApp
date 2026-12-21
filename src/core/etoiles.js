@@ -1,57 +1,57 @@
 /* Étoiles et badges d’un enfant : des valeurs seulement, les libellés sont dans regles/etoiles.js. */
-import {IDS, LANGUES} from '../data/programme.js';
-import {TT, dayStat, isDone, plan, totals} from './memorisation.js';
+import {LANGUES} from '../data/programme.js';
+import {TT, plan, totals} from './memorisation.js';
+import {missionsDuPlan} from './missions.js';
 import {etoilesConverties} from './pieces.js';
 import {fait, langues, minutes, revisees, sourates, vues} from './plans.js';
 
 /* mal : total des étoiles retirées par les malus. */
-/* Le détail des étoiles d'un plan : missions par tâche, journées complètes et récitations. */
-export function detailDuPlan(k, P) {
-  const taches = {};
-  let fleurs = 0;
-  const days = new Set(Object.keys(k.d));
-  if (k.rec) P.rec.forEach(d => days.add(d));
-  const all = IDS.concat(Object.keys(k.s.cust));
-  for (const d of days) {
-    const row = P.by[d];
-    for (const id of all) if (isDone(k, d, id, row)) taches[id] = (taches[id] || 0) + 1;
-    if (dayStat(k, d, P).full) fleurs++;
-  }
-  return {taches, fleurs, recit: (k.rec ? 1 : 0) + k.old.length};
-}
-/* Les étoiles d'un plan : missions, journées complètes et récitations. */
+/* Les étoiles d'un plan : missions de la liste, journées complètes et récitations. */
 export function etoilesDuPlan(k, P) {
-  const d = detailDuPlan(k, P);
-  return Object.values(d.taches).reduce((a, n) => a + n, 0) + 2 * d.fleurs + 10 * d.recit;
+  const d = missionsDuPlan(k, P);
+  return Object.values(d.taches).reduce((a, n) => a + n, 0) + 2 * d.fleurs + 10 * d.recit + 2 * d.suite;
 }
 /* D'où viennent les étoiles gagnées, tous plans confondus ; la somme égale `earned` de `stars`. */
 export function detailEtoiles(k, P) {
   const [, ...autres] = vues(k),
     taches = {};
   let fleurs = 0,
-    recit = 0;
-  for (const d of [detailDuPlan(k, P), ...autres.map(v => detailDuPlan(v, plan(v)))]) {
+    recit = 0,
+    suite = 0;
+  for (const d of [missionsDuPlan(k, P), ...autres.map(v => missionsDuPlan(v, plan(v)))]) {
     for (const [id, n] of Object.entries(d.taches)) taches[id] = (taches[id] || 0) + n;
     fleurs += d.fleurs;
     recit += d.recit;
+    suite += d.suite;
   }
   return {
     taches,
     fleurs: 2 * fleurs,
-    recit: 10 * recit,
+    recitations: recit,
+    recit: 10 * recit + 2 * suite,
     bonus: k.bonus || 0,
     prix: (k.prix || []).reduce((a, x) => a + x.v, 0),
     converties: etoilesConverties(k),
   };
 }
-/* P : le plan affiché de k ; les autres plans sont calculés ici, les étoiles se cumulent. */
+/* P : le plan affiché de k ; les autres plans sont calculés ici, les étoiles se cumulent.
+   dette : ce que les malus retirent au-delà des étoiles que l'enfant a ; elle se rembourse toute seule
+   avec les étoiles gagnées ensuite, et s'efface si le parent supprime le malus. */
 export function stars(k, P, mal) {
   const [, ...autres] = vues(k);
   let e = etoilesDuPlan(k, P) + autres.reduce((a, v) => a + etoilesDuPlan(v, plan(v)), 0);
   e += (k.bonus || 0) + (k.prix || []).reduce((a, x) => a + x.v, 0) + etoilesConverties(k);
   const spent = k.rw.got.reduce((a, x) => a + x.c, 0),
-    held = k.rw.req.reduce((a, x) => a + x.c, 0);
-  return {earned: e, spent, held, mal, avail: Math.max(0, e - spent - held - mal)};
+    held = k.rw.req.reduce((a, x) => a + x.c, 0),
+    reste = e - spent - held;
+  return {
+    earned: e,
+    spent,
+    held,
+    mal,
+    avail: Math.max(0, reste - mal),
+    dette: Math.max(0, mal - Math.max(0, reste)),
+  };
 }
 /* Badges liés à une tâche : masqués si l’enfant ne l’a pas. */
 const TACHE = {

@@ -2,7 +2,7 @@
 import {QR} from '../vendor/qr.js';
 import {SAR, SCN, SFR} from '../data/sourates.js';
 import {JUZ} from '../data/juz.js';
-import {IDEAS, LANGUES, MAXP, MAXT, MAXV, MAX_BA, PIECES_PAR_ETOILE} from '../data/programme.js';
+import {IDEAS, IDS, LANGUES, MAXP, MAXT, MAXV, MAX_BA, PIECES_PAR_ETOILE} from '../data/programme.js';
 import {FB_RULES} from '../data/regles-firebase.js';
 import {add, okISO, span, today} from '../core/dates.js';
 import {okId, rid} from '../core/ids.js';
@@ -34,6 +34,7 @@ import {RW0} from '../data/recompenses-defaut.js';
 import {BA0} from '../data/bonnes-actions-defaut.js';
 import {MAL0} from '../data/malus-defaut.js';
 import {traduire} from './traduction.js';
+import {piecesParMission} from '../core/missions.js';
 import {ui} from '../state/interface.js';
 import {day, kidName, retask} from '../state/enfant.js';
 import {dfTitle, dirty, famKid, malName, ranked, standings} from '../regles/famille.js';
@@ -497,6 +498,15 @@ export const ACT = {
   },
   'tk-up': b => moveTask(b.dataset.id, -1),
   'tk-down': b => moveTask(b.dataset.id, 1),
+  'tk-pc': b => {
+    const id = b.dataset.id;
+    if (!IDS.includes(id) && !st.s.cust[id]) return;
+    const v = int(piecesParMission(st.s, id) + (Number(b.dataset.v) > 0 ? 1 : -1), 0, 10, 1);
+    st.s.pcm ||= {};
+    if (v === 1) delete st.s.pcm[id];
+    else st.s.pcm[id] = v;
+    sync();
+  },
   'tk-del': b => {
     if (st.s.tasks.length < 2) {
       toast(L('Gardez au moins une tâche.', 'يجب إبقاء مهمة واحدة على الأقل.'));

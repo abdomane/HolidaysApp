@@ -363,3 +363,11 @@
   padding: 0 6px;
   font-size: 12px;
 }
+.dette {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: #fde2e6;
+  color: #7d0019;
+  font: 700 15px/1.35 var(--fd);
+}

@@ -729,3 +729,31 @@ claude-share {
     grid-column: 1/-1;
   }
 }
+/* pièces d'or d'une tâche faite hors de la liste du jour */
+.tkc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: 6px;
+}
+.tkc small {
+  flex: 1 1 100%;
+}
+.tkc button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--pink-2);
+  background: #fff;
+  color: var(--rasp);
+  font: 800 20px/1 var(--fd);
+}
+.tkc button:disabled {
+  opacity: 0.4;
+}
+.tkc output {
+  min-width: 26px;
+  text-align: center;
+  font: 800 20px/1 var(--fd);
+}

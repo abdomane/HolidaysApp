@@ -247,7 +247,8 @@
     "spent": 0,
     "held": 0,
     "mal": 0,
-    "avail": 15
+    "avail": 15,
+    "dette": 0
    },
    "badges": [
     [
@@ -577,7 +578,8 @@
     "spent": 0,
     "held": 0,
     "mal": 0,
-    "avail": 27
+    "avail": 27,
+    "dette": 0
    },
    "badges": [
     [
@@ -907,7 +909,8 @@
     "spent": 0,
     "held": 0,
     "mal": 0,
-    "avail": 28
+    "avail": 28,
+    "dette": 0
    },
    "badges": [
     [
@@ -1237,7 +1240,8 @@
     "spent": 0,
     "held": 0,
     "mal": 0,
-    "avail": 27
+    "avail": 27,
+    "dette": 0
    },
    "badges": [
     [
@@ -1567,7 +1571,8 @@
     "spent": 0,
     "held": 0,
     "mal": 0,
-    "avail": 14
+    "avail": 14,
+    "dette": 0
    },
    "badges": [
     [
@@ -1897,7 +1902,8 @@
     "spent": 0,
     "held": 0,
     "mal": 0,
-    "avail": 27
+    "avail": 27,
+    "dette": 0
    },
    "badges": [
     [
@@ -2227,7 +2233,8 @@
     "spent": 0,
     "held": 0,
     "mal": 0,
-    "avail": 30
+    "avail": 30,
+    "dette": 0
    },
    "badges": [
     [
@@ -2557,7 +2564,8 @@
     "spent": 0,
     "held": 0,
     "mal": 0,
-    "avail": 31
+    "avail": 31,
+    "dette": 0
    },
    "badges": [
     [
