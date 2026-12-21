@@ -75,7 +75,7 @@ function defiCard(df) {
     : '';
   const prize =
     df.pr || bonus
-      ? `<p class="dfp">${ill('gift', 'mini')}<span>${esc([df.pr, bonus].filter(Boolean).join(L(', ', '، ')))}</span></p>`
+      ? `<p class="dfp">${ill('gift', 'petit')}<span>${esc([df.pr, bonus].filter(Boolean).join(L(', ', '، ')))}</span></p>`
       : '';
   return `<article class="dfc${fin ? ' fin' : ''}"><div class="dfh"><span class="ico">${ill('trophy')}</span><div><h2>${esc(dfTitle(df))}</h2><p class="dft">${esc(sub)}</p></div></div><span class="dfw">${esc(when)}</span>${body}${res}${prize}</article>`;
 }

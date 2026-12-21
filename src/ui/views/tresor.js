@@ -61,7 +61,7 @@ function colonneEtoiles(P, S) {
       : '',
     D.bonus
       ? ligne(
-          ill('gift', 'mini'),
+          ill('gift', 'petit'),
           L('Bonus de Papa ou Maman', 'مكافآت من بابا أو ماما'),
           '',
           D.bonus,
@@ -69,11 +69,11 @@ function colonneEtoiles(P, S) {
         )
       : '',
     D.prix
-      ? ligne(ill('trophy', 'mini'), L('Prix des défis', 'جوائز التحديات'), '', D.prix, 'var(--gold)')
+      ? ligne(ill('trophy', 'petit'), L('Prix des défis', 'جوائز التحديات'), '', D.prix, 'var(--gold)')
       : '',
     D.converties
       ? ligne(
-          ill('coin', 'mini'),
+          ill('coin', 'petit'),
           L('Pièces d’or converties', 'عملات ذهبية محوّلة'),
           '',
           D.converties,
@@ -131,7 +131,7 @@ export function renderTresor(P) {
               ? `<button class="btn" data-act="rw-ask" data-id="${esc(r.id)}">${L('Je la demande', 'أطلبها')}</button>`
               : `<p class="need">${L(`Encore ${N(r.c - S.avail, 'st')}`, `بقي ${N(r.c - S.avail, 'st')}`)}</p>`;
           const dessin = r.ic || ICONE_DE_DEPART[r.k] || 'gift';
-          return `<article class="rw${can && !pend ? ' can' : ''}${pend ? ' pnd' : ''}"><div class="rwi">${ill(dessin)}</div><h3>${esc(rwName(r))}</h3><div class="rwc"><span class="cost">${ill('star', 'mini')}${r.c}</span><span class="rwp">${Math.min(S.avail, r.c)}/${r.c}</span></div>${pend ? '' : `<div class="bar"><i style="width:${pct}%"></i></div>`}${act}</article>`;
+          return `<article class="rw${can && !pend ? ' can' : ''}${pend ? ' pnd' : ''}"><div class="rwi">${ill(dessin)}</div><h3>${esc(rwName(r))}</h3><div class="rwc"><span class="cost">${ill('star', 'petit')}${r.c}</span><span class="rwp">${Math.min(S.avail, r.c)}/${r.c}</span></div>${pend ? '' : `<div class="bar"><i style="width:${pct}%"></i></div>`}${act}</article>`;
         })
         .join('')
     : `<p class="small">${L('Papa ou Maman peut ajouter des récompenses dans l’Espace parent.', 'يمكن لبابا أو ماما إضافة مكافآت في ركن الوالدين.')}</p>`;
@@ -140,7 +140,7 @@ export function renderTresor(P) {
     .reverse()
     .map(
       x =>
-        `<li>${ill('gift', 'mini')}<span><b>${esc(rwName(x))}</b><small>${L('Obtenue ', 'حصلتُ عليها يوم ')}${esc(dLow(iso(new Date(x.at))))}</small></span></li>`,
+        `<li>${ill('gift', 'petit')}<span><b>${esc(rwName(x))}</b><small>${L('Obtenue ', 'حصلتُ عليها يوم ')}${esc(dLow(iso(new Date(x.at))))}</small></span></li>`,
     )
     .join('');
   const ML = malusList(st.gid);

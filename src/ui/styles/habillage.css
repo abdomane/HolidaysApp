@@ -406,7 +406,7 @@ body {
   height: 64px;
   overflow: visible;
 }
-.ill.mini {
+.ill.petit {
   display: inline-block;
   width: 24px;
   height: 24px;
@@ -789,7 +789,7 @@ body {
     height: 72px;
   }
 }
-.pcn .ill.mini {
+.pcn .ill.petit {
   width: 38px;
   height: 38px;
   vertical-align: middle;
@@ -802,7 +802,7 @@ body {
   width: 46px;
   height: 46px;
 }
-.dfp .ill.mini {
+.dfp .ill.petit {
   width: 28px;
   height: 28px;
 }

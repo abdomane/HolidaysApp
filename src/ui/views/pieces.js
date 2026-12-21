@@ -37,7 +37,7 @@ export function renderPieces() {
           : '')
       : `<p class="need">${L(`Encore ${N(TAUX - (libres(st) % TAUX), 'pc')} pour ${N(1, 'st')}`, `بقي ${N(TAUX - (libres(st) % TAUX), 'pc')} للحصول على ${N(1, 'st')}`)}</p>`;
   $('#tr-pc').innerHTML =
-    `<div class="pcbox"><div class="pcn">${ill('coin', 'mini')}<b>${possedees(st)}</b><span>${N(possedees(st), 'pc').replace(/^\d+ /, '')}${res ? L(`, dont ${res} en attente`, `، منها ${res} قيد الانتظار`) : ''}</span></div><p class="small">${L(`${N(TAUX, 'pc')} valent ${N(1, 'st')}. Papa ou Maman accepte ta demande.`, `${N(TAUX, 'pc')} تساوي ${N(1, 'st')}. يوافق بابا أو ماما على طلبك.`)}</p>${piecesHorsListe(st) ? `<p class="small">${L(`Dont ${N(piecesHorsListe(st), 'pc')} pour des missions faites hors de la liste du jour.`, `منها ${N(piecesHorsListe(st), 'pc')} لمهام أُنجزت خارج قائمة اليوم.`)}</p>` : ''}${demandes}${action}</div>`;
+    `<div class="pcbox"><div class="pcn">${ill('coin', 'petit')}<b>${possedees(st)}</b><span>${N(possedees(st), 'pc').replace(/^\d+ /, '')}${res ? L(`, dont ${res} en attente`, `، منها ${res} قيد الانتظار`) : ''}</span></div><p class="small">${L(`${N(TAUX, 'pc')} valent ${N(1, 'st')}. Papa ou Maman accepte ta demande.`, `${N(TAUX, 'pc')} تساوي ${N(1, 'st')}. يوافق بابا أو ماما على طلبك.`)}</p>${piecesHorsListe(st) ? `<p class="small">${L(`Dont ${N(piecesHorsListe(st), 'pc')} pour des missions faites hors de la liste du jour.`, `منها ${N(piecesHorsListe(st), 'pc')} لمهام أُنجزت خارج قائمة اليوم.`)}</p>` : ''}${demandes}${action}</div>`;
 
   const catalogue = b.list
     .map(r => `<button class="chip" data-act="ba-ask" data-id="${esc(r.id)}">${esc(baName(r))}</button>`)
@@ -54,7 +54,7 @@ export function renderPieces() {
     .reverse()
     .map(
       x =>
-        `<li>${ill('coin', 'mini')}<span><b>${esc(nomAction(x))}</b><small>${esc(quand(x.at))}</small></span><b class="gain">+${x.n}</b></li>`,
+        `<li>${ill('coin', 'petit')}<span><b>${esc(nomAction(x))}</b><small>${esc(quand(x.at))}</small></span><b class="gain">+${x.n}</b></li>`,
     )
     .join('');
   $('#tr-ba').innerHTML =
