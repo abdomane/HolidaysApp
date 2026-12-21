@@ -261,8 +261,10 @@ export function renderParent(P) {
     mc = SCN[m.n - 1],
     inL = new Set(s.rev.l);
   const ip = liste(st).findIndex(v => v.s.pid === st.s.pid),
-    nomPlan = s.t.trim() ? `plan « ${s.t.trim()} »` : `plan ${ip + 1}`,
-    nomPlanAr = s.t.trim() ? `الخطة «${s.t.trim()}»` : `الخطة ${ip + 1}`;
+    nomFr = s.t.trim() || (s.ta || '').trim(),
+    nomAr = (s.ta || '').trim() || s.t.trim(),
+    nomPlan = nomFr ? `plan « ${nomFr} »` : `plan ${ip + 1}`,
+    nomPlanAr = nomAr ? `الخطة «${nomAr}»` : `الخطة ${ip + 1}`;
   $('#p-sub').textContent =
     st.pl.length > 0
       ? L(

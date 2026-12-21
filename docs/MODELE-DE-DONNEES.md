@@ -22,7 +22,7 @@ kid = {
   ok,                                      // profil créé
   prix: [ { id, t, v, at } ],
   pl: [ { s, d, rec, old } ],              // autres plans de vacances, 11 au plus
-  s: { pid, t,                             // identifiant et titre du plan
+  s: { pid, t, ta?,                        // identifiant, titre en français et titre en arabe (facultatif)
        name, g: 'f'|'m', theme, start, end, per, cdl, goal,
        tasks: [ 'h','j','l','e','a','c…' ],
        cust: { id: { t, ic, col, note, k, lg } },   // lg : 'en' | 'fr' | 'ar' | ''
