@@ -8,6 +8,8 @@ import {$} from '../dom.js';
 import {st} from '../../state/store.js';
 import {esc} from '../../core/texte.js';
 import {baName} from '../../regles/taches.js';
+import {champsNom} from '../components/champs-nom.js';
+import {BA0} from '../../data/bonnes-actions-defaut.js';
 import {ic} from '../icones.js';
 import {blocsLibres, libres, possedees, reservees} from '../../core/pieces.js';
 
@@ -79,7 +81,7 @@ export function catalogueBonnesActions() {
   const rows = st.ba.list
     .map(
       r =>
-        `<div class="prw"><input class="in" id="bat-${esc(r.id)}" data-ba="${esc(r.id)}" dir="auto" maxlength="60" autocomplete="off" value="${esc(baName(r))}" aria-label="${L('Nom de la bonne action', 'اسم العمل الطيب')}"><div class="stp"><button data-act="ba-c" data-id="${esc(r.id)}" data-v="-1" aria-label="${L('Moins de pièces', 'عملات أقل')}">−</button><output>${r.c}</output><button data-act="ba-c" data-id="${esc(r.id)}" data-v="1" aria-label="${L('Plus de pièces', 'عملات أكثر')}">+</button></div><button class="btn2" data-act="ba-give" data-id="${esc(r.id)}">${L('Donner', 'منح')}</button><button class="x" data-act="ba-del" data-id="${esc(r.id)}" aria-label="${L('Supprimer cette bonne action', 'حذف هذا العمل الطيب')}">${ic('x')}</button></div>`,
+        `<div class="prw">${champsNom('ba', r, BA0, 60, `bat-${esc(r.id)}`)}<div class="stp"><button data-act="ba-c" data-id="${esc(r.id)}" data-v="-1" aria-label="${L('Moins de pièces', 'عملات أقل')}">−</button><output>${r.c}</output><button data-act="ba-c" data-id="${esc(r.id)}" data-v="1" aria-label="${L('Plus de pièces', 'عملات أكثر')}">+</button></div><button class="btn2" data-act="ba-give" data-id="${esc(r.id)}">${L('Donner', 'منح')}</button><button class="x" data-act="ba-del" data-id="${esc(r.id)}" aria-label="${L('Supprimer cette bonne action', 'حذف هذا العمل الطيب')}">${ic('x')}</button></div>`,
     )
     .join('');
   return `<div class="card wide" id="c-ba"><h2>${L('Bonnes actions et pièces d’or', 'الأعمال الطيبة والعملات الذهبية')}</h2><p class="lead2">${L(`Votre enfant déclare ses bonnes actions, vous les validez et fixez les pièces d’or. ${N(TAUX, 'pc')} valent ${N(1, 'st')}, sur demande de l’enfant dans l’écran des récompenses.`, `يعلن طفلكم عن أعماله الطيبة، وتؤكدونها وتحددون العملات الذهبية. ${N(TAUX, 'pc')} تساوي ${N(1, 'st')}، بطلب من الطفل في شاشة المكافآت.`)}</p><div class="pfs"><div class="pf"><b>${possedees(st)}</b><span>${L('pièces d’or', 'عملات ذهبية')}</span></div></div><p class="small">${L('Le nombre de pièces à côté de chaque action est la valeur proposée ; vous pouvez la changer à la validation. « Donner » ajoute ces pièces tout de suite.', 'عدد العملات بجانب كل عمل هو القيمة المقترحة، ويمكنكم تغييرها عند التأكيد. «منح» يضيف هذه العملات فورًا.')}</p><div class="prws">${rows}</div><button class="btn2 main" data-act="ba-add" ${st.ba.list.length >= MAX_BA ? 'disabled' : ''}>${L('Ajouter une bonne action', 'إضافة عمل طيب')}</button></div>`;

@@ -13,6 +13,8 @@ import {rng} from '../../core/outils.js';
 import {st, store} from '../../state/store.js';
 import {int} from '../../state/schema.js';
 import {NB, esc, wj} from '../../core/texte.js';
+import {champsNom} from '../components/champs-nom.js';
+import {RW0} from '../../data/recompenses-defaut.js';
 import {enL, freeCol, rwName, tColor, tIcon, tName, tSub} from '../../regles/taches.js';
 import {ic} from '../icones.js';
 import {ui} from '../../state/interface.js';
@@ -316,7 +318,7 @@ export function renderParent(P) {
   const rwl = st.rw.list
     .map(
       r =>
-        `<div class="prw"><input class="in" id="rwt-${esc(r.id)}" data-rw="${esc(r.id)}" dir="auto" maxlength="60" autocomplete="off" value="${esc(rwName(r))}" aria-label="${L('Nom de la récompense', 'اسم المكافأة')}"><div class="stp"><button data-act="rw-c" data-id="${esc(r.id)}" data-v="-1" aria-label="${L('Moins d’étoiles', 'نجوم أقل')}">−</button><output>${r.c}</output><button data-act="rw-c" data-id="${esc(r.id)}" data-v="1" aria-label="${L('Plus d’étoiles', 'نجوم أكثر')}">+</button></div><button class="x" data-act="rw-del" data-id="${esc(r.id)}" aria-label="${L('Supprimer cette récompense', 'حذف هذه المكافأة')}">${ic('x')}</button></div>`,
+        `<div class="prw">${champsNom('rw', r, RW0, 60, `rwt-${esc(r.id)}`)}<div class="stp"><button data-act="rw-c" data-id="${esc(r.id)}" data-v="-1" aria-label="${L('Moins d’étoiles', 'نجوم أقل')}">−</button><output>${r.c}</output><button data-act="rw-c" data-id="${esc(r.id)}" data-v="1" aria-label="${L('Plus d’étoiles', 'نجوم أكثر')}">+</button></div><button class="x" data-act="rw-del" data-id="${esc(r.id)}" aria-label="${L('Supprimer cette récompense', 'حذف هذه المكافأة')}">${ic('x')}</button></div>`,
     )
     .join('');
   const lst = (title, arr, on) =>
@@ -398,7 +400,10 @@ export function renderParent(P) {
         ? `<div class="card" id="c-rev"><h2>${L('Sourates à réviser', 'السور المراد مراجعتها')}</h2><label class="lab" for="r-t">${L('Nom de la révision', 'اسم المراجعة')}</label><input class="in" id="r-t" dir="auto" maxlength="40" autocomplete="off" value="${esc(rName())}">
       <p class="lab">${L('Ajouter ou retirer un juz entier', 'إضافة أو إزالة جزء كامل')}</p><div class="chips">${JUZ.map(([k, f, a, lo, hi]) => `<button class="chip" data-act="juzp" data-k="${k}" aria-pressed="${allIn(lo, hi)}">${L(f, a)}</button>`).join('')}</div>
       <p class="small" style="margin-top:10px">${esc(revSummary())}</p>
-      <details class="pick" id="r-pick"${ui.pickOpen ? ' open' : ''}><summary>${L('Choisir sourate par sourate', 'اختيار سورة سورة')}</summary><div class="pg2">${SFR.map((f, i) => `<button class="sp${inL.has(i + 1) ? ' on' : ''}" data-act="revt" data-n="${i + 1}" aria-pressed="${inL.has(i + 1)}"><b>${i + 1}</b>${esc(L(f, SAR[i]))}</button>`).join('')}</div></details></div>`
+      <details class="pick" id="r-pick"${ui.pickOpen ? ' open' : ''}><summary>${L('Choisir sourate par sourate', 'اختيار سورة سورة')}</summary>
+      <p class="lab">${L('Plusieurs sourates d’un coup (les petites sourates)', 'عدّة سور دفعة واحدة (السور القصيرة)')}</p>
+      <div class="rgl"><label>${L('De', 'من')}<select class="in" id="rg-a">${SFR.map((f, i) => `<option value="${i + 1}"${i + 1 === ui.rgA ? ' selected' : ''}>${i + 1}. ${esc(L(wj(f), SAR[i]))}</option>`).join('')}</select></label><label>${L('à', 'إلى')}<select class="in" id="rg-b">${SFR.map((f, i) => `<option value="${i + 1}"${i + 1 === ui.rgB ? ' selected' : ''}>${i + 1}. ${esc(L(wj(f), SAR[i]))}</option>`).join('')}</select></label><button class="btn2 main" data-act="rg-add">${L('Ajouter la plage', 'إضافة المجموعة')}</button><button class="btn2" data-act="rg-del">${L('Retirer la plage', 'إزالة المجموعة')}</button></div>
+      <div class="pg2">${SFR.map((f, i) => `<button class="sp${inL.has(i + 1) ? ' on' : ''}" data-act="revt" data-n="${i + 1}" aria-pressed="${inL.has(i + 1)}"><b>${i + 1}</b>${esc(L(f, SAR[i]))}</button>`).join('')}</div></details></div>`
         : '',
       has('h')
         ? `<div class="card" id="c-rec"><h2>${L('Récitation finale', 'التسميع الأخير')}</h2>${st.rec ? `<p class="okm">${L(`Récitation validée ${esc(dLow(st.rec.d))}.`, `تمّ تأكيد التسميع يوم ${esc(dLow(st.rec.d))}.`)}</p><button class="btn2" data-act="rec-undo">${L('Annuler la validation', 'إلغاء التأكيد')}</button>` : `<p class="small">${L(`${P.rec.length ? `Prévue ${P.rec.length > 1 ? 'le week-\u2060end du ' : 'le '}${esc(dLow(P.rec[0]))}. ` : ''}Quand ${who} a récité ${esc(mWhat())}, validez ici ou depuis sa mission du jour.`, `${P.rec.length ? `مقرّر يوم ${esc(dLow(P.rec[0]))}. ` : ''}عندما ${G('تسمّع', 'يسمّع')} ${who} ${esc(mWhat())}، يُرجى التأكيد هنا أو من مهمة اليوم.`)}</p><button class="btn2 main" data-act="rec-ok">${L('Valider la récitation', 'تأكيد التسميع')}</button>`}</div>`
@@ -439,7 +444,14 @@ export function renderParent(P) {
     ],
   };
   const rub = RUBRIQUES.some(r => r.id === ui.pr) ? ui.pr : '';
+  /* la liste des sourates défile dans son cadre : on retient sa position, sinon elle remonte à chaque choix */
+  const cadre = $('#r-pick .pg2'),
+    defile = cadre ? cadre.scrollTop : 0,
+    page = window.scrollY;
   $('#pbody').innerHTML = rub ? parts[rub]().join('') : '';
+  const neuve = $('#r-pick .pg2');
+  if (neuve && defile) neuve.scrollTop = defile;
+  if (cadre && window.scrollY !== page) window.scrollTo(0, page);
   rubriques(rub);
   if (termine(st)) {
     for (const id of ['c-tasks', 'c-sour', 'c-rev', 'c-rec']) {

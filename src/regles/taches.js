@@ -24,14 +24,36 @@ const cName = c => {
   const it = c.k && IDEAS.find(i => i[0] === c.k);
   return it && (c.t === it[1] || c.t === it[2]) ? L(it[1], it[2]) : c.t;
 };
-export const baName = r => {
-  const d0 = r.k && BA0.find(q => q[0] === r.k);
-  return d0 && (r.t === d0[1] || r.t === d0[2]) ? L(d0[1], d0[2]) : r.t || L('Bonne action', 'عمل طيب');
+/* Un nom saisi par le parent a deux versions : `t` (français) et `a` (arabe). Les noms d'origine
+   (liste par défaut, clé `k`) suivent la langue tout seuls ; sinon on montre la version de la langue,
+   à défaut l'autre. */
+const defaut = (r, defauts) => {
+  const d0 = r.k && defauts.find(q => q[0] === r.k);
+  return d0 && (r.t === d0[1] || r.t === d0[2]) && (!r.a || r.a === d0[2]) ? d0 : null;
 };
-export const rwName = r => {
-  const d0 = r.k && RW0.find(q => q[0] === r.k);
-  return d0 && (r.t === d0[1] || r.t === d0[2]) ? L(d0[1], d0[2]) : r.t || L('Récompense', 'مكافأة');
+export const nomDouble = (r, defauts, vide) => {
+  const d0 = defaut(r, defauts);
+  if (d0) return L(d0[1], d0[2]);
+  const t = r.t || '',
+    a = r.a || '';
+  return (AR() ? a || t : t || a) || vide;
 };
+/* Le texte d'une des deux versions, pour les champs de saisie de l'espace parent. */
+export const nomEn = (r, defauts, lg) => {
+  const d0 = defaut(r, defauts);
+  if (d0) return lg === 'ar' ? d0[2] : d0[1];
+  return (lg === 'ar' ? r.a : r.t) || '';
+};
+/* Avant de modifier une des versions d'un nom d'origine, on fige l'autre : sinon elle se perdrait. */
+export function figerNom(r, defauts) {
+  const d0 = defaut(r, defauts);
+  if (d0) {
+    r.t = d0[1];
+    r.a = d0[2];
+  }
+}
+export const baName = r => nomDouble(r, BA0, L('Bonne action', 'عمل طيب'));
+export const rwName = r => nomDouble(r, RW0, L('Récompense', 'مكافأة'));
 const BCOL = {h: '#E8337F', j: '#8E5CF7', l: '#0F9E7E', e: '#F0612A', a: '#3B86F2'};
 export const tColor = id => BCOL[id] || (CCOL[(st.s.cust[id] || {}).col] || CCOL.rose)[0];
 export const tIcon = id => (IDS.includes(id) ? id : (st.s.cust[id] || {}).ic || 'star');

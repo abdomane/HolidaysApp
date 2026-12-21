@@ -29,7 +29,11 @@ import {autoKeys, freshStore, int, jNames, normStore} from '../state/schema.js';
 import {showAlert} from './alerte.js';
 import {exportText} from '../state/sauvegarde.js';
 import {NB, esc, wj} from '../core/texte.js';
-import {freeCol, rwName, tName} from '../regles/taches.js';
+import {figerNom, freeCol, rwName, tName} from '../regles/taches.js';
+import {RW0} from '../data/recompenses-defaut.js';
+import {BA0} from '../data/bonnes-actions-defaut.js';
+import {MAL0} from '../data/malus-defaut.js';
+import {traduire} from './traduction.js';
 import {ui} from '../state/interface.js';
 import {day, kidName, retask} from '../state/enfant.js';
 import {dfTitle, dirty, famKid, malName, ranked, standings} from '../regles/famille.js';
@@ -83,8 +87,8 @@ function moveDay(k) {
   render();
 }
 /* Une bonne action déclarée par l'enfant, en attente du parent. */
-function declare(t, cle, c) {
-  const r = declarer(st, {id: rid(10), t, cle, c, note: '', at: Date.now()});
+function declare(t, cle, c, a) {
+  const r = declarer(st, {id: rid(10), t, a, cle, c, note: '', at: Date.now()});
   const msg = {
     attente: L('10 bonnes actions en attente au plus.', '10 أعمال طيبة كحد أقصى قيد الانتظار.'),
     jour: L('5 bonnes actions par jour au plus.', '5 أعمال طيبة كحد أقصى في اليوم.'),
@@ -145,6 +149,49 @@ function setRev(list) {
     r.t = jNames(ks, 0);
   }
   sync();
+}
+const LISTES = {
+  rw: () => [st.rw.list, RW0],
+  ba: () => [st.ba.list, BA0],
+  mt: () => [store.mty, MAL0],
+};
+async function proposerTraduction(b) {
+  const [liste, defauts] = (LISTES[b.dataset.w] || (() => []))(),
+    r = liste && liste.find(x => x.id === b.dataset.id);
+  if (!r) return;
+  figerNom(r, defauts);
+  const fr = (r.t || '').trim(),
+    ar = (r.a || '').trim();
+  /* on traduit depuis la langue de l'écran, ou depuis la seule version écrite */
+  const versAr = fr && (!ar || !AR());
+  const source = versAr ? fr : ar;
+  if (!source)
+    return toast(L('Écrivez d’abord le nom dans une des deux langues.', 'اكتبوا الاسم أولًا بإحدى اللغتين.'));
+  b.disabled = true;
+  try {
+    const t = await traduire(source, versAr ? 'fr' : 'ar', versAr ? 'ar' : 'fr');
+    r[versAr ? 'a' : 't'] = t;
+    if (!versAr && b.dataset.w === 'mt') r.k = '';
+    const champ = document.querySelector(
+      `[data-${b.dataset.w}="${CSS.escape(r.id)}"][data-lg="${versAr ? 'a' : 't'}"]`,
+    );
+    if (champ) champ.value = t;
+    save();
+    toast(L('Traduction proposée : relisez-la.', 'تمّ اقتراح ترجمة: يُرجى مراجعتها.'));
+  } catch {
+    toast(L('Traduction impossible pour l’instant (connexion ?).', 'تعذّرت الترجمة حاليًا (الاتصال؟).'));
+  }
+  b.disabled = false;
+}
+function plage(ajouter) {
+  const a = Number(($('#rg-a') || {}).value),
+    b = Number(($('#rg-b') || {}).value);
+  if (!SCN[a - 1] || !SCN[b - 1]) return;
+  ui.rgA = a;
+  ui.rgB = b;
+  const set = new Set(st.s.rev.l);
+  rng(Math.min(a, b), Math.max(a, b)).forEach(n => (ajouter ? set.add(n) : set.delete(n)));
+  setRev([...set]);
 }
 function applyMem(n, a, b) {
   const m = st.s.mem;
@@ -557,6 +604,11 @@ export const ACT = {
     });
     setRev([...set]);
   },
+  /* proposition de traduction du nom d'une récompense, d'une bonne action ou d'un malus */
+  trad: b => proposerTraduction(b),
+  /* une plage de sourates d'un coup, par exemple d'Al-Ikhlas (112) à An-Nas (114) */
+  'rg-add': () => plage(true),
+  'rg-del': () => plage(false),
   revt: b => {
     const n = Number(b.dataset.n),
       set = new Set(st.s.rev.l);
@@ -601,7 +653,8 @@ export const ACT = {
       id: 'q' + Date.now().toString(36),
       rid: r.id,
       k: r.k || '',
-      t: r.t || L('Récompense', 'مكافأة'),
+      t: r.t || (r.a ? '' : L('Récompense', 'مكافأة')),
+      ...(r.a ? {a: r.a} : {}),
       c: r.c,
       at: Date.now(),
     });
@@ -620,7 +673,7 @@ export const ACT = {
   /* Bonnes actions et pièces d'or */
   'ba-ask': b => {
     const r = st.ba.list.find(x => x.id === b.dataset.id);
-    if (r) declare(r.t, r.k, r.c);
+    if (r) declare(r.t, r.k, r.c, r.a);
   },
   'ba-other': () => {
     const t = (($('#ba-t') || {}).value || '').trim().slice(0, 60);
@@ -643,7 +696,7 @@ export const ACT = {
   'ba-add': () => {
     if (st.ba.list.length >= MAX_BA) return;
     const id = 'b' + Date.now().toString(36);
-    st.ba.list.push({id, k: '', t: L('Nouvelle bonne action', 'عمل طيب جديد'), c: 2});
+    st.ba.list.push({id, k: '', t: 'Nouvelle bonne action', a: 'عمل طيب جديد', c: 2});
     sync();
     setTimeout(() => {
       const el = $('#bat-' + CSS.escape(id));
@@ -666,7 +719,7 @@ export const ACT = {
   'ba-give': b => {
     const r = st.ba.list.find(x => x.id === b.dataset.id);
     if (!r) return;
-    donner(st, {id: rid(10), t: r.t, cle: r.k, n: r.c, at: Date.now()});
+    donner(st, {id: rid(10), t: r.t, a: r.a, cle: r.k, n: r.c, at: Date.now()});
     sync();
     toast(L(`+${N(r.c, 'pc')}`, `+${N(r.c, 'pc')}`));
   },
@@ -694,7 +747,7 @@ export const ACT = {
   },
   'rw-add': () => {
     const id = 'r' + Date.now().toString(36);
-    st.rw.list.push({id, k: '', t: L('Nouvelle récompense', 'مكافأة جديدة'), c: 10});
+    st.rw.list.push({id, k: '', t: 'Nouvelle récompense', a: 'مكافأة جديدة', c: 10});
     sync();
     setTimeout(() => {
       const el = $('#rwt-' + CSS.escape(id));
@@ -726,7 +779,18 @@ export const ACT = {
     if (!m) return;
     const now = Date.now(),
       id = rid(10);
-    (store.fam.malus[g] ||= {})[id] = {id, d: today(), k: m.k, t: m.t, v: m.v, r: 0, x: 0, at: now, u: now};
+    (store.fam.malus[g] ||= {})[id] = {
+      id,
+      d: today(),
+      k: m.k,
+      t: m.t,
+      ...(m.a ? {a: m.a} : {}),
+      v: m.v,
+      r: 0,
+      x: 0,
+      at: now,
+      u: now,
+    };
     dirty(`malus/${g}/${id}`);
     sync();
     buzz(30);
@@ -770,7 +834,7 @@ export const ACT = {
   'mt-add': () => {
     if (store.mty.length >= 12) return;
     const id = 'm' + Date.now().toString(36);
-    store.mty.push({id, k: '', t: L('Nouveau malus', 'خصم جديد'), v: 2});
+    store.mty.push({id, k: '', t: 'Nouveau malus', a: 'خصم جديد', v: 2});
     ui.mtOpen = true;
     save();
     render();

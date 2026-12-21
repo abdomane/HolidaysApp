@@ -5,17 +5,44 @@ import {etoilesConverties} from './pieces.js';
 import {fait, langues, minutes, revisees, sourates, vues} from './plans.js';
 
 /* mal : total des étoiles retirées par les malus. */
-/* Les étoiles d'un plan : missions, journées complètes et récitations. */
-export function etoilesDuPlan(k, P) {
-  let e = 0;
+/* Le détail des étoiles d'un plan : missions par tâche, journées complètes et récitations. */
+export function detailDuPlan(k, P) {
+  const taches = {};
+  let fleurs = 0;
   const days = new Set(Object.keys(k.d));
   if (k.rec) P.rec.forEach(d => days.add(d));
   const all = IDS.concat(Object.keys(k.s.cust));
   for (const d of days) {
     const row = P.by[d];
-    e += all.filter(id => isDone(k, d, id, row)).length + (dayStat(k, d, P).full ? 2 : 0);
+    for (const id of all) if (isDone(k, d, id, row)) taches[id] = (taches[id] || 0) + 1;
+    if (dayStat(k, d, P).full) fleurs++;
   }
-  return e + 10 * ((k.rec ? 1 : 0) + k.old.length);
+  return {taches, fleurs, recit: (k.rec ? 1 : 0) + k.old.length};
+}
+/* Les étoiles d'un plan : missions, journées complètes et récitations. */
+export function etoilesDuPlan(k, P) {
+  const d = detailDuPlan(k, P);
+  return Object.values(d.taches).reduce((a, n) => a + n, 0) + 2 * d.fleurs + 10 * d.recit;
+}
+/* D'où viennent les étoiles gagnées, tous plans confondus ; la somme égale `earned` de `stars`. */
+export function detailEtoiles(k, P) {
+  const [, ...autres] = vues(k),
+    taches = {};
+  let fleurs = 0,
+    recit = 0;
+  for (const d of [detailDuPlan(k, P), ...autres.map(v => detailDuPlan(v, plan(v)))]) {
+    for (const [id, n] of Object.entries(d.taches)) taches[id] = (taches[id] || 0) + n;
+    fleurs += d.fleurs;
+    recit += d.recit;
+  }
+  return {
+    taches,
+    fleurs: 2 * fleurs,
+    recit: 10 * recit,
+    bonus: k.bonus || 0,
+    prix: (k.prix || []).reduce((a, x) => a + x.v, 0),
+    converties: etoilesConverties(k),
+  };
 }
 /* P : le plan affiché de k ; les autres plans sont calculés ici, les étoiles se cumulent. */
 export function stars(k, P, mal) {
