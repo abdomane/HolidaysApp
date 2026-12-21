@@ -72,10 +72,15 @@ conversion 4 contre 1 (PR 11), l'espace parent en six rubriques et le compteur d
 Résultats en trois colonnes, les noms français/arabe avec traduction proposée (PR 13), et la « PR D » (PR 14) : mission
 hors de la liste du jour = pièces d'or (réglable par tâche), récitation 10 puis 2 par jour suivant, dette de malus
 affichée (seule valeur figée changée : enCours, étoiles gagnées 59 → 57).
-Codées dans la branche `feature/plans-finitions` (à publier) : renommer un plan (nom français et arabe, même plan
-terminé) et créer le même plan pour plusieurs enfants d'un coup (un plan indépendant par enfant).
-Ensuite, dans cet ordre : L4 (factorisation,
-nettoyage des 40 avertissements du lint), L7, L5 (journal des étoiles, avant Supabase), puis les phases 1 à 8.
+Publiés ensuite (PR 15) : renommer un plan (nom français et arabe, même plan terminé) et créer le même plan pour
+plusieurs enfants d'un coup (un plan indépendant par enfant).
+Codé dans la branche `chore/l4-lint-factorisation` (à publier) : première partie de L4. Le lint n'a plus aucun
+avertissement et ses règles sont des erreurs ; `safely(fn, repli)` et `safelyAsync` (`src/core/outils.js`) remplacent
+les `catch` vides ; `confirmee(nom, decrire, fait)` (`src/ui/actions.js`) fabrique les paires « demander / `-ok` »
+(plan, défi, famille, sauvegarde).
+**Prochaine étape : le reste de L4**, la normalisation commune `shape({champ: règle})` avec rapport d'anomalies, qui
+remplace les fonctions de `src/state/schema.js` écrites à la main ; puis L7, L5 (journal des étoiles, avant
+Supabase), puis les phases 1 à 8.
 - Les phases 1 à 8 de la feuille de route (Supabase, comptes, migration, synchronisation, freemium, communauté, sécurité, bêta) viennent ensuite. Chaque étape doit rester déployable.
 
 ## Façon de travailler

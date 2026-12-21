@@ -1,6 +1,7 @@
 /* Choix du Juz, félicitations et confettis. */
 import {SAR, SFR} from '../../data/sourates.js';
 import {today} from '../../core/dates.js';
+import {safely} from '../../core/outils.js';
 import {AR, G, L} from '../../i18n/langue.js';
 import {N} from '../../i18n/nombres.js';
 import {$} from '../dom.js';
@@ -99,9 +100,7 @@ export function celebrate(o) {
   buzz([25, 50, 25]);
 }
 function confetti() {
-  try {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  } catch (e) {}
+  if (safely(() => matchMedia('(prefers-reduced-motion: reduce)').matches, false)) return;
   const c = $('#cf'),
     x = c.getContext('2d');
   if (!x) return;

@@ -38,7 +38,7 @@ export function freshKid(id = 'k1') {
     prix: [],
     pl: [],
     ba: {
-      list: BA0.map(([k, f, a, c], i) => ({id: 'b' + (i + 1), k, t: f, c})),
+      list: BA0.map(([k, f, , c], i) => ({id: 'b' + (i + 1), k, t: f, c})),
       req: [],
       got: [],
       conv: [],
@@ -67,7 +67,7 @@ export function freshKid(id = 'k1') {
     old: [],
     bonus: 0,
     seen: null,
-    rw: {list: RW0.map(([k, f, a, c], i) => ({id: 'r' + (i + 1), k, t: f, c})), req: [], got: []},
+    rw: {list: RW0.map(([k, f, , c], i) => ({id: 'r' + (i + 1), k, t: f, c})), req: [], got: []},
   };
 }
 /* Bonnes actions et pièces d'or : catalogue, déclarations en attente, pièces gagnées, conversions. */

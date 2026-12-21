@@ -13,19 +13,18 @@ export default [
   {
     files: ['src/sw.js'],
     languageOptions: {sourceType: 'script', globals: {...globals.serviceworker}},
-    rules: {'no-unused-vars': 'warn'},
+    rules: {'no-unused-vars': 'error'},
   },
   {
-    // Code repris tel quel de l’ancien index.html.
+    // Plus aucun avertissement : les règles du lot L4 sont des erreurs, pour que cela le reste.
     files: ['src/**/*.js'],
     ignores: ['src/sw.js'],
     languageOptions: {globals: {...globals.browser, __VERSION__: 'readonly'}},
-    // Défauts connus (audit) : signalés sans bloquer, à traiter aux lots L4 et L7.
     rules: {
-      'no-empty': 'warn',
-      'no-unused-vars': 'warn',
+      'no-empty': 'error',
+      'no-unused-vars': 'error',
       'preserve-caught-error': 'off',
-      'no-useless-assignment': 'warn',
+      'no-useless-assignment': 'error',
     },
   },
   {

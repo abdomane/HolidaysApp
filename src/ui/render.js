@@ -1,5 +1,6 @@
 /* Rendu général, navigation, changement d’enfant et de langue. */
 import {today} from '../core/dates.js';
+import {safely} from '../core/outils.js';
 import {$, $$} from './dom.js';
 import {st, save, setSt, store} from '../state/store.js';
 import {ui} from '../state/interface.js';
@@ -47,10 +48,7 @@ export function render(P = plan(st)) {
   else renderParent(P);
   if (key && !document.contains(ae)) {
     const el = $(key);
-    if (el)
-      try {
-        el.focus({preventScroll: true});
-      } catch (e) {}
+    if (el) safely(() => el.focus({preventScroll: true}));
   }
 }
 export const bump = (el, c) => {
@@ -60,9 +58,7 @@ export const bump = (el, c) => {
   el.classList.add(c);
 };
 export const buzz = p => {
-  try {
-    if (navigator.vibrate) navigator.vibrate(p);
-  } catch (e) {}
+  safely(() => navigator.vibrate && navigator.vibrate(p));
 };
 export function sync(full = true, extra = {}) {
   const d = ui.day,
