@@ -9,6 +9,7 @@ import {NB, esc} from '../../core/texte.js';
 import {ic} from '../icones.js';
 import {dStats, dfTitle, famKid, myDefis, pctTxt, ranked, standings} from '../../regles/famille.js';
 import {SY} from '../../sync/firebase/client.js';
+import {ill} from '../components/illustrations.js';
 import {hm} from '../../sync/firebase/synchronisation.js';
 
 function defiCard(df) {
@@ -74,9 +75,9 @@ function defiCard(df) {
     : '';
   const prize =
     df.pr || bonus
-      ? `<p class="dfp">${ic('gift')}<span>${esc([df.pr, bonus].filter(Boolean).join(L(', ', '، ')))}</span></p>`
+      ? `<p class="dfp">${ill('gift', 'mini')}<span>${esc([df.pr, bonus].filter(Boolean).join(L(', ', '، ')))}</span></p>`
       : '';
-  return `<article class="dfc${fin ? ' fin' : ''}"><div class="dfh"><span class="ico">${ic('trophy')}</span><div><h2>${esc(dfTitle(df))}</h2><p class="dft">${esc(sub)}</p></div></div><span class="dfw">${esc(when)}</span>${body}${res}${prize}</article>`;
+  return `<article class="dfc${fin ? ' fin' : ''}"><div class="dfh"><span class="ico">${ill('trophy')}</span><div><h2>${esc(dfTitle(df))}</h2><p class="dft">${esc(sub)}</p></div></div><span class="dfw">${esc(when)}</span>${body}${res}${prize}</article>`;
 }
 export function renderDefis() {
   $('#df-lead').textContent = L(

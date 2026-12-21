@@ -60,11 +60,25 @@ function colonneEtoiles(P, S) {
         )
       : '',
     D.bonus
-      ? ligne(ic('gift'), L('Bonus de Papa ou Maman', 'مكافآت من بابا أو ماما'), '', D.bonus, 'var(--rasp)')
+      ? ligne(
+          ill('gift', 'mini'),
+          L('Bonus de Papa ou Maman', 'مكافآت من بابا أو ماما'),
+          '',
+          D.bonus,
+          'var(--rasp)',
+        )
       : '',
-    D.prix ? ligne(ic('trophy'), L('Prix des défis', 'جوائز التحديات'), '', D.prix, 'var(--gold)') : '',
+    D.prix
+      ? ligne(ill('trophy', 'mini'), L('Prix des défis', 'جوائز التحديات'), '', D.prix, 'var(--gold)')
+      : '',
     D.converties
-      ? ligne(ic('coin'), L('Pièces d’or converties', 'عملات ذهبية محوّلة'), '', D.converties, 'var(--gold)')
+      ? ligne(
+          ill('coin', 'mini'),
+          L('Pièces d’or converties', 'عملات ذهبية محوّلة'),
+          '',
+          D.converties,
+          'var(--gold)',
+        )
       : '',
   ].join('');
   const bilan = (nom, v, cls = '') =>
@@ -126,7 +140,7 @@ export function renderTresor(P) {
     .reverse()
     .map(
       x =>
-        `<li>${ic('gift')}<span><b>${esc(rwName(x))}</b><small>${L('Obtenue ', 'حصلتُ عليها يوم ')}${esc(dLow(iso(new Date(x.at))))}</small></span></li>`,
+        `<li>${ill('gift', 'mini')}<span><b>${esc(rwName(x))}</b><small>${L('Obtenue ', 'حصلتُ عليها يوم ')}${esc(dLow(iso(new Date(x.at))))}</small></span></li>`,
     )
     .join('');
   const ML = malusList(st.gid);
