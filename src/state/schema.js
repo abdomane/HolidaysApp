@@ -3,9 +3,10 @@ import {SCN} from '../data/sourates.js';
 import {JNAME, JUZ} from '../data/juz.js';
 import {CCOL, THEMES} from '../data/themes.js';
 import {ICN} from '../data/icones.js';
-import {IDEAS, IDS, LANGUES, MAXP, MAXT, MAXV, MAX_BA, PIECES_PAR_ETOILE} from '../data/programme.js';
+import {IDEAS, IDS, LANGUES, MAXP, MAXT, MAXV, MAX_BA, MAX_HA, PIECES_PAR_ETOILE} from '../data/programme.js';
 import {RW0} from '../data/recompenses-defaut.js';
 import {BA0} from '../data/bonnes-actions-defaut.js';
+import {HA0} from '../data/habitudes-defaut.js';
 import {MAL0} from '../data/malus-defaut.js';
 import {HE, HS} from '../data/vacances.config.js';
 import {add, okISO, span, today} from '../core/dates.js';
@@ -66,6 +67,7 @@ export function freshKid(id = 'k1') {
       conv: [],
       creq: [],
     },
+    ha: {list: HA0.map(([k, f, , c, i], n) => ({id: 'ha' + (n + 1), k, t: f, c, i}))},
     s: {
       pid: rid(8),
       t: '',
@@ -96,6 +98,8 @@ export function freshKid(id = 'k1') {
 const blocsDePieces = v =>
   Math.round(int(v, PIECES_PAR_ETOILE, 4000, PIECES_PAR_ETOILE) / PIECES_PAR_ETOILE) * PIECES_PAR_ETOILE;
 const idDeCatalogue = x => obj(x) && /^[A-Za-z0-9]{1,40}$/.test(x.id);
+/* Une bonne action qui vient d'une habitude du jour garde le lien (h) et le jour (jr) ; les autres n'ont ni l'un ni l'autre. */
+const deHabitude = {h: facultatif(texte(40)), jr: facultatif(v => (okISO(v) ? v : ''))};
 const ligneBa = (nom, champs, options) =>
   tableau(shape(nom, {id: tel, ...champs}), {garde: x => obj(x) && okId(x.id), ...options});
 function normBa(b, f) {
@@ -108,17 +112,23 @@ function normBa(b, f) {
       : f.list,
     req: ligneBa(
       'bonne action déclarée',
-      {...nom, c: entier(1, 20, 2), note: texte(100), at: nombre},
-      {max: 10},
+      {...nom, c: entier(1, 20, 2), note: texte(100), at: nombre, ...deHabitude},
+      {max: 10 + MAX_HA * 3},
     )(b.req),
     got: ligneBa(
       'bonne action validée',
-      {...nom, n: entier(1, 20, 1), at: nombre},
-      {max: 500, derniers: true},
+      {...nom, n: entier(1, 20, 1), at: nombre, ...deHabitude},
+      {max: 3000, derniers: true},
     )(b.got),
     conv: ligneBa('conversion', {p: blocsDePieces, at: nombre}, {max: 500, derniers: true})(b.conv),
     creq: ligneBa('demande de conversion', {p: blocsDePieces, at: nombre}, {max: 10})(b.creq),
   };
+}
+/* Habitudes du jour : le catalogue de l'enfant (le dessin est un petit texte, un émoji). */
+function normHa(h, f) {
+  if (!obj(h) || !Array.isArray(h.list)) return f;
+  const ligne = shape('habitude', {id: tel, ...champsNom(HA0, 60), c: entier(1, 20, 1), i: texte(8, '⭐')});
+  return {list: tableau(ligne, {garde: idDeCatalogue, max: MAX_HA})(h.list)};
 }
 const sourate = e => int(e.n, 1, 114, 59);
 const normRec = shape(
@@ -260,6 +270,7 @@ function normProfil(x, id) {
     seen: simples.seen,
     rw: {list: Array.isArray(rw.list) ? lst(rw.list) : f.rw.list, req: lst(rw.req), got: lst(rw.got)},
     ba: normBa(x.ba, f.ba),
+    ha: normHa(x.ha, f.ha),
   };
 }
 /* Famille : défis, malus et enfants des autres tablettes (cache local de la base en ligne) */

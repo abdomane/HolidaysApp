@@ -33,9 +33,11 @@ const maxParJour = 5,
 /* La bonne action que l'enfant dit avoir faite : elle attend la validation du parent. */
 export function declarer(k, {id, t, a, cle, c, note, at}) {
   const b = ba(k);
-  if (b.req.length >= maxEnAttente) return {refus: 'attente'};
+  /* les habitudes du jour (champ h) ont leurs propres règles : elles ne comptent pas ici */
+  const libres = x => !x.h;
+  if (b.req.filter(libres).length >= maxEnAttente) return {refus: 'attente'};
   const jour = iso(new Date(at)),
-    ceJour = [...b.req, ...b.got].filter(x => iso(new Date(x.at)) === jour).length;
+    ceJour = [...b.req, ...b.got].filter(x => libres(x) && iso(new Date(x.at)) === jour).length;
   if (ceJour >= maxParJour) return {refus: 'jour'};
   b.req.push({id, t, ...(a ? {a} : {}), k: cle || '', c, note: note || '', at});
   return {ok: true};
@@ -46,7 +48,16 @@ export function valider(k, id, n, at) {
     q = b.req.find(x => x.id === id);
   if (!q) return {refus: 'inconnue'};
   b.req = b.req.filter(x => x.id !== id);
-  if (n > 0) b.got.push({id: q.id, t: q.t, ...(q.a ? {a: q.a} : {}), k: q.k, n, at});
+  if (n > 0)
+    b.got.push({
+      id: q.id,
+      t: q.t,
+      ...(q.a ? {a: q.a} : {}),
+      k: q.k,
+      n,
+      at,
+      ...(q.h ? {h: q.h, jr: q.jr} : {}),
+    });
   return {ok: true};
 }
 /* Le parent donne des pièces pour une bonne action qu'il a vue. */

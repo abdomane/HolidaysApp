@@ -14,6 +14,7 @@ import {refresh, renderToday} from './views/aujourdhui.js';
 import {renderHashr} from './views/sourate.js';
 import {renderJardin} from './views/jardin.js';
 import {renderTresor} from './views/tresor.js';
+import {renderHabitudes} from './views/habitudes.js';
 import {renderParent} from './views/parent.js';
 import {renderDefis} from './views/defis.js';
 import {gate} from './components/porte.js';
@@ -42,6 +43,7 @@ export function render(P = plan(st)) {
     key = ae && ae !== document.body && !$('#sheet').contains(ae) ? focusKey(ae) : null;
   if (ui.view === 'aujourdhui') renderToday(P);
   else if (ui.view === 'hashr') renderHashr(P);
+  else if (ui.view === 'habitudes') renderHabitudes();
   else if (ui.view === 'jardin') renderJardin(P);
   else if (ui.view === 'tresor') renderTresor(P);
   else if (ui.view === 'defis') renderDefis();

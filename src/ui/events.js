@@ -26,6 +26,7 @@ import {unlockOk} from './components/porte.js';
 import {ACT, setDates} from './actions.js';
 import {RW0} from '../data/recompenses-defaut.js';
 import {BA0} from '../data/bonnes-actions-defaut.js';
+import {HA0} from '../data/habitudes-defaut.js';
 import {MAL0} from '../data/malus-defaut.js';
 import {figerNom} from '../regles/taches.js';
 
@@ -82,6 +83,15 @@ document.addEventListener('input', e => {
   } else if (t.dataset.ba) {
     const r = st.ba.list.find(x => x.id === t.dataset.ba);
     if (r) saisirNom(r, t, BA0, 60);
+  } else if (t.dataset.ha) {
+    const r = st.ha.list.find(x => x.id === t.dataset.ha);
+    if (r) saisirNom(r, t, HA0, 60);
+  } else if (t.dataset.hai) {
+    const r = st.ha.list.find(x => x.id === t.dataset.hai);
+    if (r) {
+      r.i = t.value.slice(0, 8) || '⭐';
+      save();
+    }
   } else if (t.dataset.rw) {
     const r = st.rw.list.find(x => x.id === t.dataset.rw);
     if (r) saisirNom(r, t, RW0, 60);

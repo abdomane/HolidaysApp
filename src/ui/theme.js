@@ -6,7 +6,7 @@ import {$, $$} from './dom.js';
 import {st} from '../state/store.js';
 import {showAlert} from './alerte.js';
 
-export const VIEWS = ['aujourdhui', 'hashr', 'jardin', 'tresor', 'defis', 'parent'];
+export const VIEWS = ['aujourdhui', 'habitudes', 'hashr', 'jardin', 'tresor', 'defis', 'parent'];
 export function applyTheme() {
   const t = THEMES[st.s.theme] || THEMES.rasp,
     r = document.documentElement.style;

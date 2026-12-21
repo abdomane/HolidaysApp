@@ -4,6 +4,7 @@ import {CCOL} from '../data/themes.js';
 import {EN, IDEAS, IDS} from '../data/programme.js';
 import {RW0} from '../data/recompenses-defaut.js';
 import {BA0} from '../data/bonnes-actions-defaut.js';
+import {HA0} from '../data/habitudes-defaut.js';
 import {AR, L} from '../i18n/langue.js';
 import {st} from '../state/store.js';
 import {wj} from '../core/texte.js';
@@ -53,6 +54,9 @@ export function figerNom(r, defauts) {
   }
 }
 export const baName = r => nomDouble(r, BA0, L('Bonne action', 'عمل طيب'));
+export const haName = r => nomDouble(r, HA0, L('Habitude', 'عادة'));
+/* Le nom d'une déclaration ou d'une validation : une habitude (champ h) ou une bonne action libre. */
+export const nomAction = r => (r.h ? haName(r) : baName(r));
 export const rwName = r => nomDouble(r, RW0, L('Récompense', 'مكافأة'));
 const BCOL = {h: '#E8337F', j: '#8E5CF7', l: '#0F9E7E', e: '#F0612A', a: '#3B86F2'};
 export const tColor = id => BCOL[id] || (CCOL[(st.s.cust[id] || {}).col] || CCOL.rose)[0];
