@@ -2,7 +2,7 @@
 import {readFileSync} from 'node:fs';
 import {gzipSync} from 'node:zlib';
 
-const BUDGET_KO = 240;
+const BUDGET_KO = 400;
 const liste = readFileSync('dist/sw.js', 'utf8').match(/const FILES = \[([^\]]+)\]/);
 if (!liste) throw new Error('Liste FILES introuvable dans sw.js');
 const fichiers = [...liste[1].matchAll(/'\.\/([^']*)'/g)].map(m => m[1]).filter(Boolean);

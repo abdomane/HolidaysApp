@@ -10,6 +10,7 @@ import {ui} from '../../state/interface.js';
 import {initial, kidColor, kidName} from '../../state/enfant.js';
 import {recit} from '../../core/memorisation.js';
 import {openSheet} from './fenetres.js';
+import {ill} from './illustrations.js';
 
 function kidFields(s, p) {
   return `<label class="lab" for="${p}-name">${L('Prénom de l’enfant', 'اسم الطفل')}</label><input class="in" id="${p}-name" dir="auto" maxlength="30" autocomplete="off" value="${esc(s.name)}" placeholder="${L('Son prénom', 'الاسم')}" data-focus>
@@ -40,7 +41,7 @@ export function onboard() {
     s = {...st.s, ...dft};
   openSheet(
     `<div class="seg2 lsw" role="radiogroup" aria-label="Langue · اللغة"><label><input type="radio" name="ob-lang" value="fr" ${AR() ? '' : 'checked'}><span>Français</span></label><label><input type="radio" name="ob-lang" value="ar" ${AR() ? 'checked' : ''}><span>العربية</span></label></div>
-    <h2 id="sht">${L('Bienvenue dans Mes vacances', 'مرحبًا بكم في «عطلتي»')}</h2><p class="lead">${L('Quelques réglages pour Papa ou Maman. Vous pourrez ajouter d’autres enfants ensuite, dans l’Espace parent.', 'بعض الإعدادات لبابا أو ماما. يمكن إضافة أطفال آخرين لاحقًا في ركن الوالدين.')}</p>
+    <div class="obh">${ill('owl-fete', 'oh')}</div><h2 id="sht">${L('Bienvenue dans Mes vacances', 'مرحبًا بكم في «عطلتي»')}</h2><p class="lead">${L('Quelques réglages pour Papa ou Maman. Vous pourrez ajouter d’autres enfants ensuite, dans l’Espace parent.', 'بعض الإعدادات لبابا أو ماما. يمكن إضافة أطفال آخرين لاحقًا في ركن الوالدين.')}</p>
     <form id="ob">${kidFields(s, 'ob')}
     <div class="two"><div><label class="lab" for="ob-start">${L('Premier jour', 'اليوم الأول')}</label><input class="in" type="date" id="ob-start" value="${esc(s.start)}"></div><div><label class="lab" for="ob-end">${L('Dernier jour', 'اليوم الأخير')}</label><input class="in" type="date" id="ob-end" value="${esc(s.end)}"></div></div>
     <p class="note" id="ob-note"></p>

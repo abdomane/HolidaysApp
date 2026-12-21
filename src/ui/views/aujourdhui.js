@@ -20,6 +20,7 @@ import {termine} from '../../core/plans.js';
 import {stars} from '../../regles/etoiles.js';
 import {flower, necklace} from '../components/dessins.js';
 import {bump} from '../render.js';
+import {carteFocus} from './progression.js';
 
 const countText = ds =>
   ds.rest
@@ -95,6 +96,7 @@ export function renderToday(P) {
   $('#dayhead').innerHTML =
     `<div class="dfl" id="dflower">${flower(d, P)}</div><div class="dht"><h2>${isT ? L('Mes missions du jour', 'مهامي اليوم') : esc(dLong(d))}</h2><p id="dcount">${esc(countText(ds))}</p>${isT ? '' : `<button class="back" data-act="go-today">${L('Revenir à aujourd’hui', 'العودة إلى اليوم')}</button>`}</div><div class="dnav"><button class="rb" data-act="prev" aria-label="${L('Jour précédent', 'اليوم السابق')}" ${d <= lo ? 'disabled' : ''}>${ic(rtl ? 'right' : 'left')}</button><button class="rb" data-act="next" aria-label="${L('Jour suivant', 'اليوم التالي')}" ${d >= hi ? 'disabled' : ''}>${ic(rtl ? 'left' : 'right')}</button></div>`;
   const ro = d > T || termine(st);
+  $('#focus').innerHTML = isT && !ro ? carteFocus(ds, P, T) : '';
   $('#panels').innerHTML = ds.on.map(id => (PAN[id] || pX)(d, P, ro, id)).join('');
   const li = $('#l-in');
   if (li && ui.lDraft) li.value = ui.lDraft;

@@ -19,6 +19,7 @@ import {
 import {freshStore, migrate, normDefi, normKid, normMal, normStore, okUrl} from './state/schema.js';
 import {showAlert} from './ui/alerte.js';
 import {ic} from './ui/icones.js';
+import {SPRITE, ill} from './ui/components/illustrations.js';
 import {ui} from './state/interface.js';
 import {daysOf, ranked, standings} from './regles/famille.js';
 import {dayStat, plan, totals} from './core/memorisation.js';
@@ -57,6 +58,8 @@ function start(data) {
     afficher(k, planDuJour(k));
     newBadges(k, plan(k));
   });
+  document.body.insertAdjacentHTML('afterbegin', SPRITE);
+  $$('[data-ill]').forEach(el => (el.innerHTML = ill(el.dataset.ill)));
   $$('.tabs button').forEach(b => b.insertAdjacentHTML('afterbegin', ic(b.dataset.ic)));
   $('#shx').innerHTML = ic('x');
   safely(() => {

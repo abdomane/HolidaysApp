@@ -6,3 +6,26 @@ export const RW0 = [
   ['parc', 'Une sortie au parc', 'نزهة إلى الحديقة', 20],
   ['surprise', 'Une sortie surprise', 'نزهة مفاجئة', 30],
 ];
+
+/* Dessins proposés pour une récompense (voir ui/components/illustrations.js) et dessin des récompenses de départ. */
+export const ICONES_RW = [
+  'gift',
+  'trophy',
+  'book',
+  'cinema',
+  'bike',
+  'cake',
+  'tree',
+  'dice',
+  'rocket',
+  'medal',
+  'heart',
+];
+export const ICONE_DE_DEPART = {
+  dessert: 'cake',
+  histoire: 'book',
+  jeu: 'dice',
+  patisserie: 'cake',
+  parc: 'tree',
+  surprise: 'rocket',
+};

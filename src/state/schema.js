@@ -4,7 +4,7 @@ import {JNAME, JUZ} from '../data/juz.js';
 import {CCOL, THEMES} from '../data/themes.js';
 import {ICN} from '../data/icones.js';
 import {IDEAS, IDS, LANGUES, MAXP, MAXT, MAXV, MAX_BA, MAX_HA, PIECES_PAR_ETOILE} from '../data/programme.js';
-import {RW0} from '../data/recompenses-defaut.js';
+import {ICONES_RW, RW0} from '../data/recompenses-defaut.js';
 import {BA0} from '../data/bonnes-actions-defaut.js';
 import {HA0} from '../data/habitudes-defaut.js';
 import {MAL0} from '../data/malus-defaut.js';
@@ -192,7 +192,7 @@ const tacheLibre = shape('tâche libre', {
 });
 const recompense = shape(
   'récompense',
-  {...champsNom(RW0, 60), c: entier(1, 200, 5)},
+  {...champsNom(RW0, 60), c: entier(1, 200, 5), ic: facultatif(choix(ICONES_RW, ''))},
   {garder: true, refuse: v => !v.id},
 );
 const prixDeDefi = shape('prix', {id: tel, t: texte(60), v: entier(0, 100, 0), at: nombre});

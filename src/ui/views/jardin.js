@@ -11,6 +11,7 @@ import {has} from '../../state/enfant.js';
 import {xLabel} from '../../regles/libelles.js';
 import {TT, dayStat, totals, xDays} from '../../core/memorisation.js';
 import {flower} from '../components/dessins.js';
+import {ill} from '../components/illustrations.js';
 
 export function renderJardin(P) {
   const t = totals(st, P),
@@ -48,7 +49,7 @@ export function renderJardin(P) {
               : fut
                 ? ''
                 : L(`${ds.n} sur ${ds.req.length}`, `${ds.n} من ${ds.req.length}`);
-      return `<button class="gd${isT ? ' tdy' : ''}${fut ? ' fut' : ''}" data-act="open-day" data-d="${d}" aria-label="${esc(dLong(d))}"><span class="w">${esc(dWeek(d))}</span><span class="n">${parse(d).getDate()}</span>${flower(d, P)}<span class="lb">${lab}</span></button>`;
+      return `<button class="gd${isT ? ' tdy' : ''}${fut ? ' fut' : ''}" data-act="open-day" data-d="${d}" aria-label="${esc(dLong(d))}"><span class="w">${esc(dWeek(d))}</span><span class="n">${parse(d).getDate()}</span>${fut && !ds.full ? ill('sprout', 'fl') : flower(d, P)}<span class="lb">${lab}</span></button>`;
     })
     .join('');
 }
