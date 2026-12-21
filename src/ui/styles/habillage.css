@@ -365,3 +365,36 @@ body {
   width: 56px;
   height: 56px;
 }
+
+/* Missions du jour : l'état devient une coche ronde, comme dans la liste des habitudes */
+.pan .st {
+  flex-direction: column;
+  gap: 3px;
+  max-width: 82px;
+  padding: 0;
+  background: none;
+  color: var(--ink-2);
+  font: 700 12px/1.15 var(--fd);
+  text-align: center;
+}
+.pan:not(.done) .st::before {
+  content: '';
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 3px dashed var(--c);
+  opacity: 0.8;
+}
+.pan .st svg {
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  border-radius: 50%;
+  background: var(--c);
+  color: #fff;
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--c) 40%, transparent);
+}
+.pan.done .st {
+  background: none;
+  color: var(--cd);
+}
