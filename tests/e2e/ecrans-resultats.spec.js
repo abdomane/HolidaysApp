@@ -99,3 +99,26 @@ for (const lang of ['fr', 'ar'])
     await expect.poll(async () => (await lire(page)).kids[0].s.rev.l).toEqual([100, 1]);
     expect(erreurs).toEqual([]);
   });
+
+test('récompenses : une par ligne sur téléphone, deux par ligne sur grand écran', async ({page}) => {
+  const k = enfant('k1', 'Enfant A', {jours: {[jour(19)]: journee()}});
+  k.rw = {
+    list: ['A', 'B', 'C', 'D'].map((t, i) => ({id: `r${i + 1}`, t, c: 5})),
+    req: [],
+    got: [],
+  };
+  await ouvrir(page, famille([k]));
+  await onglet(page, 'tresor');
+  const hauts = () =>
+    page.locator('#tr-rw .rw').evaluateAll(l => l.map(e => Math.round(e.getBoundingClientRect().top)));
+  // téléphone (390 px) : les quatre sont les unes sous les autres
+  const tel = await hauts();
+  expect(tel).toHaveLength(4);
+  expect(new Set(tel).size).toBe(4);
+  // grand écran : deux par ligne
+  await page.setViewportSize({width: 1200, height: 900});
+  const large = await hauts();
+  expect(large[0]).toBe(large[1]);
+  expect(large[2]).toBe(large[3]);
+  expect(large[2]).toBeGreaterThan(large[0]);
+});
