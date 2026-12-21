@@ -13,7 +13,7 @@ store = {
   kids: [ kid, … ],                        // 8 au plus
   fam:  { defis, malus, enfants, dirty },  // copie locale de la base en ligne
   sync: { url, fam, last } | null,         // fam = clé de famille
-  mty:  [ { id, k, t, v } ]                // motifs de malus, 12 au plus
+  mty:  [ { id, k, t, a?, v } ]            // motifs de malus, 12 au plus ; t français, a arabe (facultatif)
 }
 
 kid = {
@@ -26,6 +26,7 @@ kid = {
        name, g: 'f'|'m', theme, start, end, per, cdl, goal,
        tasks: [ 'h','j','l','e','a','c…' ],
        cust: { id: { t, ic, col, note, k, lg } },   // lg : 'en' | 'fr' | 'ar' | ''
+       pcm: { id: 0..10 },                 // pièces d'or d'une mission faite hors de la liste du jour (1 si absent)
        types: { date: 'n'|'c'|'d'|'r' },
        mem: { n, a, b },                   // sourate, versets a à b
        rev: { t, auto, j, l: [ n° de sourates ] } },
@@ -33,9 +34,10 @@ kid = {
   rec: { d, at, n, a, b } | null,          // récitation en cours
   old: [ récitations ],
   bonus, seen: [ badges vus ],
-  rw: { list, req, got }                   // catalogue, demandes, obtenues
+  rw: { list, req, got }                   // catalogue, demandes, obtenues ; chaque nom : t (français), a (arabe, facultatif)
   ba: { list, req, got, conv, creq }       // pièces d'or : catalogue des bonnes actions, déclarées,
-                                           // validées (n pièces), converties (p, multiple de 4), demandes
+                                           // validées (n pièces), converties (p, multiple de 4), demandes.
+                                           // Pièces possédées = validées + missions hors liste (calculées) − converties
 }
 
 journée = {
@@ -61,7 +63,7 @@ familles/<clé>/
   info                    { cree, v }
   enfants/<gid>           { p: { n, g, th }, j: { date: [faites, demandées, complète] }, u }
   defis/<id>              { id, t, ty: 'c'|'e', d1, d2, k: [gid], pr, b, o, u, x, fin }
-  malus/<gid>/<id>        { id, d, k, t, v, r, x, at, u }
+  malus/<gid>/<id>        { id, d, k, t, a?, v, r, x, at, u }
 ```
 
 En cas de conflit, l'entrée au `u` le plus récent l'emporte. `x: 1` marque une suppression.

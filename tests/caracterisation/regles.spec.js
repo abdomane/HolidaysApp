@@ -21,18 +21,21 @@ test('une récitation ancienne et un bonus s’ajoutent (+10, +bonus, +prix)', a
   expect((await etoiles(page, famille([k]))).earned).toBe(7 + 10 + 3 + 4);
 });
 
-// Écart avec CLAUDE.md, figé tel quel en attendant une décision.
-test('une récitation en cours vaut 12 : la mémorisation est aussi cochée les 2 jours prévus', async ({
-  page,
-}) => {
-  const k = enfant('k1', 'Enfant', {rec: {d: AUJOURDHUI, at: 1, n: 59, a: 1, b: 24}});
-  expect((await etoiles(page, famille([k]))).earned).toBe(12);
+// Récitation : 10 étoiles le premier jour, puis 2 par jour suivant, sans l'étoile de mission « mémorisation ».
+const recitation = fin =>
+  enfant('k1', 'Enfant', {reglages: fin ? {end: fin} : {}, rec: {d: AUJOURDHUI, at: 1, n: 59, a: 1, b: 24}});
+test('une récitation sur 2 jours vaut 12 : 10, puis 2', async ({page}) => {
+  expect((await etoiles(page, famille([recitation()]))).earned).toBe(12);
+});
+test('une récitation sur 1 jour vaut 10, sans étoile de mission', async ({page}) => {
+  // le plan se termine un samedi : un seul jour de récitation
+  expect((await etoiles(page, famille([recitation('2027-01-02')]))).earned).toBe(10);
 });
 
-// Écart avec CLAUDE.md, figé tel quel en attendant une décision.
-test('une mission faite hors de la liste du jour rapporte quand même 1 étoile', async ({page}) => {
+// Une mission faite hors de la liste du jour ne rapporte plus d'étoile : des pièces d'or (voir pieces.spec.js).
+test('une mission faite hors de la liste du jour ne rapporte aucune étoile', async ({page}) => {
   const k = enfant('k1', 'Enfant', {jours: {[jour(19)]: {e: {p: 2}, tk: ['h', 'j']}}});
-  expect((await etoiles(page, famille([k]))).earned).toBe(1);
+  expect((await etoiles(page, famille([k]))).earned).toBe(0);
 });
 
 test('malus racheté : moitié arrondie vers le bas ; récompenses obtenues et réservées retirées', async ({
@@ -42,13 +45,53 @@ test('malus racheté : moitié arrondie vers le bas ; récompenses obtenues et r
     rw: {list: [], req: [{id: 'q1', t: 'A', c: 2}], got: [{id: 'q0', t: 'B', c: 1}]},
   });
   const fam = {malus: {[k.gid]: {mal0000001: malus('mal0000001', 5, 1)}}};
-  expect(await etoiles(page, famille([k], {fam}))).toEqual({earned: 7, spent: 1, held: 2, mal: 2, avail: 2});
+  expect(await etoiles(page, famille([k], {fam}))).toEqual({
+    earned: 7,
+    spent: 1,
+    held: 2,
+    mal: 2,
+    avail: 2,
+    dette: 0,
+  });
 });
 
-test('le solde ne devient jamais négatif : l’excédent de malus est perdu', async ({page}) => {
+test('l’excédent de malus devient une dette : disponibles à 0, dette de 43 étoiles', async ({page}) => {
   const k = uneJournee();
   const fam = {malus: {[k.gid]: {mal0000001: malus('mal0000001', 50)}}};
-  expect((await etoiles(page, famille([k], {fam}))).avail).toBe(0);
+  expect(await etoiles(page, famille([k], {fam}))).toEqual({
+    earned: 7,
+    spent: 0,
+    held: 0,
+    mal: 50,
+    avail: 0,
+    dette: 43,
+  });
+});
+
+test('la dette se rembourse avec les étoiles gagnées ensuite, puis disparaît', async ({page}) => {
+  const fam = k => ({malus: {[k.gid]: {mal0000001: malus('mal0000001', 50)}}});
+  const un = uneJournee({bonus: 10}); // 17 gagnées, dette de 33
+  expect(await etoiles(page, famille([un], {fam: fam(un)}))).toMatchObject({earned: 17, avail: 0, dette: 33});
+  const deux = uneJournee({bonus: 50}); // 57 gagnées : 7 disponibles
+  expect(await etoiles(page, famille([deux], {fam: fam(deux)}))).toMatchObject({
+    earned: 57,
+    avail: 7,
+    dette: 0,
+  });
+});
+
+test('la dette tient compte des récompenses déjà obtenues', async ({page}) => {
+  const k = uneJournee({rw: {list: [], req: [{id: 'q1', t: 'A', c: 2}], got: [{id: 'q0', t: 'B', c: 1}]}});
+  const fam = {malus: {[k.gid]: {mal0000001: malus('mal0000001', 5)}}};
+  // 7 gagnées - 1 obtenue - 2 réservées = 4 ; malus de 5 : 0 disponible, dette de 1
+  expect(await etoiles(page, famille([k], {fam}))).toEqual({
+    earned: 7,
+    spent: 1,
+    held: 2,
+    mal: 5,
+    avail: 0,
+    dette: 1,
+  });
 });
 
 test('il y a 13 badges au plus', async ({page}) => {

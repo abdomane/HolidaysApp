@@ -42,9 +42,9 @@ accesseur (`setStore`, `setSt`, `setBadData`).
 
 Les « tests de caractérisation » du lot L0 existent pour figer ces règles avant tout découpage. Si tu penses qu'une règle est fausse, **signale-le et demande** : ne la corrige pas en silence.
 
-- **Étoiles gagnées** = missions faites (+1 chacune, sur la liste de tâches du jour) + 2 par journée complète + 10 par récitation (en cours et anciennes) + bonus + somme des prix de défis + pièces d'or converties ÷ 4.
-- **Pièces d'or** : gagnées par les bonnes actions que le parent valide (1 à 20 pièces chacune, ≤ 12 actions au catalogue, ≤ 5 déclarations par jour, ≤ 10 en attente). Elles sont à l'enfant, pas à un plan. L'enfant demande de convertir des blocs de 4 pièces contre 1 étoile ; les pièces demandées sont réservées jusqu'à la réponse du parent. Jamais plus de pièces converties que de pièces gagnées. Pas de classement, de malus ni de défi sur les pièces. Locales à la tablette (non synchronisées) pour l'instant.
-- **Étoiles disponibles** = max(0, gagnées − dépensées (récompenses obtenues) − réservées (demandes en attente) − malus). Aujourd'hui l'excédent de malus est perdu, il ne devient pas une dette (décision ouverte, voir plus bas).
+- **Étoiles gagnées** = missions faites (+1 chacune, **sur la liste de tâches du jour** seulement) + 2 par journée complète + récitations + bonus + somme des prix de défis + pièces d'or converties ÷ 4. Récitation en cours : 10 étoiles le premier jour, puis 2 par jour suivant du plan, sans l'étoile de la mission « mémorisation » de ces jours (1 jour = 10, 2 jours = 12, 3 jours = 14) ; chaque ancienne récitation vaut 10.
+- **Pièces d'or** : gagnées par les bonnes actions que le parent valide, et par les missions faites **hors de la liste du jour** (1 pièce par mission par défaut, 0 à 10 réglable par tâche dans `s.pcm` ; calculées, pas enregistrées). Bonnes actions : (1 à 20 pièces chacune, ≤ 12 actions au catalogue, ≤ 5 déclarations par jour, ≤ 10 en attente). Elles sont à l'enfant, pas à un plan. L'enfant demande de convertir des blocs de 4 pièces contre 1 étoile ; les pièces demandées sont réservées jusqu'à la réponse du parent. Jamais plus de pièces converties que de pièces gagnées. Pas de classement, de malus ni de défi sur les pièces. Locales à la tablette (non synchronisées) pour l'instant.
+- **Étoiles disponibles** = max(0, gagnées − dépensées (récompenses obtenues) − réservées (demandes en attente) − malus). **Dette** = ce que les malus retirent au-delà : max(0, malus − max(0, gagnées − dépensées − réservées)). Les malus étant soustraits du cumul des étoiles gagnées, la dette se rembourse toute seule avec les étoiles gagnées ensuite, et s'efface si le parent supprime le malus. Affichée « dette de N étoiles ».
 - **Malus** : valeur `v`, ou `floor(v/2)` si le malus est marqué « racheté ».
 - **Classement équitable** : réussi / requis, de d1 à min(d2, aujourd'hui). **Défi d'équipe** réussi si le total de journées complètes atteint `o`, le bonus `b` va aux participants. Les prix sont idempotents (`prix.some(id)`).
 - 13 badges de plan, plus des badges cumulés sur tous les plans : sourates mémorisées (3, 5, 10 sourates entières), sourates révisées (20, 37, 80 distinctes), heures par langue (2, 5, 10, 20 h ; anglais, français, arabe), visibles si l'enfant a l'activité. Étoiles, récompenses, bonus et badges se cumulent d'un plan à l'autre. Limites : 8 enfants, programme ≤ 62 jours, ≤ 10 tâches (`MAXT`), ≤ 60 versets (`MAXV`), défi ≤ 8 participants, malus de 1 à 50. Identifiants : `/^[A-Za-z0-9]{4,40}$/`.
@@ -66,19 +66,15 @@ Données locales : `mesVacances.v2`, plus trois copies de secours, `mesVacances.
 1. **L0** Filet de sécurité : vrais tests avec assertions (étoiles, badges, plan, défis sur 3 jeux de données), ESLint + Prettier, CI. Les scripts exploratoires de `tests/legacy/` servent de base, mais n'ont pas d'assertions.
 2. **L1** Correctifs de données F-01 à F-07 et F-09, sur le fichier actuel.
 3. **L2** Découpage en modules (voir l'arborescence de `docs/ORGANISATION-DU-REPO.md`), sans changer le comportement. 4. **L3** Suppression de l'état global `st`. 5. **L4** Factorisation ciblée. 6. **L5** Registre d'événements d'étoiles. 7. **L6** Optimisation légère. 8. **L7** Nettoyage.
-**Où on en est (2026-12-21).** Publiés sur les tablettes : L0 à L3, le bandeau de mise à jour (F-11, une partie de L6),
+**Où on en est (2026-12-22).** Publiés sur les tablettes : L0 à L3, le bandeau de mise à jour (F-11, une partie de L6),
 les plans de vacances multiples (données v3), les badges cumulés, les pièces d'or avec les bonnes actions et la
 conversion 4 contre 1 (PR 11), l'espace parent en six rubriques et le compteur de pièces en haut (PR 12).
-**Prochaine étape : la « PR D »**, qui change des règles d'étoiles décidées par le propriétaire mais pas encore codées :
-1. une mission faite hors de la liste du jour ne rapporte plus 1 étoile mais des pièces d'or, valeur réglable par
-   tâche (1 par défaut, hypothèse à confirmer) ;
-2. récitation sur plusieurs jours : 10 étoiles le premier jour, puis 2 par jour suivant, sans l'étoile de mission
-   « mémorisation » de ces jours (2 jours = 12, 3 jours = 14) ; les journées complètes gardent leur +2 ;
-3. l'excédent de malus devient une **dette** déduite des étoiles futures (disponibles affichées à 0, « dette de N
-   étoiles »), effacée par la suppression du malus.
-Chaque ligne figée qui change doit être listée avant la publication : des étoiles peuvent baisser.
+Codés dans la branche `feature/etoiles-pieces-dette` (« PR D », à publier) : mission hors de la liste du jour = pièces d'or
+(réglable par tâche), récitation 10 puis 2 par jour suivant, dette de malus affichée. Seule valeur figée changée :
+enCours, étoiles gagnées 59 → 57 (2 missions hors liste le 22 décembre, devenues 2 pièces).
+**Prochaine étape : les finitions des plans.**
 Ensuite, dans cet ordre : finitions des plans (même plan pour plusieurs enfants, renommer un plan), L4 (factorisation,
-nettoyage des 39 avertissements du lint), L7, L5 (journal des étoiles, avant Supabase), puis les phases 1 à 8.
+nettoyage des 40 avertissements du lint), L7, L5 (journal des étoiles, avant Supabase), puis les phases 1 à 8.
 - Les phases 1 à 8 de la feuille de route (Supabase, comptes, migration, synchronisation, freemium, communauté, sécurité, bêta) viennent ensuite. Chaque étape doit rester déployable.
 
 ## Façon de travailler
@@ -123,5 +119,5 @@ nettoyage des 39 avertissements du lint), L7, L5 (journal des étoiles, avant Su
 1. Dépôt public (nécessaire pour GitHub Pages gratuit) ou hébergement différent. Licence à choisir avant la mise en public.
 2. **Nom définitif du dépôt** : l'adresse `https://abdomane.github.io/HolidaysApp/` sera celle des tablettes, et les données locales sont rattachées à l'adresse. Ne la change pas ensuite.
 3. Outil de construction (Vite recommandé) et TypeScript progressif pour `core/`, `state/`, `sync/`.
-4. ~~Excédent de malus~~ : tranché, il devient une dette (à coder dans la PR D).
+4. ~~Excédent de malus~~ : tranché, il devient une dette (codée dans la PR D).
 5. Hébergement : état de GitHub Pages à confirmer auprès du propriétaire (le dépôt était privé la dernière fois).

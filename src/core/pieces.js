@@ -2,11 +2,23 @@
    Elles sont à l'enfant, pas à un plan : elles se cumulent d'un plan à l'autre. */
 import {iso} from './dates.js';
 import {PIECES_PAR_ETOILE as TAUX} from '../data/programme.js';
+import {plan} from './memorisation.js';
+import {missionsDuPlan, piecesParMission} from './missions.js';
+import {vues} from './plans.js';
 
 const ba = k => k.ba || {list: [], req: [], got: [], conv: [], creq: []};
 const somme = (a, cle) => a.reduce((t, x) => t + x[cle], 0);
 
-export const gagnees = k => somme(ba(k).got, 'n');
+/* Pièces des missions faites hors de la liste du jour, dans tous les plans de l'enfant. */
+export function piecesHorsListe(k) {
+  let n = 0;
+  for (const v of vues(k))
+    for (const [id, fois] of Object.entries(missionsDuPlan(v, plan(v)).hors))
+      n += fois * piecesParMission(v.s, id);
+  return n;
+}
+/* Les bonnes actions validées par le parent, plus les missions faites hors de la liste du jour. */
+export const gagnees = k => somme(ba(k).got, 'n') + piecesHorsListe(k);
 /* Jamais plus de pièces converties que de pièces gagnées. */
 export const converties = k => Math.min(somme(ba(k).conv, 'p'), gagnees(k));
 export const reservees = k => somme(ba(k).creq, 'p');

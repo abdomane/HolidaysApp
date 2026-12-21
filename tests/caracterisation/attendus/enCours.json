@@ -294,11 +294,12 @@
     "learned": 11
    },
    "etoiles": {
-    "earned": 59,
+    "earned": 57,
     "spent": 8,
     "held": 6,
     "mal": 5,
-    "avail": 40
+    "avail": 38,
+    "dette": 0
    },
    "badges": [
     [

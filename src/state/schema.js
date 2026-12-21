@@ -57,6 +57,7 @@ export function freshKid(id = 'k1') {
       goal: 3,
       tasks: [...IDS],
       cust: {},
+      pcm: {},
       types: {},
       mem: {n: 59, a: 1, b: 24},
       rev: {t: 'Juz Amma', auto: true, l: rng(78, 114).reverse()},
@@ -185,6 +186,11 @@ function normProfil(x, id) {
   tasks = [...new Set(tasks)].filter(t => IDS.includes(t) || cust[t]).slice(0, MAXT);
   s.tasks = tasks.length ? tasks : ['h'];
   s.cust = cust;
+  /* pièces d'or pour une mission faite hors de la liste du jour : seulement les valeurs différentes de 1 */
+  s.pcm = {};
+  if (obj(x.s.pcm))
+    for (const [k, v] of Object.entries(x.s.pcm))
+      if ((IDS.includes(k) || cust[k]) && Number.isInteger(v) && v >= 0 && v <= 10 && v !== 1) s.pcm[k] = v;
   delete s.pin;
   delete s.total;
   delete s.on;
