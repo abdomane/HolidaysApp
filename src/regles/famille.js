@@ -7,6 +7,7 @@ import {L} from '../i18n/langue.js';
 import {st, store} from '../state/store.js';
 import {NB} from '../core/texte.js';
 import {kidName} from '../state/enfant.js';
+import {nomDouble} from './taches.js';
 
 const kidAv = (n, th) => ({
   i: (Array.from(String(n || '').trim())[0] || '?').toUpperCase(),
@@ -55,10 +56,7 @@ export const pctTxt = p => {
 export const dfTitle = df =>
   df.t ||
   (df.ty === 'e' ? L('Défi de la famille', 'تحدي العائلة') : L('Compétition des vacances', 'مسابقة العطلة'));
-export const malName = m => {
-  const d0 = m.k && MAL0.find(q => q[0] === m.k);
-  return d0 && (m.t === d0[1] || m.t === d0[2]) ? L(d0[1], d0[2]) : m.t || L('Malus', 'خصم');
-};
+export const malName = m => nomDouble(m, MAL0, L('Malus', 'خصم'));
 export const dirty = (key, v = 1) => {
   store.fam.dirty[key] = v;
 };

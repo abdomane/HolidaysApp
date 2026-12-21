@@ -23,6 +23,10 @@ import {closeSheet, toast} from './components/fenetres.js';
 import {obNote, onboard, radioVal} from './components/profils.js';
 import {unlockOk} from './components/porte.js';
 import {ACT, setDates} from './actions.js';
+import {RW0} from '../data/recompenses-defaut.js';
+import {BA0} from '../data/bonnes-actions-defaut.js';
+import {MAL0} from '../data/malus-defaut.js';
+import {figerNom} from '../regles/taches.js';
 
 document.addEventListener('click', e => {
   if (e.target === $('#sheet')) {
@@ -41,6 +45,14 @@ document.addEventListener('keydown', e => {
     ACT['l-add']();
   }
 });
+/* Le champ français ou arabe d'un nom : l'autre version est figée avant, pour ne pas se perdre. */
+function saisirNom(r, champ, defauts, max) {
+  figerNom(r, defauts);
+  const v = champ.value.slice(0, max);
+  if (champ.dataset.lg === 'a') r.a = v;
+  else r.t = v;
+  save();
+}
 document.addEventListener('input', e => {
   const t = e.target,
     d = ui.day;
@@ -68,16 +80,10 @@ document.addEventListener('input', e => {
     }
   } else if (t.dataset.ba) {
     const r = st.ba.list.find(x => x.id === t.dataset.ba);
-    if (r) {
-      r.t = t.value.slice(0, 60);
-      save();
-    }
+    if (r) saisirNom(r, t, BA0, 60);
   } else if (t.dataset.rw) {
     const r = st.rw.list.find(x => x.id === t.dataset.rw);
-    if (r) {
-      r.t = t.value.slice(0, 60);
-      save();
-    }
+    if (r) saisirNom(r, t, RW0, 60);
   } else if (t.id === 'ob-start' || t.id === 'ob-end') obNote();
   else if (t.id === 'df-t') dfDraft().t = t.value.slice(0, 60);
   else if (t.id === 'df-pr') dfDraft().pr = t.value.slice(0, 80);
@@ -86,9 +92,8 @@ document.addEventListener('input', e => {
   else if (t.dataset.mt) {
     const m = store.mty.find(x => x.id === t.dataset.mt);
     if (m) {
-      m.t = t.value.slice(0, 50);
+      saisirNom(m, t, MAL0, 50);
       m.k = '';
-      save();
     }
   }
 });

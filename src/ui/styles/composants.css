@@ -275,8 +275,9 @@ select.in {
   font: 700 16px/1.1 var(--fd);
 }
 .chip[aria-pressed='true'] {
-  background: var(--c);
-  border-color: var(--c);
+  /* hors d'un écran coloré (fenêtre des pièces d'or), --c n'existe pas : sans repli le chiffre est blanc sur blanc */
+  background: var(--c, var(--rasp));
+  border-color: var(--c, var(--rasp));
   color: #fff;
 }
 .stp {

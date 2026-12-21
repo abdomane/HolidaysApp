@@ -5,6 +5,7 @@ import {N} from '../i18n/nombres.js';
 import {malusSum} from './famille.js';
 
 export const stars = (k, P) => calcul.stars(k, P, malusSum(k.gid));
+export const detail = calcul.detailEtoiles;
 
 /* identifiant → [titre, description], selon le seuil à atteindre */
 const TEXTES = {

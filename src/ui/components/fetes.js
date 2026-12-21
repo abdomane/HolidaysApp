@@ -21,13 +21,20 @@ export function juzSheet() {
     cnt = juzCount(st),
     sel = new Set((st.d[d] || {}).j || []),
     list = st.s.rev.l;
+  /* « Tour » de révision : une sourate déjà révisée un autre jour est grisée tant qu'il en reste
+     qui l'ont été moins souvent. Quand toutes sont à égalité, plus aucune n'est grisée. */
+  const autres = n => (cnt[n] || 0) - (sel.has(n) ? 1 : 0),
+    mini = Math.min(...list.map(autres)),
+    passee = n => !sel.has(n) && autres(n) > mini;
   const idea = list
     .filter(n => !sel.has(n))
     .sort((a, b) => (cnt[a] || 0) - (cnt[b] || 0))
     .slice(0, 3);
+  const grisees = list.some(passee);
   openSheet(
     `<h2 id="sht">${L('Mes sourates révisées', 'سوري المراجَعة')}</h2><p class="lead">${L(`Touche les sourates que tu as révisées ${d === today() ? 'aujourd’hui' : 'ce jour-là'}.`, G(`اضغطي على السور التي راجعتِها ${d === today() ? 'اليوم' : 'في ذلك اليوم'}.`, `اضغط على السور التي راجعتَها ${d === today() ? 'اليوم' : 'في ذلك اليوم'}.`))}</p>${idea.length ? `<p class="sugt">${L(`Idées pour réviser${NB}: `, 'أفكار للمراجعة: ')}${idea.map(n => esc(AR() ? SAR[n - 1] : wj(SFR[n - 1]))).join(L(', ', '، '))}</p>` : ''}
-    <div class="sg">${list.map(n => `<button class="sb${sel.has(n) ? ' on' : ''}" data-act="juz-t" data-n="${n}" aria-pressed="${sel.has(n)}"><span class="num">${n}</span><b class="ar" lang="ar">${SAR[n - 1]}</b><small>${esc(wj(SFR[n - 1]))}</small>${cnt[n] ? `<em>×${cnt[n]}</em>` : ''}</button>`).join('')}</div>
+    ${grisees ? `<p class="sugt">${L('Les sourates en gris ont déjà été révisées : commence par les autres.', G('السور الرمادية سبق أن راجعتِها: ابدئي بالأخرى.', 'السور الرمادية سبق أن راجعتَها: ابدأ بالأخرى.'))}</p>` : ''}
+    <div class="sg">${list.map(n => `<button class="sb${sel.has(n) ? ' on' : ''}${passee(n) ? ' past' : ''}" data-act="juz-t" data-n="${n}" aria-pressed="${sel.has(n)}"><span class="num">${n}</span><b class="ar" lang="ar">${SAR[n - 1]}</b><small>${esc(wj(SFR[n - 1]))}</small>${cnt[n] ? `<em>×${cnt[n]}</em>` : ''}</button>`).join('')}</div>
     <div class="shf"><button class="btn" style="--c:var(--j);--cd:var(--j-d)" data-act="close">${L('C’est noté', 'تمّ التسجيل')}</button></div>`,
     {onClose: () => sync()},
   );

@@ -75,8 +75,9 @@ function normBa(b, f) {
   const tab = a => (Array.isArray(a) ? a.filter(x => obj(x) && okId(x.id)) : []);
   const nom = (x, max) => {
     const t = String(x.t || '').slice(0, max),
+      a = String(x.a || '').slice(0, max),
       d0 = BA0.find(q => q[0] === x.k || q[1] === t || q[2] === t);
-    return {t, k: d0 && (t === d0[1] || t === d0[2]) ? d0[0] : ''};
+    return {t, ...(a ? {a} : {}), k: d0 && (t === d0[1] || t === d0[2]) ? d0[0] : ''};
   };
   return {
     list: Array.isArray(b.list)
@@ -202,8 +203,15 @@ function normProfil(x, id) {
       .filter(v => obj(v) && v.id)
       .map(v => {
         const t = String(v.t || '').slice(0, 60),
+          a = String(v.a || '').slice(0, 60),
           d0 = RW0.find(q => q[0] === v.k || q[1] === t || q[2] === t);
-        return {...v, t, k: d0 && (t === d0[1] || t === d0[2]) ? d0[0] : '', c: int(v.c, 1, 200, 5)};
+        return {
+          ...v,
+          t,
+          ...(a ? {a} : {}),
+          k: d0 && (t === d0[1] || t === d0[2]) ? d0[0] : '',
+          c: int(v.c, 1, 200, 5),
+        };
       });
   const prix = (Array.isArray(x.prix) ? x.prix : [])
     .filter(p => obj(p) && okId(p.id))
@@ -263,6 +271,7 @@ export function normMal(e, id) {
     d: okISO(e.d) ? e.d : today(),
     k: MAL0.some(m => m[0] === e.k) ? e.k : '',
     t: String(e.t || '').slice(0, 60),
+    ...(e.a ? {a: String(e.a).slice(0, 60)} : {}),
     v: int(e.v, 1, 50, 1),
     r: e.r ? 1 : 0,
     x: e.x ? 1 : 0,
@@ -335,11 +344,13 @@ const normMty = a =>
     .slice(0, 12)
     .map(m => {
       const t = String(m.t || '').slice(0, 50),
+        a = String(m.a || '').slice(0, 50),
         d0 = MAL0.find(q => q[0] === m.k || q[1] === t || q[2] === t);
       return {
         id: String(m.id).slice(0, 20),
         k: d0 && (t === d0[1] || t === d0[2]) ? d0[0] : '',
         t,
+        ...(a ? {a} : {}),
         v: int(m.v, 1, 20, 2),
       };
     });

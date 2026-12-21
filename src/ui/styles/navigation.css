@@ -385,3 +385,15 @@
   color: #fff;
   text-decoration: underline;
 }
+/* sourate déjà révisée un autre jour : grisée, mais on peut encore la toucher */
+.sb.past:not(.on) {
+  background: #f1eef0;
+  border-color: #ddd5da;
+  border-style: dashed;
+  color: #8a7e86;
+}
+.sb.past:not(.on) small,
+.sb.past:not(.on) .num,
+.sb.past:not(.on) em {
+  color: #8a7e86;
+}

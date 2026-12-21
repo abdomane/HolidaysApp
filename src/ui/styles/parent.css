@@ -695,3 +695,37 @@ claude-share {
   font-weight: 700;
   color: #0f9e7e;
 }
+/* plage de sourates : deux listes et deux boutons */
+.rgl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 10px;
+  margin: 4px 0 8px;
+}
+.rgl label {
+  display: grid;
+  gap: 4px;
+  font: 700 14px/1.2 var(--fd);
+  color: var(--ink-2);
+}
+.rgl .btn2 {
+  margin: 0;
+}
+/* nom d'une récompense, d'une bonne action ou d'un malus : français, arabe et proposition de traduction */
+.prn {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.prn .lnk {
+  justify-self: start;
+  font-size: 14px;
+}
+.prw:has(.prn) {
+  align-items: start;
+}
+@media (max-width: 560px) {
+  .prw .prn {
+    grid-column: 1/-1;
+  }
+}
