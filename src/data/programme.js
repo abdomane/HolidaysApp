@@ -33,3 +33,5 @@ export const LANGUES = ['en', 'fr', 'ar'];
 /* Pièces d'or : 4 pièces valent 1 étoile ; on convertit par blocs de 4. */
 export const PIECES_PAR_ETOILE = 4;
 export const MAX_BA = 12;
+/* Habitudes de chaque jour : au plus 8 au catalogue. */
+export const MAX_HA = 8;

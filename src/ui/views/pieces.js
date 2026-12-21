@@ -1,5 +1,5 @@
 /* Pièces d'or et bonnes actions : écran de l'enfant (Étoiles) et cartes de l'espace parent. */
-import {PIECES_PAR_ETOILE as TAUX, MAX_BA} from '../../data/programme.js';
+import {PIECES_PAR_ETOILE as TAUX, MAX_BA, MAX_HA} from '../../data/programme.js';
 import {iso} from '../../core/dates.js';
 import {G, L} from '../../i18n/langue.js';
 import {N} from '../../i18n/nombres.js';
@@ -7,9 +7,11 @@ import {dLow} from '../../i18n/dates.js';
 import {$} from '../dom.js';
 import {st} from '../../state/store.js';
 import {esc} from '../../core/texte.js';
-import {baName} from '../../regles/taches.js';
+import {baName, nomAction} from '../../regles/taches.js';
 import {champsNom} from '../components/champs-nom.js';
 import {BA0} from '../../data/bonnes-actions-defaut.js';
+import {HA0} from '../../data/habitudes-defaut.js';
+import {enAttente} from '../../core/habitudes.js';
 import {ic} from '../icones.js';
 import {blocsLibres, libres, piecesHorsListe, possedees, reservees} from '../../core/pieces.js';
 
@@ -40,9 +42,10 @@ export function renderPieces() {
     .map(r => `<button class="chip" data-act="ba-ask" data-id="${esc(r.id)}">${esc(baName(r))}</button>`)
     .join('');
   const attente = b.req
+    .filter(q => !q.h)
     .map(
       q =>
-        `<li class="pending"><span><b>${esc(baName(q))}</b><small>${L('En attente de Papa ou Maman', 'بانتظار بابا أو ماما')}</small></span><button class="btn gold" data-act="ba-ok" data-id="${esc(q.id)}">${L('Papa ou Maman valide', 'بابا أو ماما يؤكّد')}</button><button class="lnk" data-act="ba-cancel" data-id="${esc(q.id)}">${L('Annuler', 'إلغاء')}</button></li>`,
+        `<li class="pending"><span><b>${esc(nomAction(q))}</b><small>${L('En attente de Papa ou Maman', 'بانتظار بابا أو ماما')}</small></span><button class="btn gold" data-act="ba-ok" data-id="${esc(q.id)}">${L('Papa ou Maman valide', 'بابا أو ماما يؤكّد')}</button><button class="lnk" data-act="ba-cancel" data-id="${esc(q.id)}">${L('Annuler', 'إلغاء')}</button></li>`,
     )
     .join('');
   const faites = b.got
@@ -50,7 +53,7 @@ export function renderPieces() {
     .reverse()
     .map(
       x =>
-        `<li>${ic('coin')}<span><b>${esc(baName(x))}</b><small>${esc(quand(x.at))}</small></span><b class="gain">+${x.n}</b></li>`,
+        `<li>${ic('coin')}<span><b>${esc(nomAction(x))}</b><small>${esc(quand(x.at))}</small></span><b class="gain">+${x.n}</b></li>`,
     )
     .join('');
   $('#tr-ba').innerHTML =
@@ -62,6 +65,7 @@ export function demandesPieces() {
   const b = st.ba;
   if (!b.req.length && !b.creq.length) return '';
   const rows = b.req
+    .filter(q => !q.h)
     .map(
       q =>
         `<div class="preq"><span><b>${esc(baName(q))}</b><small>${L(`Bonne action déclarée ${quand(q.at)}`, `عمل طيب أُعلن عنه يوم ${quand(q.at)}`)}${q.note ? `, ${esc(q.note)}` : ''}</small></span><button class="btn2 main" data-act="ba-valid" data-id="${esc(q.id)}">${L('Valider', 'تأكيد')}</button></div>`,
@@ -73,7 +77,32 @@ export function demandesPieces() {
         `<div class="preq"><span><b>${L(`Conversion : ${N(q.p, 'pc')} contre ${N(q.p / TAUX, 'st')}`, `تحويل: ${N(q.p, 'pc')} مقابل ${N(q.p / TAUX, 'st')}`)}</b><small>${L(`Demandée ${quand(q.at)}`, `طُلب يوم ${quand(q.at)}`)}</small></span><button class="btn2 main" data-act="pc-grant" data-id="${esc(q.id)}">${L('Accorder', 'قبول')}</button><button class="btn2" data-act="pc-refuse" data-id="${esc(q.id)}">${L('Refuser', 'رفض')}</button></div>`,
     )
     .join('');
-  return `<div class="card wide" id="c-pcreq"><h2>${L('Pièces d’or à valider', 'عملات ذهبية بانتظار التأكيد')}</h2>${rows}${conv}</div>`;
+  const hab = enAttente(st),
+    habitudes = hab
+      .map(
+        q =>
+          `<div class="preq"><span><b>${esc(haIcone(q))} ${esc(nomAction(q))}</b><small>${L(`Habitude du ${quand(q.at)} : ${N(q.c, 'pc')}`, `عادة يوم ${quand(q.at)}: ${N(q.c, 'pc')}`)}</small></span><button class="btn2 main" data-act="ha-valid" data-id="${esc(q.id)}">${L('Valider', 'تأكيد')}</button><button class="btn2" data-act="ha-refuse" data-id="${esc(q.id)}">${L('Refuser', 'رفض')}</button></div>`,
+      )
+      .join(''),
+    toutes =
+      hab.length > 1
+        ? `<button class="btn2 main" data-act="ha-valid-all">${L(`Valider les ${hab.length} habitudes`, `تأكيد العادات (${hab.length})`)}</button>`
+        : '';
+  return `<div class="card wide" id="c-pcreq"><h2>${L('Pièces d’or à valider', 'عملات ذهبية بانتظار التأكيد')}</h2>${toutes}${habitudes}${rows}${conv}</div>`;
+}
+
+/* Le dessin d'une habitude cochée : celui du catalogue, s'il existe encore. */
+const haIcone = q => (st.ha.list.find(h => h.id === q.h) || {}).i || '⭐';
+
+/* Espace parent : les habitudes de chaque jour (nom dans les deux langues, dessin, pièces d'or). */
+export function catalogueHabitudes() {
+  const rows = st.ha.list
+    .map(
+      r =>
+        `<div class="prw">${champsNom('ha', r, HA0, 60, `hat-${esc(r.id)}`)}<input class="in hai" data-hai="${esc(r.id)}" maxlength="8" value="${esc(r.i)}" aria-label="${L('Dessin (un émoji)', 'الرمز (إيموجي)')}"><div class="stp"><button data-act="ha-c" data-id="${esc(r.id)}" data-v="-1" aria-label="${L('Moins de pièces', 'عملات أقل')}">−</button><output>${r.c}</output><button data-act="ha-c" data-id="${esc(r.id)}" data-v="1" aria-label="${L('Plus de pièces', 'عملات أكثر')}">+</button></div><button class="x" data-act="ha-del" data-id="${esc(r.id)}" aria-label="${L('Supprimer cette habitude', 'حذف هذه العادة')}">${ic('x')}</button></div>`,
+    )
+    .join('');
+  return `<div class="card wide" id="c-ha"><h2>${L('Habitudes du jour', 'عادات اليوم')}</h2><p class="lead2">${L('Votre enfant coche chaque jour ses habitudes ; vous les validez et il reçoit les pièces d’or prévues.', 'يضع طفلكم علامة على عاداته كل يوم، وتؤكدونها فيحصل على العملات الذهبية المقررة.')}</p><p class="small">${L('Les habitudes validées sont comptées avec les bonnes actions.', 'تُحسب العادات المؤكَّدة مع الأعمال الطيبة.')}</p><div class="prws">${rows || `<p class="small">${L('Aucune habitude pour l’instant.', 'لا توجد عادات حاليًا.')}</p>`}</div><button class="btn2 main" data-act="ha-add" ${st.ha.list.length >= MAX_HA ? 'disabled' : ''}>${L('Ajouter une habitude', 'إضافة عادة')}</button></div>`;
 }
 
 /* Espace parent : le catalogue des bonnes actions et le solde de l'enfant. */

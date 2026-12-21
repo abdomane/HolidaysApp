@@ -2,7 +2,7 @@
 import {QR} from '../vendor/qr.js';
 import {SAR, SCN, SFR} from '../data/sourates.js';
 import {JUZ} from '../data/juz.js';
-import {IDEAS, IDS, LANGUES, MAXP, MAXT, MAXV, MAX_BA, PIECES_PAR_ETOILE} from '../data/programme.js';
+import {IDEAS, IDS, LANGUES, MAXP, MAXT, MAXV, MAX_BA, MAX_HA, PIECES_PAR_ETOILE} from '../data/programme.js';
 import {FB_RULES} from '../data/regles-firebase.js';
 import {add, okISO, span, today} from '../core/dates.js';
 import {okId, rid} from '../core/ids.js';
@@ -51,6 +51,8 @@ import {
 } from '../core/pieces.js';
 import {planSheet, renommerSheet} from './views/parent-plans.js';
 import {baName} from '../regles/taches.js';
+import {HA0} from '../data/habitudes-defaut.js';
+import {cocher, decocher, etat, validerTout} from '../core/habitudes.js';
 import {isFramed} from './plateforme.js';
 import {applyTheme} from './theme.js';
 import {bounds, hMax} from './views/aujourdhui.js';
@@ -154,6 +156,7 @@ function setRev(list) {
 const LISTES = {
   rw: () => [st.rw.list, RW0],
   ba: () => [st.ba.list, BA0],
+  ha: () => [st.ha.list, HA0],
   mt: () => [store.mty, MAL0],
 };
 /* Nom d'un plan : les deux champs sont dans la fenêtre, rien n'est enregistré avant « Enregistrer ». */
@@ -788,6 +791,58 @@ export const ACT = {
     donner(st, {id: rid(10), t: r.t, a: r.a, cle: r.k, n: r.c, at: Date.now()});
     sync();
     toast(L(`+${N(r.c, 'pc')}`, `+${N(r.c, 'pc')}`));
+  },
+  /* Habitudes du jour */
+  'ha-tick': b => {
+    const jour = today(),
+      id = b.dataset.id,
+      r =
+        etat(st, id, jour) === 'attente' ? decocher(st, id, jour) : cocher(st, id, jour, rid(10), Date.now());
+    if (r.refus) return;
+    sync();
+    if (etat(st, id, jour)) toast(L('Bravo ! Papa ou Maman va valider.', 'أحسنت! سيؤكّد بابا أو ماما.'));
+  },
+  'ha-valid': b => {
+    const q = st.ba.req.find(x => x.id === b.dataset.id && x.h);
+    if (!q) return;
+    valider(st, q.id, q.c, Date.now());
+    sync();
+    toast(L(`+${N(q.c, 'pc')}`, `+${N(q.c, 'pc')}`));
+  },
+  'ha-refuse': b => {
+    if (!st.ba.req.some(x => x.id === b.dataset.id && x.h)) return;
+    valider(st, b.dataset.id, 0, Date.now());
+    sync();
+  },
+  'ha-valid-all': () => {
+    const avant = st.ba.got.length;
+    if (!validerTout(st, Date.now())) return;
+    const gain = st.ba.got.slice(avant).reduce((t, x) => t + x.n, 0);
+    sync();
+    toast(L(`+${N(gain, 'pc')}`, `+${N(gain, 'pc')}`));
+  },
+  'ha-add': () => {
+    if (st.ha.list.length >= MAX_HA) return;
+    const id = 'ha' + Date.now().toString(36);
+    st.ha.list.push({id, k: '', t: 'Nouvelle habitude', a: 'عادة جديدة', c: 1, i: '⭐'});
+    sync();
+    setTimeout(() => {
+      const el = $('#hat-' + CSS.escape(id));
+      if (el) {
+        el.focus();
+        el.select();
+      }
+    }, 60);
+  },
+  'ha-del': b => {
+    st.ha.list = st.ha.list.filter(r => r.id !== b.dataset.id);
+    sync();
+  },
+  'ha-c': b => {
+    const r = st.ha.list.find(x => x.id === b.dataset.id);
+    if (!r) return;
+    r.c = int(r.c + (Number(b.dataset.v) > 0 ? 1 : -1), 1, 20, r.c);
+    sync();
   },
   'pc-ask': b => {
     const r = demanderConversion(st, Number(b.dataset.b), rid(10), Date.now());

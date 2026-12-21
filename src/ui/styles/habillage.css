@@ -240,3 +240,128 @@ body {
   box-shadow: 0 6px 16px rgba(192, 0, 42, 0.12);
   border-color: transparent;
 }
+
+/* Habitudes du jour : progression et lignes à coche ronde */
+.hprog {
+  margin-bottom: 18px;
+  padding: 18px 20px;
+  border-radius: 28px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--rasp) 14%, #fff), #fff 70%);
+  box-shadow: 0 10px 26px var(--ombre);
+}
+.hpt {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.hpt b {
+  font: 800 34px/1 var(--fd);
+  color: var(--rasp-d);
+}
+.hpt span {
+  font: 700 17px/1.2 var(--fd);
+  color: var(--ink-2);
+}
+.hbar {
+  height: 14px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--rasp) 14%, #fff);
+  overflow: hidden;
+}
+.hbar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--rasp-l), var(--rasp));
+  transition: width 0.4s;
+}
+.hl {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.hr {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 8px 20px var(--ombre);
+}
+.hem {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--rasp) 10%, #fff);
+  font-size: 30px;
+  line-height: 1;
+}
+.htx {
+  flex: 1;
+}
+.htx b {
+  display: block;
+  font: 800 19px/1.2 var(--fd);
+}
+.htx small {
+  display: block;
+  margin-top: 2px;
+  font: 700 15px/1.2 var(--fd);
+  color: var(--gold-d);
+}
+.hk {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 3px solid color-mix(in srgb, var(--rasp) 35%, #fff);
+  background: #fff;
+  color: transparent;
+}
+.hk svg {
+  width: 26px;
+  height: 26px;
+}
+.hr.attente .hk {
+  border-color: var(--gold);
+  background: #fff6d8;
+  color: var(--gold-d);
+}
+.hr.attente .htx small {
+  color: var(--ink-2);
+}
+.hr.validee .hk {
+  border-color: var(--l);
+  background: var(--l);
+  color: #fff;
+  opacity: 1;
+}
+.hr.validee .htx small {
+  color: var(--l-d);
+}
+.hai {
+  width: 76px;
+  text-align: center;
+  font-size: 24px;
+}
+/* Sept onglets (quand l'enfant a des défis) : étiquettes plus petites pour ne pas se chevaucher */
+.tabs:has([data-v='defis']:not([hidden])) button {
+  font-size: 11px;
+}
+.tabs:has([data-v='defis']:not([hidden])) svg {
+  width: 22px;
+  height: 22px;
+}
+.tabs:has([data-v='defis']:not([hidden])) [data-v='jardin'] svg {
+  width: 56px;
+  height: 56px;
+}

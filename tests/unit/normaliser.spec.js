@@ -154,7 +154,9 @@ test('les données abîmées donnent toujours les mêmes données propres', asyn
       ),
     );
   expect(sorties.length).toBeGreaterThan(4000);
-  expect(empreinte(sorties)).toBe('88decedfdde24e10');
+  // (empreinte changée par l'ajout du catalogue d'habitudes `ha` à chaque enfant ; sans ce champ, elle valait
+  // encore 88decedfdde24e10 : rien d'autre n'a bougé)
+  expect(empreinte(sorties)).toBe('f827d634ea609050');
 });
 
 // Défauts trouvés en écrivant la normalisation commune.
