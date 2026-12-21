@@ -5,27 +5,50 @@ import fleur from '../../assets/illustrations/fleur.webp';
 import etoile from '../../assets/illustrations/etoile-lune.webp';
 import hibou from '../../assets/illustrations/hibou.webp';
 import pousse from '../../assets/illustrations/pousse.webp';
-import fusee from '../../assets/illustrations/fusee.webp';
-import flamme from '../../assets/illustrations/flamme.webp';
-import trophee from '../../assets/illustrations/trophee.webp';
-import livre from '../../assets/illustrations/livre.webp';
 import piece from '../../assets/illustrations/piece.webp';
-import cadeau from '../../assets/illustrations/cadeau.webp';
+/* Les images « à la demande » (dossier a-la-demande) ne sont pas précachées : le service worker les garde dans un cache
+   à part, la première fois qu'on les voit (voir src/sw.js). Tant qu'elles manquent, un émoji les remplace. */
+import fusee from '../../assets/a-la-demande/fusee.webp';
+import flamme from '../../assets/a-la-demande/flamme.webp';
+import trophee from '../../assets/a-la-demande/trophee.webp';
+import livre from '../../assets/a-la-demande/livre.webp';
+import cadeau from '../../assets/a-la-demande/cadeau.webp';
 
-/* Nom du dessin -> image. « owl-fete » est le même hibou, qui rebondit (voir habillage.css). */
+/* Nom du dessin -> image du noyau (précachée). « owl-fete » est le même hibou, qui rebondit (voir habillage.css). */
 const IMAGES = {
   flower: fleur,
   star: etoile,
   owl: hibou,
   'owl-fete': hibou,
   sprout: pousse,
-  rocket: fusee,
-  flame: flamme,
-  trophy: trophee,
-  book: livre,
   coin: piece,
-  gift: cadeau,
 };
+/* Nom du dessin -> [image à la demande, émoji de repli]. */
+const A_LA_DEMANDE = {
+  rocket: [fusee, '🚀'],
+  flame: [flamme, '🔥'],
+  trophy: [trophee, '🏆'],
+  book: [livre, '📖'],
+  gift: [cadeau, '🎁'],
+};
+
+/* L'image manque (hors ligne, jamais vue) : on la remplace par son émoji, dessiné comme les autres dessins. */
+export function repli(img) {
+  const emoji = img.dataset.repli;
+  if (!emoji) return;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 64 64');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('class', img.className.replace('raster', 'repli'));
+  const texte = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  texte.setAttribute('x', '32');
+  texte.setAttribute('y', '48');
+  texte.setAttribute('font-size', '48');
+  texte.setAttribute('text-anchor', 'middle');
+  texte.textContent = emoji;
+  svg.append(texte);
+  img.replaceWith(svg);
+}
 
 const OMBRE = '<ellipse cx="32" cy="59" rx="19" ry="3.2" fill="#3d0a24" opacity=".16"/>';
 const REFLET = (d, w = 3) =>
@@ -97,6 +120,9 @@ export const SPRITE = `<svg width="0" height="0" style="position:absolute" aria-
 
 /* Un dessin prêt à poser dans la page : une image, ou un dessin du sprite. */
 export function ill(nom, classe = '') {
+  const demande = A_LA_DEMANDE[nom];
+  if (demande)
+    return `<img class="ill raster ${classe}" src="${demande[0]}" data-repli="${demande[1]}" alt="" width="96" height="96" loading="lazy" decoding="async" draggable="false">`;
   const url = IMAGES[nom];
   if (url) {
     const fete = nom === 'owl-fete' ? ' fete' : '';

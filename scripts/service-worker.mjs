@@ -15,17 +15,22 @@ function remplacer(source, motif, valeur) {
 }
 
 export function ecrireServiceWorker(sortie, modele) {
-  const fichiers = lister(sortie)
+  const tous = lister(sortie)
     .map(f => relative(sortie, f).split(sep).join('/'))
     .filter(f => f !== 'sw.js')
     .sort();
+  /* img/ : les images à la demande, hors du noyau précaché */
+  const fichiers = tous.filter(f => !f.startsWith('img/')),
+    images = tous.filter(f => f.startsWith('img/'));
   let source = readFileSync(modele, 'utf8');
   const empreinte = createHash('sha256').update(source);
   for (const f of fichiers) empreinte.update(f).update(readFileSync(join(sortie, f)));
   const cache = `mes-vacances-${empreinte.digest('hex').slice(0, 10)}`;
   const liste = ['./', ...fichiers.map(f => `./${f}`)].map(f => `'${f}'`).join(', ');
+  const listeImages = images.map(f => `"./${f}"`).join(', ');
   source = remplacer(source, /const CACHE = '[^']*';/, `const CACHE = '${cache}';`);
   source = remplacer(source, /const FILES = \[[^\]]*\];/, `const FILES = [${liste}];`);
+  source = remplacer(source, /const IMAGES = \[[^\]]*\];/, `const IMAGES = [${listeImages}];`);
   writeFileSync(join(sortie, 'sw.js'), source);
 }
 

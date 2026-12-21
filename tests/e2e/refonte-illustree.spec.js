@@ -59,6 +59,8 @@ test('tous les dessins proposés pour une récompense s’affichent, images comp
   const bouton = page.locator('#c-rw .rwic').first();
   const vus = new Set();
   for (let i = 0; i < 11; i++) {
+    // les images à la demande ne se chargent que près de l'écran : on amène le bouton dans la page
+    await bouton.scrollIntoViewIfNeeded();
     // une image doit être chargée ; un dessin vectoriel doit pointer vers un symbole qui existe
     await expect
       .poll(() =>
