@@ -33,7 +33,7 @@ accesseur (`setStore`, `setSt`, `setBadData`).
 - Stockage : `localStorage`, clé `mesVacances.v2` (ancienne `mesVacances.v1`, migrée) ; le format interne est la version 3 (`store.v`) : un enfant a son plan affiché (`s`, `d`, `rec`, `old`) et ses autres plans dans `pl`.
 - Interface : routage par `#hash`, 6 écrans, fenêtres via `openSheet`, actions via `data-act` + table `ACT` (92 actions). Toute valeur saisie passe par `esc()` avant `innerHTML`.
 - Espace parent : six rubriques (Enfants et famille, Plans et programme, Récompenses, Malus et défis, Bilan, Réglages et sauvegarde) dans un menu vertical ; une seule rubrique est affichée à la fois (`ui.pr`). Sur petit écran le menu est la page d'accueil, avec un bouton « Toutes les rubriques » ; sur grand écran il reste à côté du contenu.
-- Plans de vacances : l'espace parent (carte « Plans de vacances ») crée, affiche et retire des plans ; deux plans d'un même enfant ne se croisent pas (≤ 12). Un plan terminé se relit sans se modifier. Le parent ouvre le plan qu'il veut modifier (même futur) ; en quittant l'espace parent, l'enfant revoit le plan du jour. Les dates et les histoires par jour se règlent dans la carte des plans. Une tâche libre peut être rattachée à une langue (`lg`) avec un temps passé par jour (`m`).
+- Plans de vacances : l'espace parent (carte « Plans de vacances ») crée, affiche et retire des plans ; deux plans d'un même enfant ne se croisent pas (≤ 12). Un plan terminé se relit sans se modifier. Le parent ouvre le plan qu'il veut modifier (même futur) ; en quittant l'espace parent, l'enfant revoit le plan du jour. Les dates et les histoires par jour se règlent dans la carte des plans. Un plan se renomme (nom français `s.t` et arabe `s.ta`, même terminé) ; la fenêtre de création peut créer le même plan pour plusieurs enfants : tout est vérifié avant de créer, un refus pour un enfant annule tout et nomme l'enfant. Une tâche libre peut être rattachée à une langue (`lg`) avec un temps passé par jour (`m`).
 - Espace parent protégé par un PIN et une porte de calcul mental. Le PIN est en clair dans les données (F-10).
 - Mise à jour : quand une nouvelle version prend le relais, un bandeau « Recharger / Plus tard » s'affiche (jamais de rechargement automatique). L'espace parent indique la version (commit publié, `__VERSION__`). Une tablette laissée ouverte vérifie toutes les 30 min et à chaque retour.
 - Synchronisation **provisoire** : Firebase Realtime Database en REST (`familles/<clé>/{info, enfants/<gid>, defis/<id>, malus/<gid>/<id>}`), règles proposées dans `FB_RULES`, sondage toutes les 60 s, envoi 4 s après chaque `save()`. Elle sera remplacée par Supabase (Phase 4).
@@ -68,12 +68,13 @@ Données locales : `mesVacances.v2`, plus trois copies de secours, `mesVacances.
 3. **L2** Découpage en modules (voir l'arborescence de `docs/ORGANISATION-DU-REPO.md`), sans changer le comportement. 4. **L3** Suppression de l'état global `st`. 5. **L4** Factorisation ciblée. 6. **L5** Registre d'événements d'étoiles. 7. **L6** Optimisation légère. 8. **L7** Nettoyage.
 **Où on en est (2026-12-22).** Publiés sur les tablettes : L0 à L3, le bandeau de mise à jour (F-11, une partie de L6),
 les plans de vacances multiples (données v3), les badges cumulés, les pièces d'or avec les bonnes actions et la
-conversion 4 contre 1 (PR 11), l'espace parent en six rubriques et le compteur de pièces en haut (PR 12).
-Codés dans la branche `feature/etoiles-pieces-dette` (« PR D », à publier) : mission hors de la liste du jour = pièces d'or
-(réglable par tâche), récitation 10 puis 2 par jour suivant, dette de malus affichée. Seule valeur figée changée :
-enCours, étoiles gagnées 59 → 57 (2 missions hors liste le 22 décembre, devenues 2 pièces).
-**Prochaine étape : les finitions des plans.**
-Ensuite, dans cet ordre : finitions des plans (même plan pour plusieurs enfants, renommer un plan), L4 (factorisation,
+conversion 4 contre 1 (PR 11), l'espace parent en six rubriques et le compteur de pièces en haut (PR 12), l'écran
+Résultats en trois colonnes, les noms français/arabe avec traduction proposée (PR 13), et la « PR D » (PR 14) : mission
+hors de la liste du jour = pièces d'or (réglable par tâche), récitation 10 puis 2 par jour suivant, dette de malus
+affichée (seule valeur figée changée : enCours, étoiles gagnées 59 → 57).
+Codées dans la branche `feature/plans-finitions` (à publier) : renommer un plan (nom français et arabe, même plan
+terminé) et créer le même plan pour plusieurs enfants d'un coup (un plan indépendant par enfant).
+Ensuite, dans cet ordre : L4 (factorisation,
 nettoyage des 40 avertissements du lint), L7, L5 (journal des étoiles, avant Supabase), puis les phases 1 à 8.
 - Les phases 1 à 8 de la feuille de route (Supabase, comptes, migration, synchronisation, freemium, communauté, sécurité, bêta) viennent ensuite. Chaque étape doit rester déployable.
 

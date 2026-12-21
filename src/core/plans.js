@@ -76,25 +76,49 @@ export function planDuJour(k, T = today()) {
     l[l.length - 1]
   ).s.pid;
 }
-/* Crée un plan à partir des réglages du plan affiché ; renvoie son identifiant ou une raison de refus. */
-export function creer(k, {t, start, end, tasks}) {
+/* Un plan peut-il être créé pour k avec ces réglages ? Renvoie une raison de refus, ou les activités retenues. */
+export function verifier(k, {start, end, tasks}) {
   if (!(end >= start)) return {refus: 'dates'};
   if (span(start, end).length > 62) return {refus: 'duree'};
   if (vues(k).length >= MAXP) return {refus: 'trop'};
   if (chevauche(k, start, end, '')) return {refus: 'chevauche'};
   const ok = [...new Set(tasks)].filter(id => IDS.includes(id) || k.s.cust[id]).slice(0, MAXT);
   if (!ok.length) return {refus: 'taches'};
+  return {ok};
+}
+/* Crée un plan à partir des réglages du plan affiché ; renvoie son identifiant ou une raison de refus.
+   t : nom en français, ta : nom en arabe (facultatifs). */
+export function creer(k, {t, ta, start, end, tasks}) {
+  const v = verifier(k, {start, end, tasks});
+  if (v.refus) return v;
   const s = {
     ...JSON.parse(JSON.stringify(k.s)),
     pid: rid(8),
     t: String(t || '').slice(0, 40),
     start,
     end,
-    tasks: ok,
+    tasks: v.ok,
     types: {},
   };
+  const a = String(ta || '').slice(0, 40);
+  if (a) s.ta = a;
+  else delete s.ta;
   k.pl.push({s, d: {}, rec: null, old: []});
   return {pid: s.pid};
+}
+/* Change le nom d'un plan (même terminé) : t en français, ta en arabe. */
+export function renommer(k, pid, {t, ta}) {
+  const v = vues(k).find(x => x.s.pid === pid);
+  if (!v) return false;
+  v.s.t = String(t || '')
+    .trim()
+    .slice(0, 40);
+  const a = String(ta || '')
+    .trim()
+    .slice(0, 40);
+  if (a) v.s.ta = a;
+  else delete v.s.ta;
+  return true;
 }
 /* Un plan sans aucune donnée peut être retiré ; jamais le plan affiché. */
 export function retirer(k, pid) {

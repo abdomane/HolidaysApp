@@ -40,7 +40,7 @@ import {day, kidName, retask} from '../state/enfant.js';
 import {dfTitle, dirty, famKid, malName, ranked, standings} from '../regles/famille.js';
 import {PK, learned, mine, plan} from '../core/memorisation.js';
 import {stars} from '../regles/etoiles.js';
-import {afficher, chevauche, creer, retirer} from '../core/plans.js';
+import {afficher, chevauche, creer, renommer, retirer, verifier} from '../core/plans.js';
 import {
   accorderConversion,
   annulerConversion,
@@ -49,7 +49,7 @@ import {
   donner,
   valider,
 } from '../core/pieces.js';
-import {planSheet} from './views/parent-plans.js';
+import {planSheet, renommerSheet} from './views/parent-plans.js';
 import {baName} from '../regles/taches.js';
 import {isFramed} from './plateforme.js';
 import {applyTheme} from './theme.js';
@@ -156,7 +156,29 @@ const LISTES = {
   ba: () => [st.ba.list, BA0],
   mt: () => [store.mty, MAL0],
 };
+/* Nom d'un plan : les deux champs sont dans la fenêtre, rien n'est enregistré avant « Enregistrer ». */
+async function traduireChamps(b) {
+  const ft = $(b.dataset.ft),
+    fa = $(b.dataset.fa);
+  if (!ft || !fa) return;
+  const fr = ft.value.trim(),
+    ar = fa.value.trim(),
+    versAr = fr && (!ar || !AR()),
+    source = versAr ? fr : ar;
+  if (!source)
+    return toast(L('Écrivez d’abord le nom dans une des deux langues.', 'اكتبوا الاسم أولًا بإحدى اللغتين.'));
+  b.disabled = true;
+  try {
+    const t = await traduire(source, versAr ? 'fr' : 'ar', versAr ? 'ar' : 'fr');
+    (versAr ? fa : ft).value = t.slice(0, 40);
+    toast(L('Traduction proposée : relisez-la.', 'تمّ اقتراح ترجمة: يُرجى مراجعتها.'));
+  } catch {
+    toast(L('Traduction impossible pour l’instant (connexion ?).', 'تعذّرت الترجمة حاليًا (الاتصال؟).'));
+  }
+  b.disabled = false;
+}
 async function proposerTraduction(b) {
+  if (b.dataset.w === 'pl') return traduireChamps(b);
   const [liste, defauts] = (LISTES[b.dataset.w] || (() => []))(),
     r = liste && liste.find(x => x.id === b.dataset.id);
   if (!r) return;
@@ -385,20 +407,42 @@ export const ACT = {
     sync();
   },
   'plan-new': () => openSheet(planSheet()),
+  'plan-ren': b => openSheet(renommerSheet(b.dataset.id)),
+  'plan-ren-ok': b => {
+    renommer(st, b.dataset.id, {t: ($('#pl-ren-t') || {}).value, ta: ($('#pl-ren-a') || {}).value});
+    closeSheet(true);
+    sync();
+    toast(L('Plan renommé', 'تمت إعادة تسمية الخطة'));
+  },
   'plan-add': () => {
-    const t = ($('#pl-t') || {}).value || '',
+    const t = (($('#pl-t') || {}).value || '').trim(),
+      ta = (($('#pl-ta') || {}).value || '').trim(),
       a = ($('#pl-start') || {}).value,
       b = ($('#pl-end') || {}).value,
       tasks = $$('input[name="pl-tk"]:checked').map(x => x.value);
-    const r = okISO(a) && okISO(b) ? creer(st, {t: t.trim(), start: a, end: b, tasks}) : {refus: 'dates'};
-    const msg = {
+    const MSG = {
       dates: L('Le dernier jour doit être après le premier.', 'يجب أن يكون اليوم الأخير بعد اليوم الأول.'),
       duree: L('62 jours au plus.', '62 يومًا كحد أقصى.'),
       trop: L(`${MAXP} plans au plus.`, `${MAXP} خطة كحد أقصى.`),
       chevauche: L('Ces dates croisent un autre plan.', 'هذه التواريخ تتقاطع مع خطة أخرى.'),
       taches: L('Choisissez au moins une activité.', 'اختاروا نشاطًا واحدًا على الأقل.'),
-    }[r.refus];
-    if (msg) return toast(msg);
+    };
+    if (!okISO(a) || !okISO(b)) return toast(MSG.dates);
+    /* l'enfant affiché, puis les autres enfants cochés : tout est vérifié avant de créer quoi que ce soit */
+    const cochés = $$('input[name="pl-kid"]:checked').map(x => x.value);
+    const cibles = [st, ...store.kids.filter(k => k !== st && cochés.includes(k.id))];
+    const refus = cibles.map(k => [k, verifier(k, {start: a, end: b, tasks}).refus]).filter(([, r]) => r);
+    if (refus.length)
+      return toast(
+        cibles.length === 1
+          ? MSG[refus[0][1]]
+          : refus.map(([k, r]) => `${kidName(k)}${L(' : ', ': ')}${MSG[r]}`).join(L(' ; ', '؛ ')),
+      );
+    let r;
+    for (const k of cibles) {
+      const c = creer(k, {t, ta, start: a, end: b, tasks});
+      if (k === st) r = c;
+    }
     afficher(st, r.pid);
     closeSheet(true);
     ui.day = today();

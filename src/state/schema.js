@@ -148,6 +148,8 @@ function normProfil(x, id) {
   if (!okISO(s.end) || s.end < s.start) s.end = add(s.start, 14);
   if (span(s.start, s.end).length > 62) s.end = add(s.start, 61);
   s.t = String(s.t || '').slice(0, 40);
+  s.ta = String(s.ta || '').slice(0, 40);
+  if (!s.ta) delete s.ta;
   s.per = int(s.per, 1, 6, 3);
   s.cdl = int(s.cdl, 0, 6, 2);
   s.goal = int(s.goal, 1, 6, 3);
