@@ -45,6 +45,10 @@ export function renderHabitudes() {
     return;
   }
   const pct = Math.round((faites / total) * 100);
+  const bravo =
+    faites === total
+      ? `<div class="hbravo">${ill('trophy', 'hb')}<b>${L('Toutes tes habitudes sont faites : bravo !', G('أنجزتِ كل عاداتك: أحسنتِ!', 'أنجزتَ كل عاداتك: أحسنتَ!'))}</b></div>`
+      : '';
   $('#ha-body').innerHTML =
-    `<div class="hprog"><div class="hpt"><b>${faites}/${total}</b><span>${L('habitudes aujourd’hui', 'عادات اليوم')}</span></div><div class="hbar" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${faites}"><i style="width:${pct}%"></i></div></div><ul class="hl">${st.ha.list.map(h => ligne(h, jour)).join('')}</ul><p class="note">${L('Chaque habitude validée par Papa ou Maman te donne des pièces d’or.', 'كل عادة يؤكّدها بابا أو ماما تمنحك عملات ذهبية.')}</p>`;
+    `${bravo}<div class="hprog"><div class="hpt"><b>${faites}/${total}</b><span>${L('habitudes aujourd’hui', 'عادات اليوم')}</span></div><div class="hbar" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${faites}"><i style="width:${pct}%"></i></div></div><ul class="hl">${st.ha.list.map(h => ligne(h, jour)).join('')}</ul><p class="note">${L('Chaque habitude validée par Papa ou Maman te donne des pièces d’or.', 'كل عادة يؤكّدها بابا أو ماما تمنحك عملات ذهبية.')}</p>`;
 }

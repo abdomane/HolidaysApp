@@ -2,6 +2,13 @@
 const CACHE = 'mes-vacances-v6';
 const FILES = ['./', './index.html', './fonts.css', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
+/* Images « à la demande » (dossier img/) : pas téléchargées à l'installation, gardées dans un cache à part la première
+   fois qu'elles servent. Leur nom contient leur empreinte (elles ne changent jamais) : ce cache survit aux versions.
+   La liste est écrite à la construction, avec des guillemets doubles (ce ne sont pas des fichiers du noyau). */
+const IMG = 'mes-vacances-img';
+const IMAGES = [];
+const ADRESSES_IMG = new Set(IMAGES.map(f => new URL(f, self.location).href));
+
 /* GitHub Pages autorise le navigateur à garder les fichiers 10 minutes : on les redemande toujours au serveur,
    sinon une nouvelle version peut se remplir avec d'anciens fichiers. */
 self.addEventListener('install', e => {
@@ -11,13 +18,27 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k.startsWith('mes-vacances-') && k !== CACHE).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k.startsWith('mes-vacances-') && k !== CACHE && k !== IMG).map(k => caches.delete(k))))
+    /* le cache d'images garde les images encore utilisées, et jette celles des anciennes versions */
+    .then(() => caches.open(IMG))
+    .then(async c => { for (const r of await c.keys()) if (!ADRESSES_IMG.has(r.url)) await c.delete(r); })
     .then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  if (ADRESSES_IMG.has(req.url)) {
+    e.respondWith((async () => {
+      const c = await caches.open(IMG);
+      const hit = await c.match(req);
+      if (hit) return hit;
+      const r = await fetch(req);
+      if (r && r.ok) c.put(req, r.clone());
+      return r;
+    })());
+    return;
+  }
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
     const hit = await c.match(req, {ignoreSearch: true});

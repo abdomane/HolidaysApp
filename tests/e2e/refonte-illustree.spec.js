@@ -1,6 +1,6 @@
 // Refonte illustrée : carte « à faire maintenant », niveau, récompenses en images, hibou, navigation latérale.
 import {expect, test} from '@playwright/test';
-import {enCours} from '../fixtures/jeux.js';
+import {AUJOURDHUI, enCours} from '../fixtures/jeux.js';
 import {espaceParent, lire, onglet, ouvrir} from '../support/app.js';
 
 const jeu = lang => ({...enCours(), lang});
@@ -46,9 +46,7 @@ test('les récompenses ont une image, que le parent peut changer', async ({page}
 test('les dessins vectoriels sont dans le sprite', async ({page}) => {
   await ouvrir(page, jeu('fr'));
   const manquants = await page.evaluate(() =>
-    ['cinema', 'bike', 'cake', 'tree', 'dice', 'medal', 'heart', 'bed', 'brush', 'drop'].filter(
-      n => !document.getElementById('i-' + n),
-    ),
+    ['cinema', 'bike', 'medal', 'heart'].filter(n => !document.getElementById('i-' + n)),
   );
   expect(manquants).toEqual([]);
 });
@@ -59,6 +57,8 @@ test('tous les dessins proposés pour une récompense s’affichent, images comp
   const bouton = page.locator('#c-rw .rwic').first();
   const vus = new Set();
   for (let i = 0; i < 11; i++) {
+    // les images à la demande ne se chargent que près de l'écran : on amène le bouton dans la page
+    await bouton.scrollIntoViewIfNeeded();
     // une image doit être chargée ; un dessin vectoriel doit pointer vers un symbole qui existe
     await expect
       .poll(() =>
@@ -96,4 +96,54 @@ for (const lang of ['fr', 'ar'])
     // du côté de la lecture : à gauche en français, à droite en arabe
     if (lang === 'fr') expect(nav.x).toBeLessThan(40);
     else expect(nav.x + nav.width).toBeGreaterThan(1240);
+  });
+
+for (const lang of ['fr', 'ar'])
+  test(`les images sont dans les en-têtes des résultats, du jardin et de la sourate (${lang})`, async ({
+    page,
+  }) => {
+    const erreurs = await ouvrir(page, jeu(lang));
+    await onglet(page, 'tresor');
+    // l'étoile et la pièce des résultats sont des images
+    await expect(page.locator('#v-tresor .trimg img')).toHaveCount(2);
+    for (const vue of ['jardin', 'hashr']) {
+      await onglet(page, vue);
+      const image = page.locator(`#v-${vue} .mascotte img`);
+      await expect(image).toBeVisible();
+      await expect.poll(() => image.evaluate(el => el.complete && el.naturalWidth > 0)).toBe(true);
+      // l'image ne cache pas le titre
+      const titre = await page.locator(`#v-${vue} .hi`).boundingBox();
+      const dessin = await image.boundingBox();
+      const croise =
+        titre.x < dessin.x + dessin.width &&
+        dessin.x < titre.x + titre.width &&
+        titre.y < dessin.y + dessin.height &&
+        dessin.y < titre.y + titre.height;
+      expect(croise).toBe(false);
+    }
+    expect(erreurs).toEqual([]);
+  });
+
+for (const lang of ['fr', 'ar'])
+  test(`quand toutes les habitudes sont faites, un bravo avec le trophée apparaît (${lang})`, async ({
+    page,
+  }) => {
+    const donnees = jeu(lang);
+    const lignes = ['ha1', 'ha2', 'ha3', 'ha4'].map((h, i) => ({
+      id: `habgot000${i}`,
+      t: 'Habitude',
+      k: '',
+      n: 1,
+      at: 1,
+      h,
+      jr: AUJOURDHUI,
+    }));
+    donnees.kids[0].ba = {req: [], got: lignes, conv: [], creq: []};
+    const erreurs = await ouvrir(page, donnees);
+    await onglet(page, 'habitudes');
+    const bravo = page.locator('#ha-body .hbravo');
+    await expect(bravo).toBeVisible();
+    await expect(bravo.locator('img')).toBeVisible();
+    await expect(bravo).toContainText(lang === 'fr' ? 'bravo' : 'أحسن');
+    expect(erreurs).toEqual([]);
   });

@@ -19,6 +19,21 @@ export default defineConfig({
   // Chemins relatifs : l’application est servie sous /HolidaysApp/ et les données suivent cette adresse.
   base: './',
   // Le CSS de la page est conservé tel quel : ni minification, ni réécriture pour d’anciens navigateurs.
-  build: {cssMinify: false, cssTarget: 'esnext', modulePreload: false},
+  build: {
+    cssMinify: false,
+    cssTarget: 'esnext',
+    modulePreload: false,
+    rollupOptions: {
+      output: {
+        /* les images du dossier a-la-demande vont dans img/ : le service worker ne les précache pas */
+        assetFileNames: info =>
+          [...(info.originalFileNames || []), ...(info.names || [])].some(n =>
+            String(n).includes('a-la-demande'),
+          )
+            ? 'img/[name]-[hash][extname]'
+            : 'assets/[name]-[hash][extname]',
+      },
+    },
+  },
   plugins: [serviceWorker()],
 });

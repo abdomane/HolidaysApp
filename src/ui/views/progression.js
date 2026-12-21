@@ -33,7 +33,7 @@ export function serieDuJour(P, T) {
 export function carteFocus(ds, P, T) {
   const serieN = serieDuJour(P, T),
     flamme = serieN
-      ? `<span class="serie" title="${L('Journées complètes d’affilée', 'أيام مكتملة متتالية')}">${ill('flame', 'mini')}${L(`Série de ${N(serieN, 'd')}`, `سلسلة من ${N(serieN, 'd', 1)}`)}</span>`
+      ? `<span class="serie" title="${L('Journées complètes d’affilée', 'أيام مكتملة متتالية')}">${ill('flame', 'petit')}${L(`Série de ${N(serieN, 'd')}`, `سلسلة من ${N(serieN, 'd', 1)}`)}</span>`
       : '';
   if (!ds.req.length) return '';
   const suivante = ds.req.find(id => !ds.done.includes(id));
