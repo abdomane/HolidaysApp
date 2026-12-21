@@ -82,7 +82,10 @@ les `catch` vides ; `confirmee(nom, decrire, fait)` (`src/ui/actions.js`) fabriq
 signalée dans la console au démarrage et comptée dans le message de restauration d'une sauvegarde. Deux défauts
 trouvés et corrigés au passage : le catalogue de bonnes actions de départ (identifiants `b1` à `b3`) disparaissait au
 rechargement, et des enfants illisibles (`kids: [null]`) faisaient planter le démarrage.
-**Prochaine étape : L7** (nettoyage), puis L5 (journal des étoiles, avant Supabase), puis les phases 1 à 8.
+Codé dans la branche `chore/l7-nettoyage` (à publier) : **L7 terminé** (`teamTotal`, icône `link`, classe `.dfe`, exports
+inutiles supprimés ; les 12 autres classes « sans référence » sont fabriquées par le code et restent ; deux couleurs en
+dur remplacées par leur variable).
+**Prochaine étape : L5** (journal des étoiles, avant Supabase), puis les phases 1 à 8.
 - Les phases 1 à 8 de la feuille de route (Supabase, comptes, migration, synchronisation, freemium, communauté, sécurité, bêta) viennent ensuite. Chaque étape doit rester déployable.
 
 ## Façon de travailler

@@ -7,7 +7,7 @@
 import {IDS} from '../data/programme.js';
 import {dayStat, isDone} from './memorisation.js';
 
-export const PIECES_HORS_LISTE = 1;
+const PIECES_HORS_LISTE = 1;
 /* Pièces d'or pour une mission de cette tâche faite hors de la liste du jour. */
 export const piecesParMission = (s, id) => {
   const v = s.pcm && s.pcm[id];

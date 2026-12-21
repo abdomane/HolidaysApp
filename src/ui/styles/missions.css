@@ -154,6 +154,7 @@
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  /* m-<id de tâche> : classe fabriquée par ui/views/aujourdhui.js (h, j, l, e, a, x) */
   .grid .m-h {
     grid-column: 1/-1;
   }

@@ -24,7 +24,6 @@ export const I = {
   star: '<path fill="currentColor" d="M12 2.6l2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 16.9l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z"/>',
   trophy:
     '<path fill="currentColor" d="M6.5 3h11v5.2a5.5 5.5 0 0 1-11 0z"/><path d="M6.6 5.2H4.2v1.5a3.8 3.8 0 0 0 3.4 3.8M17.4 5.2h2.4v1.5a3.8 3.8 0 0 1-3.4 3.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path fill="currentColor" d="M10.7 13.2h2.6v3.6h-2.6z"/><rect x="7.4" y="16.6" width="9.2" height="4" rx="1.4" fill="currentColor"/><path fill="var(--c)" d="M12 4.9l.85 1.75 1.92.28-1.39 1.35.33 1.9L12 9.27l-1.71.9.33-1.9-1.39-1.35 1.92-.28z"/>',
-  link: '<path d="M10.2 13.8a4 4 0 0 0 5.7 0l3.2-3.2a4 4 0 0 0-5.7-5.7l-1.1 1.1M13.8 10.2a4 4 0 0 0-5.7 0l-3.2 3.2a4 4 0 0 0 5.7 5.7l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>',
   lock: '<rect x="4.5" y="10" width="15" height="11" rx="3.5" fill="currentColor"/><path d="M8 10V7.6a4 4 0 0 1 8 0V10" fill="none" stroke="currentColor" stroke-width="2.2"/>',
   gift: '<rect x="3.5" y="8" width="17" height="4.5" rx="1.3" fill="currentColor"/><rect x="5" y="12.5" width="14" height="8.5" rx="1.6" fill="currentColor"/><path d="M12 8v13" stroke="var(--c)" stroke-width="2"/><path d="M12 8c-1.6-3.6-5.4-4.4-5.9-2.2-.4 1.8 2.6 2.2 5.9 2.2zm0 0c1.6-3.6 5.4-4.4 5.9-2.2.4 1.8-2.6 2.2-5.9 2.2z" fill="none" stroke="currentColor" stroke-width="1.8"/>',
   crown:

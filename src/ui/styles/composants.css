@@ -482,6 +482,7 @@ select.in {
 .pt.o {
   fill: #f4d2e0;
 }
+/* t-<id de tâche> : classe fabriquée par ui/components/dessins.js (h, j, l, e, a) */
 .t-h {
   --pc: var(--h);
 }

@@ -2,7 +2,7 @@ import {AR} from './langue.js';
 
 export const pl = (n, a, b) => (n > 1 ? b : a);
 /* nom : [fr singulier, fr pluriel, ar 1, ar 2, ar 2 après verbe ou préposition, ar 3 à 10, ar 11 et plus] */
-export const NOUN = {
+const NOUN = {
   v: ['verset', 'versets', 'آية واحدة', 'آيتان', 'آيتين', 'آيات', 'آية'],
   s: ['sourate', 'sourates', 'سورة واحدة', 'سورتان', 'سورتين', 'سور', 'سورة'],
   st: ['étoile', 'étoiles', 'نجمة واحدة', 'نجمتان', 'نجمتين', 'نجوم', 'نجمة'],

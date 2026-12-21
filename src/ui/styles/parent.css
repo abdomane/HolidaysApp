@@ -693,7 +693,7 @@ claude-share {
 }
 .plon {
   font-weight: 700;
-  color: #0f9e7e;
+  color: var(--l);
 }
 /* plage de sourates : deux listes et deux boutons */
 .rgl {

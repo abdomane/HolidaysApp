@@ -1,4 +1,4 @@
-export const pad = n => String(n).padStart(2, '0');
+const pad = n => String(n).padStart(2, '0');
 export const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 export const parse = s => {
   const [y, m, d] = String(s).split('-').map(Number);

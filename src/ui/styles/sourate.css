@@ -50,7 +50,7 @@
   border-color: var(--gold-d);
 }
 .tl .rc .dot.y {
-  background: radial-gradient(circle at 35% 30%, #fff3c4, #ffc23d 60%, #e29700);
+  background: radial-gradient(circle at 35% 30%, #fff3c4, var(--gold) 60%, #e29700);
   box-shadow: 0 2px 0 var(--gold-d);
 }
 .tl b {
