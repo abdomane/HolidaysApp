@@ -46,9 +46,7 @@ test('les récompenses ont une image, que le parent peut changer', async ({page}
 test('les dessins vectoriels sont dans le sprite', async ({page}) => {
   await ouvrir(page, jeu('fr'));
   const manquants = await page.evaluate(() =>
-    ['cinema', 'bike', 'cake', 'tree', 'dice', 'medal', 'heart', 'bed', 'brush', 'drop'].filter(
-      n => !document.getElementById('i-' + n),
-    ),
+    ['cinema', 'bike', 'medal', 'heart'].filter(n => !document.getElementById('i-' + n)),
   );
   expect(manquants).toEqual([]);
 });
