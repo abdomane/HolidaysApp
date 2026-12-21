@@ -219,3 +219,24 @@ body {
   padding-inline-end: 96px;
   min-height: 78px;
 }
+
+/* Espace parent : lignes et cartes sans bordure dure, avec la même lueur douce */
+.pnav button,
+.pback,
+.btn2,
+.kch,
+.sp,
+.tk,
+.qrw {
+  border-color: transparent;
+  box-shadow: 0 6px 16px var(--ombre);
+}
+.kch.on {
+  box-shadow:
+    0 0 0 3px var(--km),
+    0 8px 18px rgba(0, 0, 0, 0.12);
+}
+.mtb {
+  box-shadow: 0 6px 16px rgba(192, 0, 42, 0.12);
+  border-color: transparent;
+}
