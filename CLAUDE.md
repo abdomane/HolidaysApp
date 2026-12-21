@@ -17,7 +17,7 @@ JavaScript sans framework, construit par Vite. `index.html` : la structure des �
 | Dossier de `src/` | Contenu |
 |---|---|
 | `main.js` | Démarrage, et accès aux règles pour les tests |
-| `core/` | Règles métier pures : dates, identifiants, planning, plans de vacances, étoiles, badges, classement, défis, malus. L'enfant est passé en paramètre ; ni DOM, ni état, ni langue (vérifié par le lint) |
+| `core/` | Règles métier pures : dates, identifiants, planning, plans de vacances, étoiles, badges, classement, défis, malus, pièces d'or, missions, normalisation commune (`shape`). L'enfant est passé en paramètre ; ni DOM, ni état, ni langue (vérifié par le lint) |
 | `data/` | Sourates, Juz, thèmes, icônes, valeurs par défaut, dates des vacances |
 | `i18n/` | `L`, `G`, `N`, dates affichées, textes fixes |
 | `state/` | Schéma, stockage, texte de sauvegarde, enfant affiché, état de l'écran |
@@ -31,7 +31,7 @@ accesseur (`setStore`, `setSt`, `setBadData`).
 
 - État global : `store` (tout le stockage), `st` (enfant affiché, lu seulement par les écrans et les libellés, jamais par `core/`), `ui`, `SY` (synchronisation). `withKid` n'existe plus : les calculs reçoivent l'enfant en paramètre.
 - Stockage : `localStorage`, clé `mesVacances.v2` (ancienne `mesVacances.v1`, migrée) ; le format interne est la version 3 (`store.v`) : un enfant a son plan affiché (`s`, `d`, `rec`, `old`) et ses autres plans dans `pl`.
-- Interface : routage par `#hash`, 6 écrans, fenêtres via `openSheet`, actions via `data-act` + table `ACT` (92 actions). Toute valeur saisie passe par `esc()` avant `innerHTML`.
+- Interface : routage par `#hash`, 6 écrans, fenêtres via `openSheet`, actions via `data-act` + table `ACT` (127 actions, dont les paires « demander / `-ok` » fabriquées par `confirmee`). Toute valeur saisie passe par `esc()` avant `innerHTML`.
 - Espace parent : six rubriques (Enfants et famille, Plans et programme, Récompenses, Malus et défis, Bilan, Réglages et sauvegarde) dans un menu vertical ; une seule rubrique est affichée à la fois (`ui.pr`). Sur petit écran le menu est la page d'accueil, avec un bouton « Toutes les rubriques » ; sur grand écran il reste à côté du contenu.
 - Plans de vacances : l'espace parent (carte « Plans de vacances ») crée, affiche et retire des plans ; deux plans d'un même enfant ne se croisent pas (≤ 12). Un plan terminé se relit sans se modifier. Le parent ouvre le plan qu'il veut modifier (même futur) ; en quittant l'espace parent, l'enfant revoit le plan du jour. Les dates et les histoires par jour se règlent dans la carte des plans. Un plan se renomme (nom français `s.t` et arabe `s.ta`, même terminé) ; la fenêtre de création peut créer le même plan pour plusieurs enfants : tout est vérifié avant de créer, un refus pour un enfant annule tout et nomme l'enfant. Une tâche libre peut être rattachée à une langue (`lg`) avec un temps passé par jour (`m`).
 - Espace parent protégé par un PIN et une porte de calcul mental. Le PIN est en clair dans les données (F-10).
@@ -65,26 +65,25 @@ Données locales : `mesVacances.v2`, plus trois copies de secours, `mesVacances.
 
 1. **L0** Filet de sécurité : vrais tests avec assertions (étoiles, badges, plan, défis sur 3 jeux de données), ESLint + Prettier, CI. Les scripts exploratoires de `tests/legacy/` servent de base, mais n'ont pas d'assertions.
 2. **L1** Correctifs de données F-01 à F-07 et F-09, sur le fichier actuel.
-3. **L2** Découpage en modules (voir l'arborescence de `docs/ORGANISATION-DU-REPO.md`), sans changer le comportement. 4. **L3** Suppression de l'état global `st`. 5. **L4** Factorisation ciblée. 6. **L5** Registre d'événements d'étoiles. 7. **L6** Optimisation légère. 8. **L7** Nettoyage.
-**Où on en est (2026-12-22).** Publiés sur les tablettes : L0 à L3, le bandeau de mise à jour (F-11, une partie de L6),
+3. **L2** Découpage en modules (voir l'arborescence de `docs/ORGANISATION-DU-REPO.md`), sans changer le comportement. 4. **L3** Suppression de l'état global `st`. 5. **L4** Factorisation ciblée. 6. **L5** Registre d'événements d'étoiles. 7. **L6** Optimisation légère. 8. **L7** Nettoyage. Faits et publiés : L0 à L4 et L7 ; restent L5 puis L6.
+**Où on en est (2026-12-22, main = e75b86d, PR 1 à 17).** Publiés sur les tablettes : L0 à L3, le bandeau de mise à jour (F-11, une partie de L6),
 les plans de vacances multiples (données v3), les badges cumulés, les pièces d'or avec les bonnes actions et la
 conversion 4 contre 1 (PR 11), l'espace parent en six rubriques et le compteur de pièces en haut (PR 12), l'écran
 Résultats en trois colonnes, les noms français/arabe avec traduction proposée (PR 13), et la « PR D » (PR 14) : mission
 hors de la liste du jour = pièces d'or (réglable par tâche), récitation 10 puis 2 par jour suivant, dette de malus
 affichée (seule valeur figée changée : enCours, étoiles gagnées 59 → 57).
-Publiés ensuite (PR 15) : renommer un plan (nom français et arabe, même plan terminé) et créer le même plan pour
-plusieurs enfants d'un coup (un plan indépendant par enfant).
-Codé dans la branche `chore/l4-lint-factorisation` (à publier) : **L4 terminé**. Le lint n'a plus aucun
+Publiés ensuite : PR 15, renommer un plan (nom français et arabe, même plan terminé) et créer le même plan pour
+plusieurs enfants d'un coup (un plan indépendant par enfant) ; PR 16, **L4 terminé** : le lint n'a plus aucun
 avertissement et ses règles sont des erreurs ; `safely(fn, repli)` et `safelyAsync` (`src/core/outils.js`) remplacent
 les `catch` vides ; `confirmee(nom, decrire, fait)` (`src/ui/actions.js`) fabrique les paires « demander / `-ok` » ;
 `shape(nom, {champ: règle})` (`src/core/normaliser.js`) remplace les normalisations écrites à la main de
 `src/state/schema.js` et produit un **rapport d'anomalies** (`avecRapport`) : chaque valeur corrigée à la lecture est
 signalée dans la console au démarrage et comptée dans le message de restauration d'une sauvegarde. Deux défauts
 trouvés et corrigés au passage : le catalogue de bonnes actions de départ (identifiants `b1` à `b3`) disparaissait au
-rechargement, et des enfants illisibles (`kids: [null]`) faisaient planter le démarrage.
-Codé dans la branche `chore/l7-nettoyage` (à publier) : **L7 terminé** (`teamTotal`, icône `link`, classe `.dfe`, exports
-inutiles supprimés ; les 12 autres classes « sans référence » sont fabriquées par le code et restent ; deux couleurs en
-dur remplacées par leur variable).
+rechargement, et des enfants illisibles (`kids: [null]`) faisaient planter le démarrage ; PR 17, **L7 terminé**
+(`teamTotal`, icône `link`, classe `.dfe`, exports inutiles supprimés ; les 12 autres classes « sans référence » sont
+fabriquées par le code et restent ; deux couleurs en dur remplacées par leur variable).
+Restes : monter les actions GitHub (avertissement Node 20, `checkout@v4`, `setup-node@v4`, `upload-pages-artifact@v3`).
 **Prochaine étape : L5** (journal des étoiles, avant Supabase), puis les phases 1 à 8.
 - Les phases 1 à 8 de la feuille de route (Supabase, comptes, migration, synchronisation, freemium, communauté, sécurité, bêta) viennent ensuite. Chaque étape doit rester déployable.
 
@@ -95,7 +94,7 @@ dur remplacées par leur variable).
 - Avant de modifier du code existant : lance les tests, et ajoute un test qui échoue pour chaque défaut corrigé.
 - Le nom du cache du service worker est calculé à la construction (`scripts/service-worker.mjs`) : rien à
   incrémenter. Les fichiers copiés tels quels sont dans `public/`, le modèle du service worker dans `src/sw.js`.
-- Pas de framework d'interface. Surveille le poids : 226 Ko compressés aujourd'hui (budget de 240 Ko) pour les 8 fichiers servis, icônes comprises. Un budget chiffré est à fixer au lot L0.
+- Pas de framework d'interface. Surveille le poids : 232 Ko compressés aujourd'hui (budget de 240 Ko, contrôlé par `npm run taille`) pour les 8 fichiers servis, icônes comprises.
 - **La majorité des utilisateurs lit l'arabe** : tout écran ou texte nouveau se relit en français ET en arabe (capture à
   390 px de large, de droite à gauche) et reçoit un test en arabe, avant de pousser. Les traductions neuves sont à
   faire relire par un arabophone.
@@ -107,7 +106,7 @@ dur remplacées par leur variable).
 - Édition de plusieurs fichiers : écris un script Python dans le dossier temporaire de la session avec l'outil
   d'écriture, avec une fonction `edit(chemin, [(ancien, nouveau)])` qui vérifie que chaque texte est unique ; ne passe
   pas par des commandes `heredoc` contenant du code de suppression (le contrôle de sécurité les refuse).
-- Reste lisible : pas de ligne de plus de 120 caractères dans le code nouveau (quelques gabarits HTML repris de l'ancien fichier les dépassent encore : lot L4).
+- Reste lisible : pas de ligne de plus de 120 caractères dans le code nouveau (quelques gabarits HTML repris de l'ancien fichier les dépassent encore : à reprendre si on les touche).
 
 ## Confidentialité et sécurité (le dépôt sera public)
 
