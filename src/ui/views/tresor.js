@@ -10,10 +10,13 @@ import {rwName, tColor, tIcon, tName} from '../../regles/taches.js';
 import {IDS} from '../../data/programme.js';
 import {vues} from '../../core/plans.js';
 import {possedees} from '../../core/pieces.js';
+import {ICONE_DE_DEPART} from '../../data/recompenses-defaut.js';
+import {ill} from '../components/illustrations.js';
 import {ic} from '../icones.js';
 import {malName, malusList, mv} from '../../regles/famille.js';
 import {badge} from '../components/badge.js';
 import {renderPieces} from './pieces.js';
+import {carteNiveau} from './progression.js';
 import {badges, detail, stars} from '../../regles/etoiles.js';
 
 /* Colonne « Mes étoiles » : d'où viennent les étoiles gagnées, puis ce qu'il en reste. */
@@ -98,6 +101,7 @@ export function renderTresor(P) {
   $('#tr-msub').textContent = S.mal
     ? L(`${pl(S.mal, 'étoile retirée', 'étoiles retirées')} par les malus`, 'نجوم خُصمت بسبب الخصومات')
     : L('aucun malus, bravo', 'لا خصومات، أحسنت');
+  $('#tr-lvl').innerHTML = carteNiveau(S.earned);
   $('#tr-st').innerHTML = colonneEtoiles(P, S);
   $('#tr-earn').innerHTML =
     `<li><b>+1</b> <span>${L('pour chaque mission faite', 'لكل مهمة منجزة')}</span></li><li><b>+2</b> <span>${L('quand ta fleur du jour fleurit', 'عندما تتفتّح زهرة يومك')}</span></li><li><b>+10</b> <span>${L('pour la récitation de ta sourate', 'لتسميع سورتك')}</span></li><li><b>+?</b> <span>${L('des bonus de Papa ou Maman', 'مكافآت من بابا أو ماما')}</span></li><li><b>−?</b> <span>${L('quand Papa ou Maman donne un malus', 'عندما يعطيك بابا أو ماما خصمًا')}</span></li>`;
@@ -112,7 +116,8 @@ export function renderTresor(P) {
             : can
               ? `<button class="btn" data-act="rw-ask" data-id="${esc(r.id)}">${L('Je la demande', 'أطلبها')}</button>`
               : `<p class="need">${L(`Encore ${N(r.c - S.avail, 'st')}`, `بقي ${N(r.c - S.avail, 'st')}`)}</p>`;
-          return `<article class="rw${can && !pend ? ' can' : ''}${pend ? ' pnd' : ''}"><div class="rwh"><h3>${esc(rwName(r))}</h3><span class="cost">${ic('star')}${r.c}</span></div>${pend ? '' : `<div class="bar"><i style="width:${pct}%"></i></div>`}${act}</article>`;
+          const dessin = r.ic || ICONE_DE_DEPART[r.k] || 'gift';
+          return `<article class="rw${can && !pend ? ' can' : ''}${pend ? ' pnd' : ''}"><div class="rwi">${ill(dessin)}</div><h3>${esc(rwName(r))}</h3><div class="rwc"><span class="cost">${ill('star', 'mini')}${r.c}</span><span class="rwp">${Math.min(S.avail, r.c)}/${r.c}</span></div>${pend ? '' : `<div class="bar"><i style="width:${pct}%"></i></div>`}${act}</article>`;
         })
         .join('')
     : `<p class="small">${L('Papa ou Maman peut ajouter des récompenses dans l’Espace parent.', 'يمكن لبابا أو ماما إضافة مكافآت في ركن الوالدين.')}</p>`;

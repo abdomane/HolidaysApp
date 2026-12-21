@@ -15,7 +15,8 @@ import {int} from '../../state/schema.js';
 import {NB, esc, wj} from '../../core/texte.js';
 import {piecesParMission} from '../../core/missions.js';
 import {champsNom} from '../components/champs-nom.js';
-import {RW0} from '../../data/recompenses-defaut.js';
+import {ICONE_DE_DEPART, RW0} from '../../data/recompenses-defaut.js';
+import {ill} from '../components/illustrations.js';
 import {enL, freeCol, rwName, tColor, tIcon, tName, tSub} from '../../regles/taches.js';
 import {ic} from '../icones.js';
 import {ui} from '../../state/interface.js';
@@ -321,7 +322,7 @@ export function renderParent(P) {
   const rwl = st.rw.list
     .map(
       r =>
-        `<div class="prw">${champsNom('rw', r, RW0, 60, `rwt-${esc(r.id)}`)}<div class="stp"><button data-act="rw-c" data-id="${esc(r.id)}" data-v="-1" aria-label="${L('Moins d’étoiles', 'نجوم أقل')}">−</button><output>${r.c}</output><button data-act="rw-c" data-id="${esc(r.id)}" data-v="1" aria-label="${L('Plus d’étoiles', 'نجوم أكثر')}">+</button></div><button class="x" data-act="rw-del" data-id="${esc(r.id)}" aria-label="${L('Supprimer cette récompense', 'حذف هذه المكافأة')}">${ic('x')}</button></div>`,
+        `<div class="prw">${champsNom('rw', r, RW0, 60, `rwt-${esc(r.id)}`)}<button class="rwic" data-act="rw-ic" data-id="${esc(r.id)}" aria-label="${L('Changer le dessin', 'تغيير الرسم')}">${ill(r.ic || ICONE_DE_DEPART[r.k] || 'gift')}</button><div class="stp"><button data-act="rw-c" data-id="${esc(r.id)}" data-v="-1" aria-label="${L('Moins d’étoiles', 'نجوم أقل')}">−</button><output>${r.c}</output><button data-act="rw-c" data-id="${esc(r.id)}" data-v="1" aria-label="${L('Plus d’étoiles', 'نجوم أكثر')}">+</button></div><button class="x" data-act="rw-del" data-id="${esc(r.id)}" aria-label="${L('Supprimer cette récompense', 'حذف هذه المكافأة')}">${ic('x')}</button></div>`,
     )
     .join('');
   const lst = (title, arr, on) =>

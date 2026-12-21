@@ -100,7 +100,7 @@ for (const lang of ['fr', 'ar'])
     expect(erreurs).toEqual([]);
   });
 
-test('récompenses : une par ligne sur téléphone, deux par ligne sur grand écran', async ({page}) => {
+test('récompenses : deux par ligne sur téléphone, trois par ligne sur grand écran', async ({page}) => {
   const k = enfant('k1', 'Enfant A', {jours: {[jour(19)]: journee()}});
   k.rw = {
     list: ['A', 'B', 'C', 'D'].map((t, i) => ({id: `r${i + 1}`, t, c: 5})),
@@ -111,14 +111,16 @@ test('récompenses : une par ligne sur téléphone, deux par ligne sur grand éc
   await onglet(page, 'tresor');
   const hauts = () =>
     page.locator('#tr-rw .rw').evaluateAll(l => l.map(e => Math.round(e.getBoundingClientRect().top)));
-  // téléphone (390 px) : les quatre sont les unes sous les autres
+  // téléphone (390 px) : deux cartes illustrées par ligne
   const tel = await hauts();
   expect(tel).toHaveLength(4);
-  expect(new Set(tel).size).toBe(4);
-  // grand écran : deux par ligne
+  expect(tel[0]).toBe(tel[1]);
+  expect(tel[2]).toBe(tel[3]);
+  expect(tel[2]).toBeGreaterThan(tel[0]);
+  // grand écran : trois par ligne
   await page.setViewportSize({width: 1200, height: 900});
   const large = await hauts();
   expect(large[0]).toBe(large[1]);
-  expect(large[2]).toBe(large[3]);
-  expect(large[2]).toBeGreaterThan(large[0]);
+  expect(large[1]).toBe(large[2]);
+  expect(large[3]).toBeGreaterThan(large[0]);
 });

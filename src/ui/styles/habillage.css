@@ -398,3 +398,367 @@ body {
   background: none;
   color: var(--cd);
 }
+
+/* Illustrations en relief (sprite) */
+.ill {
+  display: block;
+  width: 64px;
+  height: 64px;
+  overflow: visible;
+}
+.ill.mini {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  vertical-align: -6px;
+  margin-inline-end: 4px;
+}
+
+/* Récompenses : grille de cartes illustrées */
+#tr-rw {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.rw {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 12px 16px;
+  border-radius: 26px;
+  text-align: center;
+}
+.rwi {
+  display: grid;
+  place-items: center;
+  height: 96px;
+  margin: 0 0 2px;
+  border-radius: 20px;
+  background: radial-gradient(circle at 50% 35%, #fff 0, color-mix(in srgb, var(--rasp) 12%, #fff) 80%);
+}
+.rwi .ill {
+  width: 74px;
+  height: 74px;
+  filter: drop-shadow(0 6px 6px rgba(61, 10, 36, 0.18));
+}
+.rw h3 {
+  font-size: 17px;
+  line-height: 1.2;
+  min-height: 2.4em;
+  display: grid;
+  place-items: center;
+}
+.rwc {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-inline: 4px;
+}
+.rwp {
+  font: 700 14px/1 var(--fd);
+  color: var(--ink-2);
+}
+.rw .btn,
+.rw .btn2 {
+  margin-top: 6px;
+  min-height: 48px;
+  font-size: 16px;
+}
+.rw .need,
+.rw .pend {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+.rwic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--rasp) 10%, #fff);
+}
+.rwic .ill {
+  width: 46px;
+  height: 46px;
+}
+@media (min-width: 720px) {
+  #tr-rw {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Carte « à faire maintenant » */
+#focus:not(:empty) {
+  max-width: 1240px;
+  margin: 0 auto 22px;
+  padding: 0 var(--gut);
+}
+.focus {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px 12px 10px;
+  border-radius: 30px;
+  background: linear-gradient(135deg, var(--rasp-l), var(--rasp));
+  color: #fff;
+  box-shadow: 0 14px 30px var(--ombre);
+}
+.focus .fh {
+  flex: none;
+  width: 76px;
+  height: 84px;
+  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.22));
+}
+.fx {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+.fx small {
+  font: 700 14px/1.1 var(--fd);
+  opacity: 0.92;
+}
+.fx b {
+  font: 800 21px/1.15 var(--fd);
+}
+.serie {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  margin-top: 4px;
+  padding: 3px 10px 3px 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.2);
+  font: 700 14px/1.3 var(--fd);
+}
+.fgo {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 78px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 22px;
+  background: #fff;
+  color: var(--rasp-d);
+  font: 800 14px/1.1 var(--fd);
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18);
+}
+.fgo svg {
+  width: 28px;
+  height: 28px;
+}
+.fgo:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+}
+.focus.fete {
+  background: linear-gradient(135deg, #34c79d, var(--l));
+}
+
+/* Carte de niveau (écran Résultats) */
+.lvl {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+  padding: 14px 18px 14px 12px;
+  border-radius: 30px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--rasp) 16%, #fff), #fff 75%);
+  box-shadow: 0 12px 28px var(--ombre);
+}
+.lvl .lh {
+  flex: none;
+  width: 84px;
+  height: 92px;
+  filter: drop-shadow(0 6px 6px rgba(61, 10, 36, 0.2));
+}
+.lx {
+  flex: 1;
+  display: grid;
+  gap: 4px;
+}
+.lx small {
+  font: 700 15px/1 var(--fd);
+  color: var(--ink-2);
+}
+.lx b {
+  font: 800 28px/1.05 var(--fd);
+  color: var(--rasp-d);
+}
+.lx span {
+  font: 600 15px/1.25 var(--fd);
+  color: var(--ink-2);
+}
+.lb {
+  height: 14px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--rasp) 14%, #fff);
+  overflow: hidden;
+}
+.lb i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--gold), var(--gold-d));
+}
+
+/* Petits écrans : les pastilles passent au-dessus, le prénom et la date ont toute la largeur */
+@media (max-width: 480px) {
+  #v-aujourdhui .hrow {
+    flex-wrap: wrap;
+  }
+  #v-aujourdhui .hrow > div:first-child {
+    order: 2;
+    flex: 1 1 100%;
+  }
+  #v-aujourdhui .hgrp {
+    order: 1;
+    width: 100%;
+    justify-content: flex-end;
+  }
+  #v-aujourdhui .hgrp .lgb {
+    margin-inline-end: auto;
+  }
+}
+
+/* Fleurs : reflets sur les pétales faits, ombre douce, sourire quand la journée est complète */
+.fl .ph {
+  fill: #fff;
+  opacity: 0.5;
+  pointer-events: none;
+}
+.fl .pt.y {
+  stroke: rgba(255, 255, 255, 0.7);
+  stroke-width: 1.6;
+}
+.gd .fl,
+.dfl .fl {
+  filter: drop-shadow(0 4px 4px rgba(61, 10, 36, 0.16));
+}
+
+/* Félicitations et premier lancement : hibou en fête, médailles en relief */
+.celc:has(.ill) {
+  background: radial-gradient(circle at 50% 35%, #fff, #ffe9a8);
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.07);
+}
+.celc .ill {
+  width: 84px;
+  height: 84px;
+}
+.ch {
+  display: block;
+  width: 96px;
+  height: 106px;
+  margin: 0 auto -18px;
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 6px 6px rgba(61, 10, 36, 0.2));
+}
+.obh {
+  display: grid;
+  place-items: center;
+  margin: 4px 0 -2px;
+}
+.oh {
+  width: 104px;
+  height: 114px;
+  filter: drop-shadow(0 6px 6px rgba(61, 10, 36, 0.2));
+}
+/* En-tête des habitudes : la place du hibou */
+.bandh {
+  min-height: 150px;
+}
+.bandh .hrow {
+  padding-inline-end: 96px;
+}
+
+/* Grand écran : la navigation passe sur le côté, en colonne */
+@media (min-width: 1024px) {
+  .view {
+    padding-inline-start: 124px;
+  }
+  body {
+    padding-bottom: 32px;
+  }
+  .tabs {
+    left: 16px;
+    right: auto;
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+    width: 92px;
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    gap: 6px;
+    padding: 10px 8px;
+  }
+  [dir='rtl'] .tabs {
+    left: auto;
+    right: 16px;
+  }
+  .tabs button {
+    min-height: 64px;
+  }
+  .tabs [data-v='jardin'] svg {
+    width: 52px;
+    height: 52px;
+    margin-top: 0;
+    padding: 13px;
+  }
+  .toast {
+    bottom: 32px;
+  }
+}
+
+.hem .ill {
+  width: 46px;
+  height: 46px;
+  filter: drop-shadow(0 3px 3px rgba(61, 10, 36, 0.18));
+}
+.vide {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.vh {
+  width: 92px;
+  height: 100px;
+}
+
+/* Images en pâte à modeler : jamais déformées, ombre douce, le hibou rebondit en fête */
+.ill.raster {
+  object-fit: contain;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+.mascotte .ill {
+  width: 100%;
+  height: 100%;
+}
+.mascotte {
+  width: 96px;
+  height: 96px;
+  bottom: 10px;
+}
+.ill.fete {
+  animation: mbob 2.4s ease-in-out infinite;
+}
+.gd .fl.raster,
+.dfl .fl.raster {
+  filter: drop-shadow(0 4px 4px rgba(61, 10, 36, 0.2));
+}
+.gd.fut .fl.raster {
+  opacity: 0.55;
+}
+
+/* Puces hors d'une carte colorée (bonnes actions de l'écran Résultats) : bordure par défaut */
+.chip {
+  border-color: var(--t, var(--pink-2));
+  box-shadow: 0 4px 10px var(--ombre);
+}

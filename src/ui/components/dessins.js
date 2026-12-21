@@ -6,6 +6,7 @@ import {st} from '../../state/store.js';
 import {esc, f1} from '../../core/texte.js';
 import {tColor} from '../../regles/taches.js';
 import {spk} from '../icones.js';
+import {ill} from './illustrations.js';
 import {medaille} from './medaille.js';
 import {ui} from '../../state/interface.js';
 import {TT, dayStat, learned, plan} from '../../core/memorisation.js';
@@ -106,13 +107,13 @@ export function flower(d, P, cls = '') {
     on = ds.on,
     k = on.length || 1;
   const gp = on
-    .map(
-      (id, i) =>
-        `<path class="pt ${IDS.includes(id) ? 't-' + id : ''} ${ds.done.includes(id) ? 'y' : ds.req.includes(id) ? 'q' : 'o'}"${IDS.includes(id) ? '' : ` style="--pc:${tColor(id)}"`} transform="rotate(${f1((360 / k) * i)})" d="${PET}"/>`,
-    )
+    .map((id, i) => {
+      const fait = ds.done.includes(id),
+        angle = f1((360 / k) * i);
+      return `<path class="pt ${IDS.includes(id) ? 't-' + id : ''} ${fait ? 'y' : ds.req.includes(id) ? 'q' : 'o'}"${IDS.includes(id) ? '' : ` style="--pc:${tColor(id)}"`} transform="rotate(${angle})" d="${PET}"/>${fait ? `<ellipse class="ph" cx="-4" cy="-27" rx="2.6" ry="7" transform="rotate(${angle})"/>` : ''}`;
+    })
     .join('');
-  const sp = ds.full
-    ? spk(-38, -36, 7, '#FFC23D') + spk(39, -30, 6, '#FFC23D') + spk(35, 38, 5, '#FFC23D')
-    : '';
-  return `<svg class="fl ${cls}" viewBox="-50 -50 100 100" aria-hidden="true" focusable="false">${sp}${gp}<circle r="11" fill="url(#gPearl)" stroke="#fff" stroke-width="2"/><ellipse cx="-3.5" cy="-4" rx="3.4" ry="2.3" fill="#fff" opacity=".9"/></svg>`;
+  /* une journée complète : la fleur souriante en pâte à modeler */
+  if (ds.full) return ill('flower', `fl ${cls}`);
+  return `<svg class="fl ${cls}" viewBox="-50 -50 100 100" aria-hidden="true" focusable="false">${gp}<circle r="11" fill="url(#gPearl)" stroke="#fff" stroke-width="2"/><ellipse cx="-3.5" cy="-4" rx="3.4" ry="2.3" fill="#fff" opacity=".9"/></svg>`;
 }

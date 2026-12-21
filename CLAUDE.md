@@ -95,7 +95,7 @@ Restes : monter les actions GitHub (avertissement Node 20, `checkout@v4`, `setup
 - Avant de modifier du code existant : lance les tests, et ajoute un test qui échoue pour chaque défaut corrigé.
 - Le nom du cache du service worker est calculé à la construction (`scripts/service-worker.mjs`) : rien à
   incrémenter. Les fichiers copiés tels quels sont dans `public/`, le modèle du service worker dans `src/sw.js`.
-- Pas de framework d'interface. Surveille le poids : 232 Ko compressés aujourd'hui (budget de 240 Ko, contrôlé par `npm run taille`) pour les 8 fichiers servis, icônes comprises.
+- Pas de framework d'interface. Surveille le poids : le budget est de 400 Ko compressés (relevé de 240 Ko pour la refonte illustrée ; contrôlé par `npm run taille`) pour les fichiers servis, icônes comprises. Les illustrations sont des `<symbol>` SVG du sprite `src/ui/components/illustrations.js` (affichées avec `ill('nom')`) ; la carte « à faire maintenant », la série de jours et le niveau (`src/core/progression.js`) sont de l'affichage seulement, sans effet sur les étoiles ni les pièces.
 - **La majorité des utilisateurs lit l'arabe** : tout écran ou texte nouveau se relit en français ET en arabe (capture à
   390 px de large, de droite à gauche) et reçoit un test en arabe, avant de pousser. Les traductions neuves sont à
   faire relire par un arabophone.

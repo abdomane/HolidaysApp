@@ -7,7 +7,7 @@ import {N} from '../../i18n/nombres.js';
 import {$} from '../dom.js';
 import {st} from '../../state/store.js';
 import {NB, esc, wj} from '../../core/texte.js';
-import {ic} from '../icones.js';
+import {ill} from './illustrations.js';
 import {ui} from '../../state/interface.js';
 import {dfTitle} from '../../regles/famille.js';
 import {mWhat} from '../../regles/libelles.js';
@@ -53,7 +53,7 @@ export function celebrate(o) {
     text = '',
     btn = `<button class="btn" data-act="close">${L(`Merci${NB}!`, 'شكرًا!')}</button>`;
   if (o.recit) {
-    top = `<div class="celc">${ic('crown')}</div>`;
+    top = `<div class="celc">${ill('medal')}</div>`;
     title = L(`Sourate récitée${NB}!`, 'تمّ التسميع!');
     text = esc(
       L(
@@ -66,12 +66,12 @@ export function celebrate(o) {
     );
     btn = `<button class="btn gold" data-act="see-cert">${L('Voir mon certificat', 'عرض شهادتي')}</button>`;
   } else if (o.gift) {
-    top = `<div class="celc g">${ic('gift')}</div>`;
+    top = `<div class="celc g">${ill('gift')}</div>`;
     title = L('Récompense accordée', 'تمّت الموافقة على المكافأة');
     text = esc(L(`${o.gift}${NB}: profite bien${NB}!`, `${o.gift}: ${G('استمتعي!', 'استمتع!')}`));
   } else if (o.prize) {
     const df = o.prize;
-    top = `<div class="celc">${ic('trophy')}</div>`;
+    top = `<div class="celc">${ill('trophy')}</div>`;
     title =
       df.ty === 'e'
         ? L(`Défi d’équipe réussi${NB}!`, 'نجح تحدي الفريق!')
@@ -83,7 +83,7 @@ export function celebrate(o) {
       ),
     );
   } else if (o.full) {
-    top = flower(o.full, P);
+    top = `${ill('owl-fete', 'ch')}${flower(o.full, P)}`;
     title = L(`Ta fleur a fleuri${NB}!`, 'تفتّحت زهرتك!');
     text = L(
       `Toutes tes missions sont faites. Bravo, machallah${NB}! Tu gagnes 2 étoiles en plus.`,

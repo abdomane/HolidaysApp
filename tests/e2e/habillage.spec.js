@@ -6,7 +6,7 @@ for (const lang of ['fr', 'ar'])
   test(`habillage : le hibou ne cache rien et le bouton central est en relief (${lang})`, async ({page}) => {
     const erreurs = await ouvrir(page, {...enCours(), lang});
     await fermer(page);
-    const hibou = await page.locator('.mascotte').boundingBox();
+    const hibou = await page.locator('#v-aujourdhui .mascotte').boundingBox();
     const pastille = await page.locator('#hrecit').boundingBox();
     expect(hibou).not.toBeNull();
     // aucune intersection entre le hibou et la pastille de récitation, dans les deux sens d'écriture

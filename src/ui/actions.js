@@ -30,7 +30,7 @@ import {showAlert} from './alerte.js';
 import {exportText} from '../state/sauvegarde.js';
 import {NB, esc, wj} from '../core/texte.js';
 import {figerNom, freeCol, rwName, tName} from '../regles/taches.js';
-import {RW0} from '../data/recompenses-defaut.js';
+import {ICONES_RW, ICONE_DE_DEPART, RW0} from '../data/recompenses-defaut.js';
 import {BA0} from '../data/bonnes-actions-defaut.js';
 import {MAL0} from '../data/malus-defaut.js';
 import {traduire} from './traduction.js';
@@ -877,6 +877,19 @@ export const ACT = {
         el.select();
       }
     }, 60);
+  },
+  'pan-go': b => {
+    const el = $('#pan-' + CSS.escape(b.dataset.id));
+    if (!el) return;
+    el.scrollIntoView({behavior: 'smooth', block: 'center'});
+    bump(el, 'just');
+  },
+  'rw-ic': b => {
+    const r = st.rw.list.find(x => x.id === b.dataset.id);
+    if (!r) return;
+    const actuel = r.ic || ICONE_DE_DEPART[r.k] || 'gift';
+    r.ic = ICONES_RW[(ICONES_RW.indexOf(actuel) + 1) % ICONES_RW.length];
+    sync();
   },
   'rw-del': b => {
     st.rw.list = st.rw.list.filter(r => r.id !== b.dataset.id);
