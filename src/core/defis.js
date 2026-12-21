@@ -50,4 +50,3 @@ export function ranked(S) {
     return {...s, r};
   });
 }
-export const teamTotal = (df, ctx) => df.k.reduce((a, g) => a + dStats(g, df, ctx).f, 0);

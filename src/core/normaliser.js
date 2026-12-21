@@ -17,7 +17,7 @@ export const booleen = v => !!v;
 export const choix = (valides, df) => v => (valides.includes(v) ? v : df);
 export const date = df => v => (okISO(v) ? v : df());
 /* La valeur n'est écrite que si elle n'est pas vide (un nom en arabe facultatif, par exemple). */
-export const ABSENT = Symbol('absent');
+const ABSENT = Symbol('absent');
 export const facultatif = regle => (v, e, ctx) => regle(v, e, ctx) || ABSENT;
 
 /* ── Le rapport ───────────────────────────────────────────────────────────────────────────── */

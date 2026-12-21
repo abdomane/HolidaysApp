@@ -226,7 +226,7 @@ export function memNote() {
         );
 }
 /* Les rubriques de l'espace parent : une seule est affichée à la fois. */
-export const RUBRIQUES = [
+const RUBRIQUES = [
   {id: 'enfants', ic: 'home', t: () => L('Enfants et famille', 'الأطفال والعائلة')},
   {id: 'plans', ic: 'cal', t: () => L('Plans et programme', 'الخطط والبرنامج')},
   {id: 'recompenses', ic: 'gift', t: () => L('Récompenses', 'المكافآت')},

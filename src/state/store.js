@@ -11,8 +11,8 @@ export let LS = safely(() => {
   ls.removeItem('mv-test');
   return ls;
 }, null);
-export const BAD_KEY = 'mesVacances.illisible',
-  UNDO_KEY = 'mesVacances.avantRestauration',
+const BAD_KEY = 'mesVacances.illisible';
+export const UNDO_KEY = 'mesVacances.avantRestauration',
   PLANS_KEY = 'mesVacances.avantPlans';
 export let readOnly = false,
   saveFailed = false,
