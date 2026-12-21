@@ -19,6 +19,11 @@ export async function safelyAsync(fn, repli) {
     return repli;
   }
 }
+/* Un entier arrondi, borné entre lo et hi ; df si la valeur n'est pas un nombre. */
+export const int = (v, lo, hi, df) => {
+  v = Math.round(Number(v));
+  return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : df;
+};
 export const rng = (a, b) => {
   const o = [];
   for (let i = a; i <= b; i++) o.push(i);

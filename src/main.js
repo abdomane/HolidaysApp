@@ -1,5 +1,6 @@
 import {okId} from './core/ids.js';
 import {safely} from './core/outils.js';
+import {avecRapport, resume} from './core/normaliser.js';
 import {brancherLangue} from './i18n/langue.js';
 import {$, $$} from './ui/dom.js';
 import {
@@ -43,7 +44,12 @@ function start(data) {
   const v2 = readLS(KEY),
     v1 = v2 ? null : readLS(KEY1);
   if (v2 && !(Number(v2.v) >= 3)) copieAvantPlans();
-  setStore(v2 ? normStore(v2) : v1 ? migrate(v1) : data && data.store ? normStore(data.store) : freshStore());
+  /* des valeurs corrigées à la lecture ne bloquent rien : on les signale dans la console, pour qui cherche */
+  const {valeur, anomalies} = avecRapport(() =>
+    v2 ? normStore(v2) : v1 ? migrate(v1) : data && data.store ? normStore(data.store) : freshStore(),
+  );
+  if (anomalies.length) console.warn('[données]', resume(anomalies), anomalies);
+  setStore(valeur);
   setSt(curKid());
   applyTheme();
   applyLang();

@@ -12,12 +12,34 @@ import {add, okISO, span, today} from '../core/dates.js';
 import {badgesCumules} from '../core/etoiles.js';
 import {okId, rid} from '../core/ids.js';
 import {AR} from '../i18n/langue.js';
-import {obj, rng} from '../core/outils.js';
+import {int, obj, rng} from '../core/outils.js';
+import {
+  booleen,
+  choix,
+  drapeau,
+  entier,
+  facultatif,
+  nombre,
+  shape,
+  tableau,
+  tel,
+  texte,
+  date as dateOu,
+} from '../core/normaliser.js';
 
-export const int = (v, lo, hi, df) => {
-  v = Math.round(Number(v));
-  return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : df;
-};
+export {int};
+
+/* Les noms que le parent saisit ont une version française (t) et une arabe (a, facultative) ; k relie un nom
+   d'origine (liste par défaut) à sa clé, tant qu'il n'a pas été modifié. */
+const champsNom = (defauts, max) => ({
+  t: texte(max),
+  a: facultatif(texte(max)),
+  k: (_, e) => {
+    const t = String(e.t || '').slice(0, max),
+      d0 = defauts.find(q => q[0] === e.k || q[1] === t || q[2] === t);
+    return d0 && (t === d0[1] || t === d0[2]) ? d0[0] : '';
+  },
+});
 export function autoKeys(list) {
   const inc = JUZ.filter(j => rng(j[3], j[4]).every(n => list.includes(n))),
     cnt = inc.reduce((a, j) => a + j[4] - j[3] + 1, 0);
@@ -71,59 +93,49 @@ export function freshKid(id = 'k1') {
   };
 }
 /* Bonnes actions et pièces d'or : catalogue, déclarations en attente, pièces gagnées, conversions. */
+const blocsDePieces = v =>
+  Math.round(int(v, PIECES_PAR_ETOILE, 4000, PIECES_PAR_ETOILE) / PIECES_PAR_ETOILE) * PIECES_PAR_ETOILE;
+const idDeCatalogue = x => obj(x) && /^[A-Za-z0-9]{1,40}$/.test(x.id);
+const ligneBa = (nom, champs, options) =>
+  tableau(shape(nom, {id: tel, ...champs}), {garde: x => obj(x) && okId(x.id), ...options});
 function normBa(b, f) {
   if (!obj(b)) return f;
-  const tab = a => (Array.isArray(a) ? a.filter(x => obj(x) && okId(x.id)) : []);
-  const nom = (x, max) => {
-    const t = String(x.t || '').slice(0, max),
-      a = String(x.a || '').slice(0, max),
-      d0 = BA0.find(q => q[0] === x.k || q[1] === t || q[2] === t);
-    return {t, ...(a ? {a} : {}), k: d0 && (t === d0[1] || t === d0[2]) ? d0[0] : ''};
-  };
+  const nom = champsNom(BA0, 60);
   return {
+    /* les identifiants du catalogue de départ (b1, b2, b3) sont courts : ils ne passent pas par okId */
     list: Array.isArray(b.list)
-      ? tab(b.list)
-          .slice(0, MAX_BA)
-          .map(x => ({id: x.id, ...nom(x, 60), c: int(x.c, 1, 20, 2)}))
+      ? ligneBa('bonne action', {...nom, c: entier(1, 20, 2)}, {max: MAX_BA, garde: idDeCatalogue})(b.list)
       : f.list,
-    req: tab(b.req)
-      .slice(0, 10)
-      .map(x => ({
-        id: x.id,
-        ...nom(x, 60),
-        c: int(x.c, 1, 20, 2),
-        note: String(x.note || '').slice(0, 100),
-        at: Number(x.at) || 0,
-      })),
-    got: tab(b.got)
-      .slice(-500)
-      .map(x => ({id: x.id, ...nom(x, 60), n: int(x.n, 1, 20, 1), at: Number(x.at) || 0})),
-    conv: tab(b.conv)
-      .slice(-500)
-      .map(x => ({
-        id: x.id,
-        p:
-          Math.round(int(x.p, PIECES_PAR_ETOILE, 4000, PIECES_PAR_ETOILE) / PIECES_PAR_ETOILE) *
-          PIECES_PAR_ETOILE,
-        at: Number(x.at) || 0,
-      })),
-    creq: tab(b.creq)
-      .slice(0, 10)
-      .map(x => ({
-        id: x.id,
-        p:
-          Math.round(int(x.p, PIECES_PAR_ETOILE, 4000, PIECES_PAR_ETOILE) / PIECES_PAR_ETOILE) *
-          PIECES_PAR_ETOILE,
-        at: Number(x.at) || 0,
-      })),
+    req: ligneBa(
+      'bonne action déclarée',
+      {...nom, c: entier(1, 20, 2), note: texte(100), at: nombre},
+      {max: 10},
+    )(b.req),
+    got: ligneBa(
+      'bonne action validée',
+      {...nom, n: entier(1, 20, 1), at: nombre},
+      {max: 500, derniers: true},
+    )(b.got),
+    conv: ligneBa('conversion', {p: blocsDePieces, at: nombre}, {max: 500, derniers: true})(b.conv),
+    creq: ligneBa('demande de conversion', {p: blocsDePieces, at: nombre}, {max: 10})(b.creq),
   };
 }
-function normRec(r) {
-  if (!obj(r) || !okISO(r.d)) return null;
-  const n = int(r.n, 1, 114, 59),
-    c = SCN[n - 1];
-  return {d: r.d, at: Number(r.at) || 0, n, a: int(r.a, 1, c, 1), b: int(r.b, 1, c, n === 59 ? 24 : c)};
-}
+const sourate = e => int(e.n, 1, 114, 59);
+const normRec = shape(
+  'récitation',
+  {
+    d: tel,
+    at: nombre,
+    n: entier(1, 114, 59),
+    a: (v, e) => int(v, 1, SCN[sourate(e) - 1], 1),
+    b: (v, e) => {
+      const n = sourate(e),
+        c = SCN[n - 1];
+      return int(v, 1, c, n === 59 ? 24 : c);
+    },
+  },
+  {refuse: r => !okISO(r.d)},
+);
 /* Un enfant : le plan affiché (s, d, rec, old) et, dans pl, ses autres plans de vacances. */
 export function normKid(x, id) {
   const k = normProfil(x, id);
@@ -139,23 +151,57 @@ export function normKid(x, id) {
   }
   return k;
 }
+/* Les réglages d'un plan : seuls les champs simples ; les autres (dates, sourates, tâches…) sont remis d'aplomb à la main. */
+const reglages = shape(
+  'plan',
+  {
+    t: texte(40),
+    ta: texte(40),
+    per: entier(1, 6, 3),
+    cdl: entier(0, 6, 2),
+    goal: entier(1, 6, 3),
+    name: texte(30),
+    g: choix(['m', 'f'], 'f'),
+    theme: (v, e) => (Object.hasOwn(THEMES, v) ? v : e.g === 'm' ? 'ocean' : 'rasp'),
+  },
+  {garder: true},
+);
+const tacheLibre = shape('tâche libre', {
+  t: texte(40, 'Tâche'),
+  ic: choix(
+    ICN.map(i => i[0]),
+    'star',
+  ),
+  col: choix(Object.keys(CCOL), 'rose'),
+  note: booleen,
+  lg: choix(LANGUES, ''),
+  k: choix(
+    IDEAS.map(i => i[0]),
+    '',
+  ),
+});
+const recompense = shape(
+  'récompense',
+  {...champsNom(RW0, 60), c: entier(1, 200, 5)},
+  {garder: true, refuse: v => !v.id},
+);
+const prixDeDefi = shape('prix', {id: tel, t: texte(60), v: entier(0, 100, 0), at: nombre});
+/* Les valeurs simples d'un enfant ; les plans, les journées et les récompenses sont remis d'aplomb à part. */
+const valeursDeKid = shape('enfant', {
+  gid: (v, _, ctx) => (okId(v) && v.length >= 8 ? v : ctx.defaut),
+  ok: booleen,
+  bonus: entier(0, 999, 0),
+  seen: v => (Array.isArray(v) ? v : null),
+});
 function normProfil(x, id) {
   const f = freshKid(id);
   if (!obj(x) || !obj(x.s)) return f;
-  const s = {...f.s, ...x.s};
+  const s = reglages({...f.s, ...x.s});
   s.types = obj(x.s.types) ? {...x.s.types} : {};
   if (!okISO(s.start)) s.start = f.s.start;
   if (!okISO(s.end) || s.end < s.start) s.end = add(s.start, 14);
   if (span(s.start, s.end).length > 62) s.end = add(s.start, 61);
-  s.t = String(s.t || '').slice(0, 40);
-  s.ta = String(s.ta || '').slice(0, 40);
   if (!s.ta) delete s.ta;
-  s.per = int(s.per, 1, 6, 3);
-  s.cdl = int(s.cdl, 0, 6, 2);
-  s.goal = int(s.goal, 1, 6, 3);
-  s.name = String(s.name || '').slice(0, 30);
-  s.g = s.g === 'm' ? 'm' : 'f';
-  if (!THEMES[s.theme]) s.theme = s.g === 'm' ? 'ocean' : 'rasp';
   const m = obj(x.s.mem) ? x.s.mem : f.s.mem,
     mn = int(m.n, 1, 114, 59),
     mc = SCN[mn - 1],
@@ -175,15 +221,7 @@ function normProfil(x, id) {
   const cust = {};
   if (obj(x.s.cust))
     for (const [k, v] of Object.entries(x.s.cust))
-      if (/^c[a-z0-9]{1,16}$/.test(k) && obj(v))
-        cust[k] = {
-          t: String(v.t || '').slice(0, 40) || 'Tâche',
-          ic: ICN.some(i => i[0] === v.ic) ? v.ic : 'star',
-          col: CCOL[v.col] ? v.col : 'rose',
-          note: !!v.note,
-          lg: LANGUES.includes(v.lg) ? v.lg : '',
-          k: IDEAS.some(i => i[0] === v.k) ? v.k : '',
-        };
+      if (/^c[a-z0-9]{1,16}$/.test(k) && obj(v)) cust[k] = tacheLibre(v, {id: k});
   let tasks = Array.isArray(x.s.tasks) ? x.s.tasks : IDS.filter(t => !(obj(x.s.on) && x.s.on[t] === false));
   tasks = [...new Set(tasks)].filter(t => IDS.includes(t) || cust[t]).slice(0, MAXT);
   s.tasks = tasks.length ? tasks : ['h'];
@@ -206,106 +244,97 @@ function normProfil(x, id) {
     v.tk = Array.isArray(v.tk) ? v.tk.filter(t => IDS.includes(t) || cust[t]) : [...s.tasks];
   }
   const rw = obj(x.rw) ? x.rw : f.rw;
-  const lst = a =>
-    (Array.isArray(a) ? a : [])
-      .filter(v => obj(v) && v.id)
-      .map(v => {
-        const t = String(v.t || '').slice(0, 60),
-          a = String(v.a || '').slice(0, 60),
-          d0 = RW0.find(q => q[0] === v.k || q[1] === t || q[2] === t);
-        return {
-          ...v,
-          t,
-          ...(a ? {a} : {}),
-          k: d0 && (t === d0[1] || t === d0[2]) ? d0[0] : '',
-          c: int(v.c, 1, 200, 5),
-        };
-      });
-  const prix = (Array.isArray(x.prix) ? x.prix : [])
-    .filter(p => obj(p) && okId(p.id))
-    .map(p => ({id: p.id, t: String(p.t || '').slice(0, 60), v: int(p.v, 0, 100, 0), at: Number(p.at) || 0}));
+  const lst = tableau(recompense, {garde: v => obj(v) && v.id});
+  const prix = tableau(prixDeDefi, {garde: p => obj(p) && okId(p.id)})(x.prix);
+  const simples = valeursDeKid(x, {id, defaut: f.gid});
   return {
     id,
-    gid: okId(x.gid) && x.gid.length >= 8 ? x.gid : f.gid,
-    ok: !!x.ok,
+    gid: simples.gid,
+    ok: simples.ok,
     prix,
     s,
     d: dd,
     rec: normRec(x.rec),
-    old: (Array.isArray(x.old) ? x.old : []).map(normRec).filter(Boolean),
-    bonus: int(x.bonus, 0, 999, 0),
-    seen: Array.isArray(x.seen) ? x.seen : null,
+    old: (Array.isArray(x.old) ? x.old : []).map(r => normRec(r)).filter(Boolean),
+    bonus: simples.bonus,
+    seen: simples.seen,
     rw: {list: Array.isArray(rw.list) ? lst(rw.list) : f.rw.list, req: lst(rw.req), got: lst(rw.got)},
     ba: normBa(x.ba, f.ba),
   };
 }
 /* Famille : défis, malus et enfants des autres tablettes (cache local de la base en ligne) */
-export function normDefi(d, id) {
-  if (!obj(d) || !okId(id)) return null;
-  const ty = d.ty === 'e' ? 'e' : 'c',
-    d1 = okISO(d.d1) ? d.d1 : today(),
-    d2 = okISO(d.d2) && d.d2 >= d1 ? d.d2 : d1;
-  const arr = v => (Array.isArray(v) ? v : obj(v) ? Object.values(v) : []);
-  const fin = obj(d.fin)
-    ? {
-        at: Number(d.fin.at) || 0,
-        ok: !!d.fin.ok,
-        w: arr(d.fin.w).filter(okId),
-        cl: arr(d.fin.cl)
-          .map(arr)
-          .filter(c => okId(c[0]))
-          .map(c => [c[0], Math.max(0, Math.min(1, Number(c[1]) || 0)), int(c[2], 0, 999, 0)]),
-      }
-    : null;
-  return {
-    id,
-    t: String(d.t || '').slice(0, 60),
-    ty,
-    d1,
-    d2,
-    k: [...new Set(arr(d.k).filter(okId))].slice(0, 8),
-    pr: String(d.pr || '').slice(0, 80),
-    b: int(d.b, 0, 100, 0),
-    o: int(d.o, 1, 999, 20),
-    u: Number(d.u) || 0,
-    x: d.x ? 1 : 0,
-    fin,
-  };
-}
-export function normMal(e, id) {
-  if (!obj(e) || !okId(id)) return null;
-  return {
-    id,
-    d: okISO(e.d) ? e.d : today(),
-    k: MAL0.some(m => m[0] === e.k) ? e.k : '',
-    t: String(e.t || '').slice(0, 60),
-    ...(e.a ? {a: String(e.a).slice(0, 60)} : {}),
-    v: int(e.v, 1, 50, 1),
-    r: e.r ? 1 : 0,
-    x: e.x ? 1 : 0,
-    at: Number(e.at) || 0,
-    u: Number(e.u) || 0,
-  };
-}
-export function normEnf(e) {
-  if (!obj(e) || !obj(e.p)) return null;
+const tableauDe = v => (Array.isArray(v) ? v : obj(v) ? Object.values(v) : []);
+const finDeDefi = shape('défi.fin', {
+  at: nombre,
+  ok: booleen,
+  w: v => tableauDe(v).filter(okId),
+  cl: v =>
+    tableauDe(v)
+      .map(tableauDe)
+      .filter(c => okId(c[0]))
+      .map(c => [c[0], Math.max(0, Math.min(1, Number(c[1]) || 0)), int(c[2], 0, 999, 0)]),
+});
+const debutDeDefi = d => (okISO(d.d1) ? d.d1 : today());
+const defi = shape(
+  'défi',
+  {
+    id: (_, __, ctx) => ctx.id,
+    t: texte(60),
+    ty: choix(['c', 'e'], 'c'),
+    d1: (_, d) => debutDeDefi(d),
+    d2: (v, d) => (okISO(v) && v >= debutDeDefi(d) ? v : debutDeDefi(d)),
+    k: v => [...new Set(tableauDe(v).filter(okId))].slice(0, 8),
+    pr: texte(80),
+    b: entier(0, 100, 0),
+    o: entier(1, 999, 20),
+    u: nombre,
+    x: drapeau,
+    fin: v => (obj(v) ? finDeDefi(v, {}) : null),
+  },
+  {refuse: (_, ctx) => !okId(ctx.id)},
+);
+const mal = shape(
+  'malus',
+  {
+    id: (_, __, ctx) => ctx.id,
+    d: dateOu(today),
+    k: choix(
+      MAL0.map(m => m[0]),
+      '',
+    ),
+    t: texte(60),
+    a: facultatif(texte(60)),
+    v: entier(1, 50, 1),
+    r: drapeau,
+    x: drapeau,
+    at: nombre,
+    u: nombre,
+  },
+  {refuse: (_, ctx) => !okId(ctx.id)},
+);
+export const normDefi = (d, id) => defi(d, {id});
+export const normMal = (e, id) => mal(e, {id});
+const profilDEnfant = shape('enfant.profil', {
+  n: texte(30),
+  g: choix(['m', 'f'], 'f'),
+  th: choix(Object.keys(THEMES), 'rasp'),
+});
+/* les scores de l'enfant, jour par jour : [missions faites, missions prévues, journée complète] */
+const scoresParJour = v => {
   const j = {};
-  if (obj(e.j))
-    for (const [d, v] of Object.entries(e.j))
-      if (okISO(d) && (Array.isArray(v) || obj(v))) {
-        const a = Object.values(v);
+  if (obj(v))
+    for (const [d, x] of Object.entries(v))
+      if (okISO(d) && (Array.isArray(x) || obj(x))) {
+        const a = Object.values(x);
         j[d] = [int(a[0], 0, 30, 0), int(a[1], 0, 30, 0), a[2] ? 1 : 0];
       }
-  return {
-    p: {
-      n: String(e.p.n || '').slice(0, 30),
-      g: e.p.g === 'm' ? 'm' : 'f',
-      th: THEMES[e.p.th] ? e.p.th : 'rasp',
-    },
-    j,
-    u: Number(e.u) || 0,
-  };
-}
+  return j;
+};
+export const normEnf = shape(
+  'enfant',
+  {p: v => profilDEnfant(v, {}), j: scoresParJour, u: nombre},
+  {refuse: e => !obj(e.p)},
+);
 function normFam(f) {
   const o = {defis: {}, malus: {}, enfants: {}, dirty: {}};
   if (!obj(f)) return o;
@@ -337,31 +366,24 @@ function normFam(f) {
 export const okUrl = u =>
   /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.(firebaseio\.com|firebasedatabase\.app)$/i.test(u) ||
   (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && /^http:\/\/127\.0\.0\.1:\d+$/.test(u));
-function normSync(s) {
-  if (!obj(s)) return null;
-  const url = String(s.url || '')
+const urlDeSync = v =>
+  String(v || '')
     .trim()
     .replace(/\/+$/, '');
-  return okUrl(url) && /^[A-Za-z0-9]{20,40}$/.test(s.fam || '')
-    ? {url, fam: s.fam, last: Number(s.last) || 0}
-    : null;
-}
+const normSync = shape(
+  'synchronisation',
+  {url: urlDeSync, fam: tel, last: nombre},
+  {refuse: s => !(okUrl(urlDeSync(s.url)) && /^[A-Za-z0-9]{20,40}$/.test(s.fam || ''))},
+);
+const motif = shape('motif de malus', {
+  id: v => String(v).slice(0, 20),
+  ...champsNom(MAL0, 50),
+  v: entier(1, 20, 2),
+});
 const normMty = a =>
-  (Array.isArray(a) ? a : MAL0.map(([k, f, , v], i) => ({id: 'm' + (i + 1), k, t: f, v})))
-    .filter(m => obj(m) && m.id)
-    .slice(0, 12)
-    .map(m => {
-      const t = String(m.t || '').slice(0, 50),
-        a = String(m.a || '').slice(0, 50),
-        d0 = MAL0.find(q => q[0] === m.k || q[1] === t || q[2] === t);
-      return {
-        id: String(m.id).slice(0, 20),
-        k: d0 && (t === d0[1] || t === d0[2]) ? d0[0] : '',
-        t,
-        ...(a ? {a} : {}),
-        v: int(m.v, 1, 20, 2),
-      };
-    });
+  tableau(motif, {garde: m => obj(m) && m.id, max: 12})(
+    Array.isArray(a) ? a : MAL0.map(([k, f, , v], i) => ({id: 'm' + (i + 1), k, t: f, v})),
+  );
 export const freshStore = () => ({
   v: 3,
   lang: 'fr',
@@ -371,6 +393,12 @@ export const freshStore = () => ({
   fam: normFam(null),
   sync: null,
   mty: normMty(null),
+});
+/* La langue, le code parent et l'enfant affiché de la tablette. */
+const reglagesDeTablette = shape('tablette', {
+  lang: choix(['fr', 'ar'], 'fr'),
+  pin: v => (/^\d{4}$/.test(v || '') ? v : ''),
+  cur: (v, _, ctx) => (ctx.kids.some(k => k.id === v) ? v : ctx.kids[0].id),
 });
 export function normStore(x) {
   if (!obj(x) || !Array.isArray(x.kids) || !x.kids.length) return freshStore();
@@ -388,6 +416,7 @@ export function normStore(x) {
         gids.add(n.gid);
         return n;
       });
+  if (!kids.length) return freshStore(); // aucun enfant lisible : on repart d'un profil vierge
   /* Avant la version 3, les badges des familles de plans n'existaient pas : ce qui est déjà acquis ne fête rien. */
   if (!(Number(x.v) >= 3))
     for (const k of kids)
@@ -400,11 +429,12 @@ export function normStore(x) {
               .map(b => b.id),
           ]),
         ];
+  const tablette = reglagesDeTablette(x, {kids});
   return {
     v: 3,
-    lang: x.lang === 'ar' ? 'ar' : 'fr',
-    pin: /^\d{4}$/.test(x.pin || '') ? x.pin : '',
-    cur: kids.some(k => k.id === x.cur) ? x.cur : kids[0].id,
+    lang: tablette.lang,
+    pin: tablette.pin,
+    cur: tablette.cur,
     kids,
     fam: normFam(x.fam),
     sync: normSync(x.sync),

@@ -74,13 +74,15 @@ hors de la liste du jour = pièces d'or (réglable par tâche), récitation 10 p
 affichée (seule valeur figée changée : enCours, étoiles gagnées 59 → 57).
 Publiés ensuite (PR 15) : renommer un plan (nom français et arabe, même plan terminé) et créer le même plan pour
 plusieurs enfants d'un coup (un plan indépendant par enfant).
-Codé dans la branche `chore/l4-lint-factorisation` (à publier) : première partie de L4. Le lint n'a plus aucun
+Codé dans la branche `chore/l4-lint-factorisation` (à publier) : **L4 terminé**. Le lint n'a plus aucun
 avertissement et ses règles sont des erreurs ; `safely(fn, repli)` et `safelyAsync` (`src/core/outils.js`) remplacent
-les `catch` vides ; `confirmee(nom, decrire, fait)` (`src/ui/actions.js`) fabrique les paires « demander / `-ok` »
-(plan, défi, famille, sauvegarde).
-**Prochaine étape : le reste de L4**, la normalisation commune `shape({champ: règle})` avec rapport d'anomalies, qui
-remplace les fonctions de `src/state/schema.js` écrites à la main ; puis L7, L5 (journal des étoiles, avant
-Supabase), puis les phases 1 à 8.
+les `catch` vides ; `confirmee(nom, decrire, fait)` (`src/ui/actions.js`) fabrique les paires « demander / `-ok` » ;
+`shape(nom, {champ: règle})` (`src/core/normaliser.js`) remplace les normalisations écrites à la main de
+`src/state/schema.js` et produit un **rapport d'anomalies** (`avecRapport`) : chaque valeur corrigée à la lecture est
+signalée dans la console au démarrage et comptée dans le message de restauration d'une sauvegarde. Deux défauts
+trouvés et corrigés au passage : le catalogue de bonnes actions de départ (identifiants `b1` à `b3`) disparaissait au
+rechargement, et des enfants illisibles (`kids: [null]`) faisaient planter le démarrage.
+**Prochaine étape : L7** (nettoyage), puis L5 (journal des étoiles, avant Supabase), puis les phases 1 à 8.
 - Les phases 1 à 8 de la feuille de route (Supabase, comptes, migration, synchronisation, freemium, communauté, sécurité, bêta) viennent ensuite. Chaque étape doit rester déployable.
 
 ## Façon de travailler

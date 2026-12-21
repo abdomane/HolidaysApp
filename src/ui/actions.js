@@ -1179,8 +1179,15 @@ export const ACT = {
         );
         return;
       }
-      restore(x);
-      toast(L('Sauvegarde restaurée', 'تم استرجاع النسخة الاحتياطية'));
+      const corrigees = restore(x).length;
+      toast(
+        corrigees
+          ? L(
+              `Sauvegarde restaurée (${corrigees} valeur(s) abîmée(s) corrigée(s))`,
+              `تم استرجاع النسخة الاحتياطية (تصحيح ${corrigees} قيمة تالفة)`,
+            )
+          : L('Sauvegarde restaurée', 'تم استرجاع النسخة الاحتياطية'),
+      );
     },
   ),
   ...confirmee(
