@@ -3,11 +3,12 @@
 La conception est dans [docs/securite/conception-supabase.md](../docs/securite/conception-supabase.md). Rien ici
 n'est encore appliqué aux projets en ligne.
 
-| Dossier ou fichier | Contenu                                                               |
-| ------------------ | --------------------------------------------------------------------- |
-| `migrations/`      | les 7 tables, puis leurs règles d'accès (RLS), droits et déclencheurs |
-| `tests/`           | tests pgTAP des règles, sur des données fabriquées                    |
-| `config.jsonc`     | réglages de la base **locale** (inscription fermée, comme en ligne)   |
+| Dossier ou fichier | Contenu                                                              |
+| ------------------ | -------------------------------------------------------------------- |
+| `migrations/`      | les 7 tables, leurs règles d'accès (RLS), puis l'appairage           |
+| `functions/`       | `relier-tablette` : crée le compte d'une tablette contre un code     |
+| `tests/`           | tests pgTAP des règles et de l'appairage, sur des données fabriquées |
+| `config.jsonc`     | réglages de la base **locale** (inscription fermée, comme en ligne)  |
 
 ## Tester en local
 
