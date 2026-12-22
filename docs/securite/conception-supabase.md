@@ -1,9 +1,9 @@
 # Conception de sécurité : suivi parent sur Supabase
 
-**Brouillon du 2026-12-22, à valider par le propriétaire avant tout code.** Aucune clé ni mot de passe ici. **Les
-tables sont à valider en premier.** Les autres décisions sont rassemblées à la fin.
+**Validé par le propriétaire le 2026-12-22** : les tables, les choix T1 à T10 et les décisions 1 à 12, avec la
+recommandation de chaque ligne. Aucune clé ni mot de passe ici.
 
-## Les tables (à valider en premier)
+## Les tables
 
 ### En dix lignes
 
@@ -146,7 +146,7 @@ publique : il ne lit et n'écrit **rien**, dans aucune table.
 
 Les comptes eux-mêmes (e-mail, mot de passe chiffré) sont dans une partie gérée par Supabase, pas dans nos tables.
 
-### Choix encore ouverts sur les tables
+### Choix sur les tables (tranchés : recommandation retenue)
 
 | N°  | Choix                                                     | Recommandation                                                                                    |
 | --- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
@@ -267,7 +267,7 @@ Oui, elle devient un type de demande : `recompense`, avec `cible_id` = la demand
 Côté application : une liste vide en ligne n'efface rien, et une tablette reliée affiche ses catalogues sans les
 modifier, en français et en arabe.
 
-### Choix ouverts sur les catalogues
+### Choix sur les catalogues (tranchés : recommandation retenue)
 
 | N°  | Choix                                              | Recommandation                                                                                                                                             |
 | --- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -283,6 +283,11 @@ modifier, en français et en arabe.
 - aucune donnée n'est perdue : les catalogues restent sur la tablette et voyagent dans la copie.
 
 Brancher avant le Ramadan mettrait en jeu la date de la livraison 2.
+
+### T10 : défis, malus et classement entre tablettes
+
+**Tranché** : ils restent sur Firebase jusqu'à la Phase 4. Supabase ne sert ici qu'au suivi par les parents. La
+copie d'un enfant contient ses malus et ses défis pour qu'ils les voient, sans synchroniser les tablettes entre elles.
 
 ## Le principe
 
@@ -411,8 +416,8 @@ La validation prend effet **à la prochaine ouverture de l'application sur la ta
 **Jamais copié** : le code parent, la clé et l'adresse Firebase, les copies de secours, les autres enfants de la
 tablette, aucune clé ni mot de passe.
 
-**À décider** : la fiche contient des textes libres (titres d'histoires, notes) qui, avec Firebase, ne quittent pas
-la tablette aujourd'hui. La note RGPD devra les citer si on les copie.
+**Tranché** : la fiche part avec le prénom ou surnom et les textes libres (titres d'histoires, notes) qui, avec
+Firebase, ne quittaient pas la tablette. La [note RGPD](rgpd-note-courte.md) les cite.
 
 **Taille** (offre gratuite : 500 Mo de base, 5 Go de trafic par mois). Une copie par enfant, **remplacée** à chaque
 envoi. Les jeux de test font 0,5 à 2 Ko ; un plan bien rempli est estimé à quelques dizaines de Ko, et le pire cas
@@ -441,7 +446,7 @@ recrée la structure à partir du dépôt, les deux comptes à la main, on relie
 copies. Seules les demandes en attente sont perdues. **La copie en ligne n'est pas une sauvegarde de la tablette**
 tant qu'on ne sait pas la restaurer : garde la sauvegarde en texte actuelle.
 
-## Décisions à prendre
+## Décisions (validées le 2026-12-22)
 
 | N°  | Question                                   | Recommandation                                                                      |
 | --- | ------------------------------------------ | ----------------------------------------------------------------------------------- |
