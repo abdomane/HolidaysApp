@@ -15,13 +15,13 @@ vous reliez plusieurs tablettes (voir la partie 4).
    lancez « npm ci » puis « npm run build », et déposez le dossier « dist ».
 
 
-2. Installer sur la tablette de votre fille
+2. Installer sur la tablette de votre enfant
 
    - Ouvrez l'adresse dans Chrome sur sa tablette.
    - Menu ⋮ puis « Ajouter à l'écran d'accueil » (ou « Installer l'application »).
    - L'icône « Mes vacances » apparaît sur l'écran d'accueil.
    - Family Link : si Chrome n'autorise que les sites approuvés, ajoutez
-     l'adresse dans l'appli Family Link > votre fille > Paramètres
+     l'adresse dans l'appli Family Link > votre enfant > Paramètres
      (ou Contrôles) > Google Chrome et Web.
 
 

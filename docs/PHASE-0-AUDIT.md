@@ -371,7 +371,7 @@ Détail dans `ORGANISATION-DU-REPO.md`.
 
 ## 16. Jeux de données et sauvegarde de référence
 
-**État** : aucune donnée réelle reçue. Les données de ta fille et des autres enfants vivent dans le navigateur de chaque tablette.
+**État** : aucune donnée réelle reçue. Les données de ton enfant et des autres enfants vivent dans le navigateur de chaque tablette.
 
 **Plan :**
 1. **Jeux synthétiques**, générés par un script versionné (`tests/fixtures/generer.mjs`) : (a) enfant débutant, (b) enfant en cours avec récitation, récompenses et malus, (c) famille de 8 enfants avec défis. Ils servent aux tests de caractérisation (L0).
