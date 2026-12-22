@@ -63,7 +63,7 @@ import {SY, fbReq} from '../sync/firebase/client.js';
 import {afterFam, awardPrizes, syncNow, syncSoon} from '../sync/firebase/synchronisation.js';
 import {famCreate, famJoin, famReset, joinLink} from '../sync/firebase/famille.js';
 import {lireCode} from '../sync/supabase/liaison.js';
-import {suivi} from '../sync/supabase/suivi.js';
+import {envois, suivi} from '../sync/supabase/suivi.js';
 import {dfDraft} from './views/parent-famille.js';
 import {enfantsChoisis} from './views/parent-suivi.js';
 import {closeSheet, confirmSheet, copy, openSheet, showText, toast} from './components/fenetres.js';
@@ -1109,6 +1109,7 @@ export const ACT = {
       ui.rlCode = '';
       ui.rlK = null;
       toast(L('Tablette reliée', 'تم ربط اللوحة'));
+      envois.maintenant();
     }
     render();
   },

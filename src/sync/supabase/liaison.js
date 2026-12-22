@@ -31,14 +31,16 @@ export function liaison(projet, outils = {}) {
     await client.deconnecter();
   }
 
+  /* null : tablette non reliée. valide : false quand la session est perdue, il faut alors un nouveau code. */
+  const etat = () =>
+    safely(() => {
+      const {url, famille, appareil, enfants, le} = JSON.parse(coffre().getItem(CLE_LIAISON));
+      if (url !== projet.url || !famille || !appareil || !Array.isArray(enfants)) return null;
+      return {valide: client.connecte(), famille, appareil, enfants, le};
+    }, null);
+
   return {
-    /* null : tablette non reliée. valide : false quand la session est perdue, il faut alors un nouveau code. */
-    etat: () =>
-      safely(() => {
-        const {url, famille, appareil, enfants, le} = JSON.parse(coffre().getItem(CLE_LIAISON));
-        if (url !== projet.url || !famille || !appareil || !Array.isArray(enfants)) return null;
-        return {valide: client.connecte(), famille, appareil, enfants, le};
-      }, null),
+    etat,
 
     /* Renvoie {ok: true}, ou {ok: false, raison} : code, reseau, serveur, ou connexion (le code est alors perdu). */
     async relier(code, enfants) {
@@ -54,5 +56,15 @@ export function liaison(projet, outils = {}) {
       return {ok: false, raison: 'connexion'};
     },
     delier,
+
+    /* copie : ce que rend copieEnfant. Elle remplace la précédente. */
+    envoyer(copie) {
+      const {famille, appareil} = etat() || {};
+      return client.rest('copies?on_conflict=famille_id,enfant_gid', {
+        methode: 'POST',
+        entetes: {Prefer: 'resolution=merge-duplicates,return=minimal'},
+        corps: {...copie, famille_id: famille, appareil_id: appareil},
+      });
+    },
   };
 }

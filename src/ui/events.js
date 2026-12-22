@@ -19,6 +19,7 @@ import {dayLine, memNote} from './views/parent.js';
 import {bump, buzz, go, render, setLang, show, switchKid, sync} from './render.js';
 import {isTyping, syncNow} from '../sync/firebase/synchronisation.js';
 import {askJoin} from '../sync/firebase/famille.js';
+import {envois} from '../sync/supabase/suivi.js';
 import {dfDraft} from './views/parent-famille.js';
 import {closeSheet, toast} from './components/fenetres.js';
 import {obNote, onboard, radioVal} from './components/profils.js';
@@ -279,6 +280,7 @@ addEventListener('hashchange', () => {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     saveNow();
+    envois.maintenant();
     ui.hiddenAt = Date.now();
     return;
   }
@@ -294,7 +296,9 @@ document.addEventListener('visibilitychange', () => {
     render();
   }
   if (store.sync) syncNow();
+  envois.maintenant();
 });
+addEventListener('online', () => envois.maintenant());
 addEventListener('pagehide', saveNow);
 addEventListener('claude:export', e => {
   safely(() =>

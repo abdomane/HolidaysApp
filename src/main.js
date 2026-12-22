@@ -32,6 +32,8 @@ import {necklace} from './ui/components/dessins.js';
 import {go, show} from './ui/render.js';
 import {awardPrizes, syncNow, syncSoon} from './sync/firebase/synchronisation.js';
 import {askJoin} from './sync/firebase/famille.js';
+import {envois} from './sync/supabase/suivi.js';
+import {majSuivi} from './ui/views/parent-suivi.js';
 import {kidChooser, onboard} from './ui/components/profils.js';
 import './ui/events.js';
 
@@ -39,7 +41,11 @@ brancherLangue(
   () => store.lang,
   () => st.s.g,
 );
-surEnregistrement(() => syncSoon());
+surEnregistrement(() => {
+  syncSoon();
+  envois.bientot();
+});
+envois.surEtat(majSuivi);
 
 function start(data) {
   const v2 = readLS(KEY),
@@ -85,6 +91,7 @@ function start(data) {
     awardPrizes();
     syncNow();
   }
+  envois.maintenant();
   const ro = new ResizeObserver(es => {
     for (const en of es) {
       const el = en.target,

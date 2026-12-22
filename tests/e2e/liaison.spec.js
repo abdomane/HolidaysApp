@@ -9,8 +9,9 @@ const jeu = (plus = {}) => famille([enfant('k1', 'Enfant A'), enfant('k2', 'Enfa
 const ENTETES = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*'};
 const COMPTE = {email: 'tablette@tablettes.invalid', motDePasse: 'secret', famille: 'f1', appareil: 'a1'};
 
-/* Simule Supabase ; renvoie les demandes reçues. `statut` : réponse de la fonction de liaison. */
-async function serveur(page, statut = 200) {
+/* Simule Supabase ; renvoie les demandes reçues. `statut` : réponse de la fonction de liaison ; `copie` : réponse
+   à l'envoi de la copie d'un enfant. */
+async function serveur(page, statut = 200, copie = () => 201) {
   const recues = [];
   await page.route(SERVEUR, route => {
     const q = route.request();
@@ -22,6 +23,7 @@ async function serveur(page, statut = 200) {
       return repondre(statut, statut === 200 ? COMPTE : {erreur: 'code'});
     if (chemin.endsWith('/token'))
       return repondre(200, {access_token: 'acces', refresh_token: 'suite', expires_in: 3600});
+    if (chemin.endsWith('/copies')) return repondre(copie(q.postDataJSON()), {});
     return route.fulfill({status: 204, headers: ENTETES});
   });
   return recues;
@@ -58,6 +60,57 @@ test('relier la tablette pour un seul enfant, puis la délier', async ({page}) =
   expect(await liaison(page)).toBe(null);
   expect(erreurs).toEqual([]);
 });
+
+const copies = recues => recues.filter(r => r.chemin.endsWith('/copies')).map(r => r.corps);
+
+test('une fois reliée, la tablette envoie la copie de l’enfant choisi, puis chaque changement', async ({
+  page,
+}) => {
+  const recues = await serveur(page);
+  const erreurs = await ouvrir(page, jeu());
+  await espaceParent(page);
+  await carte(page).getByRole('checkbox', {name: 'Enfant B'}).uncheck();
+  await relier(page);
+  await expect(carte(page)).toContainText(/Dernier envoi\s: jeu. 24 déc., 12:00/);
+  expect(copies(recues)).toHaveLength(1);
+  const [copie] = copies(recues);
+  expect(copie).toMatchObject({
+    enfant_gid: 'GIDTEST000k1',
+    famille_id: 'f1',
+    appareil_id: 'a1',
+    version_format: 3,
+  });
+  expect(JSON.stringify(copie)).not.toMatch(/Enfant B|1234/);
+
+  await rubrique(page, 'recompenses');
+  await page.click('[data-act="bonus"][data-v="1"]');
+  await expect.poll(() => copies(recues).length, {timeout: 15000}).toBe(2);
+  expect(copies(recues)[1].contenu.enfant.bonus).toBe(1);
+
+  // la carte « Sauvegarde » ne dit plus que rien n'est envoyé
+  await rubrique(page, 'reglages');
+  await expect(page.locator('#c-bk')).toContainText('envoie en ligne la copie');
+  await expect(page.locator('#c-bk')).not.toContainText('rien n’est envoyé');
+  expect(erreurs).toEqual([]);
+});
+
+for (const [lang, statut, attendu] of [
+  ['fr', 403, 'Envoi refusé pour Enfant A'],
+  ['fr', 500, 'Il sera retenté automatiquement'],
+  ['ar', 403, 'رُفض الإرسال'],
+])
+  test(`un envoi qui échoue se voit dans la carte (${lang}, ${statut})`, async ({page}) => {
+    await serveur(page, 200, c => (c.enfant_gid === 'GIDTEST000k1' ? statut : 201));
+    await ouvrir(page, jeu({lang}));
+    await espaceParent(page);
+    await relier(page);
+    await expect(carte(page).locator('.warn')).toContainText(attendu);
+    // l'autre enfant, lui, est bien parti
+    await expect(carte(page).locator('.warn small')).toBeVisible();
+    await expect(carte(page).locator('.warn')).not.toContainText('Enfant B');
+    const deborde = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(deborde).toBeLessThanOrEqual(0);
+  });
 
 test('un code mal tapé ou aucun enfant choisi : rien ne part, et la saisie reste', async ({page}) => {
   const recues = await serveur(page);
@@ -123,7 +176,15 @@ test.describe('application publiée', () => {
       const {pathname} = new URL(route.request().url());
       await route.fulfill({response: await route.fetch({url: baseURL + pathname})});
     });
-    await page.addInitScript(d => localStorage.setItem('mesVacances.v2', d), JSON.stringify(jeu()));
+    // même si une liaison à la production traînait, rien ne doit partir
+    const url = 'https://bvosethvvzxayzbylsbp.supabase.co';
+    const liee = {url, famille: 'f1', appareil: 'a1', enfants: ['GIDTEST000k1'], le: '2026-12-22T00:00:00Z'};
+    const session = {url, acces: 'acces', suite: 'suite', fin: Date.parse('2030-01-01')};
+    await page.addInitScript(cles => Object.entries(cles).forEach(([k, v]) => localStorage.setItem(k, v)), {
+      'mesVacances.v2': JSON.stringify(jeu()),
+      'mesVacances.liaison': JSON.stringify(liee),
+      'mesVacances.supabase': JSON.stringify(session),
+    });
     await page.goto('https://abdomane.github.io/index.html');
     await espaceParent(page);
     expect(new URL(page.url()).hostname).toBe('abdomane.github.io');

@@ -1,12 +1,14 @@
 /* Espace parent : relier cette tablette au compte d'un parent, pour un suivi à distance. */
 import {iso} from '../../core/dates.js';
 import {NB, esc} from '../../core/texte.js';
-import {dLow} from '../../i18n/dates.js';
+import {dLow, dShort} from '../../i18n/dates.js';
 import {L} from '../../i18n/langue.js';
 import {initial, kidColor, kidName} from '../../state/enfant.js';
 import {ui} from '../../state/interface.js';
 import {store} from '../../state/store.js';
-import {OUVERT, suivi} from '../../sync/supabase/suivi.js';
+import {hm} from '../../sync/firebase/synchronisation.js';
+import {OUVERT, envois, suivi} from '../../sync/supabase/suivi.js';
+import {$} from '../dom.js';
 
 const ERREURS = {
   saisie: () =>
@@ -40,6 +42,39 @@ const ERREURS = {
 /* Les enfants cochés : tous au départ. Un profil supprimé entre-temps n'est plus proposé. */
 export const enfantsChoisis = () => store.kids.map(k => k.gid).filter(gid => !ui.rlK || ui.rlK.includes(gid));
 
+/* Où en est l'envoi : le dernier réussi, ou ce qui l'empêche. */
+function etatEnvoi() {
+  const {le, erreur, refus} = envois.etat();
+  const dernier = le
+    ? `${L(`Dernier envoi${NB}: `, 'آخر إرسال: ')}${esc(dShort(iso(new Date(le))).toLowerCase())}${L(', ', '، ')}${hm(le)}.`
+    : '';
+  if (!erreur) return `<p class="small">${dernier || L('Envoi en cours…', 'جارٍ الإرسال…')}</p>`;
+  const noms = esc(
+    store.kids
+      .filter(k => refus.includes(k.gid))
+      .map(kidName)
+      .join(L(', ', '، ')),
+  );
+  const texte = {
+    reseau: () =>
+      L(
+        'Pas de connexion pour l’instant : l’envoi reprendra tout seul.',
+        'لا يوجد اتصال حاليًا: سيُستأنف الإرسال تلقائيًا.',
+      ),
+    serveur: () =>
+      L(
+        'L’envoi n’a pas réussi. Il sera retenté automatiquement.',
+        'لم ينجح الإرسال. ستُعاد المحاولة تلقائيًا.',
+      ),
+    refus: () =>
+      L(
+        `Envoi refusé pour ${noms}${NB}: la tablette a été retirée du compte, ou une autre l’a remplacée. Pour reprendre, déliez-la puis reliez-la avec un nouveau code.`,
+        `رُفض الإرسال (${noms}): أُزيلت اللوحة من الحساب أو حلّت محلها لوحة أخرى. للاستئناف، افصلوها ثم اربطوها من جديد برمز جديد.`,
+      ),
+  }[erreur]();
+  return `<p class="warn">${texte}${dernier ? `<br><small>${dernier}</small>` : ''}</p>`;
+}
+
 function reliee(e) {
   const relies = store.kids.filter(k => e.enfants.includes(k.gid));
   const date = dLow(iso(new Date(e.le)));
@@ -50,6 +85,7 @@ function reliee(e) {
     'لإضافة طفل، افصلوا اللوحة ثم اربطوها من جديد برمز جديد.',
   );
   return `<p class="okm">${L(`Tablette reliée à votre compte depuis le ${esc(date)}.`, `اللوحة مرتبطة بحسابكم منذ ${esc(date)}.`)}</p>
+    ${etatEnvoi()}
     <p class="lab">${L('Enfants suivis à distance', 'الأطفال المتابَعون عن بُعد')}</p>
     <div class="kidrow">${relies.map(enfant).join('')}</div>
     ${relies.length < store.kids.length ? `<p class="small">${autres}</p>` : ''}
@@ -82,3 +118,12 @@ export function suiviCard() {
   return `<div class="card wide" id="c-suivi"><h2>${L('Suivi à distance', 'المتابعة عن بُعد')}</h2>
     ${e?.valide ? reliee(e) : formulaire(!!e)}</div>`;
 }
+
+/* Après chaque envoi, la carte d'une tablette reliée se met à jour seule : elle ne contient aucune saisie. */
+export function majSuivi() {
+  const carte = $('#c-suivi');
+  if (carte && !$('#rl-code')) carte.outerHTML = suiviCard();
+}
+
+/* Une tablette reliée envoie des données : la carte « Sauvegarde » ne doit pas dire le contraire. */
+export const envoieEnLigne = () => OUVERT && !!suivi.etat()?.valide;

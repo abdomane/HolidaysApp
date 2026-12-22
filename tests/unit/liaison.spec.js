@@ -130,6 +130,23 @@ test('session perdue : la liaison est signalée comme n’étant plus valable', 
   expect(l.etat().valide).toBe(false);
 });
 
+test('la copie part au nom de la famille et de la tablette, et remplace la précédente', async () => {
+  const {l, demandes} = await monter();
+  await l.relier(CODE, ['enfantA']);
+  const copie = {enfant_gid: 'enfantA', version_format: 3, contenu: {}};
+  expect((await l.envoyer(copie)).ok).toBe(true);
+  const d = demandes.at(-1);
+  expect(d.url).toBe('/rest/v1/copies?on_conflict=famille_id,enfant_gid');
+  expect(d.headers.Prefer).toContain('resolution=merge-duplicates');
+  expect(d.headers.Authorization).toBe('Bearer acces1');
+  expect(d.corps).toEqual({...copie, famille_id: 'famille-essai', appareil_id: 'appareil-essai'});
+  // déliée entre-temps : rien ne part
+  await l.delier();
+  const avant = demandes.length;
+  expect((await l.envoyer(copie)).ok).toBe(false);
+  expect(demandes).toHaveLength(avant);
+});
+
 test('délier efface tout', async () => {
   const {l, boite} = await monter();
   await l.relier(CODE, ['enfantA']);
