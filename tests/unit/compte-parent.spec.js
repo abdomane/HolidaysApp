@@ -3,7 +3,7 @@ import {expect, test} from '@playwright/test';
 import {afficher, planDuJour} from '../../src/core/plans.js';
 import {resume} from '../../src/core/suivi-parent.js';
 import {jour, malus} from '../fixtures/jeux.js';
-import {ENVOI, PARENT, enfants, ligne} from '../support/serveur-parent.js';
+import {CODE, ENVOI, PARENT, enfants, ligne} from '../support/serveur-parent.js';
 
 const PROJET = {url: 'https://essai.supabase.co', cle: 'sb_publishable_essai'};
 const [A, B] = ['GIDTEST000k1', 'GIDTEST000k2'];
@@ -20,7 +20,7 @@ async function monter(etat = {}) {
     removeItem: k => donnees.delete(k),
   };
   const demandes = [];
-  const demander = async url => {
+  const demander = async (url, options) => {
     const {pathname, searchParams} = new URL(url);
     const table = pathname.split('/').pop();
     demandes.push(`${table}?${searchParams.get('select') || ''}`);
@@ -29,8 +29,14 @@ async function monter(etat = {}) {
     if (table === 'logout') return json(200, {});
     if (etat.panne) return json(etat.panne, {});
     if (table === 'parents') return json(200, etat.parents || [{famille_id: 'f1'}]);
-    const relies = (etat.relies || [A, B]).map(g => ({enfant_gid: g}));
+    const relies = (etat.relies || [A, B]).map(g => ({appareil_id: 'ap1', enfant_gid: g}));
     if (table === 'appareil_enfants') return json(200, relies);
+    if (table === 'creer_code') return json(200, etat.code ?? CODE);
+    if (table === 'appareils' && options.method === 'PATCH') {
+      etat.retrait = searchParams.get('id');
+      return json(200, etat.inconnue ? [] : [{id: 'ap1'}]);
+    }
+    if (table === 'appareils') return json(200, [{id: 'ap1', relie_le: ENVOI, vu_le: null}]);
     const voulus = searchParams.get('enfant_gid');
     const copies = (etat.copies || []).filter(c => !voulus || voulus.includes(c.enfant_gid));
     return json(200, copies);
@@ -98,6 +104,28 @@ test('une lecture qui échoue dit pourquoi', async () => {
   expect(await m.compte.lire()).toEqual({ok: false, raison: 'serveur'});
   m.etat.coupe = true;
   expect(await m.compte.lire()).toEqual({ok: false, raison: 'reseau'});
+});
+
+test('un code de liaison, ou la raison de l’échec', async () => {
+  const m = await monter();
+  await entrer(m);
+  expect(await m.compte.creerCode()).toEqual({ok: true, code: CODE});
+  m.etat.code = {inattendu: 1};
+  expect(await m.compte.creerCode()).toEqual({ok: false, raison: 'serveur'});
+  m.etat.coupe = true;
+  expect(await m.compte.creerCode()).toEqual({ok: false, raison: 'reseau'});
+});
+
+test('les tablettes avec leurs enfants, et le retrait d’une seule', async () => {
+  const m = await monter({copies: []});
+  await entrer(m);
+  const {tablettes} = await m.compte.lire();
+  expect(tablettes).toEqual([{id: 'ap1', le: ENVOI, vu: null, enfants: [A, B]}]);
+  expect(await m.compte.retirer('ap1')).toEqual({ok: true});
+  expect(m.etat.retrait).toBe('eq.ap1');
+  // le serveur accepte mais n'a rien changé : ce n'est pas un succès
+  m.etat.inconnue = true;
+  expect(await m.compte.retirer('ap1')).toEqual({ok: false, raison: 'serveur'});
 });
 
 test('une copie illisible, étrangère ou trop récente ne fait rien planter', async () => {

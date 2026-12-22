@@ -58,7 +58,7 @@ const entree = await compte.connecter(mail, passe);
 constater(entree.ok, 'le parent se connecte comme dans l’application', entree.raison);
 if (!entree.ok) process.exit(1);
 const parent = connexion(projet, {coffre: () => telephone});
-const code = async () => (await parent.rest('rpc/creer_code', {methode: 'POST', corps: {}})).donnees;
+const code = async () => (await compte.creerCode()).code;
 
 const store = normStore({v: 3, pin: '9876', kids: enfants().map((k, i) => ({...k, gid: GIDS[i]}))});
 const [aine, cadet] = store.kids;
@@ -100,6 +100,26 @@ try {
   await t1.e.maintenant();
   constater(pareil(t1.e.etat().refus, ['essaiAine']), 'la première est refusée pour lui seul', t1.e.etat());
   constater((await lu('essaiCadet'))?.kid?.bonus === cadet.bonus, 'et envoie encore le cadet');
+
+  const listees = (await compte.lire()).tablettes || [];
+  const enfantsDe = id => listees.find(t => t.id === id)?.enfants;
+  const justes =
+    pareil(enfantsDe(tablettes[0]), ['essaiCadet']) && pareil(enfantsDe(tablettes[1]), ['essaiAine']);
+  constater(justes, 'le parent voit chaque tablette avec son enfant');
+  const retrait = await compte.retirer(tablettes[0]);
+  const restantes = (await compte.lire()).tablettes || [];
+  constater(
+    retrait.ok && !restantes.some(t => t.id === tablettes[0]),
+    'il en retire une, elle quitte la liste',
+    retrait,
+  );
+  cadet.bonus++;
+  await t1.e.maintenant();
+  constater(
+    t1.e.etat().refus.includes('essaiCadet'),
+    'la tablette retirée ne peut plus rien envoyer',
+    t1.e.etat(),
+  );
 } finally {
   // ménage : les tablettes d'essai sont retirées, les copies d'essai effacées, puis on vérifie
   const corps = {retire_le: new Date().toISOString()};

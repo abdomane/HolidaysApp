@@ -163,3 +163,21 @@
   width: 100%;
   margin: 0 0 6px;
 }
+.sfd {
+  margin-bottom: 12px;
+}
+.sfd li .btn2 {
+  flex: none;
+  margin: 0;
+}
+.fcode {
+  margin: 10px 0;
+  padding: 16px 8px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--rasp) 7%, #fff);
+  font: 800 clamp(24px, 7.4vw, 34px)/1.2 var(--fd);
+  letter-spacing: 0.04em;
+  text-align: center;
+  white-space: nowrap;
+  user-select: all;
+}

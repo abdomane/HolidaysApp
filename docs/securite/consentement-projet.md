@@ -52,13 +52,14 @@ Boutons : **J'accepte** / **Je refuse**
 
 ## Ce que le propriétaire doit trancher
 
-1. **La durée.** La note prévoit 24 mois sans connexion, puis effacement. Ce n'est pas codé : ne pas l'écrire dans le
-   texte tant que ce n'est pas vrai.
-2. **Le retrait.** La note prévoit la suppression du compte par le parent. Ce n'est pas codé non plus. En attendant,
-   le texte pourrait dire « demandez-le à [contact] », et l'effacement se ferait à la main.
-3. **Le contact** à indiquer pour une question ou un retrait. Pas d'adresse personnelle dans le dépôt, qui est public.
-4. **Le second parent** : son accord est-il demandé aussi, ou celui d'un seul suffit-il ? La base n'enregistre qu'un
-   accord par famille.
+1. ~~La durée~~ : **24 mois sans connexion**, puis effacement (accord du 2026-12-23). L'effacement automatique n'est
+   pas codé : ne pas le promettre dans le texte tant que ce n'est pas vrai.
+2. ~~Le retrait~~ : un bouton **« Demander le retrait »** dans l'espace du parent (accord du 2026-12-23). Il est à
+   coder ; l'effacement se fait à la main au début.
+3. ~~Le contact~~ : ce même bouton. Aucune adresse n'est publiée.
+4. ~~Le second parent~~ : **tranché le 2026-12-22**, un seul accord par famille suffit, comme la base le prévoit. Deux
+   accords compliqueraient tout si un parent refuse ou n'ouvre pas l'application. Phrase possible à ajouter, sans
+   rien bloquer : « J'ai informé l'autre parent. »
 5. **La phrase sur l'autorité parentale** : les neveux et nièces ont besoin de l'accord de leurs propres parents. Ce
    n'est pas au propriétaire de le donner pour eux.
 6. **La version** : la base garde un texte court de 20 caractères au plus, avec la date et le parent. Proposition :

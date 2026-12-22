@@ -1,4 +1,5 @@
-/* Le téléphone du parent : se connecter, puis suivre ses enfants. Lecture seule ; les réponses viendront ensuite. */
+/* Le téléphone du parent : se connecter, suivre ses enfants, relier et retirer leurs tablettes. Les réponses
+   aux demandes viendront ensuite. */
 import {PIECES_PAR_ETOILE} from '../../data/programme.js';
 import {afficher, planDuJour} from '../../core/plans.js';
 import {resume} from '../../core/suivi-parent.js';
@@ -10,7 +11,8 @@ import {baName, haName, rwName, sName, tName} from '../../regles/taches.js';
 import {initial, kidColor, kidName} from '../../state/enfant.js';
 import {ui} from '../../state/interface.js';
 import {OUVERT, compte} from '../../sync/supabase/suivi.js';
-import {closeSheet} from '../components/fenetres.js';
+import {hm} from '../../sync/firebase/synchronisation.js';
+import {closeSheet, openSheet, toast} from '../components/fenetres.js';
 import {ill} from '../components/illustrations.js';
 import {$, $$} from '../dom.js';
 import {ic} from '../icones.js';
@@ -20,6 +22,7 @@ import {quand} from './parent-suivi.js';
 const RYTHME = 60000;
 const UN_JOUR = 24 * 3600 * 1000;
 const MAX_ATTENTES = 6;
+const DUREE_CODE = 10 * 60000; // comme `invitations.expire_le` dans la base
 
 const ERREURS = {
   identifiants: () => L('Adresse ou mot de passe incorrect.', 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'),
@@ -168,6 +171,57 @@ function carteEnfant(e) {
     ${envoi(e)}${chiffres(r)}${aValider(r.attentes)}${missions(k, r)}${habitudes(r)}${planEnCours(k, r)}</article>`;
 }
 
+/* ——— Les tablettes ——— */
+
+/* Les prénoms viennent des copies : avant le premier envoi, on ne les connaît pas. */
+const prenomsDe = t => {
+  const copies = ui.fa.lu.enfants.filter(e => e.kid && t.enfants.includes(e.gid));
+  return copies.map(e => kidName(e.kid)).join(L(', ', '، '));
+};
+function ligneTablette(t) {
+  const inconnus = t.enfants.length
+    ? L('Premier envoi attendu', 'في انتظار أول إرسال')
+    : L('Aucun enfant sur cette tablette', 'لا يوجد طفل على هذه اللوحة');
+  const date = t.vu
+    ? L(`Dernier envoi${NB}: `, 'آخر إرسال: ') + quand(t.vu)
+    : L(`Reliée${NB}: `, 'تاريخ الربط: ') + quand(t.le);
+  return `<li><span><b>${esc(prenomsDe(t) || inconnus)}</b><br><small>${esc(date)}</small></span>
+    <button class="btn2 danger" data-act="fa-ret" data-id="${esc(t.id)}">${L('Retirer', 'إزالة')}</button></li>`;
+}
+function carteTablettes({tablettes}) {
+  const aide = L(
+    'Pour suivre un enfant, reliez sa tablette avec un code.',
+    'لمتابعة طفل، اربطوا لوحته برمز.',
+  );
+  return `<section class="card sfd" id="c-tab"><h2>${L('Tablettes', 'اللوحات')}</h2>
+    ${tablettes.length ? `<ul class="sfl">${tablettes.map(ligneTablette).join('')}</ul>` : ''}
+    <p class="small">${aide}</p>
+    <button class="btn2 main" data-act="fa-code">${L('Relier une tablette', 'ربط لوحة')}</button></section>`;
+}
+
+function fenetreDuCode(code) {
+  const fin = hm(Date.now() + DUREE_CODE);
+  const etapes = [
+    L('Sur la tablette de l’enfant, ouvrez l’Espace parent.', 'على لوحة الطفل، افتحوا ركن الوالدين.'),
+    L(
+      'Dans « Enfants et famille », trouvez la carte « Suivi à distance ».',
+      'في «الأطفال والعائلة»، ابحثوا عن بطاقة «المتابعة عن بُعد».',
+    ),
+    L(
+      'Tapez ce code et choisissez les enfants à suivre.',
+      'اكتبوا هذا الرمز واختاروا الأطفال المراد متابعتهم.',
+    ),
+  ];
+  openSheet(
+    `<h2 id="sht">${L('Relier une tablette', 'ربط لوحة')}</h2>
+    <p class="fcode" id="fa-lecode" dir="ltr">${esc(code.match(/.{4}/g).join('-'))}</p>
+    <p class="lead">${L(`Valable jusqu’à ${fin}, une seule fois.`, `صالح حتى ${fin}، ولمرة واحدة.`)}</p>
+    <ol class="steps">${etapes.map(e => `<li>${e}</li>`).join('')}</ol>
+    <button class="btn" data-act="close">${L('C’est fait', 'تمّ')}</button>`,
+    {onClose: () => actualiserSuivi()},
+  );
+}
+
 function famille() {
   const {lu, occupe} = ui.fa;
   const combien = lu?.sansCopie ? N(lu.sansCopie, 'k') : '';
@@ -186,6 +240,7 @@ function famille() {
       ? `<div class="card vide">${ill('owl', 'vh')}<p>${sansTablette}</p></div>`
       : '';
   return `${erreur()}${attendus}${aucun}<div class="sfg">${(lu?.enfants || []).map(carteEnfant).join('')}</div>
+    ${lu ? carteTablettes(lu) : ''}
     <button class="btn2 main" data-act="fa-lire" ${occupe ? 'disabled' : ''}>${relire}</button>
     <button class="btn2" data-act="fa-quit">${L('Se déconnecter', 'تسجيل الخروج')}</button>`;
 }
@@ -201,10 +256,15 @@ export function renderSuiviFamille() {
 
 let minuteur = 0;
 export async function actualiserSuivi() {
-  if (!ui.fa || ui.fa.occupe || !compte.connecte()) return;
+  if (!ui.fa || !compte.connecte()) return;
   const fa = ui.fa;
+  if (fa.occupe) {
+    fa.encore = true; // une lecture est en cours : elle peut dater d'avant ce qui vient de changer
+    return;
+  }
   clearTimeout(minuteur);
   fa.occupe = true;
+  fa.encore = false;
   renderSuiviFamille();
   const r = await compte.lire();
   if (ui.fa !== fa) return; // déconnecté entre-temps
@@ -213,6 +273,7 @@ export async function actualiserSuivi() {
   if (r.ok) fa.lu = r;
   else if (r.raison === 'session') fa.lu = null;
   renderSuiviFamille();
+  if (fa.encore) return actualiserSuivi();
   minuteur = setTimeout(() => !document.hidden && actualiserSuivi(), RYTHME);
 }
 export async function connecterParent(email, motDePasse) {
@@ -225,6 +286,48 @@ export async function connecterParent(email, motDePasse) {
   Object.assign(fa, {occupe: false, erreur: r.ok ? '' : r.raison});
   if (r.ok) return actualiserSuivi();
   renderSuiviFamille();
+}
+/* Un échec : la session est à refaire, ou un message bref et rien ne change à l'écran. */
+function signaler(raison) {
+  if (raison !== 'session') return toast(ERREURS[raison]());
+  Object.assign(ui.fa, {erreur: raison, lu: null});
+  renderSuiviFamille();
+}
+export async function demanderCode(bouton) {
+  const fa = ui.fa;
+  bouton.disabled = true;
+  const r = await compte.creerCode();
+  bouton.disabled = false;
+  if (ui.fa !== fa) return; // déconnecté entre-temps
+  if (r.ok) fenetreDuCode(r.code);
+  else signaler(r.raison);
+}
+/* Ce que dit la confirmation avant de retirer une tablette. */
+export function avantRetrait(id) {
+  const t = ui.fa.lu?.tablettes.find(x => x.id === id);
+  if (!t) return null;
+  const qui = prenomsDe(t);
+  const suivis = qui ? L(` Enfants concernés${NB}: ${qui}.`, ` الأطفال المعنيون: ${qui}.`) : '';
+  const effet = L(
+    'Elle n’enverra plus rien. Ses dernières données restent visibles ici, et rien n’est effacé dessus.',
+    'لن ترسل أي شيء بعد الآن. تبقى آخر بياناتها ظاهرة هنا، ولا يُحذف أي شيء من اللوحة.',
+  );
+  const retour = L('Pour la relier de nouveau, il faudra un nouveau code.', 'لربطها من جديد يلزم رمز جديد.');
+  return {
+    titre: L(`Retirer cette tablette${NB}?`, 'إزالة هذه اللوحة؟'),
+    texte: esc(`${effet} ${retour}${suivis}`),
+    id,
+    bouton: L('Retirer', 'إزالة'),
+    danger: true,
+  };
+}
+export async function retirerTablette(id) {
+  const fa = ui.fa;
+  const r = await compte.retirer(id);
+  if (ui.fa !== fa) return;
+  if (!r.ok) return signaler(r.raison);
+  toast(L('Tablette retirée', 'تمت إزالة اللوحة'));
+  return actualiserSuivi();
 }
 export function ouvrirSuivi() {
   if (!OUVERT) return;

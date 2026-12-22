@@ -2,7 +2,7 @@
 import {expect, test} from '@playwright/test';
 import {enfant, famille} from '../fixtures/jeux.js';
 import {ouvrir} from '../support/app.js';
-import {PARENT, connecter, enfants, ligne, serveurParent} from '../support/serveur-parent.js';
+import {ENVOI, PARENT, connecter, enfants, ligne, serveurParent} from '../support/serveur-parent.js';
 
 const copies = noms => enfants(noms).map(k => ligne(k));
 const cartes = page => page.locator('#sf-body .sf');
@@ -111,9 +111,103 @@ test('envoi ancien, tablette retirée, copie trop récente, aucun enfant', async
   await connecter(page);
   await expect(cartes(page).first().locator('.sfe.vieux')).toContainText('Tablette retirée');
   await expect(cartes(page).nth(1).locator('.warn')).toContainText('version plus récente');
-  Object.assign(etat, {copies: [], relies: []});
+  Object.assign(etat, {copies: [], relies: [], tablettes: []});
   await page.click('[data-act="fa-lire"]');
   await expect(page.locator('#sf-body .vide')).toContainText('Aucune tablette');
+});
+
+const tablettes = page => page.locator('#c-tab li');
+
+test('relier une tablette : le code, puis la tablette apparaît dans la liste', async ({page}) => {
+  const etat = {copies: [], relies: []};
+  const recues = await serveurParent(page, etat);
+  const erreurs = await ouvrir(page);
+  await connecter(page);
+  await expect(page.locator('#sf-body .vide')).toBeVisible();
+  await page.click('[data-act="fa-code"]');
+  await expect(page.locator('#fa-lecode')).toHaveText('ABCD-EFGH-2345');
+  await expect(page.locator('#fa-lecode')).toHaveAttribute('dir', 'ltr');
+  await expect(page.locator('#shc')).toContainText('Valable jusqu’à 12:10, une seule fois.');
+  expect(recues.filter(r => r.table === 'creer_code').map(r => r.methode)).toEqual(['POST']);
+  // le code ne reste nulle part sur le téléphone
+  expect(await page.evaluate(() => JSON.stringify({...localStorage}))).not.toContain('ABCDEFGH2345');
+
+  const [a] = copies();
+  etat.tablettes = [{id: 'ap7', relie_le: ENVOI, vu_le: null, enfants: [a.enfant_gid]}];
+  await page.locator('#shc [data-act="close"]').click();
+  await expect(tablettes(page)).toHaveText([/Premier envoi attendu/]);
+  etat.copies = [a];
+  etat.tablettes[0].vu_le = ENVOI;
+  await page.click('[data-act="fa-lire"]');
+  await expect(tablettes(page)).toHaveText([/Enfant A.*Dernier envoi.*jeu\. 24 déc\., 11:30/]);
+  expect(erreurs).toEqual([]);
+});
+
+test('retirer une tablette : une confirmation, puis elle seule disparaît', async ({page}) => {
+  const [a, b] = copies();
+  const etat = {
+    copies: [a, b],
+    tablettes: [
+      {id: 'ap1', relie_le: ENVOI, vu_le: ENVOI, enfants: [a.enfant_gid]},
+      {id: 'ap2', relie_le: ENVOI, vu_le: ENVOI, enfants: [b.enfant_gid]},
+    ],
+  };
+  const recues = await serveurParent(page, etat);
+  await ouvrir(page);
+  await connecter(page);
+  await expect(tablettes(page)).toHaveCount(2);
+  await tablettes(page).first().locator('[data-act="fa-ret"]').click();
+  await expect(page.locator('#shc')).toContainText('Enfant A');
+  expect(recues.filter(r => r.methode === 'PATCH')).toEqual([]);
+  // une lecture partie avant le retrait revient après lui, avec l'ancienne liste
+  const avant = structuredClone(etat.tablettes);
+  let laisser;
+  const retenue = new Promise(ok => (laisser = ok));
+  const ancienne = async route => {
+    await page.unroute('**/rest/v1/appareils?select*', ancienne);
+    await retenue;
+    await route.fulfill({headers: {'access-control-allow-origin': '*'}, json: avant});
+  };
+  await page.route('**/rest/v1/appareils?select*', ancienne);
+  await page.evaluate(() => document.querySelector('[data-act="fa-lire"]').click());
+  await page.click('[data-act="fa-ret-ok"]');
+  await expect(page.locator('#toast')).toContainText('Tablette retirée');
+  laisser();
+  await expect(tablettes(page)).toHaveText([/Enfant B/]);
+  await expect(cartes(page).first().locator('.sfe')).toContainText('Tablette retirée');
+  expect(etat.tablettes.map(t => t.id)).toEqual(['ap2']);
+});
+
+test('sans réseau : ni code affiché ni tablette retirée, et un message', async ({page}) => {
+  const etat = {copies: copies()};
+  await serveurParent(page, etat);
+  await ouvrir(page);
+  await connecter(page);
+  await expect(tablettes(page)).toHaveCount(1);
+  etat.panne = 'reseau';
+  await page.click('[data-act="fa-code"]');
+  await expect(page.locator('#toast')).toContainText('Pas de connexion');
+  await expect(page.locator('#fa-lecode')).toHaveCount(0);
+  await expect(page.locator('[data-act="fa-code"]')).toBeEnabled();
+  await page.click('[data-act="fa-ret"]');
+  await page.click('[data-act="fa-ret-ok"]');
+  await expect(page.locator('#toast')).toContainText('Pas de connexion');
+  await expect(tablettes(page)).toHaveCount(1);
+});
+
+test('le code et les tablettes en arabe', async ({page}) => {
+  await serveurParent(page, {copies: copies(['سلمى', 'يونس'])});
+  await ouvrir(page);
+  await page.locator('label:has([name="ob-lang"][value="ar"])').click();
+  await connecter(page);
+  await expect(tablettes(page)).toHaveText([/سلمى، يونس.*آخر إرسال/]);
+  await expect(page.locator('#c-tab')).not.toContainText(/Tablette|Relier|Retirer/);
+  await page.click('[data-act="fa-code"]');
+  await expect(page.locator('#sht')).toHaveText('ربط لوحة');
+  await expect(page.locator('#fa-lecode')).toHaveText('ABCD-EFGH-2345');
+  await expect(page.locator('#fa-lecode')).toHaveAttribute('dir', 'ltr');
+  await expect(page.locator('#shc')).not.toContainText(/Valable|tablette/);
+  expect(await deborde(page)).toBeLessThanOrEqual(0);
 });
 
 test('le contenu d’une copie est toujours affiché comme du texte', async ({page}) => {
