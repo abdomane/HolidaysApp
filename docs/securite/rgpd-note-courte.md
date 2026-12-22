@@ -1,0 +1,56 @@
+# Données personnelles : note courte
+
+**Brouillon du 2026-12-22, à relire par le propriétaire.** Elle prépare les comptes parents (Supabase), qui ne sont
+pas encore codés. Ce n'est pas un avis juridique.
+
+## Données prévues
+
+| Qui     | Données                                                                                          | Remarque                                  |
+| ------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| Enfant  | prénom ou surnom, genre, thème                                                                   | un surnom suffit                          |
+| Enfant  | avancement : jours, missions, habitudes, récitations, étoiles, pièces, récompenses, malus, défis | suit le comportement de l'enfant          |
+| Famille | noms saisis par le parent : plans, tâches, récompenses, bonnes actions, malus                    | texte libre, peut contenir n'importe quoi |
+| Parent  | adresse e-mail et mot de passe (géré par Supabase Auth)                                          | seul le parent a un compte                |
+
+**Jamais stocké :** e-mail ou compte d'enfant, nom de famille, date de naissance, photo, position. Le code PIN reste
+sur la tablette.
+
+## Caractère religieux et mineurs
+
+Les sourates mémorisées et le Juz Amma peuvent révéler des convictions religieuses : c'est une **donnée sensible**
+(RGPD, article 9). Les enfants sont mineurs (en France, l'accord d'un parent est requis avant 15 ans).
+
+## Consentement du parent
+
+- Demandé à la création du compte, avant tout envoi de données d'enfant : case non cochée d'avance.
+- Texte court, en français et en arabe, qui nomme le caractère religieux possible du contenu.
+- Date et version du texte acceptées enregistrées ; retrait possible à tout moment (suppression du compte).
+- Sans compte, l'application reste utilisable : les données restent sur la tablette.
+
+## Conservation et suppression
+
+- **Proposition, à décider :** données gardées tant que le compte est actif, effacées après 24 mois sans connexion.
+- Le parent peut supprimer un enfant ou son compte : tout est effacé en base (**à coder avant l'ouverture**).
+- Sauvegardes du fournisseur : durée à vérifier selon l'offre choisie.
+- Accès et export : la sauvegarde en texte existe déjà sur la tablette ; un export du compte est à prévoir.
+
+## Hébergement
+
+Deux projets Supabase, test et production, tous les deux en **région UE** (à choisir à la création du projet).
+Le projet de test ne reçoit que des données fabriquées.
+
+## Sous-traitants
+
+| Service               | Rôle                                                     | Données reçues                                      |
+| --------------------- | -------------------------------------------------------- | --------------------------------------------------- |
+| Supabase              | comptes et base de données                               | toutes les données du tableau ci-dessus             |
+| GitHub Pages          | hébergement des fichiers de l'application                | adresse IP des visiteurs (journaux de GitHub)       |
+| Google Firebase       | synchronisation provisoire actuelle, gardée en parallèle | prénom, genre, thème, journées faites, défis, malus |
+| MyMemory (Translated) | bouton « Proposer une traduction »                       | le texte saisi seulement, ni prénom ni avancement   |
+
+## Avant d'ouvrir des comptes hors de la famille
+
+- [ ] Accord de sous-traitance (DPA) de Supabase et transferts hors UE vérifiés.
+- [ ] Politique de confidentialité en français et en arabe, avec un contact.
+- [ ] Besoin d'une analyse d'impact (AIPD) évalué : mineurs et données sensibles la rendent probable.
+- [ ] Date de fin de Firebase fixée.
