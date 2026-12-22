@@ -1,6 +1,6 @@
 {
   "env": {
-    "GATEGUARD_EXEMPT_GLOBS": ".claude/**,graphify-out/**,CLAUDE.md,C:/Users/Abder/.claude/projects/C--Users-Abder-Documents-HolidaysApp-pour-Claude-Code/memory/**"
+    "GATEGUARD_EXEMPT_GLOBS": ".claude/**,graphify-out/**,CLAUDE.md"
   },
   "hooks": {
     "PreToolUse": [
