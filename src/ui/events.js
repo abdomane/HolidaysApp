@@ -100,6 +100,7 @@ document.addEventListener('input', e => {
   else if (t.id === 'df-pr') dfDraft().pr = t.value.slice(0, 80);
   else if (t.id === 'fb-url') ui.fbUrl = t.value;
   else if (t.id === 'fb-join') ui.fbJoin = t.value;
+  else if (t.id === 'rl-code') ui.rlCode = t.value;
   else if (t.dataset.mt) {
     const m = store.mty.find(x => x.id === t.dataset.mt);
     if (m) {
@@ -159,7 +160,9 @@ document.addEventListener('change', e => {
     D.k = Array.from(document.querySelectorAll('input[name="df-k"]:checked')).map(x => x.value);
     if (!D.oT) D.o = 0;
     render();
-  } else if (t.name && /-th$/.test(t.name)) ui.thTouched = true;
+  } else if (t.name === 'rl-k')
+    ui.rlK = Array.from(document.querySelectorAll('input[name="rl-k"]:checked')).map(x => x.value);
+  else if (t.name && /-th$/.test(t.name)) ui.thTouched = true;
   else if (t.name && /-g$/.test(t.name) && !ui.thTouched) {
     const want = t.value === 'm' ? 'ocean' : 'rasp',
       r = document.querySelector(`input[name="${t.name.replace(/-g$/, '-th')}"][value="${want}"]`);

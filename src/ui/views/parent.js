@@ -28,6 +28,7 @@ import {stars} from '../../regles/etoiles.js';
 import {isApp, isFramed} from '../plateforme.js';
 import {backupExtras} from '../restauration.js';
 import {defisCard, famCard, malusCard} from './parent-famille.js';
+import {suiviCard} from './parent-suivi.js';
 import {plansCard} from './parent-plans.js';
 import {catalogueBonnesActions, catalogueHabitudes, demandesPieces} from './pieces.js';
 import {liste, termine} from '../../core/plans.js';
@@ -368,6 +369,7 @@ export function renderParent(P) {
   const parts = {
     enfants: () => [
       `<div class="card wide" id="c-kids"><h2>${L('Enfants', 'الأطفال')}</h2><div class="kidrow">${kids}<button class="kch add" data-act="kid-add"><span class="av">+</span>${L('Ajouter un enfant', 'إضافة طفل')}</button></div><p class="small">${L(`Les réglages ci-dessous concernent <b>${who}</b>. Chaque enfant a son programme, ses étoiles et ses récompenses${store.kids.length > 1 ? '. Au lancement, l’application demande «\u00a0Qui es-tu\u00a0?\u00a0»' : ''}.`, `الإعدادات أدناه تخصّ <b>${who}</b>. لكل طفل برنامجه ونجومه ومكافآته${store.kids.length > 1 ? '. عند الفتح، يسأل التطبيق «من أنت؟»' : ''}.`)}</p><button class="btn2" data-act="kid-edit">${L('Modifier le profil', 'تعديل الملف')}</button>${store.kids.length > 1 ? `<button class="btn2 danger" data-act="kid-del">${L('Supprimer ce profil', 'حذف هذا الملف')}</button>` : ''}</div>`,
+      suiviCard(),
       famCard(),
     ],
     plans: () => [
