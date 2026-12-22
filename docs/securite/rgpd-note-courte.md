@@ -36,7 +36,7 @@ Les sourates mémorisées et le Juz Amma peuvent révéler des convictions relig
 - Données gardées tant que le compte est actif, effacées après **24 mois** sans connexion (**à coder**).
 - Une seule copie par enfant, la dernière : aucun historique en ligne.
 - Demandes des parents : expirent après 7 jours, effacées 30 jours après traitement (**à coder**).
-- Codes pour relier une tablette : valables 10 minutes, effacés après un jour (**à coder**).
+- Codes pour relier une tablette : valables 10 minutes, effacés après un jour (au code demandé ensuite).
 - Le parent peut supprimer un enfant ou son compte : tout est effacé en base (**à coder avant l'ouverture**).
 - Sauvegardes du fournisseur : durée à vérifier selon l'offre choisie.
 - Accès et export : la sauvegarde en texte existe déjà sur la tablette ; un export du compte est à prévoir.
