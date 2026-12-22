@@ -1,7 +1,11 @@
 # Données personnelles : note courte
 
-**Brouillon du 2026-12-22, à relire par le propriétaire.** Elle prépare les comptes parents (Supabase), qui ne sont
+**Note du 2026-12-22, choix validés par le propriétaire.** Elle prépare les comptes parents (Supabase), qui ne sont
 pas encore codés. Ce n'est pas un avis juridique.
+
+**La copie d'un enfant**, envoyée en ligne à chaque enregistrement de sa tablette, contient son **prénom ou surnom**
+et les **textes libres** (titres d'histoires, notes, noms des tâches). Avec Firebase seul, ces textes libres ne
+quittaient pas la tablette.
 
 ## Données prévues
 
@@ -29,15 +33,18 @@ Les sourates mémorisées et le Juz Amma peuvent révéler des convictions relig
 
 ## Conservation et suppression
 
-- **Proposition, à décider :** données gardées tant que le compte est actif, effacées après 24 mois sans connexion.
+- Données gardées tant que le compte est actif, effacées après **24 mois** sans connexion (**à coder**).
+- Une seule copie par enfant, la dernière : aucun historique en ligne.
+- Demandes des parents : expirent après 7 jours, effacées 30 jours après traitement (**à coder**).
+- Codes pour relier une tablette : valables 10 minutes, effacés après un jour (**à coder**).
 - Le parent peut supprimer un enfant ou son compte : tout est effacé en base (**à coder avant l'ouverture**).
 - Sauvegardes du fournisseur : durée à vérifier selon l'offre choisie.
 - Accès et export : la sauvegarde en texte existe déjà sur la tablette ; un export du compte est à prévoir.
 
 ## Hébergement
 
-Deux projets Supabase, test et production, tous les deux en **région UE** (à choisir à la création du projet).
-Le projet de test ne reçoit que des données fabriquées.
+Supabase : deux projets, test et production, tous les deux dans la région **Francfort** (Union européenne), choisie
+à leur création. Le projet de test ne reçoit que des données fabriquées.
 
 ## Sous-traitants
 
