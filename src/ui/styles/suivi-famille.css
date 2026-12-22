@@ -1,0 +1,165 @@
+/* Téléphone du parent : une carte par enfant */
+#sf-body {
+  padding-top: 18px;
+}
+.sfg {
+  display: grid;
+  gap: 24px;
+  margin-bottom: 12px;
+}
+@media (min-width: 900px) {
+  .sfg {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+.sfh {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.sfh .av {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  font-size: 24px;
+}
+.sfh h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.sfe {
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--l-t);
+  color: var(--l-d);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.sfe.vieux {
+  background: #fff1d0;
+  color: #6b4500;
+}
+.sfn {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0 6px;
+}
+.sfn > div {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 8px;
+  padding: 12px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--rasp) 7%, #fff);
+}
+.sfn .ill {
+  width: 40px;
+  height: 40px;
+}
+.sfn b {
+  font: 800 30px/1 var(--fd);
+}
+.sfn span {
+  grid-column: 1/-1;
+  font: 700 15px/1.25 var(--fd);
+  color: var(--ink-2);
+}
+.sft {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 18px 0 8px;
+  font-size: 19px;
+}
+.sf .hbar {
+  height: 10px;
+}
+.sfl,
+.sfa ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sfl li,
+.sfa li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--pink-2);
+  line-height: 1.3;
+}
+.sfl li:last-child {
+  border-bottom: 0;
+}
+.sfl span,
+.sfa li span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sfl small {
+  color: var(--ink-2);
+  font-size: 15px;
+}
+.sfl i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--pink-2);
+}
+.sfl .fait i {
+  border-color: var(--l-d);
+  background: var(--l-d);
+  color: #fff;
+}
+.sfl i svg {
+  width: 16px;
+  height: 16px;
+}
+.sfa {
+  margin-top: 16px;
+  padding: 2px 14px 12px;
+  border-radius: 20px;
+  border: 2px solid var(--gold);
+}
+.sfa .sft {
+  margin-top: 12px;
+}
+.sfa .sft b {
+  min-width: 28px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--gold);
+  text-align: center;
+  font-size: 15px;
+}
+.sfa li small {
+  display: block;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.sfa li b {
+  flex: none;
+  max-width: 45%;
+  font-size: 15px;
+  text-align: end;
+}
+.sfa .small {
+  margin-top: 8px;
+}
+.sfp {
+  line-height: 1.55;
+}
+.obp {
+  width: 100%;
+  margin: 0 0 6px;
+}

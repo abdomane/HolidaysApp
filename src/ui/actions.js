@@ -62,7 +62,11 @@ import {bump, buzz, go, render, setLang, show, switchKid, sync} from './render.j
 import {SY, fbReq} from '../sync/firebase/client.js';
 import {afterFam, awardPrizes, syncNow, syncSoon} from '../sync/firebase/synchronisation.js';
 import {famCreate, famJoin, famReset, joinLink} from '../sync/firebase/famille.js';
+import {lireCode} from '../sync/supabase/liaison.js';
+import {envois, suivi} from '../sync/supabase/suivi.js';
+import {actualiserSuivi, ouvrirSuivi, quitterSuivi} from './views/suivi-famille.js';
 import {dfDraft} from './views/parent-famille.js';
+import {enfantsChoisis} from './views/parent-suivi.js';
 import {closeSheet, confirmSheet, copy, openSheet, showText, toast} from './components/fenetres.js';
 import {kidChooser, kidSheet, onboard, radioVal} from './components/profils.js';
 import {gate, mathGate, unlockOk} from './components/porte.js';
@@ -1090,6 +1094,64 @@ export const ACT = {
       sync();
     },
   ),
+  /* Suivi à distance : relier la tablette au compte d'un parent */
+  'rl-go': async () => {
+    if (ui.rlOn) return;
+    const code = lireCode(ui.rlCode),
+      enfants = enfantsChoisis();
+    ui.rlErr = !code ? 'saisie' : enfants.length ? '' : 'enfant';
+    if (ui.rlErr) return render();
+    ui.rlOn = true;
+    render();
+    const r = await suivi.relier(code, enfants);
+    ui.rlOn = false;
+    ui.rlErr = r.ok ? '' : r.raison;
+    if (r.ok) {
+      ui.rlCode = '';
+      ui.rlK = null;
+      toast(L('Tablette reliée', 'تم ربط اللوحة'));
+      envois.maintenant();
+    }
+    render();
+  },
+  ...confirmee(
+    'rl-quit',
+    () => ({
+      titre: L(`Délier cette tablette${NB}?`, 'فصل هذه اللوحة عن حسابكم؟'),
+      texte: L(
+        'Elle n’enverra plus rien. Ce qui est déjà en ligne reste dans votre compte. Retirez aussi cette tablette ' +
+          'depuis votre téléphone.',
+        'لن ترسل أي شيء بعد الآن. يبقى ما أُرسل من قبل في حسابكم. أزيلوا هذه اللوحة أيضًا من هاتفكم.',
+      ),
+      bouton: L('Délier', 'فصل'),
+      danger: true,
+    }),
+    () => {
+      suivi.delier();
+      render();
+      toast(L('Tablette déliée', 'تم فصل اللوحة'));
+    },
+  ),
+  /* Téléphone du parent */
+  'fa-ouvrir': () => ouvrirSuivi(),
+  'fa-lire': () => actualiserSuivi(),
+  'fa-retour': () => {
+    quitterSuivi();
+    show('aujourdhui', true);
+    onboard();
+  },
+  ...confirmee(
+    'fa-quit',
+    () => ({
+      titre: L(`Se déconnecter${NB}?`, 'تسجيل الخروج؟'),
+      texte: L(
+        'Cet appareil n’affichera plus vos enfants. Rien n’est effacé, ni en ligne ni sur les tablettes.',
+        'لن يعرض هذا الجهاز أطفالكم بعد الآن. لا يُحذف أي شيء، لا على الإنترنت ولا على اللوحات.',
+      ),
+      bouton: L('Se déconnecter', 'تسجيل الخروج'),
+    }),
+    () => ACT['fa-retour'](),
+  ),
   /* Famille connectée */
   'fam-create': () => famCreate(),
   'fam-join': () => famJoin(ui.fbJoin || ($('#fb-join') || {}).value),
@@ -1315,6 +1377,9 @@ export const ACT = {
 };
 function wipe() {
   if (LS) [UNDO_KEY, PLANS_KEY, KEY1, ...badKeys()].forEach(k => LS.removeItem(k));
+  suivi.delier();
+  ui.rlCode = '';
+  ui.rlK = null;
   setBadData(false);
   const lg = store.lang;
   setStore(freshStore());

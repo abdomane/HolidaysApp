@@ -1,0 +1,132 @@
+// Le compte du parent : ce qu'il lit d'une copie, ce qu'il retélécharge, et ce qu'il dit quand ça échoue.
+import {expect, test} from '@playwright/test';
+import {afficher, planDuJour} from '../../src/core/plans.js';
+import {resume} from '../../src/core/suivi-parent.js';
+import {jour, malus} from '../fixtures/jeux.js';
+import {ENVOI, PARENT, enfants, ligne} from '../support/serveur-parent.js';
+
+const PROJET = {url: 'https://essai.supabase.co', cle: 'sb_publishable_essai'};
+const [A, B] = ['GIDTEST000k1', 'GIDTEST000k2'];
+const json = (status, corps) => new Response(JSON.stringify(corps), {status});
+const JETONS = {access_token: 'acces', refresh_token: 'suite', expires_in: 3600};
+
+/* Un compte dont le serveur est simulé ; `etat` se change pendant le test. */
+async function monter(etat = {}) {
+  const {compteParent} = await import('../../src/sync/supabase/compte-parent.js');
+  const donnees = new Map();
+  const coffre = {
+    getItem: k => donnees.get(k) ?? null,
+    setItem: (k, v) => donnees.set(k, String(v)),
+    removeItem: k => donnees.delete(k),
+  };
+  const demandes = [];
+  const demander = async url => {
+    const {pathname, searchParams} = new URL(url);
+    const table = pathname.split('/').pop();
+    demandes.push(`${table}?${searchParams.get('select') || ''}`);
+    if (etat.coupe) throw new TypeError('réseau');
+    if (table === 'token') return json(etat.jetons || 200, etat.jetons ? {} : JETONS);
+    if (table === 'logout') return json(200, {});
+    if (etat.panne) return json(etat.panne, {});
+    if (table === 'parents') return json(200, etat.parents || [{famille_id: 'f1'}]);
+    const relies = (etat.relies || [A, B]).map(g => ({enfant_gid: g}));
+    if (table === 'appareil_enfants') return json(200, relies);
+    const voulus = searchParams.get('enfant_gid');
+    const copies = (etat.copies || []).filter(c => !voulus || voulus.includes(c.enfant_gid));
+    return json(200, copies);
+  };
+  const compte = compteParent(PROJET, {demander, coffre: () => coffre});
+  return {compte, demandes, donnees, etat};
+}
+const entrer = m => m.compte.connecter(PARENT.email, PARENT.motDePasse);
+
+test('la connexion retient que l’appareil est celui d’un parent, jamais le mot de passe', async () => {
+  const m = await monter();
+  expect(m.compte.actif()).toBe(false);
+  expect(await entrer(m)).toEqual({ok: true});
+  expect(m.compte.actif()).toBe(true);
+  expect(JSON.stringify([...m.donnees])).not.toContain(PARENT.motDePasse);
+  await m.compte.deconnecter();
+  expect(m.compte.actif()).toBe(false);
+  expect(m.donnees.size).toBe(0);
+});
+
+for (const [cas, etat, raison] of [
+  ['mauvais mot de passe', {jetons: 400}, 'identifiants'],
+  ['trop d’essais', {jetons: 429}, 'limite'],
+  ['service en panne', {jetons: 500}, 'serveur'],
+  ['pas de connexion', {coupe: true}, 'reseau'],
+  ['compte sans famille, comme celui d’une tablette', {parents: []}, 'famille'],
+])
+  test(`connexion refusée : ${cas}`, async () => {
+    const m = await monter(etat);
+    expect(await entrer(m)).toEqual({ok: false, raison});
+    expect(m.compte.actif()).toBe(false);
+    expect(m.compte.connecte()).toBe(false);
+  });
+
+test('une copie déjà lue n’est pas retéléchargée tant que sa date ne change pas', async () => {
+  const copies = enfants().map(k => ligne(k));
+  const m = await monter({copies});
+  await entrer(m);
+  const lu = await m.compte.lire();
+  expect(lu.enfants.map(e => [e.gid, e.kid.s.name, e.relie])).toEqual([
+    [A, 'Enfant A', true],
+    [B, 'Enfant B', true],
+  ]);
+  const contenus = () => m.demandes.filter(d => d.includes('contenu')).length;
+  expect(contenus()).toBe(1);
+  await m.compte.lire();
+  expect(contenus()).toBe(1);
+  copies[1].maj_le = '2026-12-24T10:45:00+00:00';
+  expect((await m.compte.lire()).enfants[1].le).toBe(copies[1].maj_le);
+  expect(contenus()).toBe(2);
+});
+
+test('une tablette retirée et un premier envoi attendu se distinguent', async () => {
+  const m = await monter({copies: [ligne(enfants()[0])], relies: [B]});
+  await entrer(m);
+  const lu = await m.compte.lire();
+  expect(lu.enfants.map(e => [e.gid, e.relie])).toEqual([[A, false]]);
+  expect(lu.sansCopie).toBe(1);
+});
+
+test('une lecture qui échoue dit pourquoi', async () => {
+  const m = await monter({copies: []});
+  await entrer(m);
+  m.etat.panne = 500;
+  expect(await m.compte.lire()).toEqual({ok: false, raison: 'serveur'});
+  m.etat.coupe = true;
+  expect(await m.compte.lire()).toEqual({ok: false, raison: 'reseau'});
+});
+
+test('une copie illisible, étrangère ou trop récente ne fait rien planter', async () => {
+  const {lireCopie} = await import('../../src/sync/supabase/compte-parent.js');
+  const bonne = ligne(enfants()[0]);
+  expect(lireCopie(bonne)).toMatchObject({gid: A, le: ENVOI, kid: {s: {name: 'Enfant A'}}, malus: {}});
+  expect(lireCopie({...bonne, version_format: 99}).erreur).toBe('version');
+  for (const contenu of [null, 'x', {}, {enfant: null}, {enfant: 3}, {enfant: []}])
+    expect(lireCopie({...bonne, contenu}).erreur).toBe('illisible');
+  expect(lireCopie({...bonne, enfant_gid: B}).erreur).toBe('illisible');
+});
+
+test('le résumé reprend les règles de la tablette, et range ce qui attend une réponse', async () => {
+  const {lireCopie} = await import('../../src/sync/supabase/compte-parent.js');
+  const {kid} = lireCopie(ligne(enfants()[0]));
+  const T = jour(24);
+  afficher(kid, planDuJour(kid, T));
+  const sans = resume(kid, {}, T);
+  expect(sans.attentes.map(a => [a.type, a.cible])).toEqual([
+    ['habitude', 'habit1'],
+    ['action', 'action1'],
+    ['conversion', 'conv1'],
+    ['recompense', 'recomp1'],
+  ]);
+  expect(sans.missions.filter(m => !m.fait).map(m => m.id)).toEqual(['l']);
+  expect(sans.habitudes.map(h => h.etat || '')).toEqual(['attente', 'validee', '']);
+  expect(sans.plan).toMatchObject({rang: 6, jours: 16});
+  // un malus au-delà des étoiles disponibles devient une dette, comme sur la tablette
+  const avec = resume(kid, {mal0000001: malus('mal0000001', 50)}, T);
+  expect(avec.etoiles.avail).toBe(0);
+  expect(avec.etoiles.dette).toBeGreaterThan(0);
+});

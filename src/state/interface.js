@@ -27,6 +27,11 @@ export const ui = {
   mtOpen: false,
   fbUrl: '',
   fbJoin: '',
+  rlCode: '',
+  rlK: null,
+  rlErr: '',
+  rlOn: false,
+  fa: null, // le téléphone du parent : {email, erreur, occupe, lu}
   join: null,
   newPrize: null,
   later: false,

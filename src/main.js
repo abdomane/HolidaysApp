@@ -32,6 +32,9 @@ import {necklace} from './ui/components/dessins.js';
 import {go, show} from './ui/render.js';
 import {awardPrizes, syncNow, syncSoon} from './sync/firebase/synchronisation.js';
 import {askJoin} from './sync/firebase/famille.js';
+import {OUVERT, compte, envois} from './sync/supabase/suivi.js';
+import {majSuivi} from './ui/views/parent-suivi.js';
+import {ouvrirSuivi} from './ui/views/suivi-famille.js';
 import {kidChooser, onboard} from './ui/components/profils.js';
 import './ui/events.js';
 
@@ -39,7 +42,11 @@ brancherLangue(
   () => store.lang,
   () => st.s.g,
 );
-surEnregistrement(() => syncSoon());
+surEnregistrement(() => {
+  syncSoon();
+  envois.bientot();
+});
+envois.surEtat(majSuivi);
 
 function start(data) {
   const v2 = readLS(KEY),
@@ -78,13 +85,16 @@ function start(data) {
   show(VIEWS.includes(v0) && v0 !== 'parent' ? v0 : 'aujourdhui', true);
   if (h === 'parent') go('parent');
   const hasJoin = !!ui.join;
-  if (!st.ok) onboard();
+  /* jamais sur la tablette d'un enfant : le téléphone du parent n'a aucun profil */
+  if (!st.ok && OUVERT && compte.actif()) ouvrirSuivi();
+  else if (!st.ok) onboard();
   else if (store.kids.length > 1 && h !== 'parent' && !hasJoin) kidChooser();
   if (hasJoin && st.ok) setTimeout(askJoin, 400);
   if (store.sync) {
     awardPrizes();
     syncNow();
   }
+  envois.maintenant();
   const ro = new ResizeObserver(es => {
     for (const en of es) {
       const el = en.target,

@@ -14,6 +14,8 @@ export const STAT = {
   rwt: ['Mes récompenses', 'مكافآتي'],
   bgt: ['Mes badges', 'شاراتي'],
   pt: ['Espace parent', 'ركن الوالدين'],
+  sft: ['Suivi des enfants', 'متابعة الأطفال'],
+  sfs: ['Les tablettes envoient leurs changements toutes seules.', 'تُرسل اللوحات تغييراتها تلقائيًا.'],
   lock: ['Verrouiller', 'قفل'],
   n1: ['Missions', 'مهامي'],
   n2: ['Sourate', 'سورتي'],
