@@ -1,7 +1,7 @@
 // Plans de vacances : création, affichage, cumul des étoiles, plan terminé en lecture seule, temps par langue.
 import {expect, test} from '@playwright/test';
 import {enfant, famille, jour, journee} from '../fixtures/jeux.js';
-import {espaceParent, fermer, lire, onglet, ouvrir} from '../support/app.js';
+import {espaceParent, fermer, fermerFelicitations, lire, onglet, ouvrir} from '../support/app.js';
 
 const unEnfant = (plus = {}) => enfant('k1', 'Enfant A', {jours: {[jour(19)]: journee()}, ...plus});
 
@@ -82,7 +82,7 @@ test('une activité de langue garde le temps passé et compte pour les badges', 
   });
   await ouvrir(page, famille([k]));
   await page.click('#pan-cfr1 [data-act="x-k"]');
-  await fermer(page);
+  await fermerFelicitations(page);
   await page.click('#pan-cfr1 [data-act="x-m"][data-m="30"]');
   await expect(async () => {
     const x = (await lire(page)).kids[0].d[jour(24)].x.cfr1;
