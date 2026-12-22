@@ -104,7 +104,8 @@ const ligneBa = (nom, champs, options) =>
   tableau(shape(nom, {id: tel, ...champs}), {garde: x => obj(x) && okId(x.id), ...options});
 function normBa(b, f) {
   if (!obj(b)) return f;
-  const nom = champsNom(BA0, 60);
+  /* une habitude cochée passe aussi par ici : sans HA0, elle perdait sa clé, donc sa traduction */
+  const nom = champsNom([...BA0, ...HA0], 60);
   return {
     /* les identifiants du catalogue de départ (b1, b2, b3) sont courts : ils ne passent pas par okId */
     list: Array.isArray(b.list)

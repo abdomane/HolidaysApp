@@ -179,3 +179,12 @@ test('des enfants illisibles ne font pas planter le démarrage : on repart d’u
     expect(s.cur).toBe(s.kids[0].id);
   }
 });
+
+test('une habitude déjà cochée garde sa clé d’origine, donc sa traduction', async () => {
+  const {S} = await normaliser();
+  const [k] = structuredClone(JEUX.enCours()).kids;
+  const ligne = {id: 'habit1', t: 'Faire mon lit', k: 'lit', at: fixe, h: 'ha1', jr: AUJOURDHUI};
+  k.ba = {list: [], req: [{...ligne, c: 1, note: ''}], got: [{...ligne, n: 1}], conv: [], creq: []};
+  const {ba} = S.normStore({v: 3, kids: [k]}).kids[0];
+  expect([ba.req[0].k, ba.got[0].k]).toEqual(['lit', 'lit']);
+});
