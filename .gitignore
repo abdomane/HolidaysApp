@@ -12,3 +12,9 @@ mes-vacances-sauvegarde*.json
 test-results/
 dist-test/
 playwright-report/
+
+# Graphe de connaissances genere par graphify.
+graphify-out/
+
+# Documents de travail locaux (apercus, captures) : jamais dans le depot public.
+brief-design*
