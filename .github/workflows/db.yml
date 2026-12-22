@@ -1,0 +1,30 @@
+name: Base de données
+
+# Teste les migrations et les règles d'accès Supabase sur une base jetable. Ne touche à aucun projet en ligne.
+on:
+  pull_request:
+    paths: ['supabase/**', 'package-lock.json', '.github/workflows/db.yml']
+  push:
+    branches: [main]
+    paths: ['supabase/**', 'package-lock.json', '.github/workflows/db.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tester:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Base seule (sans le reste de la pile) : suffisante pour les migrations et les tests pgTAP.
+      - run: npx supabase db start
+      - run: npx supabase test db
+      # nos schémas seulement : « extensions » contient des fonctions de Supabase que le contrôle signale
+      - run: npx supabase db lint --schema public,private --level warning --fail-on warning
