@@ -255,6 +255,18 @@ Oui, elle devient un type de demande : `recompense`, avec `cible_id` = la demand
 - l'accord d'une récompense est aujourd'hui écrit dans l'écran (`src/ui/actions.js`) : il faudra le déplacer dans
   `core/`, sans changer la règle, pour que la tablette l'applique sans écran.
 
+**À confirmer par le propriétaire.** La décision 9 validée dit « pas dans la livraison 2 ». Il est maintenant proposé
+de l'y mettre, en dernier. Ordre de travail de la livraison 2 : habitudes, bonnes actions, conversions, puis
+récompenses. Si c'est accepté :
+
+- une migration **à écrire** ajoute `recompense` aux types de `demandes`, avec ses tests pgTAP ; aucune n'est écrite ni
+  appliquée à ce jour ;
+- la décision 9 et la ligne de T9 « y répond sur la tablette » sont à réécrire ;
+- si le temps manque avant le gel du 8 février, les récompenses sont ce qu'on retire en premier.
+
+L'écran du parent est déjà prêt pour les quatre types : `attentes()` (`src/core/suivi-parent.js`) donne pour chaque
+ligne son `type` et sa `cible`, les deux colonnes attendues par `demandes`. Pour l'instant il les affiche seulement.
+
 ### Tests pgTAP en plus
 
 13. Un parent de la famille A ne lit ni n'écrit aucun catalogue de la famille B.

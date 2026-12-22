@@ -3,13 +3,13 @@
 La conception est dans [docs/securite/conception-supabase.md](../docs/securite/conception-supabase.md). Les
 migrations et la fonction sont appliquées au projet de test, pas encore à la production.
 
-| Dossier ou fichier | Contenu                                                              |
-| ------------------ | -------------------------------------------------------------------- |
-| `migrations/`      | les 7 tables, leurs règles d'accès (RLS), puis l'appairage           |
-| `functions/`       | `relier-tablette` : crée le compte d'une tablette contre un code     |
-| `tests/`           | tests pgTAP des règles et de l'appairage, sur des données fabriquées |
-| `outils/`          | à lancer à la main : rattacher un compte parent à une famille        |
-| `config.jsonc`     | réglages de la base **locale** (inscription fermée, comme en ligne)  |
+| Dossier ou fichier | Contenu                                                                         |
+| ------------------ | ------------------------------------------------------------------------------- |
+| `migrations/`      | les 7 tables, leurs règles d'accès (RLS), puis l'appairage                      |
+| `functions/`       | `relier-tablette` : crée le compte d'une tablette contre un code                |
+| `tests/`           | tests pgTAP des règles et de l'appairage, sur des données fabriquées            |
+| `outils/`          | à lancer à la main : rattacher un compte parent à une famille, essai de l'envoi |
+| `config.jsonc`     | réglages de la base **locale** (inscription fermée, comme en ligne)             |
 
 ## Tester en local
 
@@ -24,6 +24,17 @@ npx supabase stop        # arrête la base
 ```
 
 La CI fait la même chose (`.github/workflows/db.yml`).
+
+## Essayer l'envoi sur le projet de test
+
+Écrit en ligne, sur le projet de **test** seulement : à lancer par le propriétaire, qui tape son mot de passe.
+
+1. Le compte parent existe sur le projet de test et il est rattaché à une famille (`outils/rattacher-parent.sql`).
+2. Depuis le dossier du dépôt : `node supabase/outils/essai-envoi.mjs`, puis l'adresse et le mot de passe du parent.
+3. Toutes les lignes doivent commencer par `OK`, jusqu'à « ménage ».
+
+Le script efface ses copies et retire ses tablettes. Il reste dans le projet de test deux tablettes « retirées », leurs
+deux comptes techniques et deux codes déjà utilisés : le parent n'a pas le droit de les effacer.
 
 ## Jamais dans le dépôt
 
