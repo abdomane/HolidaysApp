@@ -115,10 +115,10 @@ select is_empty(
     union all select 1 from public.copies where famille_id = 'fa000000-0000-0000-0000-000000000000'
     union all select 1 from public.demandes where famille_id = 'fa000000-0000-0000-0000-000000000000'$$,
   '4. famille B : aucune ligne de la famille A');
-select is_empty(
+select throws_ok(
   $$update public.familles set consentement_version = '9'
-    where id = 'fa000000-0000-0000-0000-000000000000' returning 1$$,
-  '4. famille B : ne modifie pas la famille A');
+    where id = 'fa000000-0000-0000-0000-000000000000'$$,
+  '42501', null, '4. famille B : ne modifie pas la famille A');
 select is_empty(
   $$delete from public.copies where famille_id = 'fa000000-0000-0000-0000-000000000000' returning 1$$,
   '4. famille B : n''efface pas les copies de A');
@@ -146,9 +146,9 @@ select is_empty($$delete from public.parents returning 1$$, '5. second parent : 
 select is_empty(
   $$update public.parents set role = 'proprietaire' returning 1$$,
   '5. second parent : ne se nomme pas propriétaire');
-select is_empty(
-  $$update public.familles set consentement_version = '9' returning 1$$,
-  '5. second parent : ne change pas l''accord de la famille');
+select throws_ok(
+  $$update public.familles set consentement_version = '9'$$,
+  '42501', null, '5. second parent : ne modifie pas la famille en direct');
 select throws_ok(
   $$insert into public.parents (famille_id, compte_id, role)
     values ('fa000000-0000-0000-0000-000000000000', 'cccccccc-0000-0000-0000-000000000001', 'parent')$$,

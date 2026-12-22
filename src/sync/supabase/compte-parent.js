@@ -1,6 +1,8 @@
-/* Le compte du parent, sur son téléphone : se connecter, lire les copies de ses enfants, et gérer ses tablettes. */
+/* Le compte du parent, sur son téléphone : se connecter, donner l'accord de sa famille, lire les copies de ses
+   enfants, et gérer ses tablettes. */
 import {VERSION_FORMAT} from '../../core/copie.js';
 import {obj, safely} from '../../core/outils.js';
+import {VERSION_ACCORD} from '../../data/accord.js';
 import {normStore} from '../../state/schema.js';
 import {connexion} from './client.js';
 
@@ -23,6 +25,13 @@ export function lireCopie({enfant_gid: gid, contenu, version_format: version, ma
   return lue || {gid, le, erreur: 'illisible'};
 }
 
+/* donne, absent, nouveau (le texte a changé depuis) ou retrait (demandé par un parent). */
+function etatAccord(famille) {
+  if (!famille?.consentement_le) return 'absent';
+  if (famille.retrait_demande_le) return 'retrait';
+  return famille.consentement_version === VERSION_ACCORD ? 'donne' : 'nouveau';
+}
+
 const panne = r => (r.statut ? 'serveur' : 'reseau');
 const refusDeConnexion = r => {
   if (r.statut === 429) return 'limite';
@@ -33,6 +42,10 @@ export function compteParent(projet, outils = {}) {
   const {coffre = () => localStorage} = outils;
   const client = connexion(projet, outils);
   const echec = r => ({ok: false, raison: client.connecte() ? panne(r) : 'session'});
+  const operation = async (nom, corps = {}) => {
+    const r = await client.rest(`rpc/${nom}`, {methode: 'POST', corps});
+    return r.ok ? {ok: true} : echec(r);
+  };
   let lues = new Map(); // enfant → sa dernière copie lue : elle n'est retéléchargée que si sa date a changé
 
   async function deconnecter() {
@@ -60,15 +73,30 @@ export function compteParent(projet, outils = {}) {
       return {ok: false, raison: f.ok ? 'famille' : panne(f)};
     },
 
-    /* {ok: true, enfants, tablettes, sansCopie}, ou {ok: false, raison} : session (à refaire), reseau, serveur.
+    /* Un seul accord par famille. Sans lui, la base ne crée aucun code : aucune tablette ne peut rien envoyer. */
+    donnerAccord: () => operation('donner_accord', {p_version: VERSION_ACCORD}),
+    /* L'envoi s'arrête tout de suite ; les données en ligne sont ensuite effacées à la main. */
+    demanderRetrait: () => operation('demander_retrait'),
+
+    /* {ok: true, accord, accordLe, enfants, tablettes, sansCopie}, ou {ok: false, raison} : session (à refaire),
+       reseau, serveur. Sans accord en cours, les données des enfants ne sont pas téléchargées.
        sansCopie : le nombre d'enfants reliés dont la tablette n'a encore rien envoyé. */
     async lire() {
-      const [dates, liens, appareils] = await Promise.all([
+      const [familles, dates, liens, appareils] = await Promise.all([
+        client.rest('familles?select=consentement_version,consentement_le,retrait_demande_le'),
         client.rest('copies?select=enfant_gid,maj_le&order=enfant_gid'),
         client.rest('appareil_enfants?select=appareil_id,enfant_gid'),
         client.rest('appareils?select=id,relie_le,vu_le&retire_le=is.null&order=relie_le'),
       ]);
-      for (const r of [dates, liens, appareils]) if (!r.ok || !Array.isArray(r.donnees)) return echec(r);
+      for (const r of [familles, dates, liens, appareils])
+        if (!r.ok || !Array.isArray(r.donnees)) return echec(r);
+      const famille = familles.donnees[0];
+      const accord = etatAccord(famille);
+      const accordLe = famille?.retrait_demande_le || famille?.consentement_le || null;
+      if (accord !== 'donne') {
+        lues = new Map();
+        return {ok: true, accord, accordLe, enfants: [], tablettes: [], sansCopie: 0};
+      }
       const gids = dates.donnees.map(c => c.enfant_gid);
       const nouvelles = dates.donnees.filter(c => lues.get(c.enfant_gid)?.le !== c.maj_le);
       if (nouvelles.length) {
@@ -82,6 +110,8 @@ export function compteParent(projet, outils = {}) {
       const relies = new Set(liens.donnees.map(l => l.enfant_gid));
       return {
         ok: true,
+        accord,
+        accordLe,
         enfants: gids.filter(g => lues.has(g)).map(g => ({...lues.get(g), relie: relies.has(g)})),
         tablettes: appareils.donnees.map(t => ({
           id: t.id,

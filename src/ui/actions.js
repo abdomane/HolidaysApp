@@ -64,12 +64,16 @@ import {afterFam, awardPrizes, syncNow, syncSoon} from '../sync/firebase/synchro
 import {famCreate, famJoin, famReset, joinLink} from '../sync/firebase/famille.js';
 import {lireCode} from '../sync/supabase/liaison.js';
 import {envois, suivi} from '../sync/supabase/suivi.js';
+import {avantOubli} from './views/accord.js';
 import {
+  accepterAccord,
   actualiserSuivi,
   avantRetrait,
   demanderCode,
+  demanderRetrait,
   ouvrirSuivi,
   quitterSuivi,
+  refusVautRetrait,
   retirerTablette,
 } from './views/suivi-famille.js';
 import {dfDraft} from './views/parent-famille.js';
@@ -1143,6 +1147,15 @@ export const ACT = {
   'fa-ouvrir': () => ouvrirSuivi(),
   'fa-lire': () => actualiserSuivi(),
   'fa-code': b => demanderCode(b),
+  'fa-accord': b => accepterAccord(b),
+  'fa-refus': b => {
+    if (refusVautRetrait()) return ACT['fa-oubli'](b);
+    ACT['fa-retour']();
+    toast(
+      L('Rien n’est envoyé : l’application marche comme avant.', 'لا يُرسَل أي شيء: يعمل التطبيق كما كان.'),
+    );
+  },
+  ...confirmee('fa-oubli', avantOubli, () => demanderRetrait()),
   ...confirmee(
     'fa-ret',
     b => avantRetrait(b.dataset.id),

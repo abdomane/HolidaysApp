@@ -41,13 +41,17 @@ publique : il ne lit et n'écrit **rien**, dans aucune table.
 | Colonne                | Type          | Rôle                                   | Oblig. |
 | ---------------------- | ------------- | -------------------------------------- | ------ |
 | `id`                   | identifiant   | **clé primaire**                       | oui    |
-| `consentement_version` | texte         | quelle version du texte a été acceptée | oui    |
-| `consentement_le`      | date et heure | quand                                  | oui    |
-| `consentement_par`     | identifiant   | quel parent                            | oui    |
+| `consentement_version` | texte         | quelle version du texte a été acceptée | non    |
+| `consentement_le`      | date et heure | quand                                  | non    |
+| `consentement_par`     | identifiant   | quel parent                            | non    |
+| `retrait_demande_le`   | date et heure | un parent a demandé le retrait         | non    |
 | `creee_le`             | date et heure | création                               | oui    |
 
-- **Lit** : les parents de la famille. **Écrit** : le parent propriétaire (création à la main pour commencer).
-  Tablette : rien.
+- **Lit** : les parents de la famille. **Écrit** : le serveur, à la demande de l'un ou l'autre des parents
+  (`donner_accord`, `demander_retrait`) ; création à la main pour commencer. Tablette : rien.
+- **Sans accord**, `creer_code` refuse : aucune tablette n'est reliée, donc rien n'est envoyé. Le **retrait** enlève
+  toutes les tablettes et les codes tout de suite ; les copies sont ensuite effacées à la main
+  (`supabase/outils/effacer-apres-retrait.sql`).
 - **Jamais** : nom de famille, adresse, PIN. **Taille** : 1 ligne.
 
 ### `parents` : qui est parent de quelle famille, avec quel rôle
@@ -329,6 +333,7 @@ divulgués est réservé à l'offre payante.
 | -------------------------------------------------- | ----------------------- | -------------------------------------- |
 | Voir les enfants, envoyer des demandes             | oui                     | oui                                    |
 | Relier ou retirer une tablette                     | oui                     | oui (en cas de vol, il faut agir vite) |
+| Donner l'accord, demander le retrait               | oui                     | oui (un seul accord par famille)       |
 | Inviter ou retirer un parent, supprimer la famille | oui                     | non                                    |
 
 **Inviter l'autre parent** :

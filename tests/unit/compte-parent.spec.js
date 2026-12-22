@@ -2,8 +2,9 @@
 import {expect, test} from '@playwright/test';
 import {afficher, planDuJour} from '../../src/core/plans.js';
 import {resume} from '../../src/core/suivi-parent.js';
+import {VERSION_ACCORD} from '../../src/data/accord.js';
 import {jour, malus} from '../fixtures/jeux.js';
-import {CODE, ENVOI, PARENT, enfants, ligne} from '../support/serveur-parent.js';
+import {CODE, ENVOI, PARENT, accord, enfants, ligne} from '../support/serveur-parent.js';
 
 const PROJET = {url: 'https://essai.supabase.co', cle: 'sb_publishable_essai'};
 const [A, B] = ['GIDTEST000k1', 'GIDTEST000k2'];
@@ -29,6 +30,11 @@ async function monter(etat = {}) {
     if (table === 'logout') return json(200, {});
     if (etat.panne) return json(etat.panne, {});
     if (table === 'parents') return json(200, etat.parents || [{famille_id: 'f1'}]);
+    if (table === 'familles') return json(200, [etat.accord || accord()]);
+    if (table === 'donner_accord' || table === 'demander_retrait') {
+      etat.recu = [table, JSON.parse(options.body)];
+      return new Response(null, {status: 204});
+    }
     const relies = (etat.relies || [A, B]).map(g => ({appareil_id: 'ap1', enfant_gid: g}));
     if (table === 'appareil_enfants') return json(200, relies);
     if (table === 'creer_code') return json(200, etat.code ?? CODE);
@@ -114,6 +120,33 @@ test('un code de liaison, ou la raison de l’échec', async () => {
   expect(await m.compte.creerCode()).toEqual({ok: false, raison: 'serveur'});
   m.etat.coupe = true;
   expect(await m.compte.creerCode()).toEqual({ok: false, raison: 'reseau'});
+});
+
+for (const [cas, ligneFamille, attendu] of [
+  ['jamais donné', {consentement_version: null, consentement_le: null}, 'absent'],
+  ['donné pour un ancien texte', {consentement_version: 'essai'}, 'nouveau'],
+  ['retiré', {retrait_demande_le: ENVOI}, 'retrait'],
+])
+  test(`accord ${cas} : aucune donnée d’enfant n’est téléchargée`, async () => {
+    const m = await monter({copies: enfants().map(k => ligne(k)), accord: accord(ligneFamille)});
+    await entrer(m);
+    const r = await m.compte.lire();
+    expect(r).toMatchObject({ok: true, accord: attendu, enfants: [], tablettes: [], sansCopie: 0});
+    expect(m.demandes.filter(d => d.includes('contenu'))).toEqual([]);
+  });
+
+test('donner son accord envoie la version du texte ; le retrait se demande sans rien de plus', async () => {
+  const m = await monter();
+  await entrer(m);
+  expect(await m.compte.lire()).toMatchObject({accord: 'donne', accordLe: ENVOI});
+  expect(await m.compte.donnerAccord()).toEqual({ok: true});
+  expect(m.etat.recu).toEqual(['donner_accord', {p_version: VERSION_ACCORD}]);
+  expect(VERSION_ACCORD.length).toBeLessThanOrEqual(20); // la limite de la base
+  expect(await m.compte.demanderRetrait()).toEqual({ok: true});
+  expect(m.etat.recu).toEqual(['demander_retrait', {}]);
+  m.etat.coupe = true;
+  expect(await m.compte.donnerAccord()).toEqual({ok: false, raison: 'reseau'});
+  expect(await m.compte.demanderRetrait()).toEqual({ok: false, raison: 'reseau'});
 });
 
 test('les tablettes avec leurs enfants, et le retrait d’une seule', async () => {
