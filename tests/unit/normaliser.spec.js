@@ -27,8 +27,11 @@ test.beforeAll(() => {
     },
   });
 });
+const vraiCrypto = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
+// le même processus exécute ensuite d'autres fichiers de tests : on leur rend ce qui a été remplacé
 test.afterAll(() => {
   globalThis.Date = Reelle;
+  Object.defineProperty(globalThis, 'crypto', vraiCrypto);
 });
 
 const normaliser = async () => ({
