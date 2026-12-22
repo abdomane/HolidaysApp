@@ -67,7 +67,7 @@ Données locales : `mesVacances.v2`, plus trois copies de secours, `mesVacances.
 1. **L0** Filet de sécurité : vrais tests avec assertions (étoiles, badges, plan, défis sur 3 jeux de données), ESLint + Prettier, CI. Les scripts exploratoires de `tests/legacy/` servent de base, mais n'ont pas d'assertions.
 2. **L1** Correctifs de données F-01 à F-07 et F-09, sur le fichier actuel.
 3. **L2** Découpage en modules (voir l'arborescence de `docs/ORGANISATION-DU-REPO.md`), sans changer le comportement. 4. **L3** Suppression de l'état global `st`. 5. **L4** Factorisation ciblée. 6. **L5** Registre d'événements d'étoiles. 7. **L6** Optimisation légère. 8. **L7** Nettoyage. Faits et publiés : L0 à L4 et L7 ; restent L5 puis L6.
-**Où on en est (2026-12-22, main = e75b86d, PR 1 à 17).** Publiés sur les tablettes : L0 à L3, le bandeau de mise à jour (F-11, une partie de L6),
+**Où on en est (2026-12-22, main = 6846d9b, PR 1 à 21, CI verte).** Publiés sur les tablettes : L0 à L3, le bandeau de mise à jour (F-11, une partie de L6),
 les plans de vacances multiples (données v3), les badges cumulés, les pièces d'or avec les bonnes actions et la
 conversion 4 contre 1 (PR 11), l'espace parent en six rubriques et le compteur de pièces en haut (PR 12), l'écran
 Résultats en trois colonnes, les noms français/arabe avec traduction proposée (PR 13), et la « PR D » (PR 14) : mission
@@ -84,6 +84,9 @@ trouvés et corrigés au passage : le catalogue de bonnes actions de départ (id
 rechargement, et des enfants illisibles (`kids: [null]`) faisaient planter le démarrage ; PR 17, **L7 terminé**
 (`teamTotal`, icône `link`, classe `.dfe`, exports inutiles supprimés ; les 12 autres classes « sans référence » sont
 fabriquées par le code et restent ; deux couleurs en dur remplacées par leur variable).
+Publiés ensuite (refonte illustrée) : PR 18, refonte visuelle côté enfants ; PR 19, habitudes du jour validées par le
+parent (voir « Règles métier ») ; PR 20, images en pâte à modeler, carte « à faire maintenant », niveau et série ;
+PR 21, images à la demande (cache séparé, repli en émoji), script `scripts/images.mjs` et les deux budgets de poids.
 Restes : monter les actions GitHub (avertissement Node 20, `checkout@v4`, `setup-node@v4`, `upload-pages-artifact@v3`).
 **Prochaine étape : L5** (journal des étoiles, avant Supabase), puis les phases 1 à 8.
 - Les phases 1 à 8 de la feuille de route (Supabase, comptes, migration, synchronisation, freemium, communauté, sécurité, bêta) viennent ensuite. Chaque étape doit rester déployable.
@@ -100,7 +103,12 @@ Restes : monter les actions GitHub (avertissement Node 20, `checkout@v4`, `setup
   390 px de large, de droite à gauche) et reçoit un test en arabe, avant de pousser. Les traductions neuves sont à
   faire relire par un arabophone.
 - Le propriétaire crée lui-même les pull requests (dans le navigateur) et les fusionne en « Create a merge commit ».
-  Lis la CI par l'API publique de GitHub, et attends qu'elle soit verte avant de dire que c'est bon à fusionner.
+  Attends que la CI soit verte avant de dire que c'est bon à fusionner.
+- **GitHub : un chemin par usage.** Lecture (CI, état des PR) : l'API publique, sans identifiant, par exemple
+  `curl https://api.github.com/repos/abdomane/HolidaysApp/actions/runs`. Écriture (`git push`, et `gh pr create` ou
+  `gh pr merge` seulement si le propriétaire le demande) : `gh`, après son accord explicite à chaque fois ; le hook
+  `.claude/hooks/confirmer-github.mjs` redemande confirmation. Le MCP `github` ne sert qu'en secours quand `gh`
+  est indisponible, avec la même règle d'accord.
 - Tests : pendant le travail, ne lance que les fichiers concernés (`npx playwright test tests/e2e/<fichier>`) ; la
   suite complète (`npm run verifier`, environ 2 minutes, 7 si des tests échouent) une seule fois avant de committer.
   Les tests de l'espace parent ouvrent la rubrique voulue avec `espaceParent(page, 'rubrique')` ou `rubrique(page, id)`.

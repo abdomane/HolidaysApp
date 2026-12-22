@@ -1,0 +1,38 @@
+{
+  "env": {
+    "GATEGUARD_EXEMPT_GLOBS": ".claude/**,graphify-out/**,CLAUDE.md,C:/Users/Abder/.claude/projects/C--Users-Abder-Documents-HolidaysApp-pour-Claude-Code/memory/**"
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/confirmer-github.mjs\""
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/regles-metier.mjs\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/formater.mjs\""
+          }
+        ]
+      }
+    ]
+  }
+}
