@@ -65,7 +65,11 @@ test('un défi créé sur une tablette arrive sur l’autre, avec le classement'
   await espaceParent(a, 'defis');
   await a.fill('#df-t', 'Duel');
   await a.click('[data-act="df-add"]');
-  await expect.poll(() => Object.values(fb.famille(cle).defis ?? {}).map(d => d.t)).toEqual(['Duel']);
+  // Envoi automatique, sans « Synchroniser » : l'application attend exprès 4 s après un enregistrement
+  // (syncSoon), puis lit et écrit la base. Les 5 s par défaut laissaient moins d'1 s pour ces échanges.
+  await expect
+    .poll(() => Object.values(fb.famille(cle).defis ?? {}).map(d => d.t), {timeout: 15_000})
+    .toEqual(['Duel']);
   await synchroniser(b);
   await onglet(b, 'defis');
   await expect(b.locator('#df-body .dfc h2')).toContainText(['Duel']);
