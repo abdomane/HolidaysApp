@@ -1,7 +1,162 @@
 # Conception de sécurité : suivi parent sur Supabase
 
-**Brouillon du 2026-12-22, à valider par le propriétaire avant tout code.** Aucune clé ni mot de passe ici. Les
-décisions à prendre sont rassemblées à la fin.
+**Brouillon du 2026-12-22, à valider par le propriétaire avant tout code.** Aucune clé ni mot de passe ici. **Les
+tables sont à valider en premier.** Les autres décisions sont rassemblées à la fin.
+
+## Les tables (à valider en premier)
+
+### En dix lignes
+
+1. La base en ligne est comme un classeur : chaque **table** est une feuille, chaque **ligne** une fiche.
+2. Tout est rangé par **famille**. Une famille ne voit jamais les fiches d'une autre.
+3. Les **parents** ont un compte (e-mail et mot de passe). Les enfants n'en ont pas.
+4. La **tablette** d'un enfant est reliée à la famille par un code donné par un parent.
+5. La tablette reste la source : elle envoie une **copie** de son enfant à chaque enregistrement.
+6. Les parents **lisent** la copie ; ils ne la modifient pas.
+7. Pour valider une habitude, une bonne action ou une conversion, le parent dépose une **demande**.
+8. La tablette lit la demande, l'applique avec les règles actuelles, puis renvoie une copie à jour.
+9. Aucune règle d'étoiles ne change, et le code parent (PIN) ne quitte jamais la tablette.
+10. Une famille occupe environ 1 Mo sur les 500 Mo gratuits (estimation, pas mesurée en vraie grandeur).
+
+### Les liens
+
+```
+familles
+ ├── parents ──────────── compte Supabase d'un parent (e-mail, mot de passe gérés par Supabase)
+ ├── invitations          (code pour relier une tablette)
+ ├── appareils ────────── compte technique Supabase d'une tablette
+ │     └── appareil_enfants ──(enfant_gid)──┐
+ ├── copies      (une par enfant)  ─────────┤  même enfant_gid
+ └── demandes    (des parents)     ─────────┘
+```
+
+`enfant_gid` est l'identifiant que l'application donne déjà à chaque enfant. Il n'y a pas de table des enfants :
+leur fiche est dans la copie.
+
+Dans les tableaux, « oui » veut dire colonne obligatoire. « Personne » désigne quelqu'un qui n'a que la clé
+publique : il ne lit et n'écrit **rien**, dans aucune table.
+
+### `familles` : le foyer et l'accord donné pour ses données
+
+| Colonne                | Type          | Rôle                                   | Oblig. |
+| ---------------------- | ------------- | -------------------------------------- | ------ |
+| `id`                   | identifiant   | **clé primaire**                       | oui    |
+| `consentement_version` | texte         | quelle version du texte a été acceptée | oui    |
+| `consentement_le`      | date et heure | quand                                  | oui    |
+| `consentement_par`     | identifiant   | quel parent                            | oui    |
+| `creee_le`             | date et heure | création                               | oui    |
+
+- **Lit** : les parents de la famille. **Écrit** : le parent propriétaire (création à la main pour commencer).
+  Tablette : rien.
+- **Jamais** : nom de famille, adresse, PIN. **Taille** : 1 ligne.
+
+### `parents` : qui est parent de quelle famille, avec quel rôle
+
+| Colonne      | Type          | Rôle                         | Oblig. |
+| ------------ | ------------- | ---------------------------- | ------ |
+| `famille_id` | identifiant   | lien vers `familles`         | oui    |
+| `compte_id`  | identifiant   | lien vers le compte Supabase | oui    |
+| `role`       | texte         | `proprietaire` ou `parent`   | oui    |
+| `ajoute_le`  | date et heure | ajout                        | oui    |
+
+- **Clé primaire** : `famille_id` + `compte_id`. Au moins un propriétaire par famille.
+- **Lit** : les parents de la famille. **Écrit** : le propriétaire. Tablette : rien.
+- **Jamais** : mot de passe, e-mail (ils restent chez le service de comptes de Supabase), prénom.
+- **Taille** : 2 lignes.
+
+### `appareils` : les tablettes reliées
+
+| Colonne                 | Type               | Rôle                                              | Oblig. |
+| ----------------------- | ------------------ | ------------------------------------------------- | ------ |
+| `id`                    | identifiant        | **clé primaire**                                  | oui    |
+| `famille_id`            | identifiant        | lien vers `familles`                              | oui    |
+| `compte_id`             | identifiant        | compte technique de la tablette, sans e-mail réel | oui    |
+| `nom`                   | texte (40 au plus) | « Tablette du salon »                             | non    |
+| `relie_le`, `relie_par` | date, identifiant  | quand, et avec le code de quel parent             | oui    |
+| `vu_le`                 | date et heure      | dernier envoi                                     | non    |
+| `retire_le`             | date et heure      | rempli = la tablette n'a plus aucun droit         | non    |
+
+- **Lit** : les parents ; la tablette, sa propre ligne. **Écrit** : le serveur (liaison, dernier envoi) ; un parent
+  peut seulement **retirer** la tablette.
+- **Jamais** : PIN, clé secrète, jeton de connexion, numéro de série. **Taille** : 2 à 5 lignes.
+
+### `appareil_enfants` : quelle tablette envoie quel enfant
+
+| Colonne       | Type                      | Rôle                  | Oblig. |
+| ------------- | ------------------------- | --------------------- | ------ |
+| `appareil_id` | identifiant               | lien vers `appareils` | oui    |
+| `famille_id`  | identifiant               | lien vers `familles`  | oui    |
+| `enfant_gid`  | texte (4 à 40 caractères) | quel enfant           | oui    |
+
+- **Clé primaire** : `appareil_id` + `enfant_gid`. Un enfant n'a qu'**une** tablette active dans sa famille.
+- **Lit** : les parents ; la tablette, ses lignes. **Écrit** : le serveur, au moment de relier ou de retirer.
+- **Jamais** : prénom. **Taille** : 2 à 8 lignes.
+
+### `invitations` : le code qui permet de relier une tablette
+
+| Colonne               | Type              | Rôle                                                 | Oblig. |
+| --------------------- | ----------------- | ---------------------------------------------------- | ------ |
+| `id`                  | identifiant       | **clé primaire**                                     | oui    |
+| `famille_id`          | identifiant       | lien vers `familles`                                 | oui    |
+| `empreinte_code`      | texte             | empreinte du code (on ne peut pas retrouver le code) | oui    |
+| `cree_par`, `cree_le` | identifiant, date | qui, quand                                           | oui    |
+| `expire_le`           | date et heure     | 10 minutes après                                     | oui    |
+| `utilisee_le`         | date et heure     | rempli = code déjà servi                             | non    |
+
+- **Lit** : personne en direct. **Écrit** : le serveur seulement, à la demande d'un parent.
+- **Jamais** : le code en clair. **Taille** : quelques lignes, effacées après un jour.
+
+### `copies` : la dernière copie de chaque enfant
+
+| Colonne          | Type                   | Rôle                                                  | Oblig. |
+| ---------------- | ---------------------- | ----------------------------------------------------- | ------ |
+| `famille_id`     | identifiant            | lien vers `familles`                                  | oui    |
+| `enfant_gid`     | texte                  | quel enfant                                           | oui    |
+| `contenu`        | bloc de données (JSON) | fiche, plans, journées, étoiles, pièces, malus, défis | oui    |
+| `version_format` | nombre entier          | format des données (3 aujourd'hui)                    | oui    |
+| `appareil_id`    | identifiant            | quelle tablette l'a envoyée                           | oui    |
+| `maj_le`         | date et heure          | posée par le serveur                                  | oui    |
+
+- **Clé primaire** : `famille_id` + `enfant_gid`. Une seule ligne par enfant, **remplacée** à chaque envoi.
+- **Lit** : les parents ; la tablette, ses enfants. **Écrit** : la tablette, ses enfants seulement. Un parent ne peut
+  pas la modifier, mais peut la **supprimer** (droit à l'effacement).
+- **Jamais** : PIN, clé ou adresse Firebase, mot de passe, les enfants non reliés.
+- **Taille** : quelques dizaines de Ko par enfant ; limite 1 Mo.
+
+### `demandes` : les décisions des parents à appliquer sur la tablette
+
+| Colonne                    | Type                              | Rôle                                               | Oblig. |
+| -------------------------- | --------------------------------- | -------------------------------------------------- | ------ |
+| `id`                       | identifiant créé par le téléphone | **clé primaire** (empêche les doublons)            | oui    |
+| `famille_id`, `enfant_gid` | identifiant, texte                | pour qui                                           | oui    |
+| `type`                     | texte                             | `habitude`, `action` ou `conversion`               | oui    |
+| `decision`                 | texte                             | `accepter` ou `refuser`                            | oui    |
+| `cible_id`                 | texte                             | la ligne en attente sur la tablette                | oui    |
+| `pieces`                   | nombre entier (1 à 20)            | pour une bonne action acceptée                     | non    |
+| `cree_par`, `cree_le`      | identifiant, date                 | quel parent, quand                                 | oui    |
+| `expire_le`                | date et heure                     | 7 jours après                                      | oui    |
+| `statut`                   | texte                             | `en_attente`, `appliquee`, `impossible`, `annulee` | oui    |
+| `traitee_le`               | date et heure                     | réponse de la tablette                             | non    |
+
+- Une seule demande en attente par ligne visée. Passé `expire_le`, la tablette l'ignore.
+- **Lit** : les parents ; la tablette, celles de ses enfants. **Écrit** : un parent crée et annule ; la tablette ne
+  change que `statut` et `traitee_le`.
+- **Jamais** : PIN, nombre d'étoiles à ajouter (la tablette calcule).
+- **Taille** : un été très actif, environ 1000 à 2000 lignes, soit moins de 1 Mo.
+
+Les comptes eux-mêmes (e-mail, mot de passe chiffré) sont dans une partie gérée par Supabase, pas dans nos tables.
+
+### Choix encore ouverts sur les tables
+
+| N°  | Choix                                                     | Recommandation                                                                                    |
+| --- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| T1  | Une tablette par enfant, ou plusieurs ?                   | une seule : deux tablettes écraseraient leurs copies                                              |
+| T2  | Comment saisir le code sur la tablette ?                  | 12 caractères à taper (QR en plus) : un lien scanné peut s'ouvrir hors de l'application installée |
+| T3  | Garder l'historique des copies ?                          | non, seulement la dernière : moins de données, moins de place                                     |
+| T4  | Copie en un seul bloc, ou détaillée en plusieurs tables ? | un bloc : pas de règle à recopier dans la base                                                    |
+| T5  | Que faire des demandes traitées ?                         | les effacer après 30 jours                                                                        |
+| T6  | Un compte peut-il être dans deux familles ?               | non pour l'instant                                                                                |
+| T7  | Stocker un prénom pour les parents (« validé par… ») ?    | non                                                                                               |
 
 ## Le principe
 
@@ -49,16 +204,7 @@ divulgués est réservé à l'offre payante.
 La **RLS** est un filtre posé dans la base : chaque demande ne voit que les lignes qu'une règle autorise. Sans
 règle, rien n'est visible. Une table **sans** RLS peut être lue avec la clé publique : ce ne doit jamais arriver.
 
-| Table                   | Contenu                                    | Qui lit                                | Qui écrit                |
-| ----------------------- | ------------------------------------------ | -------------------------------------- | ------------------------ |
-| `familles`              | famille, consentement (date et version)    | ses parents                            | propriétaire             |
-| `membres` (les parents) | qui est parent, et son rôle                | les parents de la famille              | propriétaire             |
-| `invitations`           | codes (empreinte seulement), expiration    | personne en direct                     | fonctions du serveur     |
-| `appareils`             | tablettes, enfants reliés, date de retrait | les parents ; la tablette, sa ligne    | parents (retrait)        |
-| `copies`                | la copie de chaque enfant                  | les parents ; la tablette, ses enfants | la tablette, ses enfants |
-| `demandes`              | validations des parents                    | les parents ; la tablette, les siennes | voir ci-dessous          |
-
-Demandes : un parent crée et peut annuler tant qu'elle attend ; la tablette ne peut changer que son **statut**.
+Qui lit et qui écrit chaque table : voir « Les tables » plus haut.
 
 Un test **pgTAP** (test écrit dans la base elle-même) par règle, lancé par la CI avant toute publication :
 
@@ -67,7 +213,7 @@ Un test **pgTAP** (test écrit dans la base elle-même) par règle, lancé par l
 3. Un compte sans famille ne voit rien et ne crée rien.
 4. Un parent de la famille A ne voit ni ne modifie rien de la famille B.
 5. Un parent non propriétaire ne peut ni inviter, ni retirer un parent, ni supprimer la famille.
-6. Un parent ne peut pas écrire dans `copies`.
+6. Un parent ne peut ni créer ni modifier une copie (il peut la supprimer).
 7. Une tablette n'écrit que la copie de ses enfants, et ne lit ni le frère ou la sœur non relié, ni les parents.
 8. Une tablette ne peut pas créer de demande, ni en modifier autre chose que le statut.
 9. Une tablette retirée ne lit et n'écrit plus rien, immédiatement.
@@ -91,14 +237,16 @@ fermée. La fonction a ses propres tests, en plus des tests de la base.
 
 **Déroulé avec l'option B**
 
-1. Le parent, sur son téléphone, choisit « Relier une tablette » et les enfants concernés.
-2. Un code aléatoire, trop long pour être deviné, s'affiche en QR : **usage unique, 10 minutes**. La base n'en
-   garde que l'empreinte.
-3. La tablette le lit et appelle la fonction, qui vérifie le code, crée son compte technique et le brûle.
-4. Le parent voit la tablette dans sa liste, avec la date du dernier envoi.
+1. Le parent, sur son téléphone, choisit « Relier une tablette ».
+2. Un code aléatoire de 12 caractères, trop long pour être deviné, s'affiche (avec un QR) : **usage unique,
+   10 minutes**. La base n'en garde que l'empreinte.
+3. Sur la tablette, dans l'espace parent, on tape le code et on **choisit les enfants** de cette tablette (le
+   serveur ne les connaît pas encore).
+4. La fonction vérifie le code, crée le compte technique de la tablette et brûle le code.
+5. Le parent voit la tablette dans sa liste, avec la date du dernier envoi.
 
-Une seule tablette active par enfant : en relier une nouvelle retire l'ancienne pour cet enfant. Le code voyage
-après le `#` de l'adresse, qui n'est pas envoyé aux serveurs.
+Une seule tablette active par enfant : en relier une nouvelle retire l'ancienne pour cet enfant. Dans le lien du
+QR, le code est placé après le `#`, partie de l'adresse qui n'est pas envoyée aux serveurs.
 
 **Retrait** : le parent retire la tablette ; chaque règle vérifie ce retrait, qui agit donc tout de suite.
 
@@ -146,7 +294,7 @@ théorique (3000 lignes de pièces) à environ 500 Ko. Limite proposée : 1 Mo p
 une copie que si sa date a changé.
 
 **Supprimer une famille** : une seule action du propriétaire efface copies, demandes, appareils, invitations et
-membres ; puis les comptes (parents et tablettes) sont supprimés par une fonction du serveur.
+parents ; puis les comptes (parents et tablettes) sont supprimés par une fonction du serveur.
 
 **Adresse partagée** : toutes les pages de `abdomane.github.io` partagent le même stockage du navigateur, donc la
 session du parent. Ne publie sous ce compte aucun autre site qui charge du code de tiers.
