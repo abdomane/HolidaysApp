@@ -2,7 +2,7 @@
 import {obj} from '../../core/outils.js';
 import {store} from '../../state/store.js';
 
-export const SY = {busy: false, again: false, timer: 0, soon: 0, ok: null};
+export const SY = {enCours: null, again: false, timer: 0, soon: 0, ok: null};
 export const famUrl = (p = '') => `${store.sync.url}/familles/${store.sync.fam}${p}.json`;
 export async function fbReq(method, url, body) {
   const ctl = typeof AbortController === 'function' ? new AbortController() : null,
