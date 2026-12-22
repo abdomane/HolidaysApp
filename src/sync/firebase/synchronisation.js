@@ -55,13 +55,18 @@ export function syncSoon() {
   clearTimeout(SY.soon);
   SY.soon = setTimeout(syncNow, 4000);
 }
+/* Une seule synchronisation à la fois. Pendant qu'elle tourne, un second appel attend sa fin (SY.ok est alors le bon
+   résultat), et une autre est prévue ensuite pour ce qui a changé entre-temps. */
 export async function syncNow() {
   if (!store.sync) return;
-  if (SY.busy) {
+  if (SY.enCours) {
     SY.again = true;
-    return;
+    return SY.enCours;
   }
-  SY.busy = true;
+  SY.enCours = synchroniser();
+  return SY.enCours;
+}
+async function synchroniser() {
   SY.again = false;
   clearTimeout(SY.timer);
   clearTimeout(SY.soon);
@@ -108,7 +113,7 @@ export async function syncNow() {
   } catch {
     SY.ok = false;
   }
-  SY.busy = false;
+  SY.enCours = null;
   if (!store.sync) return;
   awardPrizes();
   const fresh = malusList(st.gid).filter(e => !known.has(e.id) && Date.now() - e.at < 864e5);

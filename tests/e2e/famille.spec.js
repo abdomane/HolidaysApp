@@ -106,6 +106,31 @@ test('base injoignable : un message, et les données restent', async ({browser})
   expect((await lire(b)).kids[0].bonus).toBe(10);
 });
 
+test('« Synchroniser » pendant une synchronisation attend son résultat avant d’afficher le message', async ({
+  browser,
+}) => {
+  const {b} = await relier(browser);
+  await synchroniser(b);
+  const message = b.locator('#toast');
+  await message.evaluate(e => (e.textContent = ''));
+  // la base ne répond plus tout de suite, puis la connexion est coupée
+  let couper;
+  const coupure = new Promise(ok => (couper = ok));
+  await b.route(`${fb.url}/**`, async route => {
+    await coupure;
+    await route.abort();
+  });
+  const bouton = b.locator('#c-fam [data-act="fam-sync"]');
+  const partie = b.waitForRequest(`${fb.url}/**`);
+  await bouton.click();
+  await partie;
+  await bouton.click();
+  await b.waitForTimeout(300);
+  await expect(message).toHaveText('');
+  couper();
+  await expect(message).toContainText('Pas de connexion');
+});
+
 test('quitter la famille retire les enfants de la tablette de la base', async ({browser}) => {
   const {b, prenoms} = await relier(browser);
   await espaceParent(b);
