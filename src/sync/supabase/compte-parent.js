@@ -1,4 +1,4 @@
-/* Le compte du parent, sur son téléphone : se connecter, puis lire les copies de ses enfants. Rien n'est écrit. */
+/* Le compte du parent, sur son téléphone : se connecter, lire les copies de ses enfants, et gérer ses tablettes. */
 import {VERSION_FORMAT} from '../../core/copie.js';
 import {obj, safely} from '../../core/outils.js';
 import {normStore} from '../../state/schema.js';
@@ -32,6 +32,7 @@ const refusDeConnexion = r => {
 export function compteParent(projet, outils = {}) {
   const {coffre = () => localStorage} = outils;
   const client = connexion(projet, outils);
+  const echec = r => ({ok: false, raison: client.connecte() ? panne(r) : 'session'});
   let lues = new Map(); // enfant → sa dernière copie lue : elle n'est retéléchargée que si sa date a changé
 
   async function deconnecter() {
@@ -59,15 +60,15 @@ export function compteParent(projet, outils = {}) {
       return {ok: false, raison: f.ok ? 'famille' : panne(f)};
     },
 
-    /* {ok: true, enfants, sansCopie}, ou {ok: false, raison} : session (à refaire), reseau, serveur.
+    /* {ok: true, enfants, tablettes, sansCopie}, ou {ok: false, raison} : session (à refaire), reseau, serveur.
        sansCopie : le nombre d'enfants reliés dont la tablette n'a encore rien envoyé. */
     async lire() {
-      const echec = r => ({ok: false, raison: client.connecte() ? panne(r) : 'session'});
-      const [dates, liens] = await Promise.all([
+      const [dates, liens, appareils] = await Promise.all([
         client.rest('copies?select=enfant_gid,maj_le&order=enfant_gid'),
-        client.rest('appareil_enfants?select=enfant_gid'),
+        client.rest('appareil_enfants?select=appareil_id,enfant_gid'),
+        client.rest('appareils?select=id,relie_le,vu_le&retire_le=is.null&order=relie_le'),
       ]);
-      for (const r of [dates, liens]) if (!r.ok || !Array.isArray(r.donnees)) return echec(r);
+      for (const r of [dates, liens, appareils]) if (!r.ok || !Array.isArray(r.donnees)) return echec(r);
       const gids = dates.donnees.map(c => c.enfant_gid);
       const nouvelles = dates.donnees.filter(c => lues.get(c.enfant_gid)?.le !== c.maj_le);
       if (nouvelles.length) {
@@ -82,8 +83,33 @@ export function compteParent(projet, outils = {}) {
       return {
         ok: true,
         enfants: gids.filter(g => lues.has(g)).map(g => ({...lues.get(g), relie: relies.has(g)})),
+        tablettes: appareils.donnees.map(t => ({
+          id: t.id,
+          le: t.relie_le,
+          vu: t.vu_le,
+          enfants: liens.donnees.filter(l => l.appareil_id === t.id).map(l => l.enfant_gid),
+        })),
         sansCopie: [...relies].filter(g => !gids.includes(g)).length,
       };
+    },
+
+    /* {ok: true, code} : 12 caractères, valable 10 minutes et une seule fois ; il n'est gardé nulle part. */
+    async creerCode() {
+      const r = await client.rest('rpc/creer_code', {methode: 'POST', corps: {}});
+      if (!r.ok) return echec(r);
+      const code = r.donnees;
+      return /^[A-Z2-9]{12}$/.test(code) ? {ok: true, code} : {ok: false, raison: 'serveur'};
+    },
+
+    /* La tablette perd ses droits tout de suite. La base répond « ok » même sans ligne trouvée : on la vérifie. */
+    async retirer(id) {
+      const r = await client.rest(`appareils?id=eq.${encodeURIComponent(id)}&select=id`, {
+        methode: 'PATCH',
+        entetes: {Prefer: 'return=representation'},
+        corps: {retire_le: new Date().toISOString()},
+      });
+      if (!r.ok) return echec(r);
+      return r.donnees?.length === 1 ? {ok: true} : {ok: false, raison: 'serveur'};
     },
   };
 }

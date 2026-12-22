@@ -64,7 +64,14 @@ import {afterFam, awardPrizes, syncNow, syncSoon} from '../sync/firebase/synchro
 import {famCreate, famJoin, famReset, joinLink} from '../sync/firebase/famille.js';
 import {lireCode} from '../sync/supabase/liaison.js';
 import {envois, suivi} from '../sync/supabase/suivi.js';
-import {actualiserSuivi, ouvrirSuivi, quitterSuivi} from './views/suivi-famille.js';
+import {
+  actualiserSuivi,
+  avantRetrait,
+  demanderCode,
+  ouvrirSuivi,
+  quitterSuivi,
+  retirerTablette,
+} from './views/suivi-famille.js';
 import {dfDraft} from './views/parent-famille.js';
 import {enfantsChoisis} from './views/parent-suivi.js';
 import {closeSheet, confirmSheet, copy, openSheet, showText, toast} from './components/fenetres.js';
@@ -1135,6 +1142,12 @@ export const ACT = {
   /* Téléphone du parent */
   'fa-ouvrir': () => ouvrirSuivi(),
   'fa-lire': () => actualiserSuivi(),
+  'fa-code': b => demanderCode(b),
+  ...confirmee(
+    'fa-ret',
+    b => avantRetrait(b.dataset.id),
+    b => retirerTablette(b.dataset.id),
+  ),
   'fa-retour': () => {
     quitterSuivi();
     show('aujourdhui', true);

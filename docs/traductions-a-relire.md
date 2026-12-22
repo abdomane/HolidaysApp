@@ -151,3 +151,25 @@ Aucun texte arabe neuf trouvé.
 | Suivi des enfants | Se déconnecter                                                                                  | تسجيل الخروج                                                                          | ☐   |
 | Suivi des enfants | Se déconnecter ?                                                                                | تسجيل الخروج؟                                                                         | ☐   |
 | Suivi des enfants | Cet appareil n’affichera plus vos enfants. Rien n’est effacé, ni en ligne ni sur les tablettes. | لن يعرض هذا الجهاز أطفالكم بعد الآن. لا يُحذف أي شيء، لا على الإنترنت ولا على اللوحات. | ☐   |
+
+## Téléphone du parent : relier et retirer une tablette (encore invisible)
+
+| Écran     | Français                                                                                           | Arabe                                                                            | OK  |
+| --------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | --- |
+| Tablettes | Tablettes                                                                                          | اللوحات                                                                          | ☐   |
+| Tablettes | Pour suivre un enfant, reliez sa tablette avec un code.                                            | لمتابعة طفل، اربطوا لوحته برمز.                                                  | ☐   |
+| Tablettes | Relier une tablette                                                                                | ربط لوحة                                                                         | ☐   |
+| Tablettes | Premier envoi attendu                                                                              | في انتظار أول إرسال                                                              | ☐   |
+| Tablettes | Aucun enfant sur cette tablette                                                                    | لا يوجد طفل على هذه اللوحة                                                       | ☐   |
+| Tablettes | Reliée : [date]                                                                                    | تاريخ الربط: [date]                                                              | ☐   |
+| Tablettes | Retirer                                                                                            | إزالة                                                                            | ☐   |
+| Code      | Valable jusqu’à [heure], une seule fois.                                                           | صالح حتى [heure]، ولمرة واحدة.                                                   | ☐   |
+| Code      | Sur la tablette de l’enfant, ouvrez l’Espace parent.                                               | على لوحة الطفل، افتحوا ركن الوالدين.                                             | ☐   |
+| Code      | Dans « Enfants et famille », trouvez la carte « Suivi à distance ».                                | في «الأطفال والعائلة»، ابحثوا عن بطاقة «المتابعة عن بُعد».                        | ☐   |
+| Code      | Tapez ce code et choisissez les enfants à suivre.                                                  | اكتبوا هذا الرمز واختاروا الأطفال المراد متابعتهم.                               | ☐   |
+| Code      | C’est fait                                                                                         | تمّ                                                                               | ☐   |
+| Retrait   | Retirer cette tablette ?                                                                           | إزالة هذه اللوحة؟                                                                | ☐   |
+| Retrait   | Elle n’enverra plus rien. Ses dernières données restent visibles ici, et rien n’est effacé dessus. | لن ترسل أي شيء بعد الآن. تبقى آخر بياناتها ظاهرة هنا، ولا يُحذف أي شيء من اللوحة. | ☐   |
+| Retrait   | Pour la relier de nouveau, il faudra un nouveau code.                                              | لربطها من جديد يلزم رمز جديد.                                                    | ☐   |
+| Retrait   | Enfants concernés : [prénoms].                                                                     | الأطفال المعنيون: [prénoms].                                                     | ☐   |
+| Retrait   | Tablette retirée                                                                                   | تمت إزالة اللوحة                                                                 | ☐   |

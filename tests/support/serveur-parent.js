@@ -5,6 +5,7 @@ import {INSTANT, enfant, jour, journee} from '../fixtures/jeux.js';
 const SERVEUR = 'https://blsocgfhkxlgkjtrpirz.supabase.co/**';
 const ENTETES = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*'};
 export const PARENT = {email: 'parent@essai.invalid', motDePasse: 'mot de passe d’essai'};
+export const CODE = 'ABCDEFGH2345';
 export const ENVOI = '2026-12-24T10:30:00+00:00';
 
 const HABITUDES = [
@@ -64,7 +65,8 @@ export const ligne = (kid, plus = {}) => ({
   ...plus,
 });
 
-/* etat : {copies, relies, jetons, parents, panne}, modifiable pendant le test. Renvoie les demandes reçues. */
+/* etat : {copies, relies, tablettes, jetons, parents, panne}, modifiable pendant le test. Renvoie les demandes
+   reçues. Sans `tablettes`, une seule tablette porte tous les enfants reliés. */
 export async function serveurParent(page, etat) {
   const recues = [];
   await page.route(SERVEUR, route => {
@@ -83,11 +85,23 @@ export async function serveurParent(page, etat) {
     if (etat.panne) return etat.panne === 'reseau' ? route.abort() : repondre(etat.panne, {});
     if (table === 'parents') return repondre(200, etat.parents || [{famille_id: 'f1'}]);
     const relies = etat.relies || etat.copies.map(c => c.enfant_gid);
+    etat.tablettes ||= relies.length ? [{id: 'ap1', relie_le: ENVOI, vu_le: ENVOI, enfants: relies}] : [];
     if (table === 'appareil_enfants')
       return repondre(
         200,
-        relies.map(g => ({enfant_gid: g})),
+        etat.tablettes.flatMap(t => t.enfants.map(g => ({appareil_id: t.id, enfant_gid: g}))),
       );
+    if (table === 'creer_code') return repondre(200, CODE);
+    if (table === 'appareils') {
+      const vise = searchParams.get('id')?.replace('eq.', '');
+      if (q.method() !== 'PATCH') return repondre(200, etat.tablettes);
+      const retirees = etat.tablettes.filter(t => t.id === vise);
+      etat.tablettes = etat.tablettes.filter(t => t.id !== vise);
+      return repondre(
+        200,
+        retirees.map(t => ({id: t.id})),
+      );
+    }
     const voulus = searchParams.get('enfant_gid');
     return repondre(
       200,

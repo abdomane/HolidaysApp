@@ -391,6 +391,9 @@ fermée. La fonction a ses propres tests, en plus des tests de la base.
 Une seule tablette active par enfant : en relier une nouvelle retire l'ancienne pour cet enfant. Dans le lien du
 QR, le code est placé après le `#`, partie de l'adresse qui n'est pas envoyée aux serveurs.
 
+**État** : le code s'affiche en texte, le QR n'est pas codé. Sur une tablette, l'appareil photo peut ouvrir le lien dans
+un autre navigateur que l'application installée, qui a ses propres données : à essayer avant de l'ajouter.
+
 **Retrait** : le parent retire la tablette ; chaque règle vérifie ce retrait, qui agit donc tout de suite.
 
 **Si une tablette est volée**
