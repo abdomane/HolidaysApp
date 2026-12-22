@@ -449,6 +449,13 @@
     },
   },
 
+  // Appelée par une tablette qui n'a pas encore de compte : c'est le code à usage unique qui la protège.
+  "functions": {
+    "relier-tablette": {
+      "verify_jwt": false,
+    },
+  },
+
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.
