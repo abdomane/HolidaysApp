@@ -158,6 +158,132 @@ Les comptes eux-mêmes (e-mail, mot de passe chiffré) sont dans une partie gér
 | T6  | Un compte peut-il être dans deux familles ?               | non pour l'instant                                                                                |
 | T7  | Stocker un prénom pour les parents (« validé par… ») ?    | non                                                                                               |
 
+## Tables de catalogues
+
+Un **catalogue** est une liste de choix que le parent prépare : récompenses, bonnes actions, habitudes, motifs de
+malus. Les 7 tables ci-dessus ne sont pas modifiées.
+
+### Le sens s'inverse : ici, le parent est la source
+
+| Données                                           | Qui est la source | L'autre            |
+| ------------------------------------------------- | ----------------- | ------------------ |
+| Copie d'un enfant (journées, pièces, demandes)    | **la tablette**   | les parents lisent |
+| Catalogues (ce qu'on peut gagner, et à quel prix) | **les parents**   | la tablette lit    |
+
+Un catalogue est un réglage de famille. La tablette n'écrit **jamais** dans ces tables.
+
+### Colonnes communes aux quatre catalogues
+
+| Colonne                     | Type               | Rôle                                                     | Oblig.      |
+| --------------------------- | ------------------ | -------------------------------------------------------- | ----------- |
+| `id`                        | identifiant        | **clé primaire**                                         | oui         |
+| `famille_id`                | identifiant        | lien vers `familles`                                     | oui         |
+| `enfant_gid`                | texte              | vide = tous les enfants ; rempli = cet enfant seulement  | non         |
+| `local_id`                  | texte (40 au plus) | identifiant que l'application utilise, jamais réattribué | oui         |
+| `titre_fr`, `titre_ar`      | texte              | les noms saisis par le parent ; au moins un des deux     | un des deux |
+| `cle_origine`               | texte              | reconnaît un nom proposé au départ (`k` dans le code)    | non         |
+| `actif`                     | oui / non          | non = masqué sans être effacé                            | oui         |
+| `ordre`                     | nombre entier      | ordre d'affichage                                        | oui         |
+| `modifie_par`, `modifie_le` | identifiant, date  | quel parent, quand                                       | oui         |
+
+`local_id` est unique pour une famille et un enfant. Il faut le garder tel quel : une habitude cochée le jour même
+est reconnue par lui. En changer permettrait de la cocher deux fois, donc de gagner deux fois les pièces.
+
+### Colonnes propres à chaque table
+
+| Table            | À quoi elle sert                           | Colonnes en plus                                                    | Titre | Nombre au plus                      |
+| ---------------- | ------------------------------------------ | ------------------------------------------------------------------- | ----- | ----------------------------------- |
+| `recompenses`    | ce que l'enfant échange contre des étoiles | `prix` 1 à 200 étoiles ; `dessin` (11 choix, facultatif)            | 60    | aucun dans le code : **30 proposé** |
+| `bonnes_actions` | ce que l'enfant peut déclarer              | `pieces` 1 à 20 (2 par défaut)                                      | 60    | 12                                  |
+| `habitudes`      | ce que l'enfant coche chaque jour          | `pieces` 1 à 20 (1 par défaut) ; `dessin` (un émoji, ⭐ par défaut) | 60    | 8                                   |
+| `motifs_malus`   | les raisons proposées pour un malus        | `etoiles` 1 à 20 (2 par défaut) ; `enfant_gid` toujours vide        | 50    | 12, et 1 au moins                   |
+
+Ces limites sont celles du code. Un malus **appliqué** peut valoir de 1 à 50, mais un **motif** du catalogue de 1 à 20.
+Les nombres au plus valent pour la liste que voit un enfant : lignes communes et lignes à lui.
+
+### `catalogues_etat` : quels catalogues sont gérés en ligne (table utile en plus)
+
+| Colonne      | Type          | Rôle                                                             | Oblig. |
+| ------------ | ------------- | ---------------------------------------------------------------- | ------ |
+| `famille_id` | identifiant   | lien vers `familles`                                             | oui    |
+| `enfant_gid` | texte         | quel enfant ; vide pour les motifs                               | non    |
+| `genre`      | texte         | lequel des quatre catalogues                                     | oui    |
+| `repris_le`  | date et heure | quand un parent a validé la reprise                              | oui    |
+| `version`    | nombre entier | augmente à chaque changement : la tablette sait s'il faut relire | oui    |
+
+Clé primaire : `famille_id` + `enfant_gid` + `genre` (avec une valeur réservée pour « tous »). Sans cette table, une
+liste vide en ligne voudrait dire « tout effacer » aussi bien que « pas encore repris ».
+
+### Qui lit, qui écrit, ce qui n'y est jamais
+
+- **Lit** : les parents ; la tablette, les lignes communes et celles de ses enfants.
+- **Écrit** : les deux parents. **Tablette : rien.** Personne : rien.
+- **Jamais** : PIN, prénom en colonne, solde d'étoiles ou de pièces, demandes. Un titre libre peut contenir un prénom.
+- **Taille** : une cinquantaine de lignes par enfant, moins de 50 Ko par famille.
+
+### Ce qui reste dans la copie de chaque enfant
+
+Les demandes de récompense et les récompenses obtenues, les bonnes actions et habitudes en attente ou validées
+(les pièces gagnées), les conversions, les malus appliqués et les prix de défis. Chaque demande garde **le nom et le
+prix du moment** : changer un catalogue ne change jamais des étoiles ou des pièces déjà demandées ou gagnées.
+
+### À la liaison d'une tablette qui a déjà ses catalogues
+
+1. La tablette garde ses listes et envoie sa copie, qui les contient.
+2. Sur le téléphone, un parent choisit **« Reprendre les catalogues de cette tablette »**, les voit et confirme.
+3. À partir de là, la tablette remplace ses listes par celles en ligne, après avoir mis les anciennes de côté une fois.
+4. **Tant qu'un catalogue n'est pas repris, la tablette ne change rien.** Une liste vide en ligne n'efface donc rien.
+
+Une tablette de remplacement pour un enfant déjà repris reçoit les listes en ligne.
+
+**Hors ligne**, la tablette utilise les dernières listes reçues ; un changement arrive à la connexion suivante.
+Une fois gérés en ligne, les catalogues **se modifient sur le téléphone** : l'espace parent de la tablette les montre
+sans pouvoir les changer. Retirer la tablette lui rend la modification.
+
+### Pièces par tâche et tâches libres
+
+**Recommandation : pas de table.** `pcm` (pièces d'une mission hors liste) et les tâches libres font partie d'un
+**plan** d'un enfant, avec ses dates et ses sourates. Les modifier à distance, c'est modifier les plans à distance :
+un autre sujet. Elles restent dans la copie, où les parents les voient.
+
+### Réponse à une demande de récompense (décision 9)
+
+Oui, elle devient un type de demande : `recompense`, avec `cible_id` = la demande en attente et `accepter` ou
+`refuser`. Deux conséquences :
+
+- **la table `demandes` change** (un type de plus) ;
+- l'accord d'une récompense est aujourd'hui écrit dans l'écran (`src/ui/actions.js`) : il faudra le déplacer dans
+  `core/`, sans changer la règle, pour que la tablette l'applique sans écran.
+
+### Tests pgTAP en plus
+
+13. Un parent de la famille A ne lit ni n'écrit aucun catalogue de la famille B.
+14. Une tablette lit les lignes communes et celles de ses enfants, pas celles d'un autre enfant.
+15. Une tablette ne peut ni créer, ni modifier, ni supprimer une ligne de catalogue.
+16. Une valeur hors limites (prix 0 ou 201, 21 pièces, titre trop long) est refusée.
+17. Une ligne au-delà du nombre maximal est refusée.
+18. Une tablette retirée ne lit plus rien ; supprimer la famille efface les catalogues.
+
+Côté application : une liste vide en ligne n'efface rien, et une tablette reliée affiche ses catalogues sans les
+modifier, en français et en arabe.
+
+### Choix ouverts sur les catalogues
+
+| N°  | Choix                                              | Recommandation                                                                                                                                             |
+| --- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T8  | Un catalogue pour toute la famille ou par enfant ? | les deux possibles ; à la reprise, chaque liste reste propre à son enfant (rien ne change), le parent en rend ensuite certaines communes. Motifs : famille |
+| T9  | Quand brancher les catalogues ?                    | **concevoir maintenant, brancher après le Ramadan (livraison 3, en mars)** pour tenir le gel du 8 février                                                  |
+
+**Risques de T9** :
+
+- pendant le Ramadan, les catalogues se changent seulement sur chaque tablette, comme aujourd'hui : les récompenses
+  « spéciales Ramadan » sont à saisir avant le 8 février ;
+- le parent voit à distance une demande de récompense, mais y répond sur la tablette ;
+- la conception pourra bouger après l'usage réel des livraisons 1 et 2 ;
+- aucune donnée n'est perdue : les catalogues restent sur la tablette et voyagent dans la copie.
+
+Brancher avant le Ramadan mettrait en jeu la date de la livraison 2.
+
 ## Le principe
 
 - La **tablette de l'enfant reste la source**. Elle envoie une **copie** de son enfant à chaque enregistrement.
