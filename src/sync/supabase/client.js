@@ -1,0 +1,118 @@
+/* Connexion à Supabase sans bibliothèque : session, renouvellement, tables et fonctions du serveur.
+   Rien ne s'exécute à l'import, et sans session enregistrée aucune demande aux tables ne part. */
+import {safely} from '../../core/outils.js';
+
+export const CLE_SESSION = 'mesVacances.supabase';
+const DELAI = 15000;
+const MARGE = 60000;
+/* Les seuls refus qui veulent dire « cette session est morte ». Tout le reste (réseau, panne, limite) la garde :
+   une tablette ne doit pas perdre sa liaison pour un incident passager. */
+const SESSION_MORTE = [
+  'refresh_token_not_found',
+  'refresh_token_already_used',
+  'session_not_found',
+  'session_expired',
+  'user_not_found',
+  'user_banned',
+];
+const SANS_SESSION = {ok: false, statut: 401, donnees: null};
+
+/* projet : {url, cle}. Les réponses sont {ok, statut, donnees} ; statut 0 : le serveur n'a pas été joint. */
+export function connexion(projet, outils = {}) {
+  const {
+    demander = (url, options) => fetch(url, options),
+    coffre = () => localStorage,
+    maintenant = () => Date.now(),
+  } = outils;
+  let renouvellement = null;
+
+  const lire = () =>
+    safely(() => {
+      const s = JSON.parse(coffre().getItem(CLE_SESSION));
+      return s && s.url === projet.url && s.acces && s.suite ? s : null;
+    }, null);
+  const oublier = () => safely(() => coffre().removeItem(CLE_SESSION));
+  /* l'échéance part de l'horloge de l'appareil : une tablette mal réglée ne fausse pas le calcul */
+  const garder = d =>
+    safely(() => {
+      const s = {
+        url: projet.url,
+        acces: d.access_token,
+        suite: d.refresh_token,
+        fin: maintenant() + (Number(d.expires_in) || 0) * 1000,
+      };
+      coffre().setItem(CLE_SESSION, JSON.stringify(s));
+      return true;
+    }, false);
+
+  async function envoyer(chemin, {methode = 'GET', corps, entetes, jeton} = {}) {
+    const ctl = new AbortController();
+    const minuteur = setTimeout(() => ctl.abort(), DELAI);
+    try {
+      const r = await demander(projet.url + chemin, {
+        method: methode,
+        cache: 'no-store',
+        headers: {
+          apikey: projet.cle,
+          ...(jeton && {Authorization: `Bearer ${jeton}`}),
+          ...(corps !== undefined && {'Content-Type': 'application/json'}),
+          ...entetes,
+        },
+        body: corps === undefined ? undefined : JSON.stringify(corps),
+        signal: ctl.signal,
+      });
+      const texte = await r.text();
+      return {ok: r.ok, statut: r.status, donnees: safely(() => JSON.parse(texte), null)};
+    } catch {
+      return {ok: false, statut: 0, donnees: null};
+    } finally {
+      clearTimeout(minuteur);
+    }
+  }
+  const jetons = (type, corps) => envoyer(`/auth/v1/token?grant_type=${type}`, {methode: 'POST', corps});
+
+  async function renouvelerUneFois() {
+    const s = lire();
+    if (!s) return SANS_SESSION;
+    const r = await jetons('refresh_token', {refresh_token: s.suite});
+    /* entre-temps : déconnexion, ou renouvellement par une autre fenêtre. Ce qui est enregistré prime. */
+    if (lire()?.suite !== s.suite) return r;
+    if (r.ok && r.donnees?.access_token) garder(r.donnees);
+    else if (SESSION_MORTE.includes(r.donnees?.error_code)) oublier();
+    return r;
+  }
+  /* un seul renouvellement à la fois : le jeton de renouvellement ne sert qu'une fois */
+  const renouveler = () => (renouvellement ||= renouvelerUneFois().finally(() => (renouvellement = null)));
+
+  async function avecSession(chemin, options) {
+    let s = lire();
+    if (!s) return SANS_SESSION;
+    if (s.fin - maintenant() < MARGE) {
+      const r = await renouveler();
+      s = lire();
+      if (!s || (!r.ok && s.fin <= maintenant())) return r;
+    }
+    const reponse = await envoyer(chemin, {...options, jeton: s.acces});
+    if (reponse.statut !== 401 || !(await renouveler()).ok) return reponse;
+    s = lire();
+    return s ? envoyer(chemin, {...options, jeton: s.acces}) : reponse;
+  }
+
+  return {
+    connecte: () => !!lire(),
+    async connecter(email, motDePasse) {
+      const r = await jetons('password', {email, password: motDePasse});
+      if (!r.ok || !r.donnees?.access_token) return r;
+      return {...r, ok: garder(r.donnees)};
+    },
+    async deconnecter() {
+      const s = lire();
+      oublier();
+      /* « local » : les autres appareils du même compte restent connectés */
+      if (s) await envoyer('/auth/v1/logout?scope=local', {methode: 'POST', jeton: s.acces});
+    },
+    rest: (chemin, options) => avecSession(`/rest/v1/${chemin}`, options),
+    fonction: (nom, corps) =>
+      (lire() ? avecSession : envoyer)(`/functions/v1/${nom}`, {methode: 'POST', corps}),
+  };
+}
