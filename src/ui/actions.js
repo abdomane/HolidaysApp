@@ -64,6 +64,7 @@ import {afterFam, awardPrizes, syncNow, syncSoon} from '../sync/firebase/synchro
 import {famCreate, famJoin, famReset, joinLink} from '../sync/firebase/famille.js';
 import {lireCode} from '../sync/supabase/liaison.js';
 import {envois, suivi} from '../sync/supabase/suivi.js';
+import {actualiserSuivi, ouvrirSuivi, quitterSuivi} from './views/suivi-famille.js';
 import {dfDraft} from './views/parent-famille.js';
 import {enfantsChoisis} from './views/parent-suivi.js';
 import {closeSheet, confirmSheet, copy, openSheet, showText, toast} from './components/fenetres.js';
@@ -1130,6 +1131,26 @@ export const ACT = {
       render();
       toast(L('Tablette déliée', 'تم فصل اللوحة'));
     },
+  ),
+  /* Téléphone du parent */
+  'fa-ouvrir': () => ouvrirSuivi(),
+  'fa-lire': () => actualiserSuivi(),
+  'fa-retour': () => {
+    quitterSuivi();
+    show('aujourdhui', true);
+    onboard();
+  },
+  ...confirmee(
+    'fa-quit',
+    () => ({
+      titre: L(`Se déconnecter${NB}?`, 'تسجيل الخروج؟'),
+      texte: L(
+        'Cet appareil n’affichera plus vos enfants. Rien n’est effacé, ni en ligne ni sur les tablettes.',
+        'لن يعرض هذا الجهاز أطفالكم بعد الآن. لا يُحذف أي شيء، لا على الإنترنت ولا على اللوحات.',
+      ),
+      bouton: L('Se déconnecter', 'تسجيل الخروج'),
+    }),
+    () => ACT['fa-retour'](),
   ),
   /* Famille connectée */
   'fam-create': () => famCreate(),

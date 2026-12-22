@@ -65,13 +65,14 @@ export const tStyle = id => {
   const k = CCOL[(st.s.cust[id] || {}).col] || CCOL.rose;
   return `--c:${k[0]};--t:${k[1]};--cd:${k[2]}`;
 };
-export function tName(id) {
+/* k : l'enfant dont on lit les tâches libres, par défaut l'enfant affiché. */
+export function tName(id, k = st) {
   if (id === 'h') return L('Mémorisation', 'الحفظ');
   if (id === 'j') return L('Révision', 'المراجعة');
   if (id === 'l') return L('Histoires en arabe', 'قصص بالعربية');
   if (id === 'e') return L('Écriture', 'الكتابة');
   if (id === 'a') return L('Anglais', 'الإنجليزية');
-  const c = st.s.cust[id];
+  const c = k.s.cust[id];
   return c ? cName(c) : '';
 }
 export function tSub(id) {

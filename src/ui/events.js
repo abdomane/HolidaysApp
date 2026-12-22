@@ -21,6 +21,7 @@ import {isTyping, syncNow} from '../sync/firebase/synchronisation.js';
 import {askJoin} from '../sync/firebase/famille.js';
 import {envois} from '../sync/supabase/suivi.js';
 import {dfDraft} from './views/parent-famille.js';
+import {actualiserSuivi, connecterParent} from './views/suivi-famille.js';
 import {closeSheet, toast} from './components/fenetres.js';
 import {obNote, onboard, radioVal} from './components/profils.js';
 import {unlockOk} from './components/porte.js';
@@ -182,7 +183,8 @@ document.addEventListener(
 document.addEventListener('submit', e => {
   e.preventDefault();
   const f = e.target;
-  if (f.id === 'ob') {
+  if (f.id === 'fa-form') connecterParent($('#fa-mail').value.trim(), $('#fa-mdp').value);
+  else if (f.id === 'ob') {
     const a = $('#ob-start').value,
       b = $('#ob-end').value,
       pin = $('#ob-pin').value.trim(),
@@ -297,6 +299,7 @@ document.addEventListener('visibilitychange', () => {
   }
   if (store.sync) syncNow();
   envois.maintenant();
+  actualiserSuivi();
 });
 addEventListener('online', () => envois.maintenant());
 addEventListener('pagehide', saveNow);

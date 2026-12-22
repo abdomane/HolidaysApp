@@ -1,0 +1,105 @@
+// Faux Supabase pour le téléphone d'un parent : connexion, puis lecture des copies de ses enfants.
+import {copieEnfant} from '../../src/core/copie.js';
+import {INSTANT, enfant, jour, journee} from '../fixtures/jeux.js';
+
+const SERVEUR = 'https://blsocgfhkxlgkjtrpirz.supabase.co/**';
+const ENTETES = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*'};
+export const PARENT = {email: 'parent@essai.invalid', motDePasse: 'mot de passe d’essai'};
+export const ENVOI = '2026-12-24T10:30:00+00:00';
+
+const HABITUDES = [
+  {id: 'ha1', k: 'lit', t: 'Faire mon lit', c: 1, i: '🛏️'},
+  {id: 'ha2', k: '', t: 'Ranger le cartable', a: 'ترتيب الحقيبة', c: 2, i: '🎒'},
+  {id: 'ha3', k: '', t: 'Boire de l’eau', a: 'شرب الماء', c: 1, i: '💧'},
+];
+const deHabitude = (id, h, plus) => ({
+  id,
+  t: h.t,
+  a: h.a,
+  k: h.k,
+  at: INSTANT,
+  h: h.id,
+  jr: jour(24),
+  ...plus,
+});
+
+/* Deux enfants : l'un avec une demande de chaque type, l'autre à jour. */
+export const enfants = (noms = ['Enfant A', 'Enfant B']) => [
+  enfant('k1', noms[0], {
+    reglages: {
+      pid: 'planessai1',
+      t: 'Vacances de Noël',
+      ta: 'عطلة الشتاء',
+      tasks: ['h', 'j', 'l', 'csport'],
+      cust: {csport: {t: 'Sport', ic: 'ball', col: 'rose', note: false, k: ''}},
+    },
+    jours: {[jour(23)]: journee(), [jour(24)]: {...journee({histoires: 0}), x: {csport: {k: true}}}},
+    bonus: 4,
+    rw: {
+      list: [],
+      req: [{id: 'recomp1', t: 'Choisir le film', a: 'اختيار الفيلم', c: 6, at: INSTANT}],
+      got: [],
+    },
+    ba: {
+      list: [],
+      req: [
+        {id: 'action1', t: 'Aider à table', a: 'المساعدة في المائدة', k: '', c: 3, note: '', at: INSTANT},
+        deHabitude('habit1', HABITUDES[0], {c: 1}),
+      ],
+      got: [
+        deHabitude('habit2', HABITUDES[1], {n: 2}),
+        {id: 'action0', t: 'Ranger', k: '', n: 10, at: INSTANT},
+      ],
+      conv: [],
+      creq: [{id: 'conv1', p: 8, at: INSTANT}],
+    },
+    ha: {list: HABITUDES},
+  }),
+  enfant('k2', noms[1], {reglages: {theme: 'ocean', g: 'm', end: jour(30)}, ha: {list: []}}),
+];
+
+export const ligne = (kid, plus = {}) => ({
+  ...copieEnfant(kid, {fam: {malus: {}, defis: {}}, mty: []}),
+  maj_le: ENVOI,
+  ...plus,
+});
+
+/* etat : {copies, relies, jetons, parents, panne}, modifiable pendant le test. Renvoie les demandes reçues. */
+export async function serveurParent(page, etat) {
+  const recues = [];
+  await page.route(SERVEUR, route => {
+    const q = route.request();
+    if (q.method() === 'OPTIONS') return route.fulfill({status: 204, headers: ENTETES});
+    const {pathname, searchParams} = new URL(q.url());
+    const table = pathname.split('/').pop();
+    recues.push({methode: q.method(), table, champs: searchParams.get('select') || ''});
+    const repondre = (status, json) => route.fulfill({status, headers: ENTETES, json});
+    if (table === 'token') {
+      const statut = etat.jetons || 200;
+      const jetons = {access_token: 'acces', refresh_token: 'suite', expires_in: 3600};
+      return repondre(statut, statut === 200 ? jetons : {});
+    }
+    if (table === 'logout') return route.fulfill({status: 204, headers: ENTETES});
+    if (etat.panne) return etat.panne === 'reseau' ? route.abort() : repondre(etat.panne, {});
+    if (table === 'parents') return repondre(200, etat.parents || [{famille_id: 'f1'}]);
+    const relies = etat.relies || etat.copies.map(c => c.enfant_gid);
+    if (table === 'appareil_enfants')
+      return repondre(
+        200,
+        relies.map(g => ({enfant_gid: g})),
+      );
+    const voulus = searchParams.get('enfant_gid');
+    return repondre(
+      200,
+      etat.copies.filter(c => !voulus || voulus.includes(c.enfant_gid)),
+    );
+  });
+  return recues;
+}
+
+export async function connecter(page) {
+  await page.click('[data-act="fa-ouvrir"]');
+  await page.fill('#fa-mail', PARENT.email);
+  await page.fill('#fa-mdp', PARENT.motDePasse);
+  await page.click('#fa-form button[type=submit]');
+}

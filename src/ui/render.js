@@ -17,6 +17,7 @@ import {renderTresor} from './views/tresor.js';
 import {renderHabitudes} from './views/habitudes.js';
 import {renderParent} from './views/parent.js';
 import {renderDefis} from './views/defis.js';
+import {renderSuiviFamille} from './views/suivi-famille.js';
 import {gate} from './components/porte.js';
 import {celebrate} from './components/fetes.js';
 
@@ -30,6 +31,7 @@ function focusKey(el) {
   return s;
 }
 export function render(P = plan(st)) {
+  if (ui.fa) return renderSuiviFamille();
   const hb = $('.tabs [data-v="hashr"]'),
     db = $('.tabs [data-v="defis"]'),
     nd = !myDefis().length;
@@ -83,6 +85,7 @@ export function sync(full = true, extra = {}) {
   save();
 }
 export function show(v, replace) {
+  if (ui.fa) return; // téléphone du parent : aucun écran d'enfant
   if (ui.view === 'parent' && v !== 'parent') {
     ui.unlocked = false;
     /* le parent a pu ouvrir un autre plan pour le modifier : l'enfant revoit le plan du jour */
@@ -111,6 +114,7 @@ export function show(v, replace) {
   window.scrollTo(0, 0);
 }
 export function go(v) {
+  if (ui.fa) return;
   if (!VIEWS.includes(v)) v = 'aujourdhui';
   if (v === ui.view) {
     render();

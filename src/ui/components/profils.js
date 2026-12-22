@@ -11,6 +11,7 @@ import {initial, kidColor, kidName} from '../../state/enfant.js';
 import {recit} from '../../core/memorisation.js';
 import {openSheet} from './fenetres.js';
 import {ill} from './illustrations.js';
+import {OUVERT} from '../../sync/supabase/suivi.js';
 
 function kidFields(s, p) {
   return `<label class="lab" for="${p}-name">${L('Prénom de l’enfant', 'اسم الطفل')}</label><input class="in" id="${p}-name" dir="auto" maxlength="30" autocomplete="off" value="${esc(s.name)}" placeholder="${L('Son prénom', 'الاسم')}" data-focus>
@@ -36,12 +37,19 @@ export const radioVal = name => {
   const r = document.querySelector(`input[name="${name}"]:checked`);
   return r ? r.value : '';
 };
+/* Sur le téléphone d'un parent : pas de profil d'enfant, seulement le suivi à distance. */
+const boutonParent = () => {
+  if (!OUVERT) return '';
+  const nom = L('Je suis parent : suivre mes enfants à distance', 'أنا من الوالدين: متابعة أطفالي عن بُعد');
+  return `<button class="btn2 obp" data-act="fa-ouvrir">${nom}</button>`;
+};
 export function onboard() {
   const dft = ui.obDraft || {},
     s = {...st.s, ...dft};
   openSheet(
     `<div class="seg2 lsw" role="radiogroup" aria-label="Langue · اللغة"><label><input type="radio" name="ob-lang" value="fr" ${AR() ? '' : 'checked'}><span>Français</span></label><label><input type="radio" name="ob-lang" value="ar" ${AR() ? 'checked' : ''}><span>العربية</span></label></div>
     <div class="obh">${ill('owl-fete', 'oh')}</div><h2 id="sht">${L('Bienvenue dans Mes vacances', 'مرحبًا بكم في «عطلتي»')}</h2><p class="lead">${L('Quelques réglages pour Papa ou Maman. Vous pourrez ajouter d’autres enfants ensuite, dans l’Espace parent.', 'بعض الإعدادات لبابا أو ماما. يمكن إضافة أطفال آخرين لاحقًا في ركن الوالدين.')}</p>
+    ${boutonParent()}
     <form id="ob">${kidFields(s, 'ob')}
     <div class="two"><div><label class="lab" for="ob-start">${L('Premier jour', 'اليوم الأول')}</label><input class="in" type="date" id="ob-start" value="${esc(s.start)}"></div><div><label class="lab" for="ob-end">${L('Dernier jour', 'اليوم الأخير')}</label><input class="in" type="date" id="ob-end" value="${esc(s.end)}"></div></div>
     <p class="note" id="ob-note"></p>

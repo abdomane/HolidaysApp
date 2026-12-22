@@ -19,7 +19,7 @@ const ETAT = {
   fini: () => L('Terminé', 'منتهية'),
 };
 /* Le nom d'un plan dans la langue de l'écran, à défaut l'autre version, à défaut « Plan n ». */
-const nomDuPlan = (v, i) => {
+export const nomDuPlan = (v, i) => {
   const t = v.s.t.trim(),
     a = (v.s.ta || '').trim();
   return (AR() ? a || t : t || a) || L(`Plan ${i + 1}`, `الخطة ${i + 1}`);

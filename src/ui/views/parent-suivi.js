@@ -42,12 +42,13 @@ const ERREURS = {
 /* Les enfants cochés : tous au départ. Un profil supprimé entre-temps n'est plus proposé. */
 export const enfantsChoisis = () => store.kids.map(k => k.gid).filter(gid => !ui.rlK || ui.rlK.includes(gid));
 
+/* Une date et une heure courtes : « jeu. 24 déc., 12:00 ». */
+export const quand = t => `${dShort(iso(new Date(t))).toLowerCase()}${L(', ', '، ')}${hm(t)}`;
+
 /* Où en est l'envoi : le dernier réussi, ou ce qui l'empêche. */
 function etatEnvoi() {
   const {le, erreur, refus} = envois.etat();
-  const dernier = le
-    ? `${L(`Dernier envoi${NB}: `, 'آخر إرسال: ')}${esc(dShort(iso(new Date(le))).toLowerCase())}${L(', ', '، ')}${hm(le)}.`
-    : '';
+  const dernier = le ? `${L(`Dernier envoi${NB}: `, 'آخر إرسال: ')}${esc(quand(le))}.` : '';
   if (!erreur) return `<p class="small">${dernier || L('Envoi en cours…', 'جارٍ الإرسال…')}</p>`;
   const noms = esc(
     store.kids
