@@ -1,0 +1,28 @@
+# Base de données du suivi parent
+
+La conception est dans [docs/securite/conception-supabase.md](../docs/securite/conception-supabase.md). Rien ici
+n'est encore appliqué aux projets en ligne.
+
+| Dossier ou fichier | Contenu                                                               |
+| ------------------ | --------------------------------------------------------------------- |
+| `migrations/`      | les 7 tables, puis leurs règles d'accès (RLS), droits et déclencheurs |
+| `tests/`           | tests pgTAP des règles, sur des données fabriquées                    |
+| `config.jsonc`     | réglages de la base **locale** (inscription fermée, comme en ligne)   |
+
+## Tester en local
+
+Il faut Docker Desktop démarré.
+
+```sh
+npx supabase db start    # première fois : télécharge la base
+npx supabase db reset    # rejoue les migrations après un changement
+npx supabase test db     # tests pgTAP
+npx supabase db lint --schema public,private   # contrôle de nos fonctions
+npx supabase stop        # arrête la base
+```
+
+La CI fait la même chose (`.github/workflows/db.yml`).
+
+## Jamais dans le dépôt
+
+Ni mot de passe de la base, ni clé `service_role` ou `sb_secret_`, ni export de données réelles.
