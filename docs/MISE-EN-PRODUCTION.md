@@ -1,7 +1,7 @@
 # Mise en production du suivi à distance
 
 Liste des étapes pour ouvrir la livraison 1 : le parent **voit** le programme de ses enfants depuis son téléphone.
-Écrite le 2026-12-23. **Étapes 1 à 3 faites le même jour** ; la suivante est l'étape 4. Aucune adresse, aucun mot de passe ici.
+Écrite le 2026-12-23. **Étapes 1 à 4 faites le même jour**, l'étape 5 est en cours. Aucune adresse, aucun mot de passe ici.
 
 **Qui fait quoi** : 🧑 le propriétaire, 🤖 Claude. Chaque étape 🤖 en ligne attend un « oui » du propriétaire pour
 elle seule. Claude ne demande et ne reçoit jamais un mot de passe.
@@ -14,7 +14,7 @@ elle seule. Claude ne demande et ne reçoit jamais un mot de passe.
 | Tables et règles d'accès  | migrations 1 à 4                  | migrations 1 à 4               |
 | Fonction de liaison       | installée                         | installée                      |
 | Compte parent et famille  | un compte d'essai                 | compte du propriétaire         |
-| Écrans dans l'application | visibles sur l'ordinateur de dév. | publiés, **cachés**            |
+| Écrans dans l'application | visibles sur l'ordinateur de dév. | publiés et visibles            |
 | Essai complet             | 19 contrôles sur 19 (2026-12-23)  | à faire, étapes 5 et 6         |
 
 ## Quand le faire
@@ -111,6 +111,8 @@ npx supabase functions deploy relier-tablette --use-api --no-verify-jwt --remote
 
 ## Étape 4 : ouvrir les écrans
 
+Faite le 2026-12-23 (version `4dbdecd`).
+
 La base passe toujours **avant** l'écran : sinon l'accord échoue, comme au premier essai du 2026-12-23.
 
 🤖 Une PR courte :
@@ -118,8 +120,8 @@ La base passe toujours **avant** l'écran : sinon l'accord échoue, comme au pre
 - `suiviOuvert` (`src/sync/supabase/projets.js`) accepte aussi `abdomane.github.io` ;
 - les tests « application publiée » vérifient désormais qu'une tablette **non reliée** n'envoie rien.
 
-- [ ] 🧑 « Oui » pour la fusion, une fois la CI verte.
-- [ ] 🤖 Le site sert la nouvelle version, et rien ne part vers Supabase sans liaison.
+- [x] 🧑 « Oui » pour la fusion, une fois la CI verte.
+- [x] 🤖 Le site sert la nouvelle version, et rien ne part vers Supabase sans liaison.
 
 **Ce qui change pour les tablettes** : après « Recharger », une carte « Suivi à distance » apparaît dans l'espace
 parent, et le bouton « Je suis parent » au tout premier lancement. **Toutes** les tablettes les voient, y compris
@@ -130,11 +132,11 @@ celles des cousins, mais sans compte ni code rien n'est envoyé.
 🧑 Sans toucher à une vraie tablette. Le script `essai-envoi.mjs` ne vise que le projet de test : ici, on essaie à la
 main, sur un ordinateur, avec **deux fenêtres séparées** (une privée et un autre navigateur, par exemple).
 
-- [ ] Fenêtre « parent » : « Je suis parent », connexion, lecture et accord.
-- [ ] « Relier une tablette » : un code s'affiche, valable 10 minutes.
-- [ ] Fenêtre « tablette » : créer un profil inventé, puis espace parent > « Suivi à distance » : code, enfant, relier.
-- [ ] Cocher une mission : elle arrive chez le parent en une minute environ.
-- [ ] Fenêtre « parent » : « Retirer » la tablette. Dans l'autre, cocher une mission : « Envoi refusé » s'affiche, et le
+- [x] Fenêtre « parent » : « Je suis parent », connexion, lecture et accord.
+- [x] « Relier une tablette » : un code s'affiche, valable 10 minutes.
+- [x] Fenêtre « tablette » : créer un profil inventé, puis espace parent > « Suivi à distance » : code, enfant, relier.
+- [x] Cocher une mission : elle arrive chez le parent en une minute environ.
+- [x] Fenêtre « parent » : « Retirer » la tablette. Dans l'autre, cocher une mission : « Envoi refusé » s'affiche, et le
       parent ne reçoit plus rien.
 - [ ] « Demander le retrait », puis effacer avec `supabase/outils/effacer-apres-retrait.sql` (partie 1, puis 2).
 - [ ] Redonner l'accord : la famille est prête, sans donnée d'essai.
