@@ -2,6 +2,9 @@
    Liste blanche : seul ce qui est nommé ici part. Jamais le code parent, la clé ou l'adresse Firebase, ni les
    données d'un autre enfant : d'un défi partagé, les autres ne restent que comme identifiants de participants. */
 
+import {TYPES_DE_REPONSE} from './reponses.js';
+
+/* Ne l'augmenter que si un téléphone plus ancien ne peut plus lire la copie : il la refuserait. */
 export const VERSION_FORMAT = 3;
 
 const REGLAGES = 'pid t ta name g theme start end per cdl goal tasks cust pcm types mem rev'.split(' ');
@@ -37,6 +40,7 @@ export function copieEnfant(kid, {fam, mty}) {
       ]),
     ),
     motifs: mty,
+    reponses: TYPES_DE_REPONSE,
   };
   /* un aller-retour en texte : ce que la base recevra, sans lien avec les données de la tablette */
   return {enfant_gid: kid.gid, version_format: VERSION_FORMAT, contenu: JSON.parse(JSON.stringify(contenu))};

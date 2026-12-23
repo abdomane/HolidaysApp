@@ -41,6 +41,7 @@ import {dfTitle, dirty, famKid, malName, ranked, standings} from '../regles/fami
 import {PK, learned, mine, plan} from '../core/memorisation.js';
 import {stars} from '../regles/etoiles.js';
 import {afficher, chevauche, creer, renommer, retirer, verifier} from '../core/plans.js';
+import {accorderRecompense, refuserRecompense} from '../core/recompenses.js';
 import {
   accorderConversion,
   annulerConversion,
@@ -74,13 +75,17 @@ import {ouvrirMotDePasse} from './views/mot-de-passe.js';
 import {
   accepterAccord,
   actualiserSuivi,
+  aller,
   annulerReponse,
   avantRetrait,
+  confirmerRecompense,
   demanderCode,
   demanderRetrait,
+  ouvrirRubrique,
   ouvrirSuivi,
   quitterSuivi,
   refusVautRetrait,
+  remonter,
   donnerPieces,
   repondre,
   retirerTablette,
@@ -138,11 +143,8 @@ function convert(id) {
   toast(L(`+${N(q.p / PIECES_PAR_ETOILE, 'st')}`, `+${N(q.p / PIECES_PAR_ETOILE, 'st')}`));
 }
 function grant(qid) {
-  const q = st.rw.req.find(x => x.id === qid);
-  if (!q) return;
-  st.rw.req = st.rw.req.filter(x => x.id !== qid);
-  st.rw.got.push({...q, at: Date.now()});
-  sync(true, {gift: rwName(q)});
+  const q = accorderRecompense(st, qid, Date.now());
+  if (q) sync(true, {gift: rwName(q)});
 }
 export function setDates() {
   const a = ($('#p-start') || {}).value,
@@ -779,7 +781,7 @@ export const ACT = {
     toast(L('Demande envoyée à Papa ou Maman', 'أُرسل الطلب إلى بابا أو ماما'));
   },
   'rw-cancel': b => {
-    st.rw.req = st.rw.req.filter(q => q.id !== b.dataset.id);
+    refuserRecompense(st, b.dataset.id);
     sync();
   },
   'rw-ok': b => {
@@ -914,7 +916,7 @@ export const ACT = {
     toast(L('Demande refusée', 'رُفض الطلب'));
   },
   'rw-refuse': b => {
-    st.rw.req = st.rw.req.filter(q => q.id !== b.dataset.id);
+    refuserRecompense(st, b.dataset.id);
     sync();
     toast(L('Demande refusée', 'رُفض الطلب'));
   },
@@ -1185,6 +1187,11 @@ export const ACT = {
   'fa-lire': () => actualiserSuivi(),
   'fa-rep': b => repondre(b),
   'fa-pieces': b => donnerPieces(b),
+  'fa-rec': b => confirmerRecompense(b),
+  'fa-enfant': b => aller({gid: b.dataset.gid}),
+  'fa-rub': b => ouvrirRubrique(b.dataset.v),
+  'fa-compte': () => aller({compte: true}),
+  'fa-haut': () => remonter(),
   'fa-annul': b => annulerReponse(b),
   'fa-code': b => demanderCode(b),
   'fa-mdp': () => ouvrirMotDePasse(),

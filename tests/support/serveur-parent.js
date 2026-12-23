@@ -131,7 +131,9 @@ export async function serveurParent(page, etat) {
         etat.demandes.push(...lignes.map(l => ({...l, statut: 'en_attente'})));
         return route.fulfill({status: 201, headers: ENTETES});
       }
-      if (q.method() !== 'PATCH') return repondre(200, enAttente);
+      const traces = etat.demandes.filter(d => d.statut === 'appliquee' && d.type === 'recompense');
+      if (q.method() !== 'PATCH')
+        return repondre(200, searchParams.get('statut') === 'eq.appliquee' ? traces : enAttente);
       const visee = etat.demandes.find(d => `eq.${d.id}` === searchParams.get('id'));
       if (visee.statut !== 'en_attente') return repondre(400, {code: '23514'});
       Object.assign(visee, q.postDataJSON());
@@ -162,3 +164,7 @@ export async function connecter(page) {
   await page.fill('#fa-mdp', PARENT.motDePasse);
   await page.click('#fa-form button[type=submit]');
 }
+/* Ouvrir un enfant depuis l'accueil, une de ses rubriques, ou « Tablettes et compte ». */
+export const ouvrirEnfant = (page, n = 0) => page.locator('#sf-body .sfk').nth(n).click();
+export const ouvrirRubrique = (page, id) => page.click(`#sf-body [data-act="fa-rub"][data-v="${id}"]`);
+export const ouvrirCompte = page => page.click('#sf-body [data-act="fa-compte"]');

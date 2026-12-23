@@ -256,6 +256,19 @@ select lives_ok(
 select is(
   (select statut from public.demandes where id = 'd0000000-0000-0000-0000-000000000009'),
   'annulee', 'la demande périmée est annulée');
+select lives_ok(
+  $$insert into public.demandes (id, famille_id, enfant_gid, type, decision, cible_id) values
+    (gen_random_uuid(), 'fa000000-0000-0000-0000-000000000000', 'enfantA1', 'recompense', 'accepter', 'q1'),
+    (gen_random_uuid(), 'fa000000-0000-0000-0000-000000000000', 'enfantA1', 'recompense', 'refuser', 'q2')$$,
+  'un parent accorde ou refuse une récompense');
+select throws_ok(
+  $$insert into public.demandes (id, famille_id, enfant_gid, type, decision, cible_id, pieces)
+    values (gen_random_uuid(), 'fa000000-0000-0000-0000-000000000000', 'enfantA1', 'recompense', 'accepter', 'q3', 5)$$,
+  '23514', null, 'une récompense ne porte aucun nombre de pièces');
+select throws_ok(
+  $$insert into public.demandes (id, famille_id, enfant_gid, type, decision, cible_id)
+    values (gen_random_uuid(), 'fa000000-0000-0000-0000-000000000000', 'enfantA1', 'malus', 'accepter', 'q4')$$,
+  '23514', null, 'un type inconnu est refusé');
 
 -- 10. Une invitation expirée ou déjà utilisée est refusée.
 select throws_ok($$select * from public.invitations$$, '42501', null, '10. un parent ne lit pas les invitations');
@@ -345,7 +358,9 @@ select is_empty(
     union all select 1 from public.copies where famille_id = 'fa000000-0000-0000-0000-000000000000'
     union all select 1 from public.demandes where famille_id = 'fa000000-0000-0000-0000-000000000000'$$,
   '12. plus aucune ligne de la famille');
-select is((select count(*) from public.copies), 1::bigint, '12. l''autre famille est intacte');
+select is(
+  (select count(*) from public.copies where famille_id = 'fb000000-0000-0000-0000-000000000000'),
+  1::bigint, '12. l''autre famille est intacte');
 
 select * from finish();
 rollback;

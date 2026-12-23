@@ -17,6 +17,13 @@ elle seule. Claude ne demande et ne reçoit jamais un mot de passe.
 | Écrans dans l'application | visibles sur l'ordinateur de dév. | publiés et visibles            |
 | Essai complet             | 19 contrôles sur 19 (2026-12-23)  | à faire, étapes 5 et 6         |
 
+**Migration 6 (répondre aux récompenses), à installer avant de publier l'écran qui s'en sert**, avec un « oui » pour
+chaque projet :
+
+- [ ] 🤖 `20261223000006_demandes_recompense.sql` sur le projet de test, avant la fusion dans `dev`.
+- [ ] 🧑 Essayer : une demande de récompense sur la version d'essai, accordée depuis le téléphone.
+- [ ] 🤖 La même migration en production, avant la fusion dans `main`.
+
 ## Quand le faire
 
 Le contrôle final est la décision du **25 janvier 2027**. Le gel des publications commence le 8 février.

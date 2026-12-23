@@ -3,7 +3,7 @@
 Textes arabes neufs, par lot. Le propriétaire les relit et coche la colonne « OK », ou écrit la correction à la
 place. Aucune n'est validée tant qu'elle n'est pas cochée.
 
-Les 253 lignes cochées ont été validées par le propriétaire le 2026-12-23.
+Les 285 lignes cochées ont été validées par le propriétaire, les dernières le 2026-12-24.
 
 `[n pièces]`, `[n jours]`, `[n étoiles]` : un nombre accordé par l'application. « f. / m. » : formes pour une fille
 et pour un garçon.
@@ -339,6 +339,50 @@ Aucun texte arabe neuf trouvé.
 | Sourate       | Réduire le planning              | عرض أقل                      | ☑    |
 | Sourate       | Voir tout le planning (16 jours) | عرض البرنامج كاملًا (16 يومًا) | ☑    |
 | Début de page | Aller au contenu                 | الانتقال إلى المحتوى         | ☑    |
+
+## Répondre aux récompenses depuis le téléphone (2026-12-23)
+
+« Accorder » et « Refuser » sont déjà relus.
+
+| Écran                | Français                                                                     | Arabe                                                          | Relu |
+| -------------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------- | ---- |
+| Téléphone du parent  | (récompense) Accordée, en attente de la tablette                             | مقبولة، بانتظار اللوحة                                         | ☑    |
+| Téléphone du parent  | (récompense) Refusée, en attente de la tablette                              | مرفوضة، بانتظار اللوحة                                         | ☑    |
+| Téléphone du parent  | Récompenses : répondez sur la tablette, ou rechargez-la pour répondre d’ici. | المكافآت: يكون الردّ على اللوحة، أو أعيدوا تحميلها للردّ من هنا. | ☑    |
+| Tablette de l’enfant | Récompense accordée : [nom]                                                  | تمّت الموافقة على المكافأة: [الاسم]                             | ☑    |
+| Tablette de l’enfant | Récompenses accordées : [noms]                                               | تمّت الموافقة على المكافآت: [الأسماء]                           | ☑    |
+
+## Mode parent : accueil, menu par enfant et rubriques (2026-12-23)
+
+| Écran            | Français                                                                                           | Arabe                                                             | Relu |
+| ---------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ---- |
+| Accueil          | Vos enfants                                                                                        | أطفالكم                                                           | ☑    |
+| Accueil          | À jour · à l’instant / il y a 2 minutes                                                            | محدَّث · الآن / قبل دقيقتين                                         | ☑    |
+| Accueil          | Dernière lecture il y a 12 minutes                                                                 | آخر تحديث: قبل 12 دقيقة                                           | ☑    |
+| Accueil          | Chargement…                                                                                        | جارٍ التحميل…                                                      | ☑    |
+| Accueil          | Réessayer                                                                                          | إعادة المحاولة                                                    | ☑    |
+| Accueil          | Tablette retirée                                                                                   | أُزيلت اللوحة                                                      | ☑    |
+| Accueil          | Tablettes et compte                                                                                | اللوحات والحساب                                                   | ☑    |
+| Accueil          | Relier, retirer, mot de passe                                                                      | ربط وإزالة وكلمة المرور                                           | ☑    |
+| Accueil          | Ajouter un enfant et les sauvegardes : sur la tablette.                                            | إضافة طفل والنسخ الاحتياطية: على اللوحة.                          | ☑    |
+| Menu d’un enfant | Réglages de l’enfant                                                                               | إعدادات الطفل                                                     | ☑    |
+| Menu d’un enfant | Suivi                                                                                              | المتابعة                                                          | ☑    |
+| Menu d’un enfant | Bientôt                                                                                            | قريبًا                                                             | ☑    |
+| Menu d’un enfant | Aujourd’hui                                                                                        | اليوم                                                             | ☑    |
+| Menu d’un enfant | Missions, habitudes, plan en cours                                                                 | المهام والعادات والخطة الحالية                                    | ☑    |
+| Menu d’un enfant | 1 en attente · 6 dans la liste                                                                     | 1 بانتظار الردّ · 6 في القائمة                                     | ☑    |
+| Rubrique         | La liste                                                                                           | القائمة                                                           | ☑    |
+| Rubrique         | Cette liste se modifie sur la tablette.                                                            | تُعدَّل هذه القائمة على اللوحة.                                      | ☑    |
+| Rubrique         | Aucune récompense pour l’instant                                                                   | لا توجد مكافآت بعد                                                | ☑    |
+| Rubrique         | Aucune habitude pour l’instant                                                                     | لا توجد عادات بعد                                                 | ☑    |
+| Rubrique         | Aucune bonne action pour l’instant                                                                 | لا توجد أعمال طيبة بعد                                            | ☑    |
+| Récompenses      | Accorder « [nom] » ?                                                                               | قبول «[الاسم]»؟                                                   | ☑    |
+| Récompenses      | Cette demande a déjà réservé 6 étoiles. La tablette les retirera quand elle recevra votre réponse. | النجوم المحجوزة لهذا الطلب: 6 نجوم. ستخصمها اللوحة عند وصول ردّكم. | ☑    |
+| Récompenses      | Accordée le mer. 23 déc.                                                                           | مقبولة بتاريخ الأربعاء، 23 ديسمبر                                 | ☑    |
+| Récompenses      | Refusée le mer. 23 déc.                                                                            | مرفوضة بتاريخ الأربعاء، 23 ديسمبر                                 | ☑    |
+| Récompenses      | La tablette a appliqué votre réponse.                                                              | طبّقت اللوحة ردّكم.                                                 | ☑    |
+| Partout          | Retour (lecteur d’écran)                                                                           | رجوع                                                              | ☑    |
+| Partout          | Rubriques (lecteur d’écran)                                                                        | الأقسام                                                           | ☑    |
 
 Les textes de la page de l'administrateur (`src/admin/`) sont aussi en arabe, mais seul le propriétaire les lit : ils ne
 bloquent pas une publication.
