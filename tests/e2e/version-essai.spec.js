@@ -84,7 +84,17 @@ test('la version publiée n’a ni bandeau ni blocage de l’indexation', async 
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
 });
 
-/* Cloudflare Pages redirige /index.html vers /, et rend l'accueil pour toute adresse inconnue. */
+test('un fichier absent donne une vraie erreur sur la version d’essai, sans page gardée hors connexion', async ({
+  request,
+}) => {
+  const page = String((await fichier('/404.html')).body);
+  expect(page).toContain('Page absente');
+  expect(page).toContain('الصفحة غير موجودة');
+  expect(String((await fichier('/sw.js')).body)).not.toContain('404.html');
+  expect((await request.get('/404.html')).status()).toBe(404); // rien de plus sur les tablettes
+});
+
+/* Cloudflare Pages redirige /index.html vers /. Le pire cas : l'accueil rendu pour toute adresse inconnue. */
 test('hors connexion, la version d’essai s’ouvre malgré les redirections de Cloudflare', async ({
   page,
   context,

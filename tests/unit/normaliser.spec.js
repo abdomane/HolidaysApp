@@ -149,13 +149,11 @@ test('les données abîmées donnent toujours les mêmes données propres', asyn
       ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1)))
       : v;
   const sorties = [];
-  for (const v of variantes())
-    sorties.push(
-      JSON.stringify(
-        sansHasard(() => S.normStore(v.donnees)),
-        tri,
-      ),
-    );
+  for (const v of variantes()) {
+    const {deco, ...reste} = sansHasard(() => S.normStore(v.donnees));
+    expect(deco).toBe('auto'); // le décor de la période, ajouté à la tablette : le reste n'a pas bougé
+    sorties.push(JSON.stringify(reste, tri));
+  }
   expect(sorties.length).toBeGreaterThan(4000);
   // (empreinte changée par l'ajout du catalogue d'habitudes `ha` à chaque enfant ; sans ce champ, elle valait
   // encore 88decedfdde24e10 : rien d'autre n'a bougé)

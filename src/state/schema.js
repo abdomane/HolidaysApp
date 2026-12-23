@@ -2,6 +2,7 @@
 import {SCN} from '../data/sourates.js';
 import {JNAME, JUZ} from '../data/juz.js';
 import {CCOL, THEMES} from '../data/themes.js';
+import {PERIODES} from '../data/periodes.js';
 import {ICN} from '../data/icones.js';
 import {IDEAS, IDS, LANGUES, MAXP, MAXT, MAXV, MAX_BA, MAX_HA, PIECES_PAR_ETOILE} from '../data/programme.js';
 import {ICONES_RW, RW0} from '../data/recompenses-defaut.js';
@@ -399,6 +400,7 @@ const normMty = a =>
 export const freshStore = () => ({
   v: 3,
   lang: 'fr',
+  deco: 'auto',
   pin: '',
   cur: 'k1',
   kids: [freshKid('k1')],
@@ -406,9 +408,10 @@ export const freshStore = () => ({
   sync: null,
   mty: normMty(null),
 });
-/* La langue, le code parent et l'enfant affiché de la tablette. */
+/* La langue, le décor de la période, le code parent et l'enfant affiché de la tablette. */
 const reglagesDeTablette = shape('tablette', {
   lang: choix(['fr', 'ar'], 'fr'),
+  deco: choix(['auto', 'non', ...Object.keys(PERIODES)], 'auto'),
   pin: v => (/^\d{4}$/.test(v || '') ? v : ''),
   cur: (v, _, ctx) => (ctx.kids.some(k => k.id === v) ? v : ctx.kids[0].id),
 });
@@ -445,6 +448,7 @@ export function normStore(x) {
   return {
     v: 3,
     lang: tablette.lang,
+    deco: tablette.deco,
     pin: tablette.pin,
     cur: tablette.cur,
     kids,

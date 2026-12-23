@@ -130,7 +130,12 @@ document.addEventListener('change', e => {
   else if (t.id === 'hj-d') afficherJour();
   else if (t.id === 'fi-jeux') choisirJeux(t.checked);
   else if (t.name === 'p-lang') setLang(t.value);
-  else if (t.name === 'ob-lang') {
+  else if (t.name === 'p-deco') {
+    store.deco = t.value;
+    save();
+    render();
+    $('input[name="p-deco"]:checked').focus({preventScroll: true});
+  } else if (t.name === 'ob-lang') {
     ui.obDraft = {
       name: $('#ob-name').value,
       g: radioVal('ob-g') || 'f',

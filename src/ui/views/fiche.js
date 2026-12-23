@@ -17,6 +17,7 @@ import {ill} from '../components/illustrations.js';
 import {$} from '../dom.js';
 import {ic} from '../icones.js';
 import {diplome, pageColoriage} from './fiche-jeux.js';
+import {couleursDePeriode, periodeLe} from '../periode.js';
 import {dessin} from './habitudes.js';
 import {nomDuPlan} from './parent-plans.js';
 
@@ -91,6 +92,7 @@ const enTete = (
   ${rest ? `<small>☀️ ${L('Repos', 'راحة')}</small>` : ''}</th>`;
 
 function page(jours, i, toutes, nomPlan) {
+  const periode = periodeLe(jours[0].d);
   const habitudes = st.ha ? st.ha.list : [];
   const lignes = st.s.tasks.map(id =>
     ligne(
@@ -119,7 +121,7 @@ function page(jours, i, toutes, nomPlan) {
     'لكل مهمة منجزة نلوّن نجمة، ولكل عادة منجزة نلوّن عملة ذهبية.',
   );
   const dense = lignes.length + lignesHabitudes.length > DENSE;
-  return `<article class="fp${dense ? ' dense' : ''}">
+  return `<article class="fp${dense ? ' dense' : ''}" style="${couleursDePeriode(periode)}">
     <header>${ill('owl')}<div><h2>${esc(titreFiche())}</h2>
       <p>${esc(nomPlan)} · ${esc(debut)} – ${esc(fin)}</p></div><span>${numero}</span>${ill('star')}</header>
     <p class="fnote">${consigne}</p>
@@ -138,7 +140,7 @@ function page(jours, i, toutes, nomPlan) {
         '',
         jours.map(() => ''),
       )}</tbody></table>
-    ${dense ? '' : notes(jours)}<div class="ffrise" aria-hidden="true">${FRISE.map(n => ill(n)).join('')}</div></article>`;
+    ${dense ? '' : notes(jours)}<div class="ffrise" aria-hidden="true">${(periode ? periode.frise : FRISE).map(n => ill(n)).join('')}</div></article>`;
 }
 
 export const boutonFiche = () =>
@@ -169,7 +171,7 @@ export function ouvrirFiche() {
       )}</label>
       <button class="btn" data-act="fiche-imp">${L('Imprimer ou enregistrer en PDF', 'طباعة أو حفظ PDF')}</button>
       <button class="lnk" data-act="fiche-fin">${L('Fermer', 'إغلاق')}</button></div>
-    ${pages.map((jours, i) => page(jours, i, pages.length, nomPlan) + pageColoriage(jours, i)).join('')}
+    ${pages.map((jours, i) => page(jours, i, pages.length, nomPlan) + pageColoriage(jours, i + (periodeLe(pages[0][0].d)?.coloriage || 0))).join('')}
     ${diplome(st.s.end)}`;
   /* hors de l'écran, une image « paresseuse » manquerait sur le papier */
   for (const img of f.querySelectorAll('img')) img.loading = 'eager';
