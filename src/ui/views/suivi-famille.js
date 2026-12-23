@@ -25,7 +25,7 @@ const UN_JOUR = 24 * 3600 * 1000;
 const MAX_ATTENTES = 6;
 const DUREE_CODE = 10 * 60000; // comme `invitations.expire_le` dans la base
 
-const ERREURS = {
+export const ERREURS = {
   identifiants: () => L('Adresse ou mot de passe incorrect.', 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'),
   limite: () => L('Trop d’essais. Attendez quelques minutes.', 'محاولات كثيرة جدًا. انتظروا بضع دقائق.'),
   famille: () => L('Ce compte n’est rattaché à aucune famille.', 'هذا الحساب غير مرتبط بأي عائلة.'),
@@ -244,6 +244,7 @@ function famille() {
   return `${erreur()}${attendus}${aucun}<div class="sfg">${(lu?.enfants || []).map(carteEnfant).join('')}</div>
     ${lu ? carteTablettes(lu) + carteAccord(lu.accordLe) : ''}
     <button class="btn2 main" data-act="fa-lire" ${occupe ? 'disabled' : ''}>${relire}</button>
+    <button class="btn2" data-act="fa-mdp">${L('Changer mon mot de passe', 'تغيير كلمة المرور')}</button>
     <button class="btn2" data-act="fa-quit">${L('Se déconnecter', 'تسجيل الخروج')}</button>`;
 }
 
@@ -293,7 +294,7 @@ export async function connecterParent(email, motDePasse) {
   renderSuiviFamille();
 }
 /* Un échec : la session est à refaire, ou un message bref et rien ne change à l'écran. */
-function signaler(raison) {
+export function signaler(raison) {
   if (raison !== 'session') return toast(ERREURS[raison]());
   Object.assign(ui.fa, {erreur: raison, lu: null});
   renderSuiviFamille();

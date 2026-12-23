@@ -85,6 +85,12 @@ export async function serveurParent(page, etat) {
     const table = pathname.split('/').pop();
     recues.push({methode: q.method(), table, champs: searchParams.get('select') || ''});
     const repondre = (status, json) => route.fulfill({status, headers: ENTETES, json});
+    if (table === 'user') {
+      if (q.method() === 'GET') return repondre(200, {email: PARENT.email});
+      etat.nouveau = q.postDataJSON().password;
+      const refus = etat.refusMdp;
+      return refus ? repondre(422, {error_code: refus}) : repondre(200, {email: PARENT.email});
+    }
     if (table === 'token') {
       const statut = etat.jetons || 200;
       const jetons = {access_token: 'acces', refresh_token: 'suite', expires_in: 3600};

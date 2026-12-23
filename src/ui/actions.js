@@ -65,6 +65,7 @@ import {famCreate, famJoin, famReset, joinLink} from '../sync/firebase/famille.j
 import {lireCode} from '../sync/supabase/liaison.js';
 import {envois, suivi} from '../sync/supabase/suivi.js';
 import {avantOubli} from './views/accord.js';
+import {ouvrirMotDePasse} from './views/mot-de-passe.js';
 import {
   accepterAccord,
   actualiserSuivi,
@@ -1147,6 +1148,7 @@ export const ACT = {
   'fa-ouvrir': () => ouvrirSuivi(),
   'fa-lire': () => actualiserSuivi(),
   'fa-code': b => demanderCode(b),
+  'fa-mdp': () => ouvrirMotDePasse(),
   'fa-accord': b => accepterAccord(b),
   'fa-refus': b => {
     if (refusVautRetrait()) return ACT['fa-oubli'](b);

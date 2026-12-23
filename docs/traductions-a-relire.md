@@ -176,6 +176,26 @@ Aucun texte arabe neuf trouvé.
 | Retrait   | Enfants concernés : [prénoms].                                                                     | الأطفال المعنيون: [prénoms].                                                     | ☑   |
 | Retrait   | Tablette retirée                                                                                   | تمت إزالة اللوحة                                                                 | ☑   |
 
+## Téléphone du parent : changer son mot de passe (encore invisible)
+
+| Écran           | Français                                                                                                         | Arabe                                                                                           | OK  |
+| --------------- | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | --- |
+| Bouton et titre | Changer mon mot de passe                                                                                         | تغيير كلمة المرور                                                                               | ☐   |
+| Champ           | Mot de passe actuel                                                                                              | كلمة المرور الحالية                                                                             | ☐   |
+| Champ           | Nouveau mot de passe                                                                                             | كلمة المرور الجديدة                                                                             | ☐   |
+| Champ           | Le nouveau, encore une fois                                                                                      | كلمة المرور الجديدة مرة أخرى                                                                    | ☐   |
+| Conseil         | 12 caractères au moins. Le plus sûr : un gestionnaire de mots de passe le crée et le garde.                      | 12 حرفًا على الأقل. الأكثر أمانًا: أن ينشئها ويحفظها مدير كلمات المرور.                           | ☐   |
+| Conseil         | Les autres appareils connectés à votre compte devront se reconnecter. Les tablettes des enfants restent reliées. | ستحتاج الأجهزة الأخرى المتصلة بحسابكم إلى تسجيل الدخول من جديد. تبقى لوحات الأطفال مرتبطة.      | ☐   |
+| Bouton          | Changer                                                                                                          | تغيير                                                                                           | ☐   |
+| Message         | Mot de passe changé                                                                                              | تم تغيير كلمة المرور                                                                            | ☐   |
+| Erreur          | Le nouveau mot de passe doit avoir au moins 12 caractères.                                                       | يجب أن تتكوّن كلمة المرور الجديدة من 12 حرفًا على الأقل.                                          | ☐   |
+| Erreur          | Le nouveau mot de passe est trop long.                                                                           | كلمة المرور الجديدة طويلة جدًا.                                                                  | ☐   |
+| Erreur          | Les deux nouveaux mots de passe ne sont pas identiques.                                                          | كلمتا المرور الجديدتان غير متطابقتين.                                                           | ☐   |
+| Erreur          | Le nouveau mot de passe doit être différent de l’actuel.                                                         | يجب أن تختلف كلمة المرور الجديدة عن الحالية.                                                    | ☐   |
+| Erreur          | Le mot de passe actuel est incorrect.                                                                            | كلمة المرور الحالية غير صحيحة.                                                                  | ☐   |
+| Erreur          | Ce mot de passe est trop faible. Choisissez-en un plus long.                                                     | كلمة المرور هذه ضعيفة. اختاروا كلمة أطول.                                                       | ☐   |
+| Erreur          | La connexion a coupé : le changement a peut-être été fait. Réessayez ; si l’actuel est refusé, tapez le nouveau. | انقطع الاتصال: ربما تمّ التغيير. أعيدوا المحاولة، وإذا رُفضت كلمة المرور الحالية فاكتبوا الجديدة. | ☐   |
+
 ## Téléphone du parent : l’accord et le retrait (encore invisible)
 
 | Écran  | Français                                                                                                                                                                                                                               | Arabe                                                                                                                                                 | OK  |

@@ -70,6 +70,8 @@ export function connexion(projet, outils = {}) {
     }
   }
   const jetons = (type, corps) => envoyer(`/auth/v1/token?grant_type=${type}`, {methode: 'POST', corps});
+  /* « local » : les autres appareils du même compte restent connectés */
+  const fermer = jeton => envoyer('/auth/v1/logout?scope=local', {methode: 'POST', jeton});
 
   async function renouvelerUneFois() {
     const s = lire();
@@ -108,8 +110,25 @@ export function connexion(projet, outils = {}) {
     async deconnecter() {
       const s = lire();
       oublier();
-      /* « local » : les autres appareils du même compte restent connectés */
-      if (s) await envoyer('/auth/v1/logout?scope=local', {methode: 'POST', jeton: s.acces});
+      if (s) await fermer(s.acces);
+    },
+    /* L'ancien mot de passe est vérifié par une vraie connexion, dont la session remplace la précédente. Le serveur
+       ferme ensuite les autres appareils du compte. `etape` dit où ça s'arrête : compte, actuel ou nouveau. */
+    async changerMotDePasse(actuel, nouveau) {
+      const u = await avecSession('/auth/v1/user');
+      if (!u.ok || !u.donnees?.email) return {...u, ok: false, etape: 'compte'};
+      const r = await jetons('password', {email: u.donnees.email, password: actuel});
+      if (!r.ok || !r.donnees?.access_token) return {...r, ok: false, etape: 'actuel'};
+      const jeton = r.donnees.access_token;
+      const avant = lire(); // vide : déconnecté entre-temps
+      if (!avant || !garder(r.donnees)) {
+        await fermer(jeton);
+        return {...SANS_SESSION, etape: 'compte'};
+      }
+      const corps = {password: nouveau, current_password: actuel};
+      const p = await envoyer('/auth/v1/user', {methode: 'PUT', corps, jeton});
+      if (!p.ok) await fermer(avant.acces);
+      return {...p, etape: 'nouveau'};
     },
     rest: (chemin, options) => avecSession(`/rest/v1/${chemin}`, options),
     fonction: (nom, corps) =>

@@ -38,6 +38,15 @@ const refusDeConnexion = r => {
   return r.statut >= 400 && r.statut < 500 ? 'identifiants' : panne(r);
 };
 
+const REFUS_DU_NOUVEAU = {weak_password: 'faible', same_password: 'meme'};
+function refusDeChangement(r) {
+  if (r.statut === 429) return 'limite';
+  if (r.etape === 'actuel' && r.statut >= 400 && r.statut < 500) return 'actuel';
+  // la réponse s'est perdue : le nouveau mot de passe a peut-être été enregistré
+  if (r.etape === 'nouveau' && !r.statut) return 'incertain';
+  return REFUS_DU_NOUVEAU[r.donnees?.error_code] || panne(r);
+}
+
 export function compteParent(projet, outils = {}) {
   const {coffre = () => localStorage} = outils;
   const client = connexion(projet, outils);
@@ -71,6 +80,13 @@ export function compteParent(projet, outils = {}) {
       }
       await client.deconnecter();
       return {ok: false, raison: f.ok ? 'famille' : panne(f)};
+    },
+
+    /* {ok: true}, ou {ok: false, raison} : actuel (faux), faible, meme, limite, incertain, session, reseau, serveur */
+    async changerMotDePasse(actuel, nouveau) {
+      const r = await client.changerMotDePasse(actuel, nouveau);
+      if (r.ok) return {ok: true};
+      return {ok: false, raison: client.connecte() ? refusDeChangement(r) : 'session'};
     },
 
     /* Un seul accord par famille. Sans lui, la base ne crée aucun code : aucune tablette ne peut rien envoyer. */
