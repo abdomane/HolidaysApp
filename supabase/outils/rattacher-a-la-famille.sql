@@ -5,14 +5,17 @@
 -- automatique cochée.
 -- Remplace les trois valeurs ci-dessous dans l'éditeur seulement : aucune adresse réelle ne va dans le dépôt.
 --
---   adresse : le compte à rattacher.
---   role    : 'parent' pour l'autre parent (tout sauf gérer les parents et supprimer la famille) ;
---             'proprietaire' pour recréer le compte de la personne qui gérait la famille.
---   famille : identifiant de la famille. Laisser vide s'il n'y en a qu'une (le cas de la phase familiale).
+--   adresse        : le compte à rattacher.
+--   role_voulu     : 'parent' pour l'autre parent (tout sauf gérer les parents et supprimer la famille) ;
+--             'proprietaire' pour le nouveau compte de la personne qui gérait la famille.
+--   famille_voulue : identifiant de la famille. Laisser vide s'il n'y en a qu'une (le cas de la phase familiale).
 --             Avec plusieurs familles : `select id, creee_le from public.familles;` puis le coller ici.
 --
--- Mot de passe oublié : supprimer le compte dans « Users » efface sa ligne `parents` (la famille, ses copies et ses
--- tablettes restent). Recréer le compte, puis lancer ce script avec role = 'proprietaire'.
+-- Mot de passe oublié par le propriétaire, dans CET ordre (la base refuse de supprimer le seul propriétaire) :
+--   1. créer un nouveau compte avec une AUTRE adresse ;
+--   2. lancer ce script pour ce compte, avec role_voulu = 'proprietaire' ;
+--   3. seulement ensuite, supprimer l'ancien compte dans « Users ». La famille, ses copies et ses tablettes restent.
+-- Mot de passe oublié par l'autre parent : supprimer son compte, le recréer, puis lancer ce script avec 'parent'.
 -- L'accord déjà donné reste valable : il est rattaché à la famille, pas au compte.
 do $$
 declare
