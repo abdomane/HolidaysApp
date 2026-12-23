@@ -9,6 +9,7 @@ import {myDefis} from '../regles/famille.js';
 import {dayStat, plan} from '../core/memorisation.js';
 import {afficher, planDuJour} from '../core/plans.js';
 import {newBadges} from '../regles/etoiles.js';
+import {decorer} from './periode.js';
 import {VIEWS, applyLang, applyTheme} from './theme.js';
 import {refresh, renderToday} from './views/aujourdhui.js';
 import {renderHashr} from './views/sourate.js';
@@ -32,6 +33,7 @@ function focusKey(el) {
 }
 export function render(P = plan(st)) {
   if (ui.fa) return renderSuiviFamille();
+  decorer();
   const hb = $('.tabs [data-v="hashr"]'),
     db = $('.tabs [data-v="defis"]'),
     nd = !myDefis().length;

@@ -6,7 +6,7 @@ migrations et la fonction sont appliquées au projet de test, pas encore à la p
 
 | Dossier ou fichier | Contenu                                                                           |
 | ------------------ | --------------------------------------------------------------------------------- |
-| `migrations/`      | les 7 tables, leurs règles d'accès (RLS), puis l'appairage                        |
+| `migrations/`      | les 7 tables, leurs règles d'accès (RLS), l'appairage, l'accord, puis les décors  |
 | `functions/`       | `relier-tablette` : crée le compte d'une tablette contre un code                  |
 | `tests/`           | tests pgTAP des règles et de l'appairage, sur des données fabriquées              |
 | `outils/`          | à lancer à la main : créer une famille ou rejoindre l'existante, essai de l'envoi |

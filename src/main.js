@@ -28,6 +28,7 @@ import {badges, newBadges, stars} from './regles/etoiles.js';
 import {isFramed} from './ui/plateforme.js';
 import {annoncerReponses} from './ui/reponses.js';
 import {surveillerMiseAJour, verifierRegulierement} from './ui/mise-a-jour.js';
+import {decorer, suivreDecors} from './ui/periode.js';
 import {VIEWS, applyLang, applyTheme} from './ui/theme.js';
 import {necklace} from './ui/components/dessins.js';
 import {go, show} from './ui/render.js';
@@ -101,6 +102,8 @@ function start(data) {
     syncNow();
   }
   envois.maintenant();
+  /* jamais pendant une saisie dans l'espace parent : seul le décor est redessiné */
+  suivreDecors(() => ui.fa || decorer());
   const ro = new ResizeObserver(es => {
     for (const en of es) {
       const el = en.target,

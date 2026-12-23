@@ -391,6 +391,24 @@ test.describe('application publiée', () => {
     expect(await page.evaluate(() => localStorage.getItem('mesVacances.liaison'))).toBeNull();
   });
 
+  test('une tablette non reliée avec un enfant ne demande que les décors, sans rien dire de lui', async ({
+    page,
+    baseURL,
+  }) => {
+    const versSupabase = await publiee(page, baseURL);
+    const demandes = [];
+    page.on('request', r => {
+      if (r.url().includes('supabase')) demandes.push([r.method(), r.postData(), r.headers().authorization]);
+    });
+    await page.goto('https://abdomane.github.io/index.html');
+    await creerProfil(page);
+    await page.reload();
+    await expect(page.locator('#v-aujourdhui')).toBeVisible();
+    await page.waitForTimeout(5000);
+    expect(versSupabase).toEqual(['https://bvosethvvzxayzbylsbp.supabase.co/rest/v1/rpc/decors_publies']);
+    expect(demandes).toEqual([['POST', '{"p_connu":""}', undefined]]);
+  });
+
   test('une session de parent oubliée ne vise que la production, jamais le test', async ({page, baseURL}) => {
     const versSupabase = await publiee(page, baseURL);
     await page.addInitScript(() => {

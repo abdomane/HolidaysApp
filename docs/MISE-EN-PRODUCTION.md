@@ -118,7 +118,8 @@ La base passe toujours **avant** l'écran : sinon l'accord échoue, comme au pre
 🤖 Une PR courte :
 
 - `suiviOuvert` (`src/sync/supabase/projets.js`) accepte aussi `abdomane.github.io` ;
-- les tests « application publiée » vérifient désormais qu'une tablette **non reliée** n'envoie rien.
+- les tests « application publiée » vérifient désormais qu'une tablette **non reliée** n'envoie rien (depuis les décors
+  réglés en ligne, elle les lit, sans rien dire de l'enfant : [DECORS.md](DECORS.md)).
 
 - [x] 🧑 « Oui » pour la fusion, une fois la CI verte.
 - [x] 🤖 Le site sert la nouvelle version, et rien ne part vers Supabase sans liaison.
@@ -166,7 +167,7 @@ Pas encore essayé avec un vrai e-mail. À faire **d'abord sur le projet de test
 
 🧑 Une seule fois par projet, « Authentication » > « URL Configuration » > « Site URL » :
 
-- [ ] `HolidaysApp-TST` : `https://dev.holidaysapp-dev.pages.dev/`
+- [x] `HolidaysApp-TST` : `https://dev.holidaysapp-dev.pages.dev/` (réglé le 2026-12-23)
 - [ ] `HolidaysApp-PRD` : `https://abdomane.github.io/HolidaysApp/` (avec la barre à la fin)
 
 C'est l'adresse que le lien ouvre. Par défaut c'est `http://localhost:3000`, d'où la page inaccessible du premier essai.

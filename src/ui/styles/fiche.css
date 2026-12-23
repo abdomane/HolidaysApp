@@ -59,7 +59,7 @@ body.imprime {
   align-items: center;
   padding: 4px 14px;
   border-radius: 18px;
-  background: linear-gradient(120deg, var(--rasp), var(--rasp-d));
+  background: linear-gradient(120deg, var(--per-h, var(--rasp)), var(--per-b, var(--rasp-d)));
   color: #fff;
 }
 .fp header .ill {

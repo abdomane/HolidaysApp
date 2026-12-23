@@ -2,7 +2,7 @@
 import {THEMES} from '../data/themes.js';
 import {AR, L} from '../i18n/langue.js';
 import {STAT, STATA} from '../i18n/textes-fixes.js';
-import {$, $$} from './dom.js';
+import {$$} from './dom.js';
 import {st} from '../state/store.js';
 import {showAlert} from './alerte.js';
 
@@ -18,8 +18,6 @@ export function applyTheme() {
     ['--ink', t.i],
     ['--ink-2', t.i2],
   ].forEach(([k, v]) => r.setProperty(k, v));
-  const mt = $('meta[name="theme-color"]');
-  if (mt) mt.setAttribute('content', t.m);
 }
 export function applyLang() {
   const ar = AR(),

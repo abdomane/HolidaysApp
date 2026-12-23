@@ -7,4 +7,6 @@ for (const [projet, outDir, mode] of [
 ]) {
   process.env.PROJET_SUPABASE = projet;
   await build({mode, build: {outDir}, logLevel: 'warn'});
+  const admin = {outDir: `../../${outDir}/admin`};
+  await build({mode, configFile: 'vite.admin.config.js', build: admin, logLevel: 'warn'});
 }
