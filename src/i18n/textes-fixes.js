@@ -1,5 +1,6 @@
 export const STAT = {
   bat: ['Mes bonnes actions', 'أعمالي الطيبة'],
+  essai: ['Version d’essai : données de test seulement', 'نسخة تجريبية: بيانات اختبار فقط'],
   maj1: ['Une nouvelle version est prête.', 'نسخة جديدة جاهزة.'],
   maj2: ['Recharger', 'إعادة التحميل'],
   maj3: ['Plus tard', 'لاحقًا'],

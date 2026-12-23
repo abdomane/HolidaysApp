@@ -4,6 +4,7 @@
 # Code tiers, gardé tel quel
 /src/vendor/
 /dist-test/
+/dist-essai/
 /public/
 /dist/
 /LISEZMOI.txt

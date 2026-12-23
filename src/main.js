@@ -32,7 +32,7 @@ import {necklace} from './ui/components/dessins.js';
 import {go, show} from './ui/render.js';
 import {awardPrizes, syncNow, syncSoon} from './sync/firebase/synchronisation.js';
 import {askJoin} from './sync/firebase/famille.js';
-import {OUVERT, compte, envois} from './sync/supabase/suivi.js';
+import {ESSAI, OUVERT, compte, envois} from './sync/supabase/suivi.js';
 import {majSuivi} from './ui/views/parent-suivi.js';
 import {ouvrirSuivi} from './ui/views/suivi-famille.js';
 import {kidChooser, onboard} from './ui/components/profils.js';
@@ -75,6 +75,7 @@ function start(data) {
     if (window.claude && window.claude.hot && window.claude.hot.snapshot)
       window.claude.hot.snapshot(() => ({store: {...store, pin: '', sync: null}, view: ui.view}));
   });
+  $('#essai').hidden = !ESSAI;
   const h = location.hash.slice(1),
     v0 = (data && data.view) || h;
   const jm = location.hash.match(/^#famille=(.+)$/);
