@@ -100,7 +100,7 @@ npx supabase functions deploy relier-tablette --use-api --no-verify-jwt --remote
 
 🧑 Dans le tableau de bord de `HolidaysApp-PRD` :
 
-- [ ] « Authentication » : l'inscription publique est toujours fermée, et la longueur minimale du mot de passe est 12.
+- [x] « Authentication » : l'inscription publique est toujours fermée, et la longueur minimale du mot de passe est 12.
 - [x] « Authentication » > « Users » > « Add user » > « Create new user » (pas l'invitation par e-mail : l'application
       n'a pas encore d'écran pour la recevoir) : ton adresse, un mot de passe long **différent de celui du
       test**, créé et gardé par un gestionnaire de mots de passe, confirmation automatique cochée.
