@@ -101,6 +101,22 @@ button:disabled {
     transition: none !important;
   }
 }
+/* Version d'essai : toujours devant, y compris le premier lancement et les fenêtres, sans gêner les appuis. */
+.essai {
+  position: sticky;
+  top: 0;
+  z-index: 70;
+  padding: 4px 12px;
+  background: var(--gold);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  pointer-events: none;
+}
+.essai[hidden] {
+  display: none;
+}
 .alerte {
   position: sticky;
   top: 0;

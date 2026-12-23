@@ -174,5 +174,8 @@ test('le suivi reste fermé dans l’application publiée', async () => {
   expect(suiviOuvert('127.0.0.1')).toBe(true);
   expect(suiviOuvert('localhost')).toBe(true);
   for (const hote of ['abdomane.github.io', '', 'exemple.invalid'])
-    expect(suiviOuvert(hote), hote).toBe(false);
+    expect(suiviOuvert(hote, 'production'), hote).toBe(false);
+  // la version d'essai l'ouvre à sa propre adresse, pas à celle des tablettes
+  expect(suiviOuvert('dev.exemple.pages.dev', 'test')).toBe(true);
+  expect(suiviOuvert('abdomane.github.io', 'test')).toBe(false);
 });

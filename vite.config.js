@@ -21,6 +21,15 @@ function projetSupabase() {
   return nom;
 }
 
+/* Seule la version publiée peut apparaître dans les moteurs de recherche. */
+const nonIndexee = () => ({
+  name: 'mes-vacances-non-indexee',
+  transformIndexHtml: () =>
+    projetSupabase() === 'production'
+      ? []
+      : [{tag: 'meta', attrs: {name: 'robots', content: 'noindex'}, injectTo: 'head'}],
+});
+
 export default defineConfig({
   define: {__VERSION__: JSON.stringify(version()), __PROJET__: JSON.stringify(projetSupabase())},
   // Chemins relatifs : l’application est servie sous /HolidaysApp/ et les données suivent cette adresse.
@@ -42,5 +51,5 @@ export default defineConfig({
       },
     },
   },
-  plugins: [serviceWorker()],
+  plugins: [nonIndexee(), serviceWorker()],
 });

@@ -11,6 +11,7 @@ sauvegarde*.json
 mes-vacances-sauvegarde*.json
 test-results/
 dist-test/
+dist-essai/
 playwright-report/
 
 # Graphe de connaissances genere par graphify.

@@ -154,6 +154,12 @@ Aucun texte arabe neuf trouvé.
 | Suivi des enfants | Se déconnecter ?                                                                                | تسجيل الخروج؟                                                                         | ☑   |
 | Suivi des enfants | Cet appareil n’affichera plus vos enfants. Rien n’est effacé, ni en ligne ni sur les tablettes. | لن يعرض هذا الجهاز أطفالكم بعد الآن. لا يُحذف أي شيء، لا على الإنترنت ولا على اللوحات. | ☑   |
 
+## Version d’essai (jamais visible sur les tablettes)
+
+| Écran   | Français                                    | Arabe                           | OK  |
+| ------- | ------------------------------------------- | ------------------------------- | --- |
+| Bandeau | Version d’essai : données de test seulement | نسخة تجريبية: بيانات اختبار فقط | ☐   |
+
 ## Passer un appareil d’enfant en mode parent (encore invisible)
 
 | Écran                      | Français                                                                                                                                                            | Arabe                                                                                                                                  | OK  |

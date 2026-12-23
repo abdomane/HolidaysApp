@@ -189,3 +189,11 @@ test('la publication construit pour la production, et ne part que de main', asyn
   expect(publication).toContain("if: github.ref == 'refs/heads/main'");
   expect(await lire('ci.yml')).not.toContain('PROJET_SUPABASE');
 });
+
+test('dev part à son adresse d’essai, jamais sur celle des tablettes', async () => {
+  const essai = await readFile(new URL('../../.github/workflows/deploy-dev.yml', import.meta.url), 'utf8');
+  expect(essai).toMatch(/push:\s+branches: \[dev\]\n/);
+  expect(essai).toMatch(/PROJET_SUPABASE: test/);
+  expect(essai).toContain('--branch=dev');
+  expect(essai).not.toMatch(/deploy-pages|pages: write|PROJET_SUPABASE: production/);
+});

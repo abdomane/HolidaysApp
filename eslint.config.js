@@ -2,7 +2,16 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 export default [
-  {ignores: ['dist/**', 'dist-test/**', 'tests/legacy/**', 'test-results/**', 'playwright-report/**']},
+  {
+    ignores: [
+      'dist/**',
+      'dist-test/**',
+      'dist-essai/**',
+      'tests/legacy/**',
+      'test-results/**',
+      'playwright-report/**',
+    ],
+  },
   js.configs.recommended,
   {
     files: ['**/*.{js,mjs}'],
