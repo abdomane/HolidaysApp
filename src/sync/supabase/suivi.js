@@ -1,5 +1,5 @@
 /* Le suivi à distance de cette tablette. */
-import {store} from '../../state/store.js';
+import {readOnly, saveFailed, saveNow, store} from '../../state/store.js';
 import {compteParent} from './compte-parent.js';
 import {envoi} from './envoi.js';
 import {liaison} from './liaison.js';
@@ -10,4 +10,9 @@ export const ESSAI = versionEssai(location.hostname, __PROJET__);
 const projet = projetPour(location.hostname, __PROJET__);
 export const suivi = liaison(projet);
 export const compte = compteParent(projet);
-export const envois = envoi({...suivi, etat: () => (OUVERT ? suivi.etat() : null)}, () => store);
+export const envois = envoi({...suivi, etat: () => (OUVERT ? suivi.etat() : null)}, () => store, {
+  enregistrer() {
+    saveNow();
+    return !readOnly && !saveFailed;
+  },
+});

@@ -159,6 +159,34 @@ Un enfant n'a qu'une seule tablette reliée. Les cousins attendent : il faut le 
 dans une famille à part, et la liste « Avant d'ouvrir des comptes hors de la famille » de la
 [note RGPD](securite/rgpd-note-courte.md).
 
+## Inviter un parent par e-mail
+
+Pas encore essayé avec un vrai e-mail. À faire **d'abord sur le projet de test**, puis en production une fois l'écran
+« Choisir mon mot de passe » publié sur les tablettes.
+
+🧑 Une seule fois par projet, « Authentication » > « URL Configuration » > « Site URL » :
+
+- [ ] `HolidaysApp-TST` : `https://dev.holidaysapp-dev.pages.dev/`
+- [ ] `HolidaysApp-PRD` : `https://abdomane.github.io/HolidaysApp/` (avec la barre à la fin)
+
+C'est l'adresse que le lien ouvre. Par défaut c'est `http://localhost:3000`, d'où la page inaccessible du premier essai.
+
+**L'envoi des e-mails.** Sans réglage, Supabase n'écrit qu'aux adresses des membres de ton équipe Supabase, et 2 e-mails
+par heure au plus (chiffre du 2026-12-23), en anglais. Pour écrire à un autre parent, il faut brancher un service d'envoi (« SMTP »),
+ou créer son compte à la main comme à l'étape 3.
+
+🧑 Pour chaque parent :
+
+1. « Authentication » > « Users » > « Add user » > « Send invitation ». L'inscription publique reste fermée.
+2. Le parent ouvre le lien sur **son téléphone**, dans un navigateur sans profil d'enfant, dans l'heure, et une seule fois.
+   Il vérifie son adresse et choisit son mot de passe.
+3. L'écran lui dit que son compte doit être rattaché à la famille : c'est normal, la base ne rattache qu'une adresse
+   confirmée. « SQL Editor » : `rattacher-a-la-famille.sql` (ou `rattacher-parent.sql` pour une nouvelle famille).
+4. Il se connecte avec son mot de passe.
+
+« Ce lien n'est plus valable » alors qu'il vient d'arriver : certaines messageries ouvrent les liens toutes seules pour
+les contrôler, ce qui l'utilise. Renvoyer un lien, ou créer le compte à la main.
+
 ## Étape 7 : la décision du 25 janvier
 
 **Oui** si, pendant au moins une semaine : aucune étoile ni pièce n'a changé à tort, le téléphone montre la même chose
@@ -167,15 +195,15 @@ que la tablette, et aucun envoi n'est resté bloqué plus d'une journée sans ra
 
 ## Si quelque chose ne va pas
 
-| Problème                             | Que faire                                                                                                                                                                                                                                                                                                                                                                              |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Arrêter l'envoi tout de suite**    | 🧑 téléphone : « Retirer » la tablette, ou « Demander le retrait » pour toutes                                                                                                                                                                                                                                                                                                         |
-| Refermer les écrans                  | 🤖 annuler la PR de l'étape 4, publier ; effectif sur une tablette **après** « Recharger »                                                                                                                                                                                                                                                                                             |
-| « Envoi refusé », sans l'avoir voulu | la délier, puis la relier avec un nouveau code                                                                                                                                                                                                                                                                                                                                         |
-| Plus rien n'arrive, partout          | 🧑 tableau de bord : projet en pause ? « Resume project » ; les tablettes renvoient ensuite                                                                                                                                                                                                                                                                                            |
-| Mot de passe oublié                  | le tableau de bord ne sait qu'envoyer un e-mail, et l'application n'a pas d'écran pour choisir un nouveau mot de passe. Propriétaire : 🧑 créer un compte avec une **autre** adresse, 🤖 le rattacher avec `rattacher-a-la-famille.sql` (`role_voulu = 'proprietaire'`), 🧑 **puis** supprimer l'ancien (la base refuse l'ordre inverse). Autre parent : supprimer, recréer, rattacher |
-| Téléphone perdu                      | 🧑 fermer les sessions du compte (« SQL Editor », table `auth.sessions`) ; l'accès peut durer encore une heure. **Pas encore essayé** : 🤖 à préparer et essayer sur le test                                                                                                                                                                                                           |
-| Base perdue                          | refaire les étapes 1 à 3 et relier les tablettes : elles renvoient leur copie                                                                                                                                                                                                                                                                                                          |
+| Problème                             | Que faire                                                                                                                                                                                                                                                                                                                            |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Arrêter l'envoi tout de suite**    | 🧑 téléphone : « Retirer » la tablette, ou « Demander le retrait » pour toutes                                                                                                                                                                                                                                                       |
+| Refermer les écrans                  | 🤖 annuler la PR de l'étape 4, publier ; effectif sur une tablette **après** « Recharger »                                                                                                                                                                                                                                           |
+| « Envoi refusé », sans l'avoir voulu | la délier, puis la relier avec un nouveau code                                                                                                                                                                                                                                                                                       |
+| Plus rien n'arrive, partout          | 🧑 tableau de bord : projet en pause ? « Resume project » ; les tablettes renvoient ensuite                                                                                                                                                                                                                                          |
+| Mot de passe oublié                  | 🧑 « Users » > le compte > « Send password recovery » : le lien reçu ouvre « Choisir mon mot de passe » (voir « Inviter un parent par e-mail »). Si aucun e-mail n'arrive : créer un compte avec une **autre** adresse, le rattacher avec `rattacher-a-la-famille.sql`, **puis** supprimer l'ancien (la base refuse l'ordre inverse) |
+| Téléphone perdu                      | 🧑 fermer les sessions du compte (« SQL Editor », table `auth.sessions`) ; l'accès peut durer encore une heure. **Pas encore essayé** : 🤖 à préparer et essayer sur le test                                                                                                                                                         |
+| Base perdue                          | refaire les étapes 1 à 3 et relier les tablettes : elles renvoient leur copie                                                                                                                                                                                                                                                        |
 
 **La tablette reste la source.** La copie en ligne ne sait pas la restaurer : garder la sauvegarde en texte. L'offre
 gratuite n'a pas de sauvegarde automatique.

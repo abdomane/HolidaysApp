@@ -1,4 +1,4 @@
-/* Le parent change son mot de passe, sur son téléphone. Mot de passe oublié : l'application ne sait pas le refaire. */
+/* Le parent change son mot de passe, sur son téléphone. Mot de passe oublié : voir lien-parent.js. */
 import {L} from '../../i18n/langue.js';
 import {ui} from '../../state/interface.js';
 import {compte} from '../../sync/supabase/suivi.js';
@@ -9,7 +9,7 @@ import {ERREURS, signaler} from './suivi-famille.js';
 const MIN = 12; // comme le réglage « Minimum password length » des deux projets
 const MAX_OCTETS = 72; // au-delà, le serveur refuse
 
-const REFUS = {
+export const REFUS = {
   court: () =>
     L(
       `Le nouveau mot de passe doit avoir au moins ${MIN} caractères.`,
@@ -36,21 +36,23 @@ const REFUS = {
     ),
 };
 
-function aCorriger(actuel, nouveau, encore) {
+export function aCorriger(nouveau, encore, actuel) {
   if (nouveau.length < MIN) return 'court';
   if (new TextEncoder().encode(nouveau).length > MAX_OCTETS) return 'long';
   if (nouveau !== encore) return 'different';
   return nouveau === actuel ? 'meme' : '';
 }
 
-const champ = (id, nom, role) => `<label class="lab" for="${id}">${nom}</label>
+export const champ = (id, nom, role) => `<label class="lab" for="${id}">${nom}</label>
   <input class="in" id="${id}" type="password" dir="ltr" autocomplete="${role}" required maxlength="200">`;
 
-export function ouvrirMotDePasse() {
-  const conseil = L(
+export const conseil = () =>
+  L(
     `${MIN} caractères au moins. Le plus sûr : un gestionnaire de mots de passe le crée et le garde.`,
     `${MIN} حرفًا على الأقل. الأكثر أمانًا: أن ينشئها ويحفظها مدير كلمات المرور.`,
   );
+
+export function ouvrirMotDePasse() {
   const autres = L(
     'Les autres appareils connectés à votre compte devront se reconnecter. Les tablettes des enfants restent reliées.',
     'ستحتاج الأجهزة الأخرى المتصلة بحسابكم إلى تسجيل الدخول من جديد. تبقى لوحات الأطفال مرتبطة.',
@@ -58,7 +60,7 @@ export function ouvrirMotDePasse() {
   openSheet(`<form id="mp-form"><h2 id="sht">${L('Changer mon mot de passe', 'تغيير كلمة المرور')}</h2>
     ${champ('mp-actuel', L('Mot de passe actuel', 'كلمة المرور الحالية'), 'current-password')}
     ${champ('mp-nouveau', L('Nouveau mot de passe', 'كلمة المرور الجديدة'), 'new-password')}
-    <p class="small">${conseil}</p>
+    <p class="small">${conseil()}</p>
     ${champ('mp-encore', L('Le nouveau, encore une fois', 'كلمة المرور الجديدة مرة أخرى'), 'new-password')}
     <p class="small">${autres}</p>
     <p class="warn" role="alert" hidden></p>
@@ -75,7 +77,7 @@ export async function changerMotDePasse(formulaire) {
     alerte.hidden = !raison;
   };
   const [actuel, nouveau, encore] = ['actuel', 'nouveau', 'encore'].map(n => $(`#mp-${n}`).value);
-  const faute = aCorriger(actuel, nouveau, encore);
+  const faute = aCorriger(nouveau, encore, actuel);
   dire(faute);
   if (faute) return;
   const fa = ui.fa;

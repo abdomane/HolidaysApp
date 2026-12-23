@@ -1,5 +1,7 @@
-/* Envoyer aux parents la copie des enfants reliés. La tablette reste la source : rien n'est lu en retour. */
+/* Appliquer les réponses des parents, puis leur envoyer la copie des enfants reliés. La tablette reste la source :
+   en retour, elle ne lit que ces réponses. */
 import {copieEnfant} from '../../core/copie.js';
+import {appliquer} from '../../core/reponses.js';
 
 const ATTENTE = 5000; // regroupe les enregistrements rapprochés
 const RYTHME = 60000; // reprise après une coupure, et changements enregistrés sans prévenir
@@ -7,12 +9,13 @@ const RYTHME = 60000; // reprise après une coupure, et changements enregistrés
 /* Un refus qui ne changera pas en renvoyant la même chose. Le reste (réseau, panne, limite) se retente. */
 const definitif = s => s >= 400 && s < 500 && ![401, 408, 429].includes(s);
 
-/* liaison : {etat, envoyer} ; lireStore : les données de la tablette au moment de l'envoi. */
+/* liaison : {etat, envoyer, demandes, repondre} ; lireStore : les données de la tablette au moment de l'envoi. */
 export function envoi(liaison, lireStore, outils = {}) {
   const {
     maintenant: heure = () => Date.now(),
     dans = (f, ms) => setTimeout(f, ms),
     annuler = m => clearTimeout(m),
+    enregistrer = () => true,
   } = outils;
   let minuteur = null,
     enCours = false,
@@ -20,7 +23,8 @@ export function envoi(liaison, lireStore, outils = {}) {
     appareil = null,
     traitees = new Map(), // enfant → {texte, statut} de la dernière copie acceptée (0) ou refusée
     etat = {le: 0, erreur: '', refus: []},
-    prevenir = () => {};
+    prevenir = () => {},
+    annoncer = () => {};
 
   const active = () => {
     const l = liaison.etat();
@@ -42,6 +46,21 @@ export function envoi(liaison, lireStore, outils = {}) {
     return statut;
   }
 
+  /* Applique ce que les parents ont répondu, et l'enregistre. Renvoie les réponses à confirmer au serveur. Une
+     lecture qui échoue ne se signale pas : elle est refaite au prochain passage. */
+  function appliquerTout(demandes, enfants) {
+    const faites = [];
+    for (const d of demandes) {
+      const kid = enfants.find(k => k.gid === d.enfant_gid);
+      if (kid) faites.push({kid, id: d.id, ...appliquer(kid, d, heure())});
+    }
+    if (!faites.length) return faites;
+    const garde = enregistrer();
+    const nouvelles = faites.filter(r => r.change);
+    if (nouvelles.length) annoncer(nouvelles);
+    return garde ? faites : []; // non enregistrées : elles seront relues et confirmées plus tard
+  }
+
   async function maintenant() {
     const l = active();
     if (enCours || !l) return;
@@ -54,11 +73,23 @@ export function envoi(liaison, lireStore, outils = {}) {
     enCours = true;
     encore = false;
     try {
+      const lues = await liaison.demandes();
+      if (active()?.appareil !== appareil) {
+        encore = true; // déliée ou reliée autrement pendant la lecture
+        return;
+      }
+      /* les données se lisent après l'attente : une sauvegarde a pu être restaurée entre-temps */
       const store = lireStore(),
+        enfants = store.kids.filter(k => k.ok && l.enfants.includes(k.gid)),
+        reponses = appliquerTout((lues.ok && lues.donnees) || [], enfants),
         refus = [];
       let erreur = '';
-      for (const kid of store.kids.filter(k => k.ok && l.enfants.includes(k.gid))) {
+      for (const kid of enfants) {
         const statut = await traiter(copieEnfant(kid, store));
+        /* le parent voit la copie à jour avant que sa réponse ne soit plus « en attente » ; une confirmation
+           perdue est refaite au prochain passage */
+        if (!statut)
+          await Promise.all(reponses.filter(r => r.kid === kid).map(r => liaison.repondre(r.id, r.statut)));
         if (statut === 403) refus.push(kid.gid);
         else if (statut) erreur = statut === -1 ? 'reseau' : 'serveur';
       }
@@ -80,5 +111,7 @@ export function envoi(liaison, lireStore, outils = {}) {
     /* le : heure du dernier envoi ; erreur : '', reseau, serveur ou refus ; refus : les enfants refusés */
     etat: () => etat,
     surEtat: suite => (prevenir = suite),
+    /* suite reçoit [{kid, pieces, etoiles}] : les réponses qui viennent de changer les données */
+    surReponses: suite => (annoncer = suite),
   };
 }

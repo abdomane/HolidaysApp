@@ -21,6 +21,7 @@ import {isTyping, syncNow} from '../sync/firebase/synchronisation.js';
 import {askJoin} from '../sync/firebase/famille.js';
 import {envois} from '../sync/supabase/suivi.js';
 import {dfDraft} from './views/parent-famille.js';
+import {choisirMotDePasse, lienRecu, recevoirLien} from './views/lien-parent.js';
 import {changerMotDePasse} from './views/mot-de-passe.js';
 import {actualiserSuivi, connecterParent} from './views/suivi-famille.js';
 import {closeSheet, toast} from './components/fenetres.js';
@@ -186,6 +187,7 @@ document.addEventListener('submit', e => {
   const f = e.target;
   if (f.id === 'fa-form') connecterParent($('#fa-mail').value.trim(), $('#fa-mdp').value);
   else if (f.id === 'mp-form') changerMotDePasse(f);
+  else if (f.id === 'lp-form') choisirMotDePasse(f);
   else if (f.id === 'ob') {
     const a = $('#ob-start').value,
       b = $('#ob-end').value,
@@ -278,6 +280,8 @@ document.addEventListener('submit', e => {
   }
 });
 addEventListener('hashchange', () => {
+  const lien = lienRecu();
+  if (lien) return recevoirLien(lien);
   const v = location.hash.slice(1);
   if (v && v !== ui.view) go(v);
 });

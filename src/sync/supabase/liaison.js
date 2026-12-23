@@ -66,5 +66,16 @@ export function liaison(projet, outils = {}) {
         corps: {...copie, famille_id: famille, appareil_id: appareil},
       });
     },
+
+    /* Les réponses des parents à appliquer ici. La base ne montre que celles des enfants de cette tablette ;
+       « now » est l'heure du serveur, celle de la tablette peut être fausse. */
+    demandes: () =>
+      client.rest(
+        'demandes?select=id,enfant_gid,type,decision,cible_id,pieces&statut=eq.en_attente&type=in.(habitude,action,conversion)' +
+          '&expire_le=gt.now&order=cree_le',
+      ),
+    /* statut : appliquee ou impossible */
+    repondre: (id, statut) =>
+      client.rest(`demandes?id=eq.${encodeURIComponent(id)}`, {methode: 'PATCH', corps: {statut}}),
   };
 }
