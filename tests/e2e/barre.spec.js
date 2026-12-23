@@ -92,7 +92,7 @@ for (const lang of ['fr', 'ar'])
     expect(await lignes.count()).toBeGreaterThan(5);
     await expect(bouton).toBeFocused();
     await expect(bouton).toHaveAttribute('aria-expanded', 'true');
-    await expect(bouton).toHaveText(lang === 'fr' ? 'Replier le planning' : 'طيّ البرنامج');
+    await expect(bouton).toHaveText(lang === 'fr' ? 'Réduire le planning' : 'عرض أقل');
     // en quittant l'écran, il se replie
     await onglet(page, 'jardin');
     await onglet(page, 'hashr');

@@ -336,7 +336,7 @@ Aucun texte arabe neuf trouvé.
 | ------------- | -------------------------------- | ---------------------------- | ---- |
 | Barre du bas  | Plus                             | المزيد                       | ☐    |
 | Résultats     | Résultats / Récompenses / Badges | النتائج / المكافآت / الشارات | ☐    |
-| Sourate       | Replier le planning              | طيّ البرنامج                  | ☐    |
+| Sourate       | Réduire le planning              | عرض أقل                      | ☑    |
 | Sourate       | Voir tout le planning (16 jours) | عرض البرنامج كاملًا (16 يومًا) | ☐    |
 | Début de page | Aller au contenu                 | الانتقال إلى المحتوى         | ☐    |
 

@@ -29,7 +29,7 @@ function certHTML(r, main) {
 }
 function boutonPlanning(jours) {
   const texte = ui.plOuvert
-    ? L('Replier le planning', 'طيّ البرنامج')
+    ? L('Réduire le planning', 'عرض أقل')
     : L(`Voir tout le planning (${jours})`, `عرض البرنامج كاملًا (${jours})`);
   return `<button class="btn2" data-act="pl-tout" aria-controls="hs-tl"
     aria-expanded="${ui.plOuvert}">${texte}</button>`;
