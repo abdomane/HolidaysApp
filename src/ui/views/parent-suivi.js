@@ -9,6 +9,7 @@ import {store} from '../../state/store.js';
 import {hm} from '../../sync/firebase/synchronisation.js';
 import {OUVERT, envois, suivi} from '../../sync/supabase/suivi.js';
 import {$} from '../dom.js';
+import {boutonModeParent} from './mode-parent.js';
 
 const ERREURS = {
   saisie: () =>
@@ -117,7 +118,7 @@ export function suiviCard() {
   if (!OUVERT) return '';
   const e = suivi.etat();
   return `<div class="card wide" id="c-suivi"><h2>${L('Suivi à distance', 'المتابعة عن بُعد')}</h2>
-    ${e?.valide ? reliee(e) : formulaire(!!e)}</div>`;
+    ${e?.valide ? reliee(e) : formulaire(!!e) + boutonModeParent()}</div>`;
 }
 
 /* Après chaque envoi, la carte d'une tablette reliée se met à jour seule : elle ne contient aucune saisie. */
