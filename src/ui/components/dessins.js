@@ -7,7 +7,7 @@ import {esc, f1} from '../../core/texte.js';
 import {tColor} from '../../regles/taches.js';
 import {spk} from '../icones.js';
 import {ill} from './illustrations.js';
-import {medaille} from './medaille.js';
+import {medaille, mesures} from './medaille.js';
 import {ui} from '../../state/interface.js';
 import {TT, dayStat, learned, plan} from '../../core/memorisation.js';
 
@@ -31,13 +31,27 @@ export function necklace(box, big) {
   if (st.s.g === 'm')
     return medaille(box, big, W, {T, A, appris: Lr, tf, tt, anim: ui.anim, sens: rtl ? -1 : 1});
   const narrow = W < 620,
-    /* dans la bande du haut : grand sur l'écran Sourate, plus plat sur Missions */
-    sag = big ? Math.min(W * (narrow ? 0.32 : 0.16), 150) : Math.min(W * 0.14, 70);
-  const top = 22,
     px = narrow ? 18 : 42,
     x0 = px,
     x1 = W - px,
     cx = W / 2,
+    m = 10,
+    {H} = mesures(big, W),
+    perle = pas => Math.max(3, Math.min(big ? 23 : 20, pas * 0.46));
+  /* le fil descend juste assez pour que le collier ait la hauteur de la médaille ; plus il descend, plus il est
+     long et plus les perles sont grosses, d'où les quelques passages */
+  let sag = 0,
+    R = 0,
+    reste = 0;
+  for (let i = 0; i < 6; i++) {
+    const long = (x1 - x0) * (1 + (8 / 3) * (sag / (x1 - x0)) ** 2),
+      r = perle((long - 2 * m) / T);
+    R = Math.max(13, Math.min(big ? 40 : 32, Math.max(r, 9) * 1.7));
+    const libre = H - 46 - r - 2 * R;
+    sag = Math.max(20, Math.min(libre, W * 0.42));
+    reste = Math.max(0, libre - sag);
+  }
+  const top = 22 + reste / 2,
     cy = top + 2 * sag;
   const N0 = 240,
     pts = [[x0, top]],
@@ -59,13 +73,10 @@ export function necklace(box, big) {
         f = (l - len[i - 1]) / (len[i] - len[i - 1] || 1);
       return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
     };
-  const m = 10,
-    sp = (Lg - 2 * m) / T,
-    r = Math.max(3, Math.min(big ? 23 : 20, sp * 0.46));
-  const R = Math.max(13, Math.min(big ? 40 : 32, Math.max(r, 9) * 1.7)),
+  const sp = (Lg - 2 * m) / T,
+    r = perle(sp),
     low = top + sag,
-    pcy = low + r + R + 8,
-    H = Math.ceil(pcy + R + 16);
+    pcy = low + r + R + 8;
   const full = !!st.rec || Lr >= T,
     gold = '#FFC23D',
     id = big ? 'b' : 's',

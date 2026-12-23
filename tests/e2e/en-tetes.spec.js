@@ -50,6 +50,47 @@ for (const lang of ['fr', 'ar'])
       expect(erreurs).toEqual([]);
     });
 
+for (const lang of ['fr', 'ar'])
+  test(`la bande du haut a la même taille avec le collier et avec la médaille (${lang})`, async ({
+    browser,
+  }) => {
+    const mesurer = async genre => {
+      const appareil = await browser.newContext();
+      const page = await appareil.newPage();
+      const donnees = {...grandeFamille(), lang};
+      for (const k of donnees.kids) k.s.g = genre;
+      const erreurs = await ouvrir(page, donnees);
+      await fermer(page);
+      const h = [];
+      for (const [largeur, hauteur] of [
+        [320, 640],
+        [390, 844],
+        [1100, 800],
+      ]) {
+        await page.setViewportSize({width: largeur, height: hauteur});
+        for (const [vue, dessin] of [
+          ['aujourdhui', '#neck1'],
+          ['hashr', '#neck2'],
+        ]) {
+          await onglet(page, vue);
+          await expect(page.locator(`${dessin} svg.med`)).toHaveCount(genre === 'm' ? 1 : 0);
+          h.push(Math.round((await page.locator(`#v-${vue} .band`).boundingBox()).height));
+          // le croissant du collier reste entier dans le dessin
+          const depasse = await page.locator(`${dessin} svg`).evaluate(e => {
+            const b = e.getBBox();
+            return b.y + b.height > e.height.baseVal.value;
+          });
+          expect(depasse).toBe(false);
+        }
+      }
+      expect(erreurs).toEqual([]);
+      await appareil.close();
+      return h;
+    };
+    const [collier, medaille] = await Promise.all([mesurer('f'), mesurer('m')]);
+    expect(medaille).toEqual(collier);
+  });
+
 test('le décor de période reste dans l’en-tête', async ({page}) => {
   await ouvrir(page, {...grandeFamille(), deco: 'hiver'});
   await onglet(page, 'habitudes');

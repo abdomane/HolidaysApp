@@ -8,12 +8,17 @@ import {spk} from '../icones.js';
 const OR = '#FFC23D';
 const OR_FONCE = '#E29700';
 
+/* Rayon, centre et hauteur du dessin. Le collier prend la même hauteur : la bande du haut ne change pas. */
+export function mesures(big, W) {
+  const R = big ? Math.min(104, W * 0.27) : Math.min(64, W * 0.36),
+    cy = R + (big ? 46 : 26);
+  return {R, cy, H: Math.ceil(cy + R + 14)};
+}
+
 /* etat : versets à apprendre (T), premier verset (A), appris, à faire aujourd'hui (tf à tt), animation. */
 export function medaille(box, big, W, {T, A, appris, tf, tt, anim, sens}) {
-  const R = big ? Math.min(104, W * 0.27) : Math.min(64, W * 0.36),
-    cx = W / 2,
-    cy = R + (big ? 46 : 26),
-    H = Math.ceil(cy + R + 14);
+  const {R, cy, H} = mesures(big, W),
+    cx = W / 2;
   const r = Math.max(3, Math.min(big ? 17 : 12, ((2 * Math.PI * (R - 14)) / T) * 0.44)),
     anneau = R - r - 3,
     face = anneau - r - 5;
