@@ -26,7 +26,9 @@ import {dayStat, plan, totals} from './core/memorisation.js';
 import {afficher, planDuJour} from './core/plans.js';
 import {badges, newBadges, stars} from './regles/etoiles.js';
 import {isFramed} from './ui/plateforme.js';
+import {annoncerReponses} from './ui/reponses.js';
 import {surveillerMiseAJour, verifierRegulierement} from './ui/mise-a-jour.js';
+import {decorer, suivreDecors} from './ui/periode.js';
 import {VIEWS, applyLang, applyTheme} from './ui/theme.js';
 import {necklace} from './ui/components/dessins.js';
 import {go, show} from './ui/render.js';
@@ -34,6 +36,7 @@ import {awardPrizes, syncNow, syncSoon} from './sync/firebase/synchronisation.js
 import {askJoin} from './sync/firebase/famille.js';
 import {ESSAI, OUVERT, compte, envois} from './sync/supabase/suivi.js';
 import {majSuivi} from './ui/views/parent-suivi.js';
+import {lienRecu, recevoirLien} from './ui/views/lien-parent.js';
 import {ouvrirSuivi} from './ui/views/suivi-famille.js';
 import {kidChooser, onboard} from './ui/components/profils.js';
 import './ui/events.js';
@@ -47,6 +50,7 @@ surEnregistrement(() => {
   envois.bientot();
 });
 envois.surEtat(majSuivi);
+envois.surReponses(annoncerReponses);
 
 function start(data) {
   const v2 = readLS(KEY),
@@ -78,6 +82,7 @@ function start(data) {
   $('#essai').hidden = !ESSAI;
   const h = location.hash.slice(1),
     v0 = (data && data.view) || h;
+  const lien = lienRecu();
   const jm = location.hash.match(/^#famille=(.+)$/);
   if (jm) {
     ui.join = jm[1];
@@ -87,7 +92,8 @@ function start(data) {
   if (h === 'parent') go('parent');
   const hasJoin = !!ui.join;
   /* jamais sur la tablette d'un enfant : le téléphone du parent n'a aucun profil */
-  if (!st.ok && OUVERT && compte.actif()) ouvrirSuivi();
+  if (lien) recevoirLien(lien);
+  else if (!st.ok && OUVERT && compte.actif()) ouvrirSuivi();
   else if (!st.ok) onboard();
   else if (store.kids.length > 1 && h !== 'parent' && !hasJoin) kidChooser();
   if (hasJoin && st.ok) setTimeout(askJoin, 400);
@@ -96,6 +102,8 @@ function start(data) {
     syncNow();
   }
   envois.maintenant();
+  /* jamais pendant une saisie dans l'espace parent : seul le décor est redessiné */
+  suivreDecors(() => ui.fa || decorer());
   const ro = new ResizeObserver(es => {
     for (const en of es) {
       const el = en.target,

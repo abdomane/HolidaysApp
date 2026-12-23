@@ -11,6 +11,7 @@ export const ENVOI = '2026-12-24T10:30:00+00:00';
 
 /* La ligne de `familles` : accord donné par défaut. */
 export const accord = (plus = {}) => ({
+  id: 'f1',
   consentement_version: VERSION_ACCORD,
   consentement_le: ENVOI,
   retrait_demande_le: null,
@@ -74,7 +75,7 @@ export const ligne = (kid, plus = {}) => ({
   ...plus,
 });
 
-/* etat : {copies, relies, tablettes, accord, jetons, parents, panne}, modifiable pendant le test. Renvoie les demandes
+/* etat : {copies, relies, tablettes, demandes, accord, jetons, parents, refusMdp, refusLien, panne}, modifiable pendant le test. Renvoie les demandes
    reçues. Sans `tablettes`, une seule tablette porte tous les enfants reliés. */
 export async function serveurParent(page, etat) {
   const recues = [];
@@ -83,9 +84,11 @@ export async function serveurParent(page, etat) {
     if (q.method() === 'OPTIONS') return route.fulfill({status: 204, headers: ENTETES});
     const {pathname, searchParams} = new URL(q.url());
     const table = pathname.split('/').pop();
-    recues.push({methode: q.method(), table, champs: searchParams.get('select') || ''});
+    const jeton = (q.headers().authorization || '').replace('Bearer ', '');
+    recues.push({methode: q.method(), table, champs: searchParams.get('select') || '', jeton});
     const repondre = (status, json) => route.fulfill({status, headers: ENTETES, json});
     if (table === 'user') {
+      if (etat.refusLien) return etat.refusLien === 'reseau' ? route.abort() : repondre(etat.refusLien, {});
       if (q.method() === 'GET') return repondre(200, {email: PARENT.email});
       etat.nouveau = q.postDataJSON().password;
       const refus = etat.refusMdp;
@@ -118,6 +121,22 @@ export async function serveurParent(page, etat) {
         etat.tablettes.flatMap(t => t.enfants.map(g => ({appareil_id: t.id, enfant_gid: g}))),
       );
     if (table === 'creer_code') return repondre(200, CODE);
+    if (table === 'demandes') {
+      etat.demandes ||= [];
+      const enAttente = etat.demandes.filter(d => d.statut === 'en_attente');
+      if (q.method() === 'POST') {
+        const lignes = q.postDataJSON();
+        if (lignes.some(l => enAttente.some(d => d.cible_id === l.cible_id)))
+          return repondre(409, {code: '23505'});
+        etat.demandes.push(...lignes.map(l => ({...l, statut: 'en_attente'})));
+        return route.fulfill({status: 201, headers: ENTETES});
+      }
+      if (q.method() !== 'PATCH') return repondre(200, enAttente);
+      const visee = etat.demandes.find(d => `eq.${d.id}` === searchParams.get('id'));
+      if (visee.statut !== 'en_attente') return repondre(400, {code: '23514'});
+      Object.assign(visee, q.postDataJSON());
+      return repondre(200, [{id: visee.id}]);
+    }
     if (table === 'appareils') {
       const vise = searchParams.get('id')?.replace('eq.', '');
       if (q.method() !== 'PATCH') return repondre(200, etat.tablettes);

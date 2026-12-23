@@ -1,7 +1,9 @@
 /* Habitudes de chaque jour : l'enfant coche, le parent valide, chaque habitude validée rapporte des pièces d'or.
    Elles passent par le circuit des bonnes actions (`ba`) : une habitude cochée attend dans `ba.req` avec le champ
    `h` (l'habitude) et `jr` (le jour), puis devient une ligne de `ba.got` quand le parent la valide.
+   L'enfant ne coche que le jour même ; le parent peut noter un jour passé.
    Une habitude ne se coche qu'une fois par jour ; elle n'entre pas dans les limites des bonnes actions libres. */
+import {add, okISO, today} from './dates.js';
 import {valider} from './pieces.js';
 
 const pareilQue = (id, jour) => x => x.h === id && x.jr === jour;
@@ -45,4 +47,20 @@ export function validerTout(k, at) {
   const attente = enAttente(k);
   for (const q of attente) valider(k, q.id, q.c, at);
   return attente.length;
+}
+/* Le parent note les habitudes d'un jour passé (feuille imprimée) : validées aussitôt, jamais deux fois. */
+const JOURS_EN_ARRIERE = 31;
+export const premierJour = T => add(T, -JOURS_EN_ARRIERE);
+export const dateSaisissable = (jour, T) => okISO(jour) && jour <= T && jour >= premierJour(T);
+export function saisirJour(k, jour, ids, nouvelId, at, T = today()) {
+  if (!dateSaisissable(jour, T)) return {refus: 'date'};
+  let pieces = 0;
+  for (const id of ids) {
+    if (!etat(k, id, jour)) cocher(k, id, jour, nouvelId(), at);
+    const q = k.ba.req.find(pareilQue(id, jour));
+    if (!q) continue;
+    valider(k, q.id, q.c, at);
+    pieces += q.c;
+  }
+  return {pieces};
 }

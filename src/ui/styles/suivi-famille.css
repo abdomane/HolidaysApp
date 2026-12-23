@@ -153,6 +153,33 @@
   font-size: 15px;
   text-align: end;
 }
+.sfa li {
+  flex-wrap: wrap;
+}
+.sfa > .btn2 {
+  width: 100%;
+  margin: 10px 0 4px;
+}
+.sfr {
+  display: flex;
+  flex: 0 0 100%;
+  align-items: center;
+  gap: 8px;
+}
+.sfr .btn2 {
+  flex: 1;
+  margin: 0;
+}
+.sfr em {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink-2);
+  font-size: 15px;
+  font-style: normal;
+}
+.sfr em + .btn2 {
+  flex: none;
+}
 .sfa .small {
   margin-top: 8px;
 }

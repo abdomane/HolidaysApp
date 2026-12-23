@@ -21,6 +21,12 @@ function projetSupabase() {
   return nom;
 }
 
+/* Une fonction : les tests construisent plusieurs versions à la suite. */
+export const definitions = () => ({
+  __VERSION__: JSON.stringify(version()),
+  __PROJET__: JSON.stringify(projetSupabase()),
+});
+
 /* Seule la version publiée peut apparaître dans les moteurs de recherche. */
 const nonIndexee = () => ({
   name: 'mes-vacances-non-indexee',
@@ -30,8 +36,22 @@ const nonIndexee = () => ({
       : [{tag: 'meta', attrs: {name: 'robots', content: 'noindex'}, injectTo: 'head'}],
 });
 
+/* Sans page 404, Cloudflare rend l'accueil (statut 200) pour un fichier absent : la page resterait sans style, et le
+   service worker garderait cette fausse réponse. La version d'essai seule en a besoin. */
+const pageAbsente = () => ({
+  name: 'mes-vacances-page-absente',
+  generateBundle() {
+    if (projetSupabase() === 'production') return;
+    const source =
+      '<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="robots" content="noindex">' +
+      '<title>Page absente</title><p>Page absente. <a href="/">Ouvrir l’application</a></p>' +
+      '<p lang="ar" dir="rtl">الصفحة غير موجودة. <a href="/">فتح التطبيق</a></p></html>';
+    this.emitFile({type: 'asset', fileName: '404.html', source});
+  },
+});
+
 export default defineConfig({
-  define: {__VERSION__: JSON.stringify(version()), __PROJET__: JSON.stringify(projetSupabase())},
+  define: definitions(),
   // Chemins relatifs : l’application est servie sous /HolidaysApp/ et les données suivent cette adresse.
   base: './',
   // Le CSS de la page est conservé tel quel : ni minification, ni réécriture pour d’anciens navigateurs.
@@ -51,5 +71,5 @@ export default defineConfig({
       },
     },
   },
-  plugins: [nonIndexee(), serviceWorker()],
+  plugins: [nonIndexee(), pageAbsente(), serviceWorker()],
 });

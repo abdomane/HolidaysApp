@@ -312,10 +312,10 @@ copie d'un enfant contient ses malus et ses défis pour qu'ils les voient, sans 
 **Contrainte vérifiée** : l'envoi d'e-mails intégré à Supabase ne livre qu'aux membres de ton équipe Supabase, à
 2 messages par heure, et n'est pas prévu pour la production. L'autre parent ne recevrait rien.
 
-| Option                                     | Pour                                           | Contre                                                                             |
-| ------------------------------------------ | ---------------------------------------------- | ---------------------------------------------------------------------------------- |
-| **A. E-mail et mot de passe** (recommandé) | aucun e-mail à envoyer si tu crées les comptes | mot de passe oublié : compte à recréer par toi (voir `docs/MISE-EN-PRODUCTION.md`) |
-| B. Lien reçu par e-mail                    | pas de mot de passe                            | impossible sans brancher un service d'envoi (SMTP)                                 |
+| Option                                     | Pour                                           | Contre                                                                                          |
+| ------------------------------------------ | ---------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| **A. E-mail et mot de passe** (recommandé) | aucun e-mail à envoyer si tu crées les comptes | mot de passe oublié : lien envoyé depuis le tableau de bord (voir `docs/MISE-EN-PRODUCTION.md`) |
+| B. Lien reçu par e-mail                    | pas de mot de passe                            | impossible sans brancher un service d'envoi (SMTP)                                              |
 
 **Inscription publique : la fermer** sur les deux projets. Elle est ouverte aujourd'hui. Tu crées les deux comptes
 à la main dans le tableau de bord (à vérifier sur le projet de test). N'ajoute pas l'autre parent à ton équipe
@@ -410,17 +410,22 @@ un autre navigateur que l'application installée, qui a ses propres données : �
 Une demande porte : un identifiant unique créé par le téléphone, l'enfant, le type (valider ou refuser une
 habitude, une bonne action ou une conversion), la ligne visée, le nombre de pièces, la date et l'expiration.
 
-| Risque                                               | Protection                                                                      |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Demande envoyée deux fois (réseau)                   | même identifiant : la base n'en garde qu'une                                    |
-| Les deux parents valident la même ligne              | une seule demande en attente par ligne ; le second voit « déjà fait »           |
-| Déjà validé sur la tablette, ou décoché par l'enfant | les fonctions actuelles ne trouvent plus la ligne : statut « déjà traitée »     |
-| Appliquée, mais statut non renvoyé                   | la tablette garde la liste des identifiants appliqués                           |
-| Demande très ancienne                                | **expire après 7 jours**                                                        |
-| Valeur anormale                                      | la tablette revérifie tout : 1 à 20 pièces, solde suffisant pour une conversion |
+| Risque                                               | Protection                                                                                                 |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Demande envoyée deux fois (réseau)                   | même identifiant : la base n'en garde qu'une                                                               |
+| Les deux parents valident la même ligne              | une seule demande en attente par ligne ; le second voit « déjà fait »                                      |
+| Déjà validé sur la tablette, ou décoché par l'enfant | la ligne n'est plus en attente : « appliquée » si le résultat est celui demandé, sinon « impossible »      |
+| Appliquée, mais statut non renvoyé                   | la tablette relit le résultat dans ses données : la ligne déjà validée ne donne jamais de nouvelles pièces |
+| Demande très ancienne                                | **expire après 7 jours**                                                                                   |
+| Valeur anormale                                      | la tablette revérifie tout : 1 à 20 pièces, solde suffisant pour une conversion                            |
 
 La validation prend effet **à la prochaine ouverture de l'application sur la tablette**. Le téléphone affiche donc
 « en attente » jusque-là.
+
+**État du code** : habitudes, bonnes actions et conversions sont faites (`src/core/reponses.js`,
+`src/sync/supabase/envoi.js`). La tablette applique, enregistre, envoie sa copie, puis confirme : une étape qui échoue
+est refaite au passage suivant, chaque minute. Un parent peut annuler sa réponse tant qu'elle n'est pas appliquée.
+Essayé avec succès par le propriétaire sur la version d'essai, avec le projet de test, le 2026-12-23.
 
 ## 6. Données
 

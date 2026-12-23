@@ -31,7 +31,9 @@ const servir = r => (r && r.redirected ? new Response(r.body, {status: r.status,
 
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  const {origin, pathname} = new URL(req.url);
+  if (req.method !== 'GET' || origin !== location.origin) return;
+  if (pathname.includes('/admin/')) return; // la page de l'administrateur : en ligne seulement, jamais gardée
   if (ADRESSES_IMG.has(req.url)) {
     e.respondWith((async () => {
       const c = await caches.open(IMG);

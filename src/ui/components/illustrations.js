@@ -84,7 +84,39 @@ const DEGRADES = [
   .join('');
 
 /* Les dessins qui n'ont pas encore d'image. */
+const RAYONS = [0, 45, 90, 135, 180, 225, 270, 315];
+const branche = a =>
+  `<path transform="rotate(${a} 32 32)" d="M32 32V7M32 15l-6-5M32 15l6-5M32 22l-5-4M32 22l5-4"/>`;
 const DESSINS = [
+  sym(
+    'lanterne',
+    `${OMBRE}<circle cx="32" cy="7" r="4" fill="none" stroke="url(#gY)" stroke-width="3"/>
+    <path d="M22 18c2-6 18-6 20 0z" fill="url(#gY)"/><path d="M19 18h26l4 18-7 14H22l-7-14z" fill="url(#gP)"/>
+    <path d="M32 22c7 7 7 17 0 24-7-7-7-17 0-24z" fill="#fff3b0"/><rect x="18" y="16" width="28" height="5" rx="2.5"
+    fill="url(#gY)"/><rect x="20" y="48" width="24" height="6" rx="3" fill="url(#gY)"/>${REFLET('M21 25l-2 11')}`,
+  ),
+  sym(
+    'lune',
+    `${OMBRE}<path d="M41 6a25 25 0 1 0 14 38A21 21 0 0 1 41 6z" fill="url(#gY)"/>${REFLET('M17 22c-4 8-3 17 2 23')}
+    <path d="M49 13l2.4 5 5.6.8-4 4 1 5.6-5-2.7-5 2.7 1-5.6-4-4 5.6-.8z" fill="url(#gY)"/>`,
+  ),
+  sym(
+    'flocon',
+    `<g fill="none" stroke="url(#gB)" stroke-width="9" stroke-linecap="round">${[0, 60, 120, 180, 240, 300]
+      .map(branche)
+      .join('')}</g><g fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round">${[
+      0, 60, 120, 180, 240, 300,
+    ]
+      .map(branche)
+      .join('')}</g>`,
+  ),
+  sym(
+    'soleil',
+    `${RAYONS.map(a => `<path transform="rotate(${a} 32 32)" d="M27 14l5-11 5 11z" fill="url(#gO)"/>`).join('')}
+    <circle cx="32" cy="32" r="17" fill="url(#gY)"/><path d="M25 35c3 6 11 6 14 0" fill="none" stroke="#8A5600"
+    stroke-width="2.6" stroke-linecap="round"/><circle cx="26" cy="29" r="2.2" fill="#8A5600"/><circle cx="38" cy="29"
+    r="2.2" fill="#8A5600"/>${REFLET('M21 26c1-3 3-5 6-6')}`,
+  ),
   sym(
     'cinema',
     `${OMBRE}<path d="M14 28h36l-4.5 29h-27z" fill="url(#gW)"/><path d="M19 28h5l1.5 29h-5zM30 28h5l.5 29h-5zM41 28h5l-1.5 29h-5z" fill="url(#gR)"/><path d="M14 28h36" stroke="#fff" stroke-width="3"/><circle cx="21" cy="22" r="7" fill="url(#gY)"/><circle cx="32" cy="17" r="8" fill="url(#gW)"/><circle cx="43" cy="22" r="7" fill="url(#gY)"/><circle cx="27" cy="24" r="6" fill="url(#gW)"/><circle cx="37" cy="24" r="6" fill="url(#gY)"/>${REFLET('M17 33l1.4 20')}`,

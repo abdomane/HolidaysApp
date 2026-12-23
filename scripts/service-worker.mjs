@@ -17,7 +17,7 @@ function remplacer(source, motif, valeur) {
 export function ecrireServiceWorker(sortie, modele) {
   const tous = lister(sortie)
     .map(f => relative(sortie, f).split(sep).join('/'))
-    .filter(f => f !== 'sw.js')
+    .filter(f => !['sw.js', '404.html'].includes(f))
     .sort();
   /* img/ : les images à la demande, hors du noyau précaché */
   const fichiers = tous.filter(f => !f.startsWith('img/')),

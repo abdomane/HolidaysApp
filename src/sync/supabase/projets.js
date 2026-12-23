@@ -24,7 +24,11 @@ export const versionEssai = (hote, version) =>
   version === 'test' && !!hote && ![...LOCALES, TABLETTES].includes(hote);
 
 /* Le suivi à distance s'affiche en développement, sur la version d'essai, et sur les tablettes avec la version de main.
-   Sans compte parent ni code de liaison, une tablette n'envoie rien : voir les tests « application publiée ».
+   Sans compte parent ni code de liaison, une tablette n'envoie rien ; elle lit
+   seulement les décors (decorsOuverts, plus bas) : voir les tests « application publiée ».
    Pour le refermer sur les tablettes, retirer la dernière condition. */
 export const suiviOuvert = (hote, version) =>
   LOCALES.includes(hote) || versionEssai(hote, version) || (hote === TABLETTES && version === 'production');
+
+/* Les décors réglés en ligne : partout où le suivi est ouvert, sauf en local, où rien ne doit dépendre d'un serveur. */
+export const decorsOuverts = (hote, version) => suiviOuvert(hote, version) && !LOCALES.includes(hote);

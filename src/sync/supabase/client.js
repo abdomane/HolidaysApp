@@ -130,6 +130,19 @@ export function connexion(projet, outils = {}) {
       if (!p.ok) await fermer(avant.acces);
       return {...p, etape: 'nouveau'};
     },
+    /* La session d'un lien reçu par e-mail : {acces, suite}. Elle est enregistrée une fois le mot de passe choisi. */
+    compteDuLien: ({acces}) => envoyer('/auth/v1/user', {jeton: acces}),
+    fermerLien: ({acces}) => fermer(acces),
+    async choisirMotDePasse({acces, suite}, nouveau) {
+      const r = await envoyer('/auth/v1/user', {methode: 'PUT', corps: {password: nouveau}, jeton: acces});
+      /* « same_password » : c'est déjà celui du compte, par exemple si la première réponse s'est perdue */
+      const ok = r.ok || r.donnees?.error_code === 'same_password';
+      /* échéance inconnue : la session est renouvelée dès la première demande */
+      if (ok) garder({access_token: acces, refresh_token: suite, expires_in: 0});
+      return {...r, ok};
+    },
+    /* une fonction ouverte à tous, sans session */
+    publique: (nom, corps) => envoyer(`/rest/v1/rpc/${nom}`, {methode: 'POST', corps}),
     rest: (chemin, options) => avecSession(`/rest/v1/${chemin}`, options),
     fonction: (nom, corps) =>
       (lire() ? avecSession : envoyer)(`/functions/v1/${nom}`, {methode: 'POST', corps}),

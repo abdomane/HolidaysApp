@@ -20,7 +20,7 @@ function decalerLaDate(depart) {
 }
 
 // Ouvre l'application à une date fixe, avec éventuellement des données déjà enregistrées.
-export async function ouvrir(page, donnees, {horlogeQuiAvance = false} = {}) {
+export async function ouvrir(page, donnees, {horlogeQuiAvance = false, hash = ''} = {}) {
   const erreurs = [];
   page.on('pageerror', e => erreurs.push(e.message));
   await page.setViewportSize({width: 390, height: 844});
@@ -40,7 +40,7 @@ export async function ouvrir(page, donnees, {horlogeQuiAvance = false} = {}) {
       [CLE, brut],
     );
   }
-  await page.goto('/index.html');
+  await page.goto(`/index.html${hash}`);
   return erreurs;
 }
 

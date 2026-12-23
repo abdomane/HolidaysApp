@@ -399,6 +399,7 @@ const normMty = a =>
 export const freshStore = () => ({
   v: 3,
   lang: 'fr',
+  deco: 'auto',
   pin: '',
   cur: 'k1',
   kids: [freshKid('k1')],
@@ -406,9 +407,10 @@ export const freshStore = () => ({
   sync: null,
   mty: normMty(null),
 });
-/* La langue, le code parent et l'enfant affiché de la tablette. */
+/* La langue, le décor de la période, le code parent et l'enfant affiché de la tablette. */
 const reglagesDeTablette = shape('tablette', {
   lang: choix(['fr', 'ar'], 'fr'),
+  deco: v => (/^[a-z][a-z0-9]{1,19}$/.test(v || '') ? v : 'auto'), // un décor inconnu vaut « auto » : voir core/periodes.js
   pin: v => (/^\d{4}$/.test(v || '') ? v : ''),
   cur: (v, _, ctx) => (ctx.kids.some(k => k.id === v) ? v : ctx.kids[0].id),
 });
@@ -445,6 +447,7 @@ export function normStore(x) {
   return {
     v: 3,
     lang: tablette.lang,
+    deco: tablette.deco,
     pin: tablette.pin,
     cur: tablette.cur,
     kids,

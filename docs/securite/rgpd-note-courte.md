@@ -49,12 +49,13 @@ Supabase : deux projets, test et production, tous les deux dans la région **Fra
 
 ## Sous-traitants
 
-| Service               | Rôle                                                     | Données reçues                                      |
-| --------------------- | -------------------------------------------------------- | --------------------------------------------------- |
-| Supabase              | comptes et base de données                               | toutes les données du tableau ci-dessus             |
-| GitHub Pages          | hébergement des fichiers de l'application                | adresse IP des visiteurs (journaux de GitHub)       |
-| Google Firebase       | synchronisation provisoire actuelle, gardée en parallèle | prénom, genre, thème, journées faites, défis, malus |
-| MyMemory (Translated) | bouton « Proposer une traduction »                       | le texte saisi seulement, ni prénom ni avancement   |
+| Service               | Rôle                                                             | Données reçues                                      |
+| --------------------- | ---------------------------------------------------------------- | --------------------------------------------------- |
+| Supabase              | comptes et base de données                                       | toutes les données du tableau ci-dessus             |
+| Supabase (décors)     | décors de saison, lus par toutes les tablettes, même non reliées | adresse IP (journaux), rien sur l'enfant            |
+| GitHub Pages          | hébergement des fichiers de l'application                        | adresse IP des visiteurs (journaux de GitHub)       |
+| Google Firebase       | synchronisation provisoire actuelle, gardée en parallèle         | prénom, genre, thème, journées faites, défis, malus |
+| MyMemory (Translated) | bouton « Proposer une traduction »                               | le texte saisi seulement, ni prénom ni avancement   |
 
 ## Avant d'ouvrir des comptes hors de la famille
 

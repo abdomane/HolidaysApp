@@ -21,6 +21,9 @@ import {isTyping, syncNow} from '../sync/firebase/synchronisation.js';
 import {askJoin} from '../sync/firebase/famille.js';
 import {envois} from '../sync/supabase/suivi.js';
 import {dfDraft} from './views/parent-famille.js';
+import {choisirMotDePasse, lienRecu, recevoirLien} from './views/lien-parent.js';
+import {choisirJeux, fermerFiche} from './views/fiche.js';
+import {afficherJour} from './views/saisie-habitudes.js';
 import {changerMotDePasse} from './views/mot-de-passe.js';
 import {actualiserSuivi, connecterParent} from './views/suivi-famille.js';
 import {closeSheet, toast} from './components/fenetres.js';
@@ -44,6 +47,7 @@ document.addEventListener('click', e => {
   if (f) f(b, e);
 });
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') fermerFiche();
   if (e.key === 'Escape' && !$('#sheet').hidden && !(ui.sheet && ui.sheet.lock)) closeSheet(false);
   if (e.key === 'Enter' && e.target.id === 'l-in') {
     e.preventDefault();
@@ -123,8 +127,15 @@ document.addEventListener('focusout', () => {
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'p-start' || t.id === 'p-end') setDates();
+  else if (t.id === 'hj-d') afficherJour();
+  else if (t.id === 'fi-jeux') choisirJeux(t.checked);
   else if (t.name === 'p-lang') setLang(t.value);
-  else if (t.name === 'ob-lang') {
+  else if (t.name === 'p-deco') {
+    store.deco = t.value;
+    save();
+    render();
+    $('input[name="p-deco"]:checked').focus({preventScroll: true});
+  } else if (t.name === 'ob-lang') {
     ui.obDraft = {
       name: $('#ob-name').value,
       g: radioVal('ob-g') || 'f',
@@ -186,6 +197,7 @@ document.addEventListener('submit', e => {
   const f = e.target;
   if (f.id === 'fa-form') connecterParent($('#fa-mail').value.trim(), $('#fa-mdp').value);
   else if (f.id === 'mp-form') changerMotDePasse(f);
+  else if (f.id === 'lp-form') choisirMotDePasse(f);
   else if (f.id === 'ob') {
     const a = $('#ob-start').value,
       b = $('#ob-end').value,
@@ -278,6 +290,8 @@ document.addEventListener('submit', e => {
   }
 });
 addEventListener('hashchange', () => {
+  const lien = lienRecu();
+  if (lien) return recevoirLien(lien);
   const v = location.hash.slice(1);
   if (v && v !== ui.view) go(v);
 });

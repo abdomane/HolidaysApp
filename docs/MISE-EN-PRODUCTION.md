@@ -1,7 +1,7 @@
 # Mise en production du suivi à distance
 
 Liste des étapes pour ouvrir la livraison 1 : le parent **voit** le programme de ses enfants depuis son téléphone.
-Écrite le 2026-12-23. **Étapes 1 à 3 faites le même jour** ; la suivante est l'étape 4. Aucune adresse, aucun mot de passe ici.
+Écrite le 2026-12-23. **Étapes 1 à 5 faites le même jour** ; la suivante est l'étape 6. Aucune adresse, aucun mot de passe ici.
 
 **Qui fait quoi** : 🧑 le propriétaire, 🤖 Claude. Chaque étape 🤖 en ligne attend un « oui » du propriétaire pour
 elle seule. Claude ne demande et ne reçoit jamais un mot de passe.
@@ -14,7 +14,7 @@ elle seule. Claude ne demande et ne reçoit jamais un mot de passe.
 | Tables et règles d'accès  | migrations 1 à 4                  | migrations 1 à 4               |
 | Fonction de liaison       | installée                         | installée                      |
 | Compte parent et famille  | un compte d'essai                 | compte du propriétaire         |
-| Écrans dans l'application | visibles sur l'ordinateur de dév. | publiés, **cachés**            |
+| Écrans dans l'application | visibles sur l'ordinateur de dév. | publiés et visibles            |
 | Essai complet             | 19 contrôles sur 19 (2026-12-23)  | à faire, étapes 5 et 6         |
 
 ## Quand le faire
@@ -100,7 +100,7 @@ npx supabase functions deploy relier-tablette --use-api --no-verify-jwt --remote
 
 🧑 Dans le tableau de bord de `HolidaysApp-PRD` :
 
-- [ ] « Authentication » : l'inscription publique est toujours fermée, et la longueur minimale du mot de passe est 12.
+- [x] « Authentication » : l'inscription publique est toujours fermée, et la longueur minimale du mot de passe est 12.
 - [x] « Authentication » > « Users » > « Add user » > « Create new user » (pas l'invitation par e-mail : l'application
       n'a pas encore d'écran pour la recevoir) : ton adresse, un mot de passe long **différent de celui du
       test**, créé et gardé par un gestionnaire de mots de passe, confirmation automatique cochée.
@@ -111,15 +111,18 @@ npx supabase functions deploy relier-tablette --use-api --no-verify-jwt --remote
 
 ## Étape 4 : ouvrir les écrans
 
+Faite le 2026-12-23 (version `4dbdecd`).
+
 La base passe toujours **avant** l'écran : sinon l'accord échoue, comme au premier essai du 2026-12-23.
 
 🤖 Une PR courte :
 
 - `suiviOuvert` (`src/sync/supabase/projets.js`) accepte aussi `abdomane.github.io` ;
-- les tests « application publiée » vérifient désormais qu'une tablette **non reliée** n'envoie rien.
+- les tests « application publiée » vérifient désormais qu'une tablette **non reliée** n'envoie rien (depuis les décors
+  réglés en ligne, elle les lit, sans rien dire de l'enfant : [DECORS.md](DECORS.md)).
 
-- [ ] 🧑 « Oui » pour la fusion, une fois la CI verte.
-- [ ] 🤖 Le site sert la nouvelle version, et rien ne part vers Supabase sans liaison.
+- [x] 🧑 « Oui » pour la fusion, une fois la CI verte.
+- [x] 🤖 Le site sert la nouvelle version, et rien ne part vers Supabase sans liaison.
 
 **Ce qui change pour les tablettes** : après « Recharger », une carte « Suivi à distance » apparaît dans l'espace
 parent, et le bouton « Je suis parent » au tout premier lancement. **Toutes** les tablettes les voient, y compris
@@ -127,16 +130,18 @@ celles des cousins, mais sans compte ni code rien n'est envoyé.
 
 ## Étape 5 : essai avec un enfant inventé
 
+Faite le 2026-12-23. Reste à redonner l'accord, juste avant de relier la vraie tablette.
+
 🧑 Sans toucher à une vraie tablette. Le script `essai-envoi.mjs` ne vise que le projet de test : ici, on essaie à la
 main, sur un ordinateur, avec **deux fenêtres séparées** (une privée et un autre navigateur, par exemple).
 
-- [ ] Fenêtre « parent » : « Je suis parent », connexion, lecture et accord.
-- [ ] « Relier une tablette » : un code s'affiche, valable 10 minutes.
-- [ ] Fenêtre « tablette » : créer un profil inventé, puis espace parent > « Suivi à distance » : code, enfant, relier.
-- [ ] Cocher une mission : elle arrive chez le parent en une minute environ.
-- [ ] Fenêtre « parent » : « Retirer » la tablette. Dans l'autre, cocher une mission : « Envoi refusé » s'affiche, et le
+- [x] Fenêtre « parent » : « Je suis parent », connexion, lecture et accord.
+- [x] « Relier une tablette » : un code s'affiche, valable 10 minutes.
+- [x] Fenêtre « tablette » : créer un profil inventé, puis espace parent > « Suivi à distance » : code, enfant, relier.
+- [x] Cocher une mission : elle arrive chez le parent en une minute environ.
+- [x] Fenêtre « parent » : « Retirer » la tablette. Dans l'autre, cocher une mission : « Envoi refusé » s'affiche, et le
       parent ne reçoit plus rien.
-- [ ] « Demander le retrait », puis effacer avec `supabase/outils/effacer-apres-retrait.sql` (partie 1, puis 2).
+- [x] « Demander le retrait », puis effacer avec `supabase/outils/effacer-apres-retrait.sql` (partie 1, puis 2).
 - [ ] Redonner l'accord : la famille est prête, sans donnée d'essai.
 
 **On continue si** tout est coché. Sinon, on s'arrête : aucune donnée réelle n'est en ligne.
@@ -155,6 +160,34 @@ Un enfant n'a qu'une seule tablette reliée. Les cousins attendent : il faut le 
 dans une famille à part, et la liste « Avant d'ouvrir des comptes hors de la famille » de la
 [note RGPD](securite/rgpd-note-courte.md).
 
+## Inviter un parent par e-mail
+
+Pas encore essayé avec un vrai e-mail. À faire **d'abord sur le projet de test**, puis en production une fois l'écran
+« Choisir mon mot de passe » publié sur les tablettes.
+
+🧑 Une seule fois par projet, « Authentication » > « URL Configuration » > « Site URL » :
+
+- [x] `HolidaysApp-TST` : `https://dev.holidaysapp-dev.pages.dev/` (réglé le 2026-12-23)
+- [ ] `HolidaysApp-PRD` : `https://abdomane.github.io/HolidaysApp/` (avec la barre à la fin)
+
+C'est l'adresse que le lien ouvre. Par défaut c'est `http://localhost:3000`, d'où la page inaccessible du premier essai.
+
+**L'envoi des e-mails.** Sans réglage, Supabase n'écrit qu'aux adresses des membres de ton équipe Supabase, et 2 e-mails
+par heure au plus (chiffre du 2026-12-23), en anglais. Pour écrire à un autre parent, il faut brancher un service d'envoi (« SMTP »),
+ou créer son compte à la main comme à l'étape 3.
+
+🧑 Pour chaque parent :
+
+1. « Authentication » > « Users » > « Add user » > « Send invitation ». L'inscription publique reste fermée.
+2. Le parent ouvre le lien sur **son téléphone**, dans un navigateur sans profil d'enfant, dans l'heure, et une seule fois.
+   Il vérifie son adresse et choisit son mot de passe.
+3. L'écran lui dit que son compte doit être rattaché à la famille : c'est normal, la base ne rattache qu'une adresse
+   confirmée. « SQL Editor » : `rattacher-a-la-famille.sql` (ou `rattacher-parent.sql` pour une nouvelle famille).
+4. Il se connecte avec son mot de passe.
+
+« Ce lien n'est plus valable » alors qu'il vient d'arriver : certaines messageries ouvrent les liens toutes seules pour
+les contrôler, ce qui l'utilise. Renvoyer un lien, ou créer le compte à la main.
+
 ## Étape 7 : la décision du 25 janvier
 
 **Oui** si, pendant au moins une semaine : aucune étoile ni pièce n'a changé à tort, le téléphone montre la même chose
@@ -163,15 +196,15 @@ que la tablette, et aucun envoi n'est resté bloqué plus d'une journée sans ra
 
 ## Si quelque chose ne va pas
 
-| Problème                             | Que faire                                                                                                                                                                                                                                                                                                                                                                              |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Arrêter l'envoi tout de suite**    | 🧑 téléphone : « Retirer » la tablette, ou « Demander le retrait » pour toutes                                                                                                                                                                                                                                                                                                         |
-| Refermer les écrans                  | 🤖 annuler la PR de l'étape 4, publier ; effectif sur une tablette **après** « Recharger »                                                                                                                                                                                                                                                                                             |
-| « Envoi refusé », sans l'avoir voulu | la délier, puis la relier avec un nouveau code                                                                                                                                                                                                                                                                                                                                         |
-| Plus rien n'arrive, partout          | 🧑 tableau de bord : projet en pause ? « Resume project » ; les tablettes renvoient ensuite                                                                                                                                                                                                                                                                                            |
-| Mot de passe oublié                  | le tableau de bord ne sait qu'envoyer un e-mail, et l'application n'a pas d'écran pour choisir un nouveau mot de passe. Propriétaire : 🧑 créer un compte avec une **autre** adresse, 🤖 le rattacher avec `rattacher-a-la-famille.sql` (`role_voulu = 'proprietaire'`), 🧑 **puis** supprimer l'ancien (la base refuse l'ordre inverse). Autre parent : supprimer, recréer, rattacher |
-| Téléphone perdu                      | 🧑 fermer les sessions du compte (« SQL Editor », table `auth.sessions`) ; l'accès peut durer encore une heure. **Pas encore essayé** : 🤖 à préparer et essayer sur le test                                                                                                                                                                                                           |
-| Base perdue                          | refaire les étapes 1 à 3 et relier les tablettes : elles renvoient leur copie                                                                                                                                                                                                                                                                                                          |
+| Problème                             | Que faire                                                                                                                                                                                                                                                                                                                            |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Arrêter l'envoi tout de suite**    | 🧑 téléphone : « Retirer » la tablette, ou « Demander le retrait » pour toutes                                                                                                                                                                                                                                                       |
+| Refermer les écrans                  | 🤖 annuler la PR de l'étape 4, publier ; effectif sur une tablette **après** « Recharger »                                                                                                                                                                                                                                           |
+| « Envoi refusé », sans l'avoir voulu | la délier, puis la relier avec un nouveau code                                                                                                                                                                                                                                                                                       |
+| Plus rien n'arrive, partout          | 🧑 tableau de bord : projet en pause ? « Resume project » ; les tablettes renvoient ensuite                                                                                                                                                                                                                                          |
+| Mot de passe oublié                  | 🧑 « Users » > le compte > « Send password recovery » : le lien reçu ouvre « Choisir mon mot de passe » (voir « Inviter un parent par e-mail »). Si aucun e-mail n'arrive : créer un compte avec une **autre** adresse, le rattacher avec `rattacher-a-la-famille.sql`, **puis** supprimer l'ancien (la base refuse l'ordre inverse) |
+| Téléphone perdu                      | 🧑 fermer les sessions du compte (« SQL Editor », table `auth.sessions`) ; l'accès peut durer encore une heure. **Pas encore essayé** : 🤖 à préparer et essayer sur le test                                                                                                                                                         |
+| Base perdue                          | refaire les étapes 1 à 3 et relier les tablettes : elles renvoient leur copie                                                                                                                                                                                                                                                        |
 
 **La tablette reste la source.** La copie en ligne ne sait pas la restaurer : garder la sauvegarde en texte. L'offre
 gratuite n'a pas de sauvegarde automatique.

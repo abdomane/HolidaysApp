@@ -14,7 +14,7 @@ import {HA0} from '../../data/habitudes-defaut.js';
 
 /* Les habitudes de départ ont un dessin en relief ; si le parent a changé le dessin, on montre le sien. */
 const DESSIN_DE_DEPART = {lit: 'bed', dents: 'brush', eau: 'drop', lire: 'book'};
-const dessin = h => {
+export const dessin = h => {
   const d0 = HA0.find(x => x[0] === h.k);
   return d0 && DESSIN_DE_DEPART[h.k] && h.i === d0[4] ? ill(DESSIN_DE_DEPART[h.k]) : esc(h.i);
 };

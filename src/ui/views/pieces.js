@@ -54,7 +54,7 @@ export function renderPieces() {
     .reverse()
     .map(
       x =>
-        `<li>${ill('coin', 'petit')}<span><b>${esc(nomAction(x))}</b><small>${esc(quand(x.at))}</small></span><b class="gain">+${x.n}</b></li>`,
+        `<li>${ill('coin', 'petit')}<span><b>${esc(nomAction(x))}</b><small>${esc(x.jr ? dLow(x.jr) : quand(x.at))}</small></span><b class="gain">+${x.n}</b></li>`,
     )
     .join('');
   $('#tr-ba').innerHTML =
@@ -103,7 +103,7 @@ export function catalogueHabitudes() {
         `<div class="prw">${champsNom('ha', r, HA0, 60, `hat-${esc(r.id)}`)}<input class="in hai" data-hai="${esc(r.id)}" maxlength="8" value="${esc(r.i)}" aria-label="${L('Dessin (un émoji)', 'الرمز (إيموجي)')}"><div class="stp"><button data-act="ha-c" data-id="${esc(r.id)}" data-v="-1" aria-label="${L('Moins de pièces', 'عملات أقل')}">−</button><output>${r.c}</output><button data-act="ha-c" data-id="${esc(r.id)}" data-v="1" aria-label="${L('Plus de pièces', 'عملات أكثر')}">+</button></div><button class="x" data-act="ha-del" data-id="${esc(r.id)}" aria-label="${L('Supprimer cette habitude', 'حذف هذه العادة')}">${ic('x')}</button></div>`,
     )
     .join('');
-  return `<div class="card wide" id="c-ha"><h2>${L('Habitudes du jour', 'عادات اليوم')}</h2><p class="lead2">${L('Votre enfant coche chaque jour ses habitudes ; vous les validez et il reçoit les pièces d’or prévues.', 'يضع طفلكم علامة على عاداته كل يوم، وتؤكدونها فيحصل على العملات الذهبية المقررة.')}</p><p class="small">${L('Les habitudes validées sont comptées avec les bonnes actions.', 'تُحسب العادات المؤكَّدة مع الأعمال الطيبة.')}</p><div class="prws">${rows || `<p class="small">${L('Aucune habitude pour l’instant.', 'لا توجد عادات حاليًا.')}</p>`}</div><button class="btn2 main" data-act="ha-add" ${st.ha.list.length >= MAX_HA ? 'disabled' : ''}>${L('Ajouter une habitude', 'إضافة عادة')}</button></div>`;
+  return `<div class="card wide" id="c-ha"><h2>${L('Habitudes du jour', 'عادات اليوم')}</h2><p class="lead2">${L('Votre enfant coche chaque jour ses habitudes ; vous les validez et il reçoit les pièces d’or prévues.', 'يضع طفلكم علامة على عاداته كل يوم، وتؤكدونها فيحصل على العملات الذهبية المقررة.')}</p><p class="small">${L('Les habitudes validées sont comptées avec les bonnes actions.', 'تُحسب العادات المؤكَّدة مع الأعمال الطيبة.')}</p><div class="prws">${rows || `<p class="small">${L('Aucune habitude pour l’instant.', 'لا توجد عادات حاليًا.')}</p>`}</div><button class="btn2 main" data-act="ha-add" ${st.ha.list.length >= MAX_HA ? 'disabled' : ''}>${L('Ajouter une habitude', 'إضافة عادة')}</button>${rows ? `<button class="btn2" data-act="ha-jour">${L('Noter un jour passé', 'تسجيل يوم سابق')}</button>` : ''}</div>`;
 }
 
 /* Espace parent : le catalogue des bonnes actions et le solde de l'enfant. */
