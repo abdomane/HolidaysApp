@@ -1,7 +1,7 @@
 // Le téléphone du parent : « Je suis parent » au premier lancement, connexion, puis suivi en lecture seule.
 import {expect, test} from '@playwright/test';
 import {enfant, famille} from '../fixtures/jeux.js';
-import {creerProfil, espaceParent, ouvrir} from '../support/app.js';
+import {creerProfil, espaceParent, ouvrir, rubrique} from '../support/app.js';
 import {ENVOI, PARENT, accord, connecter, enfants, ligne, serveurParent} from '../support/serveur-parent.js';
 
 const copies = noms => enfants(noms).map(k => ligne(k));
@@ -383,7 +383,9 @@ test.describe('application publiée', () => {
     await espaceParent(page);
     await expect(page.locator('#c-suivi')).toBeVisible();
     await expect(page.locator('[data-act="rl-go"]')).toBeVisible();
-    await page.waitForTimeout(5000); // l'envoi suit un enregistrement de 4 secondes
+    await rubrique(page, 'recompenses');
+    await page.click('[data-act="bonus"][data-v="1"]');
+    await page.waitForTimeout(6000); // un envoi partirait 4 secondes après l'enregistrement
     expect(versSupabase).toEqual([]);
     expect(await page.evaluate(() => localStorage.getItem('mesVacances.liaison'))).toBeNull();
   });
