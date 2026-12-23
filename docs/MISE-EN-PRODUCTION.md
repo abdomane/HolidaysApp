@@ -1,7 +1,7 @@
 # Mise en production du suivi à distance
 
 Liste des étapes pour ouvrir la livraison 1 : le parent **voit** le programme de ses enfants depuis son téléphone.
-Écrite le 2026-12-23. **Aucune étape en ligne n'est faite.** Aucune adresse, aucun mot de passe ici.
+Écrite le 2026-12-23. **Étapes 1 à 3 faites le même jour** ; la suivante est l'étape 4. Aucune adresse, aucun mot de passe ici.
 
 **Qui fait quoi** : 🧑 le propriétaire, 🤖 Claude. Chaque étape 🤖 en ligne attend un « oui » du propriétaire pour
 elle seule. Claude ne demande et ne reçoit jamais un mot de passe.
@@ -11,9 +11,9 @@ elle seule. Claude ne demande et ne reçoit jamais un mot de passe.
 |                           | Test (`HolidaysApp-TST`)          | Production (`HolidaysApp-PRD`) |
 | ------------------------- | --------------------------------- | ------------------------------ |
 | Inscription publique      | fermée                            | fermée                         |
-| Tables et règles d'accès  | migrations 1 à 4                  | **rien**                       |
-| Fonction de liaison       | installée                         | **absente**                    |
-| Compte parent et famille  | un compte d'essai                 | **à créer**                    |
+| Tables et règles d'accès  | migrations 1 à 4                  | migrations 1 à 4               |
+| Fonction de liaison       | installée                         | installée                      |
+| Compte parent et famille  | un compte d'essai                 | compte du propriétaire         |
 | Écrans dans l'application | visibles sur l'ordinateur de dév. | publiés, **cachés**            |
 | Essai complet             | 19 contrôles sur 19 (2026-12-23)  | à faire, étapes 5 et 6         |
 
@@ -40,11 +40,13 @@ de faible activité : une base préparée puis laissée vide risque de s'arrête
       oublié. Essayé le 2026-12-23 sur la base **locale** (données fabriquées : autre parent, propriétaire
       remplacé, sept refus). Pas encore essayé en ligne.
 - [ ] 🧑 Dire si l'autre parent doit suivre dès le début.
-- [ ] 🤖 Préparer la PR d'ouverture de l'étape 4, sans la fusionner.
+- [x] 🤖 Préparer la PR d'ouverture de l'étape 4, sans la fusionner.
 
 **On continue si** les deux relectures sont faites et que la CI de `main` est verte.
 
 ## Étape 1 : simuler, sans rien changer
+
+Faite le 2026-12-23.
 
 🤖 Depuis `main` à jour :
 
@@ -52,11 +54,13 @@ de faible activité : une base préparée puis laissée vide risque de s'arrête
 npx supabase db push --dry-run --remote=bvosethvvzxayzbylsbp
 ```
 
-- [ ] La cible affichée est `HolidaysApp-PRD`, et l'identifiant `bvosethvvzxayzbylsbp`. L'outil écrit « production »
+- [x] La cible affichée est `HolidaysApp-PRD`, et l'identifiant `bvosethvvzxayzbylsbp`. L'outil écrit « production »
       à côté des **deux** projets : seuls le nom et l'identifiant comptent.
-- [ ] Les quatre migrations `20261222000001` à `20261223000004` sont annoncées, et rien d'autre.
+- [x] Les quatre migrations `20261222000001` à `20261223000004` sont annoncées, et rien d'autre.
 
 ## Étape 2 : la base
+
+Faite le 2026-12-23.
 
 🤖 Après un « oui » :
 
@@ -77,8 +81,8 @@ select
   has_function_privilege('anon', 'public.creer_code()', 'execute') as anonyme_code;
 ```
 
-- [ ] Attendu : 7 tables, 7 protégées, 0 famille, 0 compte, puis `true`, `false`, `false`.
-- [ ] 🧑 « Advisors » > « Security » : aucune **erreur**. Les avertissements sur `creer_code`, `donner_accord` et
+- [x] Attendu : 7 tables, 7 protégées, 0 famille, 0 compte, puis `true`, `false`, `false`.
+- [x] 🧑 « Advisors » > « Security » : aucune **erreur**. Les avertissements sur `creer_code`, `donner_accord` et
       `demander_retrait` sont voulus. Celui sur les mots de passe divulgués demande l'offre payante.
 
 **Revenir en arrière** : rien à faire. Sans compte ni écran, cette base vide ne sert à personne.
@@ -91,15 +95,16 @@ select
 npx supabase functions deploy relier-tablette --use-api --no-verify-jwt --remote=bvosethvvzxayzbylsbp
 ```
 
-- [ ] 🤖 Sans créer de donnée : une lecture simple répond 405, un code inventé répond 403, et seule l'adresse de
+- [x] 🤖 Sans créer de donnée : une lecture simple répond 405, un code inventé répond 403, et seule l'adresse de
       l'application est autorisée (CORS).
 
 🧑 Dans le tableau de bord de `HolidaysApp-PRD` :
 
 - [ ] « Authentication » : l'inscription publique est toujours fermée, et la longueur minimale du mot de passe est 12.
-- [ ] « Authentication » > « Users » > « Add user » : ton adresse, un mot de passe long **différent de celui du
+- [x] « Authentication » > « Users » > « Add user » > « Create new user » (pas l'invitation par e-mail : l'application
+      n'a pas encore d'écran pour la recevoir) : ton adresse, un mot de passe long **différent de celui du
       test**, créé et gardé par un gestionnaire de mots de passe, confirmation automatique cochée.
-- [ ] « SQL Editor » : coller `supabase/outils/rattacher-parent.sql`, remplacer l'adresse **dans l'éditeur seulement**,
+- [x] « SQL Editor » : coller `supabase/outils/rattacher-parent.sql`, remplacer l'adresse **dans l'éditeur seulement**,
       lancer. Attendu : une ligne `proprietaire` datée de maintenant.
 
 **Revenir en arrière** : supprimer le compte dans « Users ». Aucune donnée d'enfant n'existe encore.

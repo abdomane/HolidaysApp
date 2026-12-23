@@ -23,6 +23,8 @@ export const projetPour = (hote, version) =>
 export const versionEssai = (hote, version) =>
   version === 'test' && !!hote && ![...LOCALES, TABLETTES].includes(hote);
 
-/* Le suivi à distance reste invisible sur les tablettes tant que la production n'est pas prête :
-   seuls le développement, les tests et la version d'essai l'affichent. */
-export const suiviOuvert = (hote, version) => LOCALES.includes(hote) || versionEssai(hote, version);
+/* Le suivi à distance s'affiche en développement, sur la version d'essai, et sur les tablettes avec la version de main.
+   Sans compte parent ni code de liaison, une tablette n'envoie rien : voir les tests « application publiée ».
+   Pour le refermer sur les tablettes, retirer la dernière condition. */
+export const suiviOuvert = (hote, version) =>
+  LOCALES.includes(hote) || versionEssai(hote, version) || (hote === TABLETTES && version === 'production');
