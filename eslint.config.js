@@ -19,7 +19,7 @@ export default [
     // Plus aucun avertissement : les règles du lot L4 sont des erreurs, pour que cela le reste.
     files: ['src/**/*.js'],
     ignores: ['src/sw.js'],
-    languageOptions: {globals: {...globals.browser, __VERSION__: 'readonly'}},
+    languageOptions: {globals: {...globals.browser, __VERSION__: 'readonly', __PROJET__: 'readonly'}},
     rules: {
       'no-empty': 'error',
       'no-unused-vars': 'error',

@@ -14,8 +14,15 @@ function version() {
   }
 }
 
+/* Projet Supabase visé : le projet de test, sauf quand deploy.yml publie main. Un nom, jamais une clé. */
+function projetSupabase() {
+  const nom = process.env.PROJET_SUPABASE || 'test';
+  if (!['test', 'production'].includes(nom)) throw new Error(`PROJET_SUPABASE inconnu : ${nom}`);
+  return nom;
+}
+
 export default defineConfig({
-  define: {__VERSION__: JSON.stringify(version())},
+  define: {__VERSION__: JSON.stringify(version()), __PROJET__: JSON.stringify(projetSupabase())},
   // Chemins relatifs : l’application est servie sous /HolidaysApp/ et les données suivent cette adresse.
   base: './',
   // Le CSS de la page est conservé tel quel : ni minification, ni réécriture pour d’anciens navigateurs.

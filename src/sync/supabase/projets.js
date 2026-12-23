@@ -11,8 +11,10 @@ export const PROJETS = {
   },
 };
 
-/* Seule l'application publiée vise la production ; le développement et les tests restent sur le projet de test. */
-export const projetPour = hote => (hote === 'abdomane.github.io' ? PROJETS.production : PROJETS.test);
+/* La production demande les deux : une construction faite pour elle (main, voir deploy.yml) et l'adresse publiée.
+   Tout le reste, dont la branche dev, le développement et les tests, va au projet de test. */
+export const projetPour = (hote, version) =>
+  version === 'production' && hote === 'abdomane.github.io' ? PROJETS.production : PROJETS.test;
 
 /* Le suivi à distance reste invisible sur les tablettes tant que la production n'est pas prête :
    seuls le développement et les tests l'affichent. */
