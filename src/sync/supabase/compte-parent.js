@@ -106,7 +106,7 @@ export function compteParent(projet, outils = {}) {
         client.rest('appareil_enfants?select=appareil_id,enfant_gid'),
         client.rest('appareils?select=id,relie_le,vu_le&retire_le=is.null&order=relie_le'),
         client.rest(
-          'demandes?select=id,enfant_gid,type,decision,cible_id&statut=eq.en_attente&expire_le=gt.now',
+          'demandes?select=id,enfant_gid,type,decision,cible_id,pieces&statut=eq.en_attente&expire_le=gt.now',
         ),
       ]);
       for (const r of [familles, dates, liens, appareils, demandes])
@@ -154,16 +154,17 @@ export function compteParent(projet, outils = {}) {
       return /^[A-Z2-9]{12}$/.test(code) ? {ok: true, code} : {ok: false, raison: 'serveur'};
     },
 
-    /* Répondre à des habitudes cochées ; la tablette applique la réponse quand elle est ouverte et connectée.
+    /* Répondre à ce qui attend (type : habitude ou action ; pieces : pour une bonne action acceptée) ; la tablette applique la réponse quand elle est ouverte et connectée.
        {ok: true, demandes}, ou {ok: false, raison} : deja (une réponse attend déjà), session, reseau, serveur. */
-    async repondre(gid, decision, cibles) {
+    async repondre({gid, type, decision, cibles, pieces}) {
       const demandes = cibles.map(cible => ({
         id: crypto.randomUUID(),
         famille_id: idFamille,
         enfant_gid: gid,
-        type: 'habitude',
+        type,
         decision,
         cible_id: cible,
+        ...(pieces && {pieces}),
       }));
       const r = await client.rest('demandes', {
         methode: 'POST',

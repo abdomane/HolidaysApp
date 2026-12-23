@@ -422,7 +422,7 @@ habitude, une bonne action ou une conversion), la ligne visée, le nombre de pi�
 La validation prend effet **à la prochaine ouverture de l'application sur la tablette**. Le téléphone affiche donc
 « en attente » jusque-là.
 
-**État du code** : les habitudes sont faites (`src/core/reponses.js`, `src/sync/supabase/envoi.js`). Bonnes actions et
+**État du code** : habitudes et bonnes actions sont faites (`src/core/reponses.js`, `src/sync/supabase/envoi.js`). Les
 conversions viendront ensuite. La tablette applique, enregistre, envoie sa copie, puis confirme : une étape qui échoue
 est refaite au passage suivant, chaque minute. Un parent peut annuler sa réponse tant qu'elle n'est pas appliquée.
 

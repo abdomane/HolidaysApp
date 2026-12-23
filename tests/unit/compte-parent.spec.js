@@ -281,7 +281,7 @@ test('répondre à des habitudes : une demande par ligne, pour la famille du com
   const m = await monter({demandes: [{id: 'd0', enfant_gid: B}]});
   await entrer(m);
   expect((await m.compte.lire()).demandes).toEqual([{id: 'd0', enfant_gid: B}]);
-  const r = await m.compte.repondre(A, 'accepter', ['h1', 'h2']);
+  const r = await m.compte.repondre({gid: A, type: 'habitude', decision: 'accepter', cibles: ['h1', 'h2']});
   const [methode, , lignes] = m.etat.recu;
   expect(methode).toBe('POST');
   expect(r).toEqual({ok: true, demandes: lignes});
@@ -299,15 +299,31 @@ test('répondre à des habitudes : une demande par ligne, pour la famille du com
   expect(lignes[0].id).toMatch(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/);
 });
 
+test('accepter une bonne action envoie les pièces choisies ; la refuser n’en envoie pas', async () => {
+  const m = await monter();
+  await entrer(m);
+  await m.compte.lire();
+  await m.compte.repondre({gid: A, type: 'action', decision: 'accepter', cibles: ['a1'], pieces: 5});
+  expect(m.etat.recu[2]).toMatchObject([{type: 'action', decision: 'accepter', cible_id: 'a1', pieces: 5}]);
+  await m.compte.repondre({gid: A, type: 'action', decision: 'refuser', cibles: ['a1']});
+  expect(m.etat.recu[2][0]).not.toHaveProperty('pieces');
+});
+
 test('répondre ou annuler trop tard : la raison le dit', async () => {
   const m = await monter({refus: 409});
   await entrer(m);
   await m.compte.lire();
-  expect(await m.compte.repondre(A, 'refuser', ['h1'])).toEqual({ok: false, raison: 'deja'});
+  expect(await m.compte.repondre({gid: A, type: 'habitude', decision: 'refuser', cibles: ['h1']})).toEqual({
+    ok: false,
+    raison: 'deja',
+  });
   m.etat.refus = 400;
   expect(await m.compte.annuler('d1')).toEqual({ok: false, raison: 'traitee'});
   m.etat.refus = 500;
-  expect(await m.compte.repondre(A, 'refuser', ['h1'])).toEqual({ok: false, raison: 'serveur'});
+  expect(await m.compte.repondre({gid: A, type: 'habitude', decision: 'refuser', cibles: ['h1']})).toEqual({
+    ok: false,
+    raison: 'serveur',
+  });
   expect(await m.compte.annuler('d1')).toEqual({ok: false, raison: 'serveur'});
   m.etat.refus = 0;
   expect(await m.compte.annuler('d1')).toEqual({ok: true});

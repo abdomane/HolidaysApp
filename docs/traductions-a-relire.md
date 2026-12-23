@@ -247,15 +247,17 @@ Aucun texte arabe neuf trouvé.
 | Accord | Cochez la case pour accepter.                                                                                                                                                                                                          | ضعوا علامة في المربع للموافقة.                                                                                                                        | ☑   |
 | Accord | Rien n’est envoyé : l’application marche comme avant.                                                                                                                                                                                  | لا يُرسَل أي شيء: يعمل التطبيق كما كان.                                                                                                                 | ☑   |
 
-## Valider les habitudes à distance (pas encore publié sur les tablettes)
+## Répondre aux enfants à distance (pas encore publié sur les tablettes)
 
-| Écran                | Français                                                               | Arabe                                                      | OK  |
-| -------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------- | --- |
-| Téléphone du parent  | Habitude du mer. 23 déc.                                               | عادة يوم الأربعاء، 23 ديسمبر                               | ☐   |
-| Téléphone du parent  | Validée, en attente de la tablette                                     | مؤكَّدة، بانتظار اللوحة                                      | ☐   |
-| Téléphone du parent  | Refusée, en attente de la tablette                                     | مرفوضة، بانتظار اللوحة                                     | ☐   |
-| Téléphone du parent  | Réponses envoyées                                                      | ردود مُرسَلة                                                 | ☐   |
-| Téléphone du parent  | Bonnes actions, conversions et récompenses : répondez sur la tablette. | الأعمال الطيبة والتحويلات والمكافآت: يكون الردّ على اللوحة. | ☐   |
-| Téléphone du parent  | Une réponse a déjà été envoyée.                                        | سبق إرسال ردّ.                                              | ☐   |
-| Téléphone du parent  | Trop tard : la tablette a déjà traité cette réponse.                   | فات الأوان: عالجت اللوحة هذا الردّ بالفعل.                  | ☐   |
-| Tablette de l’enfant | Papa ou Maman a validé : +2 pièces d’or                                | أكّد بابا أو ماما: +عملتان ذهبيتان                          | ☐   |
+| Écran                   | Français                                               | Arabe                                      | OK  |
+| ----------------------- | ------------------------------------------------------ | ------------------------------------------ | --- |
+| Téléphone du parent     | Habitude du mer. 23 déc.                               | عادة يوم الأربعاء، 23 ديسمبر               | ☐   |
+| Téléphone du parent     | Validée, en attente de la tablette                     | مؤكَّدة، بانتظار اللوحة                      | ☐   |
+| Téléphone du parent     | Refusée, en attente de la tablette                     | مرفوضة، بانتظار اللوحة                     | ☐   |
+| Téléphone du parent     | Réponses envoyées                                      | ردود مُرسَلة                                 | ☐   |
+| Téléphone, bonne action | Validée, en attente de la tablette                     | مؤكَّد، بانتظار اللوحة                       | ☐   |
+| Téléphone, bonne action | Refusée, en attente de la tablette                     | مرفوض، بانتظار اللوحة                      | ☐   |
+| Téléphone du parent     | Conversions et récompenses : répondez sur la tablette. | التحويلات والمكافآت: يكون الردّ على اللوحة. | ☐   |
+| Téléphone du parent     | Une réponse a déjà été envoyée.                        | سبق إرسال ردّ.                              | ☐   |
+| Téléphone du parent     | Trop tard : la tablette a déjà traité cette réponse.   | فات الأوان: عالجت اللوحة هذا الردّ بالفعل.  | ☐   |
+| Tablette de l’enfant    | Papa ou Maman a validé : +2 pièces d’or                | أكّد بابا أو ماما: +عملتان ذهبيتان          | ☐   |

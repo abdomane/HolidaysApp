@@ -71,7 +71,7 @@ export function liaison(projet, outils = {}) {
        « now » est l'heure du serveur, celle de la tablette peut être fausse. */
     demandes: () =>
       client.rest(
-        'demandes?select=id,enfant_gid,type,decision,cible_id&statut=eq.en_attente&type=eq.habitude' +
+        'demandes?select=id,enfant_gid,type,decision,cible_id,pieces&statut=eq.en_attente&type=in.(habitude,action)' +
           '&expire_le=gt.now&order=cree_le',
       ),
     /* statut : appliquee ou impossible */

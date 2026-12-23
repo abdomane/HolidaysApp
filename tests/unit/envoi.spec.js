@@ -52,7 +52,7 @@ async function monter({relies = [A], repondre = () => accepte} = {}) {
     },
   );
   t.e.surEtat(() => t.etats++);
-  t.e.surReponses(r => t.gains.push(...r.map(x => [x.kid.gid, x.gain])));
+  t.e.surReponses(r => t.gains.push(...r.map(x => [x.kid.gid, x.pieces])));
   /* retient la lecture des demandes ; renvoie de quoi la laisser finir */
   t.lireDemandes = () => {
     let finir;

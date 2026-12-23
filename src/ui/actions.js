@@ -50,7 +50,6 @@ import {
   valider,
 } from '../core/pieces.js';
 import {planSheet, renommerSheet} from './views/parent-plans.js';
-import {baName} from '../regles/taches.js';
 import {HA0} from '../data/habitudes-defaut.js';
 import {cocher, decocher, etat, validerTout} from '../core/habitudes.js';
 import {isFramed} from './plateforme.js';
@@ -63,6 +62,7 @@ import {SY, fbReq} from '../sync/firebase/client.js';
 import {afterFam, awardPrizes, syncNow, syncSoon} from '../sync/firebase/synchronisation.js';
 import {famCreate, famJoin, famReset, joinLink} from '../sync/firebase/famille.js';
 import {lireCode} from '../sync/supabase/liaison.js';
+import {choisirPieces} from './components/pieces-a-donner.js';
 import {envois, suivi} from '../sync/supabase/suivi.js';
 import {avantOubli} from './views/accord.js';
 import {ouvrirMotDePasse} from './views/mot-de-passe.js';
@@ -76,7 +76,8 @@ import {
   ouvrirSuivi,
   quitterSuivi,
   refusVautRetrait,
-  repondreHabitudes,
+  donnerPieces,
+  repondre,
   retirerTablette,
 } from './views/suivi-famille.js';
 import {dfDraft} from './views/parent-famille.js';
@@ -119,14 +120,9 @@ function declare(t, cle, c, a) {
   sync();
   toast(L('Envoyée à Papa ou Maman', 'أُرسل إلى بابا أو ماما'));
 }
-/* La fenêtre où le parent fixe les pièces d'or d'une bonne action (0 pour refuser). */
 function baSheet(id) {
   const q = st.ba.req.find(x => x.id === id);
-  if (!q) return;
-  const vals = [...new Set([1, 2, 3, 4, 5, 10, q.c])].sort((a, b) => a - b);
-  openSheet(
-    `<h2 id="sht">${esc(baName(q))}</h2><p class="lead">${L('Combien de pièces d’or pour cette bonne action ?', 'كم عملة ذهبية لهذا العمل الطيب؟')}</p><div class="chips">${vals.map(n => `<button class="chip" data-act="ba-grant" data-id="${esc(id)}" data-n="${n}" aria-pressed="${n === q.c}">${n}</button>`).join('')}</div><button class="lnk" data-act="ba-grant" data-id="${esc(id)}" data-n="0">${L('Refuser', 'رفض')}</button>`,
-  );
+  if (q) choisirPieces(q, n => `data-act="ba-grant" data-id="${esc(id)}" data-n="${n}"`);
 }
 /* Le parent accorde la conversion : les pièces deviennent des étoiles. */
 function convert(id) {
@@ -1150,7 +1146,8 @@ export const ACT = {
   /* Téléphone du parent */
   'fa-ouvrir': () => ouvrirSuivi(),
   'fa-lire': () => actualiserSuivi(),
-  'fa-rep': b => repondreHabitudes(b),
+  'fa-rep': b => repondre(b),
+  'fa-pieces': b => donnerPieces(b),
   'fa-annul': b => annulerReponse(b),
   'fa-code': b => demanderCode(b),
   'fa-mdp': () => ouvrirMotDePasse(),

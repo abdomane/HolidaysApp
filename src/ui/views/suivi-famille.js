@@ -1,4 +1,4 @@
-/* Le téléphone du parent : se connecter, suivre ses enfants, valider leurs habitudes, relier et retirer leurs
+/* Le téléphone du parent : se connecter, suivre ses enfants, répondre à leurs demandes, relier et retirer leurs
    tablettes. */
 import {PIECES_PAR_ETOILE} from '../../data/programme.js';
 import {today} from '../../core/dates.js';
@@ -16,6 +16,7 @@ import {OUVERT, compte} from '../../sync/supabase/suivi.js';
 import {hm} from '../../sync/firebase/synchronisation.js';
 import {closeSheet, openSheet, toast} from '../components/fenetres.js';
 import {ill} from '../components/illustrations.js';
+import {choisirPieces} from '../components/pieces-a-donner.js';
 import {$, $$} from '../dom.js';
 import {ic} from '../icones.js';
 import {carteAccord, pageAccord} from './accord.js';
@@ -109,50 +110,63 @@ function sansReponse({gid, kid}) {
   const repondues = reponsesDe(gid).map(d => d.cible_id);
   return enAttente(kid).filter(q => !repondues.includes(q.id));
 }
-function boutonsReponse(gid, cible, nom) {
-  const bouton = (decision, texte, classe) =>
-    `<button class="btn2${classe}" data-act="fa-rep" data-gid="${esc(gid)}" data-id="${esc(cible)}"
-      data-v="${decision}" aria-label="${esc(`${texte}${L(`${NB}: `, ': ')}${nom}`)}">${texte}</button>`;
-  return `<div class="sfr">${bouton('accepter', L('Valider', 'تأكيد'), ' main')}
-    ${bouton('refuser', L('Refuser', 'رفض'), '')}</div>`;
+/* Les attributs du bouton qui envoie une réponse. */
+const reponse = (gid, type, cible, decision) =>
+  `data-act="fa-rep" data-gid="${esc(gid)}" data-type="${type}" data-id="${esc(cible)}" data-v="${decision}"`;
+function boutonsReponse(gid, type, cible, nom) {
+  const bouton = (attributs, texte, classe) =>
+    `<button class="btn2${classe}" ${attributs}
+      aria-label="${esc(`${texte}${L(`${NB}: `, ': ')}${nom}`)}">${texte}</button>`;
+  const accepter =
+    type === 'action'
+      ? `data-act="fa-pieces" data-gid="${esc(gid)}" data-id="${esc(cible)}"`
+      : reponse(gid, type, cible, 'accepter');
+  return `<div class="sfr">${bouton(accepter, L('Valider', 'تأكيد'), ' main')}
+    ${bouton(reponse(gid, type, cible, 'refuser'), L('Refuser', 'رفض'), '')}</div>`;
 }
-function reponseEnvoyee({id, decision}) {
-  const texte =
-    decision === 'accepter'
-      ? L('Validée, en attente de la tablette', 'مؤكَّدة، بانتظار اللوحة')
-      : L('Refusée, en attente de la tablette', 'مرفوضة، بانتظار اللوحة');
-  return `<div class="sfr"><em>${texte}</em>
+/* « عادة » est féminin en arabe, « عمل » masculin. */
+const ENVOYEE = {
+  habitude: {
+    accepter: () => L('Validée, en attente de la tablette', 'مؤكَّدة، بانتظار اللوحة'),
+    refuser: () => L('Refusée, en attente de la tablette', 'مرفوضة، بانتظار اللوحة'),
+  },
+  action: {
+    accepter: () => L('Validée, en attente de la tablette', 'مؤكَّد، بانتظار اللوحة'),
+    refuser: () => L('Refusée, en attente de la tablette', 'مرفوض، بانتظار اللوحة'),
+  },
+};
+const reponseEnvoyee = ({id, type, decision}) => `<div class="sfr"><em>${ENVOYEE[type][decision]()}</em>
     <button class="btn2" data-act="fa-annul" data-id="${esc(id)}">${L('Annuler', 'إلغاء')}</button></div>`;
-}
 /* Une tablette retirée ne lira plus aucune réponse : ses lignes restent sans bouton. */
 function ligneAttente({gid, relie}, {type, cible, ligne}) {
-  const [genre, nom, valeur] = ATTENTES[type](ligne);
   const envoyee = reponsesDe(gid).find(d => d.type === type && d.cible_id === cible);
-  let reponse = '';
-  if (envoyee) reponse = reponseEnvoyee(envoyee);
-  else if (relie && type === 'habitude') reponse = boutonsReponse(gid, cible, nom);
+  const [genre, nom, valeur] = ATTENTES[type](envoyee?.pieces ? {...ligne, c: envoyee.pieces} : ligne);
+  let suite = '';
+  if (envoyee) suite = reponseEnvoyee(envoyee);
+  else if (type in ENVOYEE) suite = boutonsReponse(gid, type, cible, nom);
   return `<li data-type="${type}" data-cible="${esc(cible)}">
-    <span><small>${genre}</small>${esc(nom)}</span><b>${valeur}</b>${relie ? reponse : ''}</li>`;
+    <span><small>${genre}</small>${esc(nom)}</span><b>${valeur}</b>${relie ? suite : ''}</li>`;
 }
 function aValider(e, liste) {
   if (!liste.length) return '';
-  const habitudes = liste.filter(x => x.type === 'habitude');
-  const autres = liste.filter(x => x.type !== 'habitude');
-  const montrees = [...habitudes, ...autres.slice(0, MAX_ATTENTES)];
+  const iciAussi = liste.filter(x => x.type in ENVOYEE);
+  const surTablette = liste.filter(x => !(x.type in ENVOYEE));
+  const montrees = [...iciAussi, ...surTablette.slice(0, MAX_ATTENTES)];
   const n = liste.length - montrees.length;
+  const repondues = reponsesDe(e.gid).map(d => d.cible_id);
+  const attendues = liste.filter(x => !repondues.includes(x.cible)).length;
   const libres = sansReponse(e).length;
-  const attendues = libres + autres.length;
   const nom = attendues ? L('Attend votre réponse', 'بانتظار ردّكم') : L('Réponses envoyées', 'ردود مُرسَلة');
   const toutes = L(`Valider les ${libres} habitudes`, `تأكيد العادات (${libres})`);
-  const surTablette = L(
-    'Bonnes actions, conversions et récompenses : répondez sur la tablette.',
-    'الأعمال الطيبة والتحويلات والمكافآت: يكون الردّ على اللوحة.',
+  const note = L(
+    'Conversions et récompenses : répondez sur la tablette.',
+    'التحويلات والمكافآت: يكون الردّ على اللوحة.',
   );
   return `<section class="sfa"><h3 class="sft"><span>${nom}</span>${attendues ? `<b>${attendues}</b>` : ''}</h3>
-    ${e.relie && libres > 1 ? `<button class="btn2 main" data-act="fa-rep" data-gid="${esc(e.gid)}" data-v="accepter">${toutes}</button>` : ''}
+    ${e.relie && libres > 1 ? `<button class="btn2 main" ${reponse(e.gid, 'habitude', '', 'accepter')}>${toutes}</button>` : ''}
     <ul>${montrees.map(x => ligneAttente(e, x)).join('')}</ul>
     ${n > 0 ? `<p class="small">${L(`Et ${n} de plus.`, `و${n} غيرها.`)}</p>` : ''}
-    ${autres.length ? `<p class="small">${surTablette}</p>` : ''}</section>`;
+    ${surTablette.length ? `<p class="small">${note}</p>` : ''}</section>`;
 }
 
 const faitOuPas = fait => (fait ? L('Fait', 'تمّ') : L('Pas encore', 'ليس بعد'));
@@ -411,17 +425,26 @@ async function apresReponse(r, fa, changer) {
   if (r.raison === 'reseau' || r.raison === 'session') return;
   return actualiserSuivi();
 }
-/* Une habitude, ou toutes celles de l'enfant si le bouton n'en vise aucune. */
-export async function repondreHabitudes(bouton) {
-  const {gid, id, v} = bouton.dataset;
+const enfantLu = gid => ui.fa.lu?.enfants.find(x => x.gid === gid && x.kid);
+/* Une ligne, ou toutes les habitudes de l'enfant si le bouton n'en vise aucune. */
+export async function repondre(bouton) {
+  const {gid, type, id, v, n} = bouton.dataset;
   const fa = ui.fa;
-  const e = fa.lu?.enfants.find(x => x.gid === gid);
-  const cibles = id ? [id] : e?.kid ? sansReponse(e).map(q => q.id) : [];
+  const e = enfantLu(gid);
+  const cibles = id ? [id] : e ? sansReponse(e).map(q => q.id) : [];
   if (!cibles.length) return;
   bouton.disabled = true;
-  const r = await compte.repondre(gid, v, cibles);
+  const r = await compte.repondre({gid, type, decision: v, cibles, pieces: Number(n) || undefined});
   bouton.disabled = false;
+  if (bouton.closest('#sheet')) closeSheet(true); // la fenêtre des pièces
   return apresReponse(r, fa, demandes => [...demandes, ...r.demandes]);
+}
+/* Accepter une bonne action : le parent choisit d'abord les pièces. */
+export function donnerPieces(bouton) {
+  const {gid, id} = bouton.dataset;
+  const q = enfantLu(gid)?.kid.ba.req.find(x => x.id === id);
+  if (!q) return;
+  choisirPieces(q, n => `${reponse(gid, 'action', id, n ? 'accepter' : 'refuser')} data-n="${n}"`);
 }
 export async function annulerReponse(bouton) {
   const {id} = bouton.dataset;

@@ -427,9 +427,6 @@ test('valider une habitude : la réponse attend la tablette, puis on peut l’an
   const erreurs = await ouvrir(page);
   await connecter(page);
   await expect(cartes(page).first().locator('.sfa .sft b')).toHaveText('4');
-  // les autres demandes se traitent encore sur la tablette
-  await expect(cartes(page).first().locator('.sfa li:not([data-type="habitude"]) button')).toHaveCount(0);
-  await expect(cartes(page).first().locator('.sfa')).toContainText('répondez sur la tablette');
   await habitude(page).getByRole('button', {name: 'Valider : Faire mon lit'}).click();
   await expect(habitude(page)).toContainText('Validée, en attente de la tablette');
   await expect(cartes(page).first().locator('.sfa .sft b')).toHaveText('3');
@@ -455,6 +452,48 @@ test('valider une habitude : la réponse attend la tablette, puis on peut l’an
   expect(ecrits(recues)).toEqual(['demandes', 'demandes', 'demandes']);
   expect(await deborde(page)).toBeLessThanOrEqual(0);
   expect(erreurs).toEqual([]);
+});
+
+const demandeDe = (page, type) => cartes(page).first().locator(`.sfa li[data-type="${type}"]`);
+
+test('valider une bonne action en choisissant les pièces, ou la refuser', async ({page}) => {
+  const etat = {copies: copies()};
+  await serveurParent(page, etat);
+  const erreurs = await ouvrir(page);
+  await connecter(page);
+  const ligneAction = demandeDe(page, 'action');
+  await ligneAction.getByRole('button', {name: 'Valider : Aider à table'}).click();
+  await expect(page.locator('#shc')).toContainText('Combien de pièces d’or');
+  await expect(page.locator('#shc [aria-pressed="true"]')).toHaveText('3');
+  expect(etat.demandes).toEqual([]);
+  await page.locator('#shc').getByRole('button', {name: '5', exact: true}).click();
+  await expect(page.locator('#sheet')).toBeHidden();
+  await expect(ligneAction).toContainText('Validée, en attente de la tablette');
+  await expect(ligneAction).toContainText('+5 pièces d’or');
+  expect(etat.demandes).toMatchObject([
+    {type: 'action', decision: 'accepter', cible_id: 'action1', pieces: 5},
+  ]);
+  await ligneAction.getByRole('button', {name: 'Annuler'}).click();
+  await ligneAction.getByRole('button', {name: /Refuser/}).click();
+  await expect(ligneAction).toContainText('Refusée, en attente de la tablette');
+  await expect(ligneAction).toContainText('+3 pièces d’or');
+  // les récompenses se traitent encore sur la tablette
+  await expect(demandeDe(page, 'recompense').getByRole('button')).toHaveCount(0);
+  await expect(cartes(page).first().locator('.sfa')).toContainText('répondez sur la tablette');
+  expect(erreurs).toEqual([]);
+});
+
+test('valider une bonne action en arabe', async ({page}) => {
+  await serveurParent(page, {copies: copies(['سلمى', 'يونس'])});
+  await ouvrir(page);
+  await page.locator('label:has([name="ob-lang"][value="ar"])').click();
+  await connecter(page);
+  await demandeDe(page, 'action').getByRole('button', {name: /تأكيد/}).click();
+  await expect(page.locator('#sht')).toHaveText('المساعدة في المائدة');
+  await expect(page.locator('#shc')).not.toContainText(/[a-zà-ÿ]{3,}/i);
+  await page.locator('#shc').getByRole('button', {name: '5', exact: true}).click();
+  await expect(demandeDe(page, 'action')).toContainText('مؤكَّد، بانتظار اللوحة');
+  expect(await deborde(page)).toBeLessThanOrEqual(0);
 });
 
 test('valider toutes les habitudes d’un coup, celle d’hier comprise', async ({page}) => {

@@ -111,7 +111,7 @@ export function envoi(liaison, lireStore, outils = {}) {
     /* le : heure du dernier envoi ; erreur : '', reseau, serveur ou refus ; refus : les enfants refusés */
     etat: () => etat,
     surEtat: suite => (prevenir = suite),
-    /* suite reçoit [{kid, gain}] : les réponses qui viennent de changer les données */
+    /* suite reçoit [{kid, pieces}] : les réponses qui viennent de changer les données */
     surReponses: suite => (annoncer = suite),
   };
 }
