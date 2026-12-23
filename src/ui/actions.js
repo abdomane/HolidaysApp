@@ -293,9 +293,15 @@ export const ACT = {
   },
   plus() {
     const noms = {hashr: ['n2', 'neck'], defis: ['n6', 'trophy'], parent: ['n5', 'lock']};
-    const tuile = v =>
-      `<button class="kid${v === ui.view ? ' on' : ''}" data-act="tab" data-v="${v}" style="--km:var(--rasp)"><span class="av">${ic(noms[v][1])}</span>${L(...STAT[noms[v][0]])}</button>`;
-    openSheet(`<h2 id="sht">${L(...STAT.n8)}</h2><div class="kids">${dansPlus().map(tuile).join('')}</div>`);
+    const tuile = v => {
+      const [nom, icone] = noms[v],
+        [fr, ar] = STAT[nom];
+      return `<button class="kid${v === ui.view ? ' on' : ''}" data-act="tab" data-v="${v}" style="--km:var(--rasp)">
+        <span class="av">${ic(icone)}</span>${L(fr, ar)}</button>`;
+    };
+    openSheet(
+      `<h2 id="sht">${L('Plus', 'المزيد')}</h2><div class="kids">${dansPlus().map(tuile).join('')}</div>`,
+    );
   },
   close: () => closeSheet(true),
   prev: () => moveDay(-1),

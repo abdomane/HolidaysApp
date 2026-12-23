@@ -27,6 +27,13 @@ function certHTML(r, main) {
   );
   return `<div class="cert"${main ? ' id="cert"' : ''}><div class="crn">${ic('crown')}</div><p class="ar" lang="ar">سورة ${SAR[r.n - 1]}</p><h3>${L('Certificat de mémorisation', 'شهادة حفظ')}</h3><p>${txt}</p><p class="mash">${L(`Machallah, bravo${NB}!`, 'ما شاء الله، تبارك الله!')}</p></div>`;
 }
+function boutonPlanning(jours) {
+  const texte = ui.plOuvert
+    ? L('Replier le planning', 'طيّ البرنامج')
+    : L(`Voir tout le planning (${jours})`, `عرض البرنامج كاملًا (${jours})`);
+  return `<button class="btn2" data-act="pl-tout" aria-controls="hs-tl"
+    aria-expanded="${ui.plOuvert}">${texte}</button>`;
+}
 export function renderHashr(P) {
   const Lr = learned(st),
     T = TT(st),
@@ -91,5 +98,5 @@ export function renderHashr(P) {
     .join('');
   const how = `<div class="card"><h2>${L(`Comment ça marche${NB}?`, 'كيف يعمل؟')}</h2><ol class="steps2"><li>${L(`Chaque jour, apprends tes nouveaux versets${NB}: ils s’allument en perles.`, G('كل يوم، احفظي آياتك الجديدة: تضيء لآلئ.', 'كل يوم، احفظ آياتك الجديدة: تضيء لآلئ.'))}</li><li>${L('Les jours de centre de loisirs, tu en apprends moins, ou on décale au lendemain.', G('في أيام مركز الترفيه، تحفظين أقل، أو نؤجّل إلى الغد.', 'في أيام مركز الترفيه، تحفظ أقل، أو نؤجّل إلى الغد.'))}</li><li>${L(`Quand les ${T} perles brillent, tu révises tous tes versets chaque jour.`, G(`عندما تلمع كل اللآلئ (${T})، تراجعين كل آياتك يوميًا.`, `عندما تلمع كل اللآلئ (${T})، تراجع كل آياتك يوميًا.`))}</li><li>${L('Le dernier week-\u2060end, tu récites ta sourate à Papa ou Maman et tu gagnes ta couronne.', G('في آخر عطلة نهاية أسبوع، تسمّعين سورتك لبابا أو ماما وتربحين تاجك.', 'في آخر عطلة نهاية أسبوع، تسمّع سورتك لبابا أو ماما وتربح تاجك.'))}</li></ol></div>`;
   $('#hs-body').innerHTML =
-    `<div class="hsg"><div class="card"><h2>${L('Mon planning', 'برنامجي')}</h2>${warn}<ol class="tl" id="hs-tl">${items}</ol>${P.rows.length > 1 ? `<button class="btn2" data-act="pl-tout" aria-expanded="${!!ui.plOuvert}" aria-controls="hs-tl">${ui.plOuvert ? L('Replier le planning', 'طيّ البرنامج') : L(`Voir tout le planning (${N(P.rows.length, 'd')})`, `عرض البرنامج كاملًا (${N(P.rows.length, 'd')})`)}</button>` : ''}</div><div class="side">${st.rec ? certHTML(st.rec, true) : ''}${olds ? `<div class="card"><h2>${L('Mes certificats', 'شهاداتي')}</h2><div class="side" style="gap:10px">${olds}</div></div>` : ''}${how}</div></div>`;
+    `<div class="hsg"><div class="card"><h2>${L('Mon planning', 'برنامجي')}</h2>${warn}<ol class="tl" id="hs-tl">${items}</ol>${P.rows.length > 1 ? boutonPlanning(N(P.rows.length, 'd')) : ''}</div><div class="side">${st.rec ? certHTML(st.rec, true) : ''}${olds ? `<div class="card"><h2>${L('Mes certificats', 'شهاداتي')}</h2><div class="side" style="gap:10px">${olds}</div></div>` : ''}${how}</div></div>`;
 }
