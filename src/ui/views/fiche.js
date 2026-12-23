@@ -5,22 +5,48 @@ import {plan} from '../../core/memorisation.js';
 import {liste} from '../../core/plans.js';
 import {NB, esc} from '../../core/texte.js';
 import {dShort, dWeek, fmt} from '../../i18n/dates.js';
-import {G, L} from '../../i18n/langue.js';
+import {L} from '../../i18n/langue.js';
 import {N} from '../../i18n/nombres.js';
 import {NAMEX, vv} from '../../regles/libelles.js';
-import {haName, sName} from '../../regles/taches.js';
+import {haName, sName, tIcon, tStyle} from '../../regles/taches.js';
+import {IDS} from '../../data/programme.js';
+import {CCOL} from '../../data/themes.js';
 import {kidName} from '../../state/enfant.js';
 import {st} from '../../state/store.js';
 import {ill} from '../components/illustrations.js';
 import {$} from '../dom.js';
+import {ic} from '../icones.js';
+import {diplome, pageColoriage} from './fiche-jeux.js';
+import {dessin} from './habitudes.js';
 import {nomDuPlan} from './parent-plans.js';
 
 const LARGEUR = 718; // une page A4 moins ses marges (190 mm), en pixels
 const SOURATES_MAX = 12;
 const DENSE = 10; // au-delà, des lignes plus basses et pas de notes, pour tenir sur une page
 
-const CASE = '<i class="fcase"></i>';
-const FAIT = `<i class="fcase">✓</i>`;
+/* Comme dans l'application : une étoile par mission, une pièce d'or par habitude. L'enfant les colorie. */
+const ETOILE = 'M12 2.6l2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 16.9l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z';
+const etoile = plein =>
+  `<svg class="fcase${plein ? ' plein' : ''}" viewBox="0 0 24 24"><path d="${ETOILE}"/></svg>`;
+const CASE = etoile(false);
+const FAIT = etoile(true);
+const PIECE =
+  '<svg class="fcase" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="6"/></svg>';
+/* Une couleur par jour. */
+const JOURS = ['rose', 'orange', 'ambre', 'lime', 'turq', 'bleu', 'vio'].map(c => CCOL[c][0]);
+/* Les missions de départ ont une image ou un émoji ; les tâches libres gardent leur icône. */
+const IMAGES = {
+  h: () => ill('star'),
+  j: () => ill('tree'),
+  l: () => ill('book'),
+  e: () => '✏️',
+  a: () => '💬',
+};
+const image = id => (IMAGES[id] ? IMAGES[id]() : `<span class="fic">${ic(tIcon(id))}</span>`);
+const couleurs = id =>
+  IDS.includes(id) ? `--c:var(--${id});--t:var(--${id}-t);--cd:var(--${id}-d)` : tStyle(id);
+const OR = `--c:${CCOL.ambre[0]};--t:${CCOL.ambre[1]};--cd:${CCOL.ambre[2]}`;
+const FRISE = ['sprout', 'cake', 'rocket', 'trophy', 'gift', 'flower'];
 const RIEN = '–';
 
 function memorisation({row, done}) {
@@ -53,20 +79,24 @@ const notes = jours =>
     'السور المراجَعة، القصص المقروءة، الصفحات المكتوبة…',
   )}</p>${jours.map(({d}) => `<div>${esc(dShort(d))}</div>`).join('')}</section>`;
 
-const ligne = (id, nom, note, cellules) => `<tr data-id="${esc(id)}">
-  <th scope="row">${esc(nom)}${note ? `<small>${esc(note)}</small>` : ''}</th>
+const ligne = (id, style, img, nom, note, cellules) => `<tr data-id="${esc(id)}" style="${style}">
+  <th scope="row"><div><span class="fim" aria-hidden="true">${img}</span><span>${esc(nom)}${
+    note ? `<small>${esc(note)}</small>` : ''
+  }</span></div></th>
   ${cellules.map(c => `<td>${c}</td>`).join('')}</tr>`;
-const enTete = ({
-  d,
-  rest,
-}) => `<th scope="col" data-d="${d}">${esc(dWeek(d))}<b>${esc(fmt(d, {day: 'numeric'}))}</b>
-  ${rest ? `<small>${L('Repos', 'راحة')}</small>` : ''}</th>`;
+const enTete = (
+  {d, rest},
+  i,
+) => `<th scope="col" data-d="${d}" style="--c:${JOURS[i]}">${esc(dWeek(d))}<b>${esc(fmt(d, {day: 'numeric'}))}</b>
+  ${rest ? `<small>☀️ ${L('Repos', 'راحة')}</small>` : ''}</th>`;
 
 function page(jours, i, toutes, nomPlan) {
   const habitudes = st.ha ? st.ha.list : [];
   const lignes = st.s.tasks.map(id =>
     ligne(
       id,
+      couleurs(id),
+      image(id),
       NAMEX(id),
       precision(id),
       jours.map(j => cellule(id, j)),
@@ -75,21 +105,24 @@ function page(jours, i, toutes, nomPlan) {
   const lignesHabitudes = habitudes.map(h =>
     ligne(
       h.id,
+      OR,
+      dessin(h),
       haName(h),
       '',
-      jours.map(() => CASE),
+      jours.map(() => PIECE),
     ),
   );
   const [debut, fin] = [jours[0].d, jours[jours.length - 1].d].map(dShort);
-  const numero = L(`Page ${i + 1} sur ${toutes}`, `الصفحة ${i + 1} من ${toutes}`);
+  const numero = L(`Semaine ${i + 1} sur ${toutes}`, `الأسبوع ${i + 1} من ${toutes}`);
   const consigne = L(
-    'Coche une case quand c’est fait.',
-    G('ضعي علامة في الخانة عند الإنجاز.', 'ضع علامة في الخانة عند الإنجاز.'),
+    'Une mission faite : colorie son étoile. Une habitude faite : colorie sa pièce d’or.',
+    'لكل مهمة منجزة نلوّن نجمة، ولكل عادة منجزة نلوّن عملة ذهبية.',
   );
   const dense = lignes.length + lignesHabitudes.length > DENSE;
   return `<article class="fp${dense ? ' dense' : ''}">
     <header>${ill('owl')}<div><h2>${esc(titreFiche())}</h2>
-      <p>${esc(nomPlan)} · ${esc(debut)} – ${esc(fin)}</p></div><span>${numero}</span></header>
+      <p>${esc(nomPlan)} · ${esc(debut)} – ${esc(fin)}</p></div><span>${numero}</span>${ill('star')}</header>
+    <p class="fnote">${consigne}</p>
     <table><thead><tr><th>${L('Mes missions', 'مهامي')}</th>${jours.map(enTete).join('')}</tr></thead>
       <tbody>${lignes.join('')}</tbody>
       ${
@@ -99,11 +132,13 @@ function page(jours, i, toutes, nomPlan) {
       }
       <tbody>${ligne(
         'signature',
+        '',
+        '✍️',
         L('Signature de Papa ou Maman', 'توقيع بابا أو ماما'),
         '',
         jours.map(() => ''),
       )}</tbody></table>
-    <p class="fnote">${consigne}</p>${dense ? '' : notes(jours)}</article>`;
+    ${dense ? '' : notes(jours)}<div class="ffrise" aria-hidden="true">${FRISE.map(n => ill(n)).join('')}</div></article>`;
 }
 
 export const boutonFiche = () =>
@@ -128,10 +163,18 @@ export function ouvrirFiche() {
   const f = $('#fiche');
   f.innerHTML = `<div class="fbar"><h2 id="fi-t">${L('Programme à imprimer', 'برنامج للطباعة')}</h2>
       <p>${aide}</p><p>${depart}</p>
+      <label class="chk"><input type="checkbox" id="fi-jeux" checked>${L(
+        'Ajouter les coloriages et le diplôme',
+        'إضافة صفحات التلوين وشهادة التقدير',
+      )}</label>
       <button class="btn" data-act="fiche-imp">${L('Imprimer ou enregistrer en PDF', 'طباعة أو حفظ PDF')}</button>
       <button class="lnk" data-act="fiche-fin">${L('Fermer', 'إغلاق')}</button></div>
-    ${pages.map((jours, i) => page(jours, i, pages.length, nomPlan)).join('')}`;
+    ${pages.map((jours, i) => page(jours, i, pages.length, nomPlan) + pageColoriage(jours, i)).join('')}
+    ${diplome(st.s.end)}`;
+  /* hors de l'écran, une image « paresseuse » manquerait sur le papier */
+  for (const img of f.querySelectorAll('img')) img.loading = 'eager';
   f.style.setProperty('--zoom', Math.min(1, (innerWidth - 24) / LARGEUR));
+  f.classList.remove('sans-jeux');
   f.hidden = false;
   f.scrollTop = 0;
   document.body.classList.add('imprime');
@@ -140,6 +183,7 @@ export function ouvrirFiche() {
   document.title = titreFiche();
   f.querySelector('[data-act="fiche-imp"]').focus({preventScroll: true});
 }
+export const choisirJeux = oui => $('#fiche').classList.toggle('sans-jeux', !oui);
 export function fermerFiche() {
   const f = $('#fiche');
   if (f.hidden) return;
