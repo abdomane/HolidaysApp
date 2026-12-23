@@ -77,3 +77,25 @@ for (const lang of ['fr', 'ar'])
     await expect(page.locator('main')).toBeFocused();
     await expect(page.locator('#v-jardin')).toBeVisible();
   });
+
+for (const lang of ['fr', 'ar'])
+  test(`le planning de la sourate est replié sauf aujourd’hui (${lang})`, async ({page}) => {
+    const erreurs = await ouvrir(page, {...enCours(), lang});
+    await onglet(page, 'hashr');
+    const lignes = page.locator('#hs-tl li');
+    const bouton = page.locator('[data-act="pl-tout"]');
+    await expect(lignes).toHaveCount(1);
+    await expect(lignes).toHaveClass(/now/);
+    await expect(bouton).toHaveText(lang === 'fr' ? /^Voir tout le planning/ : /^عرض البرنامج كاملًا/);
+    await bouton.focus();
+    await page.keyboard.press('Enter');
+    expect(await lignes.count()).toBeGreaterThan(5);
+    await expect(bouton).toBeFocused();
+    await expect(bouton).toHaveAttribute('aria-expanded', 'true');
+    await expect(bouton).toHaveText(lang === 'fr' ? 'Replier le planning' : 'طيّ البرنامج');
+    // en quittant l'écran, il se replie
+    await onglet(page, 'jardin');
+    await onglet(page, 'hashr');
+    await expect(lignes).toHaveCount(1);
+    expect(erreurs).toEqual([]);
+  });

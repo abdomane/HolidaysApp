@@ -107,6 +107,7 @@ export function show(adr, replace) {
     }
   }
   ui.view = v;
+  ui.plOuvert = false;
   ui.tr = ONGLETS.includes(o) ? o : '';
   VIEWS.forEach(x => {
     const el = $('#v-' + x);

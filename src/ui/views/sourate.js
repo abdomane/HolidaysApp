@@ -6,6 +6,7 @@ import {N, pl} from '../../i18n/nombres.js';
 import {dLong, dLow, fmt} from '../../i18n/dates.js';
 import {$} from '../dom.js';
 import {st} from '../../state/store.js';
+import {ui} from '../../state/interface.js';
 import {NB, esc, wj} from '../../core/texte.js';
 import {sName} from '../../regles/taches.js';
 import {ic} from '../icones.js';
@@ -46,7 +47,10 @@ export function renderHashr(P) {
     (P.rec.length
       ? `<div class="fig"><b>${esc(fmt(P.rec[0], {day: 'numeric', month: 'short'}))}</b><span>${st.rec ? L('sourate récitée, machallah', 'تمّ التسميع، ما شاء الله') : L(`récitation, ${fmt(P.rec[0], {weekday: 'long'})}`, `التسميع يوم ${fmt(P.rec[0], {weekday: 'long'})}`)}</span></div>`
       : '');
-  const items = P.rows
+  /* replié : seulement la ligne d'aujourd'hui, ou la prochaine */
+  const ici = P.rows.find(r => r.d >= Td),
+    lignes = ui.plOuvert ? P.rows : P.rows.filter(r => r === ici);
+  const items = lignes
     .map(r => {
       const xd = st.d[r.d],
         x = mine(st, xd) ? xd.h : {},
@@ -87,5 +91,5 @@ export function renderHashr(P) {
     .join('');
   const how = `<div class="card"><h2>${L(`Comment ça marche${NB}?`, 'كيف يعمل؟')}</h2><ol class="steps2"><li>${L(`Chaque jour, apprends tes nouveaux versets${NB}: ils s’allument en perles.`, G('كل يوم، احفظي آياتك الجديدة: تضيء لآلئ.', 'كل يوم، احفظ آياتك الجديدة: تضيء لآلئ.'))}</li><li>${L('Les jours de centre de loisirs, tu en apprends moins, ou on décale au lendemain.', G('في أيام مركز الترفيه، تحفظين أقل، أو نؤجّل إلى الغد.', 'في أيام مركز الترفيه، تحفظ أقل، أو نؤجّل إلى الغد.'))}</li><li>${L(`Quand les ${T} perles brillent, tu révises tous tes versets chaque jour.`, G(`عندما تلمع كل اللآلئ (${T})، تراجعين كل آياتك يوميًا.`, `عندما تلمع كل اللآلئ (${T})، تراجع كل آياتك يوميًا.`))}</li><li>${L('Le dernier week-\u2060end, tu récites ta sourate à Papa ou Maman et tu gagnes ta couronne.', G('في آخر عطلة نهاية أسبوع، تسمّعين سورتك لبابا أو ماما وتربحين تاجك.', 'في آخر عطلة نهاية أسبوع، تسمّع سورتك لبابا أو ماما وتربح تاجك.'))}</li></ol></div>`;
   $('#hs-body').innerHTML =
-    `<div class="hsg"><div class="card"><h2>${L('Mon planning', 'برنامجي')}</h2>${warn}<ol class="tl">${items}</ol></div><div class="side">${st.rec ? certHTML(st.rec, true) : ''}${olds ? `<div class="card"><h2>${L('Mes certificats', 'شهاداتي')}</h2><div class="side" style="gap:10px">${olds}</div></div>` : ''}${how}</div></div>`;
+    `<div class="hsg"><div class="card"><h2>${L('Mon planning', 'برنامجي')}</h2>${warn}<ol class="tl" id="hs-tl">${items}</ol>${P.rows.length > 1 ? `<button class="btn2" data-act="pl-tout" aria-expanded="${!!ui.plOuvert}" aria-controls="hs-tl">${ui.plOuvert ? L('Replier le planning', 'طيّ البرنامج') : L(`Voir tout le planning (${N(P.rows.length, 'd')})`, `عرض البرنامج كاملًا (${N(P.rows.length, 'd')})`)}</button>` : ''}</div><div class="side">${st.rec ? certHTML(st.rec, true) : ''}${olds ? `<div class="card"><h2>${L('Mes certificats', 'شهاداتي')}</h2><div class="side" style="gap:10px">${olds}</div></div>` : ''}${how}</div></div>`;
 }

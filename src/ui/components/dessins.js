@@ -31,7 +31,8 @@ export function necklace(box, big) {
   if (st.s.g === 'm')
     return medaille(box, big, W, {T, A, appris: Lr, tf, tt, anim: ui.anim, sens: rtl ? -1 : 1});
   const narrow = W < 620,
-    sag = narrow ? Math.min(W * 0.42, 210) : Math.min(W * 0.19, big ? 200 : 150);
+    /* le collier des missions est un repère : le grand est sur l'écran de la sourate */
+    sag = big ? (narrow ? Math.min(W * 0.42, 210) : Math.min(W * 0.19, 200)) : Math.min(W * 0.16, 70);
   const top = 22,
     px = narrow ? 18 : 42,
     x0 = px,

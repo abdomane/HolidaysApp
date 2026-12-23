@@ -190,11 +190,6 @@ body {
     transform: rotate(-8deg);
   }
 }
-/* la ligne de légende laisse la place du hibou, dans les deux sens d'écriture */
-.cap {
-  padding-inline-end: 96px;
-  min-height: 78px;
-}
 
 /* Espace parent : lignes et cartes sans bordure dure, avec la même lueur douce */
 .pnav button,

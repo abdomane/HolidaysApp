@@ -277,6 +277,10 @@ const confirmee = (nom, decrire, fait) => ({
   },
 });
 export const ACT = {
+  'pl-tout'() {
+    ui.plOuvert = !ui.plOuvert;
+    render();
+  },
   'tr-o'(b) {
     ui.tr = b.dataset.v; // sans remonter en haut de l'écran
     history.replaceState(null, '', '#' + adresse());
@@ -290,7 +294,7 @@ export const ACT = {
   plus() {
     const noms = {hashr: ['n2', 'neck'], defis: ['n6', 'trophy'], parent: ['n5', 'lock']};
     const tuile = v =>
-      `<button class="kid${v === ui.view ? ' on' : ''}" data-act="tab" data-v="${v}"><span class="av">${ic(noms[v][1])}</span>${L(...STAT[noms[v][0]])}</button>`;
+      `<button class="kid${v === ui.view ? ' on' : ''}" data-act="tab" data-v="${v}" style="--km:var(--rasp)"><span class="av">${ic(noms[v][1])}</span>${L(...STAT[noms[v][0]])}</button>`;
     openSheet(`<h2 id="sht">${L(...STAT.n8)}</h2><div class="kids">${dansPlus().map(tuile).join('')}</div>`);
   },
   close: () => closeSheet(true),

@@ -10,9 +10,9 @@ const OR_FONCE = '#E29700';
 
 /* etat : versets à apprendre (T), premier verset (A), appris, à faire aujourd'hui (tf à tt), animation. */
 export function medaille(box, big, W, {T, A, appris, tf, tt, anim, sens}) {
-  const R = Math.min(big ? 132 : 108, W * 0.36),
+  const R = Math.min(big ? 132 : 78, W * 0.36),
     cx = W / 2,
-    cy = R + 62,
+    cy = R + (big ? 62 : 30),
     H = Math.ceil(cy + R + 14);
   const r = Math.max(3, Math.min(big ? 17 : 12, ((2 * Math.PI * (R - 14)) / T) * 0.44)),
     anneau = R - r - 3,

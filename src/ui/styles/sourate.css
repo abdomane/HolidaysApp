@@ -23,6 +23,9 @@
   padding: 0;
   display: grid;
 }
+.tl + .btn2 {
+  margin-top: 12px;
+}
 .tl li {
   display: grid;
   grid-template-columns: 30px minmax(0, 1fr) auto;

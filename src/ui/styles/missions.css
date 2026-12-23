@@ -2,7 +2,6 @@
 .neck {
   max-width: 1160px;
   margin: 4px auto 0;
-  min-height: 150px;
 }
 .neck svg {
   display: block;

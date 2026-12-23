@@ -249,6 +249,10 @@
   font-size: 44px;
   box-shadow: 0 5px 0 rgba(0, 0, 0, 0.15);
 }
+.kid .av svg {
+  width: 54px;
+  height: 54px;
+}
 .kid.on {
   border-color: var(--km);
   box-shadow: 0 5px 0 var(--km);

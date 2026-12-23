@@ -3,12 +3,20 @@ import {enCours} from '../fixtures/jeux.js';
 import {fermer, ouvrir} from '../support/app.js';
 
 for (const lang of ['fr', 'ar'])
-  test(`habillage : le hibou ne cache rien et les cinq onglets sont alignés (${lang})`, async ({page}) => {
+  test(`habillage : le hibou guide vers la mission à faire, en tête, et les cinq onglets sont alignés (${lang})`, async ({
+    page,
+  }) => {
     const erreurs = await ouvrir(page, {...enCours(), lang});
     await fermer(page);
-    const hibou = await page.locator('#v-aujourdhui .mascotte').boundingBox();
+    // un seul hibou, dans la carte « à faire maintenant », juste sous un en-tête court
+    await expect(page.locator('#v-aujourdhui .mascotte')).toHaveCount(0);
+    const hibou = await page.locator('#focus .fh').boundingBox();
     const pastille = await page.locator('#hrecit').boundingBox();
-    expect(hibou).not.toBeNull();
+    const carte = await page.locator('#focus').boundingBox();
+    const jour = await page.locator('#dayhead').boundingBox();
+    expect(carte.y).toBeLessThan(jour.y);
+    // la mission à faire se voit sans faire défiler, au-dessus de la barre
+    expect(carte.y + carte.height).toBeLessThan((await page.locator('.tabs').boundingBox()).y);
     // aucune intersection entre le hibou et la pastille de récitation, dans les deux sens d'écriture
     const croise =
       hibou.x < pastille.x + pastille.width &&
