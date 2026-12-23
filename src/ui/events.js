@@ -22,6 +22,8 @@ import {askJoin} from '../sync/firebase/famille.js';
 import {envois} from '../sync/supabase/suivi.js';
 import {dfDraft} from './views/parent-famille.js';
 import {choisirMotDePasse, lienRecu, recevoirLien} from './views/lien-parent.js';
+import {choisirJeux, fermerFiche} from './views/fiche.js';
+import {afficherJour} from './views/saisie-habitudes.js';
 import {changerMotDePasse} from './views/mot-de-passe.js';
 import {actualiserSuivi, connecterParent} from './views/suivi-famille.js';
 import {closeSheet, toast} from './components/fenetres.js';
@@ -45,6 +47,7 @@ document.addEventListener('click', e => {
   if (f) f(b, e);
 });
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') fermerFiche();
   if (e.key === 'Escape' && !$('#sheet').hidden && !(ui.sheet && ui.sheet.lock)) closeSheet(false);
   if (e.key === 'Enter' && e.target.id === 'l-in') {
     e.preventDefault();
@@ -124,6 +127,8 @@ document.addEventListener('focusout', () => {
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'p-start' || t.id === 'p-end') setDates();
+  else if (t.id === 'hj-d') afficherJour();
+  else if (t.id === 'fi-jeux') choisirJeux(t.checked);
   else if (t.name === 'p-lang') setLang(t.value);
   else if (t.name === 'ob-lang') {
     ui.obDraft = {

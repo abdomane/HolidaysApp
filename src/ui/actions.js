@@ -49,6 +49,8 @@ import {
   donner,
   valider,
 } from '../core/pieces.js';
+import {fermerFiche, ouvrirFiche} from './views/fiche.js';
+import {enregistrerJour, ouvrirSaisie} from './views/saisie-habitudes.js';
 import {planSheet, renommerSheet} from './views/parent-plans.js';
 import {HA0} from '../data/habitudes-defaut.js';
 import {cocher, decocher, etat, validerTout} from '../core/habitudes.js';
@@ -437,6 +439,9 @@ export const ACT = {
     a.m = a.m === mn ? 0 : mn;
     sync();
   },
+  fiche: () => ouvrirFiche(),
+  'fiche-imp': () => window.print(),
+  'fiche-fin': () => fermerFiche(),
   'plan-new': () => openSheet(planSheet()),
   'plan-ren': b => openSheet(renommerSheet(b.dataset.id)),
   'plan-ren-ok': b => {
@@ -836,6 +841,10 @@ export const ACT = {
     const gain = st.ba.got.slice(avant).reduce((t, x) => t + x.n, 0);
     sync();
     toast(L(`+${N(gain, 'pc')}`, `+${N(gain, 'pc')}`));
+  },
+  'ha-jour': () => ouvrirSaisie(),
+  'ha-jour-ok': () => {
+    if (enregistrerJour()) sync();
   },
   'ha-add': () => {
     if (st.ha.list.length >= MAX_HA) return;

@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="./src/ui/styles/suivi-famille.css">
 <link rel="stylesheet" href="./src/ui/styles/navigation.css">
 <link rel="stylesheet" href="./src/ui/styles/habillage.css">
+<link rel="stylesheet" href="./src/ui/styles/fiche.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -137,6 +138,7 @@
   <button data-act="tab" data-v="parent" data-ic="lock"><span data-t="n5">Parent</span></button>
 </nav>
 <div class="sheet" id="sheet" hidden><div class="sh" role="dialog" aria-modal="true" aria-labelledby="sht"><button class="shx" id="shx" data-act="close" data-ta="close"></button><div id="shc"></div></div></div>
+<div class="fiche" id="fiche" role="dialog" aria-modal="true" aria-labelledby="fi-t" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="maj" id="maj" role="status" hidden><span data-t="maj1">Une nouvelle version est prête.</span><button class="maj-ok" data-act="maj-ok" data-t="maj2">Recharger</button><button class="maj-later" data-act="maj-later" data-t="maj3">Plus tard</button></div>
 <canvas id="cf" hidden></canvas>
