@@ -10,7 +10,7 @@ import {dayStat, plan} from '../core/memorisation.js';
 import {afficher, planDuJour} from '../core/plans.js';
 import {newBadges} from '../regles/etoiles.js';
 import {decorer} from './periode.js';
-import {VIEWS, applyLang, applyTheme} from './theme.js';
+import {ONGLETS, VIEWS, applyLang, applyTheme} from './theme.js';
 import {refresh, renderToday} from './views/aujourdhui.js';
 import {renderHashr} from './views/sourate.js';
 import {renderJardin} from './views/jardin.js';
@@ -83,8 +83,18 @@ export function sync(full = true, extra = {}) {
   if (cel.full || cel.badges || cel.recit || cel.gift || cel.prize) setTimeout(() => celebrate(cel), 380);
   save();
 }
-export function show(v, replace) {
+/* L'adresse de l'écran affiché, avec l'onglet des Résultats s'il n'est pas le premier. */
+export const adresse = () => (ui.view === 'tresor' && ui.tr ? `tresor/${ui.tr}` : ui.view);
+export const ecran = v => v.split('/')[0];
+function ecrireAdresse(replace) {
+  const a = adresse();
+  if (location.hash.slice(1) === a) return;
+  if (replace) location.replace('#' + a);
+  else location.hash = a;
+}
+export function show(adr, replace) {
   if (ui.fa) return; // téléphone du parent : aucun écran d'enfant
+  const [v, o] = adr.split('/');
   if (ui.view === 'parent' && v !== 'parent') {
     ui.unlocked = false;
     /* le parent a pu ouvrir un autre plan pour le modifier : l'enfant revoit le plan du jour */
@@ -97,6 +107,7 @@ export function show(v, replace) {
     }
   }
   ui.view = v;
+  ui.tr = ONGLETS.includes(o) ? o : '';
   VIEWS.forEach(x => {
     const el = $('#v-' + x);
     if (el) el.hidden = x !== v;
@@ -106,17 +117,14 @@ export function show(v, replace) {
       b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
   });
-  if (location.hash.slice(1) !== v) {
-    if (replace) location.replace('#' + v);
-    else location.hash = v;
-  }
+  ecrireAdresse(replace);
   render();
   window.scrollTo(0, 0);
 }
 export function go(v) {
   if (ui.fa) return;
-  if (!VIEWS.includes(v)) v = 'aujourdhui';
-  if (v === ui.view) {
+  if (!VIEWS.includes(ecran(v))) v = 'aujourdhui';
+  if (v === adresse()) {
     render();
     window.scrollTo({top: 0, behavior: 'smooth'});
     return;

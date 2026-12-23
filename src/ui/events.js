@@ -4,7 +4,7 @@ import {safely} from '../core/outils.js';
 import {THEMES} from '../data/themes.js';
 import {IDEAS, MAXV} from '../data/programme.js';
 import {add, okISO, span, today} from '../core/dates.js';
-import {L} from '../i18n/langue.js';
+import {AR, L} from '../i18n/langue.js';
 import {dShort} from '../i18n/dates.js';
 import {$} from './dom.js';
 import {save, saveNow, st, store} from '../state/store.js';
@@ -16,7 +16,7 @@ import {newBadges} from '../regles/etoiles.js';
 import {isFramed} from './plateforme.js';
 import {applyLang, applyTheme} from './theme.js';
 import {dayLine, memNote} from './views/parent.js';
-import {bump, buzz, go, render, setLang, show, switchKid, sync} from './render.js';
+import {adresse, bump, buzz, go, render, setLang, show, switchKid, sync} from './render.js';
 import {isTyping, syncNow} from '../sync/firebase/synchronisation.js';
 import {askJoin} from '../sync/firebase/famille.js';
 import {envois} from '../sync/supabase/suivi.js';
@@ -46,9 +46,20 @@ document.addEventListener('click', e => {
   const f = ACT[b.dataset.act];
   if (f) f(b, e);
 });
+/* Les flèches passent d'un onglet à l'autre, dans le sens de lecture. */
+function changerOnglet(e) {
+  const l = [...e.target.parentElement.children],
+    pas = {ArrowRight: AR() ? -1 : 1, ArrowLeft: AR() ? 1 : -1}[e.key],
+    i = {Home: 0, End: l.length - 1}[e.key] ?? (pas && (l.indexOf(e.target) + pas + l.length) % l.length);
+  if (i === undefined) return;
+  e.preventDefault();
+  l[i].click();
+  l[i].focus();
+}
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') fermerFiche();
   if (e.key === 'Escape' && !$('#sheet').hidden && !(ui.sheet && ui.sheet.lock)) closeSheet(false);
+  if (e.target.role === 'tab') changerOnglet(e);
   if (e.key === 'Enter' && e.target.id === 'l-in') {
     e.preventDefault();
     ACT['l-add']();
@@ -293,7 +304,7 @@ addEventListener('hashchange', () => {
   const lien = lienRecu();
   if (lien) return recevoirLien(lien);
   const v = location.hash.slice(1);
-  if (v && v !== ui.view) go(v);
+  if (v && v !== adresse()) go(v);
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {

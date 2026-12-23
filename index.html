@@ -90,14 +90,21 @@
     <ul class="earn" id="tr-earn"></ul>
   </header>
   <div class="wrap">
+    <div class="ong" role="tablist" data-ta="et">
+      <button role="tab" id="tr-o1" aria-controls="tr-p1" data-act="tr-o" data-v="" data-t="o1">Résultats</button>
+      <button role="tab" id="tr-o2" aria-controls="tr-p2" data-act="tr-o" data-v="recompenses" data-t="o2">Récompenses</button>
+      <button role="tab" id="tr-o3" aria-controls="tr-p3" data-act="tr-o" data-v="badges" data-t="o3">Badges</button>
+    </div>
+    <div id="tr-p1" role="tabpanel" aria-labelledby="tr-o1">
     <div id="tr-lvl"></div>
     <div class="trc">
       <section class="tcol"><h2 class="sec" data-t="cst">Mes étoiles</h2><div id="tr-st"></div></section>
       <section class="tcol"><h2 class="sec" data-t="bat">Mes bonnes actions</h2><div id="tr-pc"></div><div id="tr-ba"></div></section>
       <section class="tcol"><h2 class="sec" data-t="mlt">Mes malus</h2><div id="tr-mal"></div></section>
     </div>
-    <section class="trb"><h2 class="sec" data-t="rwt">Mes récompenses</h2><div class="rws" id="tr-rw"></div><ul class="got" id="tr-got"></ul></section>
-    <section class="trb"><h2 class="sec" data-t="bgt">Mes badges</h2><div class="bgs" id="tr-badges"></div></section>
+    </div>
+    <div id="tr-p2" role="tabpanel" aria-labelledby="tr-o2" hidden><h2 class="sec" data-t="rwt">Mes récompenses</h2><div class="rws" id="tr-rw"></div><ul class="got" id="tr-got"></ul></div>
+    <div id="tr-p3" role="tabpanel" aria-labelledby="tr-o3" hidden><h2 class="sec" data-t="bgt">Mes badges</h2><div class="bgs" id="tr-badges"></div></div>
   </div>
 </section>
 

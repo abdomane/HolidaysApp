@@ -3,6 +3,7 @@ import {today} from '../core/dates.js';
 
 export const ui = {
   view: 'aujourdhui',
+  tr: '', // onglet de l'écran Résultats
   day: today(),
   lastToday: today(),
   unlocked: false,

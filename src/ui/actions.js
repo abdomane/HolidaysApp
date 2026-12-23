@@ -61,7 +61,7 @@ import {bilanText} from './views/parent.js';
 import {afterRestore, restore} from './restauration.js';
 import {STAT} from '../i18n/textes-fixes.js';
 import {ic} from './icones.js';
-import {bump, buzz, dansPlus, go, render, setLang, show, switchKid, sync} from './render.js';
+import {adresse, bump, buzz, dansPlus, go, render, setLang, show, switchKid, sync} from './render.js';
 import {SY, fbReq} from '../sync/firebase/client.js';
 import {afterFam, awardPrizes, syncNow, syncSoon} from '../sync/firebase/synchronisation.js';
 import {famCreate, famJoin, famReset, joinLink} from '../sync/firebase/famille.js';
@@ -277,6 +277,11 @@ const confirmee = (nom, decrire, fait) => ({
   },
 });
 export const ACT = {
+  'tr-o'(b) {
+    ui.tr = b.dataset.v; // sans remonter en haut de l'écran
+    history.replaceState(null, '', '#' + adresse());
+    render();
+  },
   saut: () => $('#contenu').focus(), // un lien changerait l'adresse, donc l'écran
   tab(b) {
     closeSheet(true); // ouvert depuis « Plus »
