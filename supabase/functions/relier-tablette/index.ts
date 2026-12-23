@@ -1,6 +1,6 @@
 // Fonction du serveur « relier-tablette ». Toute la logique, testée, est dans traiter.js.
 import {createClient} from 'npm:@supabase/supabase-js@2';
-import {traiter} from './traiter.js';
+import {originesPour, traiter} from './traiter.js';
 
 // La clé secrète est fournie par Supabase à la fonction : elle n'est écrite nulle part dans le dépôt.
 const cleSecrete = () =>
@@ -12,4 +12,6 @@ const admin = () =>
     auth: {persistSession: false, autoRefreshToken: false},
   });
 
-Deno.serve(requete => traiter(requete, {admin}));
+const origines = originesPour(Deno.env.get('SUPABASE_URL'));
+
+Deno.serve(requete => traiter(requete, {admin, origines}));
