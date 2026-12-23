@@ -47,6 +47,12 @@ function refusDeChangement(r) {
   return REFUS_DU_NOUVEAU[r.donnees?.error_code] || panne(r);
 }
 
+function refusDuLien(r) {
+  if (r.statut === 429) return 'limite';
+  if (r.statut === 401 || r.statut === 403) return 'lien';
+  return REFUS_DU_NOUVEAU[r.donnees?.error_code] || panne(r);
+}
+
 export function compteParent(projet, outils = {}) {
   const {coffre = () => localStorage} = outils;
   const client = connexion(projet, outils);
@@ -90,13 +96,36 @@ export function compteParent(projet, outils = {}) {
       return {ok: false, raison: client.connecte() ? refusDeChangement(r) : 'session'};
     },
 
+    /* Le lien d'un e-mail, {acces, suite} : à qui est ce compte ? {ok: true, email}, ou {ok: false, raison} :
+       lien (utilisé, trop vieux), limite, reseau, serveur. */
+    async compteDuLien(lien) {
+      const r = await client.compteDuLien(lien);
+      return r.ok && r.donnees?.email
+        ? {ok: true, email: r.donnees.email}
+        : {ok: false, raison: refusDuLien(r)};
+    },
+    oublierLien: client.fermerLien,
+    /* Mêmes raisons, plus : faible, et rattachement (mot de passe enregistré, mais compte encore sans famille). */
+    async choisirMotDePasse(lien, nouveau) {
+      const r = await client.choisirMotDePasse(lien, nouveau);
+      if (!r.ok) return {ok: false, raison: refusDuLien(r)};
+      lues = new Map(); // ce peut être un autre compte que le précédent
+      const f = await client.rest('parents?select=famille_id&limit=1');
+      if (f.ok && !f.donnees?.length) {
+        await deconnecter();
+        return {ok: false, raison: 'rattachement'};
+      }
+      safely(() => coffre().setItem(CLE_PARENT, projet.url));
+      return {ok: true};
+    },
+
     /* Un seul accord par famille. Sans lui, la base ne crée aucun code : aucune tablette ne peut rien envoyer. */
     donnerAccord: () => operation('donner_accord', {p_version: VERSION_ACCORD}),
     /* L'envoi s'arrête tout de suite ; les données en ligne sont ensuite effacées à la main. */
     demanderRetrait: () => operation('demander_retrait'),
 
-    /* {ok: true, accord, accordLe, enfants, tablettes, demandes, sansCopie}, ou {ok: false, raison} : session (à refaire),
-       reseau, serveur. Sans accord en cours, les données des enfants ne sont pas téléchargées.
+    /* {ok: true, accord, accordLe, enfants, tablettes, demandes, sansCopie}, ou {ok: false, raison} :
+       session (à refaire), reseau, serveur. Sans accord en cours, les données des enfants ne sont pas téléchargées.
        demandes : les réponses que les tablettes n'ont pas encore appliquées.
        sansCopie : le nombre d'enfants reliés dont la tablette n'a encore rien envoyé. */
     async lire() {
@@ -154,7 +183,8 @@ export function compteParent(projet, outils = {}) {
       return /^[A-Z2-9]{12}$/.test(code) ? {ok: true, code} : {ok: false, raison: 'serveur'};
     },
 
-    /* Répondre à ce qui attend (type : habitude, action ou conversion ; pieces : pour une bonne action acceptée) ; la tablette applique la réponse quand elle est ouverte et connectée.
+    /* Répondre à ce qui attend (type : habitude, action ou conversion ; pieces : pour une bonne action acceptée).
+       La tablette applique la réponse quand elle est ouverte et connectée.
        {ok: true, demandes}, ou {ok: false, raison} : deja (une réponse attend déjà), session, reseau, serveur. */
     async repondre({gid, type, decision, cibles, pieces}) {
       const demandes = cibles.map(cible => ({

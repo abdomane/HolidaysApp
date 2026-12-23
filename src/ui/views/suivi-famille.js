@@ -33,6 +33,12 @@ export const ERREURS = {
   identifiants: () => L('Adresse ou mot de passe incorrect.', 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'),
   limite: () => L('Trop d’essais. Attendez quelques minutes.', 'محاولات كثيرة جدًا. انتظروا بضع دقائق.'),
   famille: () => L('Ce compte n’est rattaché à aucune famille.', 'هذا الحساب غير مرتبط بأي عائلة.'),
+  rattachement: () =>
+    L(
+      'Votre mot de passe est enregistré. Votre compte doit encore être rattaché à la famille : connectez-vous quand ' +
+        'ce sera fait.',
+      'تم حفظ كلمة المرور. ما زال يجب ربط حسابكم بالعائلة: سجّلوا الدخول عندما يتم ذلك.',
+    ),
   session: () =>
     L('Votre session est terminée. Connectez-vous de nouveau.', 'انتهت جلستكم. سجّلوا الدخول من جديد.'),
   reseau: () =>
@@ -318,7 +324,8 @@ export function renderSuiviFamille() {
   $('.tabs').hidden = true;
   $('#sf-lang').textContent = L('العربية', 'Français');
   const coche = $('#fa-coche')?.checked;
-  $('#sf-body').innerHTML = compte.connecte() ? famille() : formulaire();
+  const page = ui.fa.page || (compte.connecte() ? famille : formulaire);
+  $('#sf-body').innerHTML = page();
   // l'écran se redessine à chaque lecture : la case déjà cochée le reste
   if (coche && $('#fa-coche')) $('#fa-coche').checked = true;
 }
@@ -327,7 +334,7 @@ export function renderSuiviFamille() {
 
 let minuteur = 0;
 export async function actualiserSuivi() {
-  if (!ui.fa || !compte.connecte()) return;
+  if (!ui.fa || ui.fa.page || !compte.connecte()) return;
   const fa = ui.fa;
   if (fa.occupe) {
     fa.encore = true; // une lecture est en cours : elle peut dater d'avant ce qui vient de changer
@@ -461,9 +468,15 @@ export async function annulerReponse(bouton) {
   bouton.disabled = false;
   return apresReponse(r, fa, demandes => demandes.filter(d => d.id !== id));
 }
-export function ouvrirSuivi() {
+/* Une autre page à la place du suivi : celle d'un lien reçu par e-mail. */
+export function afficherPage(page) {
+  ui.fa = {page};
+  closeSheet(true);
+  renderSuiviFamille();
+}
+export function ouvrirSuivi({email = '', erreur: raison = ''} = {}) {
   if (!OUVERT) return;
-  ui.fa = {email: '', erreur: '', occupe: false, lu: null};
+  ui.fa = {email, erreur: raison, occupe: false, lu: null};
   closeSheet(true);
   renderSuiviFamille();
   actualiserSuivi();

@@ -75,7 +75,7 @@ export const ligne = (kid, plus = {}) => ({
   ...plus,
 });
 
-/* etat : {copies, relies, tablettes, demandes, accord, jetons, parents, panne}, modifiable pendant le test. Renvoie les demandes
+/* etat : {copies, relies, tablettes, demandes, accord, jetons, parents, refusMdp, refusLien, panne}, modifiable pendant le test. Renvoie les demandes
    reçues. Sans `tablettes`, une seule tablette porte tous les enfants reliés. */
 export async function serveurParent(page, etat) {
   const recues = [];
@@ -84,9 +84,11 @@ export async function serveurParent(page, etat) {
     if (q.method() === 'OPTIONS') return route.fulfill({status: 204, headers: ENTETES});
     const {pathname, searchParams} = new URL(q.url());
     const table = pathname.split('/').pop();
-    recues.push({methode: q.method(), table, champs: searchParams.get('select') || ''});
+    const jeton = (q.headers().authorization || '').replace('Bearer ', '');
+    recues.push({methode: q.method(), table, champs: searchParams.get('select') || '', jeton});
     const repondre = (status, json) => route.fulfill({status, headers: ENTETES, json});
     if (table === 'user') {
+      if (etat.refusLien) return etat.refusLien === 'reseau' ? route.abort() : repondre(etat.refusLien, {});
       if (q.method() === 'GET') return repondre(200, {email: PARENT.email});
       etat.nouveau = q.postDataJSON().password;
       const refus = etat.refusMdp;

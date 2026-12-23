@@ -65,6 +65,7 @@ import {lireCode} from '../sync/supabase/liaison.js';
 import {choisirPieces} from './components/pieces-a-donner.js';
 import {envois, suivi} from '../sync/supabase/suivi.js';
 import {avantOubli} from './views/accord.js';
+import {ouvrirLien, quitterLien} from './views/lien-parent.js';
 import {ouvrirMotDePasse} from './views/mot-de-passe.js';
 import {
   accepterAccord,
@@ -1151,6 +1152,8 @@ export const ACT = {
   'fa-annul': b => annulerReponse(b),
   'fa-code': b => demanderCode(b),
   'fa-mdp': () => ouvrirMotDePasse(),
+  'lp-encore': () => ouvrirLien(),
+  'lp-fin': () => quitterLien(),
   'fa-accord': b => accepterAccord(b),
   'fa-refus': b => {
     if (refusVautRetrait()) return ACT['fa-oubli'](b);

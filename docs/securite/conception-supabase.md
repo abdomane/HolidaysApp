@@ -312,10 +312,10 @@ copie d'un enfant contient ses malus et ses défis pour qu'ils les voient, sans 
 **Contrainte vérifiée** : l'envoi d'e-mails intégré à Supabase ne livre qu'aux membres de ton équipe Supabase, à
 2 messages par heure, et n'est pas prévu pour la production. L'autre parent ne recevrait rien.
 
-| Option                                     | Pour                                           | Contre                                                                             |
-| ------------------------------------------ | ---------------------------------------------- | ---------------------------------------------------------------------------------- |
-| **A. E-mail et mot de passe** (recommandé) | aucun e-mail à envoyer si tu crées les comptes | mot de passe oublié : compte à recréer par toi (voir `docs/MISE-EN-PRODUCTION.md`) |
-| B. Lien reçu par e-mail                    | pas de mot de passe                            | impossible sans brancher un service d'envoi (SMTP)                                 |
+| Option                                     | Pour                                           | Contre                                                                                          |
+| ------------------------------------------ | ---------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| **A. E-mail et mot de passe** (recommandé) | aucun e-mail à envoyer si tu crées les comptes | mot de passe oublié : lien envoyé depuis le tableau de bord (voir `docs/MISE-EN-PRODUCTION.md`) |
+| B. Lien reçu par e-mail                    | pas de mot de passe                            | impossible sans brancher un service d'envoi (SMTP)                                              |
 
 **Inscription publique : la fermer** sur les deux projets. Elle est ouverte aujourd'hui. Tu crées les deux comptes
 à la main dans le tableau de bord (à vérifier sur le projet de test). N'ajoute pas l'autre parent à ton équipe
