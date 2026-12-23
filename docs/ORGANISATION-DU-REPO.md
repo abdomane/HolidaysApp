@@ -172,7 +172,7 @@ Conséquences :
 | | Développement | Version d'essai | Production |
 |---|---|---|---|
 | Branche | branches de travail | `dev` | `main` |
-| Où | sur l'ordinateur : `npm run dev` | Cloudflare Pages : `https://dev.mes-vacances-dev.pages.dev` (adresse exacte à confirmer à la première publication) | `https://abdomane.github.io/HolidaysApp/` |
+| Où | sur l'ordinateur : `npm run dev` | Cloudflare Pages : `https://dev.holidaysapp-dev.pages.dev` (adresse exacte à confirmer à la première publication) | `https://abdomane.github.io/HolidaysApp/` |
 | Projet Supabase | celui de **test** | celui de **test** | celui de **production** |
 | Construction | sans réglage | `PROJET_SUPABASE=test` (`deploy-dev.yml`) | `PROJET_SUPABASE=production` (`deploy.yml` seulement) |
 | Signes visibles | aucun | bandeau « Version d'essai », non indexée | aucun |
@@ -202,7 +202,7 @@ Notes :
 
 **Mettre en place la version d'essai** (une seule fois, par le propriétaire ; aucune valeur secrète ne va dans le dépôt ni dans une conversation) :
 
-1. Cloudflare, offre gratuite : créer le projet Pages `mes-vacances-dev`, avec `main` comme branche de production. En ligne de commande : `npx wrangler pages project create mes-vacances-dev --production-branch=main`. Rien n'est envoyé depuis `main` : `dev` y est un « aperçu », à l'adresse `dev.<projet>.pages.dev`.
+1. Cloudflare, offre gratuite : créer le projet Pages `holidaysapp-dev`, avec `main` comme branche de production. En ligne de commande : `npx wrangler pages project create holidaysapp-dev --production-branch=main`. Rien n'est envoyé depuis `main` : `dev` y est un « aperçu », à l'adresse `dev.<projet>.pages.dev`.
 2. Cloudflare : créer un jeton limité à « Account > Cloudflare Pages > Edit », et noter l'identifiant du compte.
 3. GitHub, « Settings » > « Secrets and variables » > « Actions » : enregistrer `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`.
 4. Projet Supabase de **test** seulement : autoriser l'adresse d'essai dans la fonction `relier-tablette`, qui n'accepte aujourd'hui que `https://abdomane.github.io`. Avant cela, relier une tablette échoue sur la version d'essai.
