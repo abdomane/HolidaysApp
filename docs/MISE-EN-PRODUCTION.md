@@ -1,7 +1,7 @@
 # Mise en production du suivi à distance
 
 Liste des étapes pour ouvrir la livraison 1 : le parent **voit** le programme de ses enfants depuis son téléphone.
-Écrite le 2026-12-23. **Étapes 1 à 4 faites le même jour**, l'étape 5 est en cours. Aucune adresse, aucun mot de passe ici.
+Écrite le 2026-12-23. **Étapes 1 à 5 faites le même jour** ; la suivante est l'étape 6. Aucune adresse, aucun mot de passe ici.
 
 **Qui fait quoi** : 🧑 le propriétaire, 🤖 Claude. Chaque étape 🤖 en ligne attend un « oui » du propriétaire pour
 elle seule. Claude ne demande et ne reçoit jamais un mot de passe.
@@ -129,6 +129,8 @@ celles des cousins, mais sans compte ni code rien n'est envoyé.
 
 ## Étape 5 : essai avec un enfant inventé
 
+Faite le 2026-12-23. Reste à redonner l'accord, juste avant de relier la vraie tablette.
+
 🧑 Sans toucher à une vraie tablette. Le script `essai-envoi.mjs` ne vise que le projet de test : ici, on essaie à la
 main, sur un ordinateur, avec **deux fenêtres séparées** (une privée et un autre navigateur, par exemple).
 
@@ -138,7 +140,7 @@ main, sur un ordinateur, avec **deux fenêtres séparées** (une privée et un a
 - [x] Cocher une mission : elle arrive chez le parent en une minute environ.
 - [x] Fenêtre « parent » : « Retirer » la tablette. Dans l'autre, cocher une mission : « Envoi refusé » s'affiche, et le
       parent ne reçoit plus rien.
-- [ ] « Demander le retrait », puis effacer avec `supabase/outils/effacer-apres-retrait.sql` (partie 1, puis 2).
+- [x] « Demander le retrait », puis effacer avec `supabase/outils/effacer-apres-retrait.sql` (partie 1, puis 2).
 - [ ] Redonner l'accord : la famille est prête, sans donnée d'essai.
 
 **On continue si** tout est coché. Sinon, on s'arrête : aucune donnée réelle n'est en ligne.
