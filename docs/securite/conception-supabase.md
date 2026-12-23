@@ -425,6 +425,7 @@ La validation prend effet **à la prochaine ouverture de l'application sur la ta
 **État du code** : habitudes, bonnes actions et conversions sont faites (`src/core/reponses.js`,
 `src/sync/supabase/envoi.js`). La tablette applique, enregistre, envoie sa copie, puis confirme : une étape qui échoue
 est refaite au passage suivant, chaque minute. Un parent peut annuler sa réponse tant qu'elle n'est pas appliquée.
+Essayé avec succès par le propriétaire sur la version d'essai, avec le projet de test, le 2026-12-23.
 
 ## 6. Données
 
