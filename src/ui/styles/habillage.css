@@ -128,12 +128,8 @@ body {
 /* Barre du bas : verre flottant, bouton central en relief */
 .tabs {
   overflow: visible;
-  padding: 8px 8px 6px;
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  padding: 8px 6px 6px;
   border-radius: 34px;
-  background: rgba(255, 255, 255, 0.86);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
   box-shadow: 0 14px 34px color-mix(in srgb, var(--rasp) 26%, transparent);
 }
 .tabs button {
@@ -145,26 +141,6 @@ body {
   background: color-mix(in srgb, var(--rasp) 14%, #fff);
   color: var(--rasp-d);
 }
-.tabs [data-v='jardin'] {
-  background: none;
-  color: var(--rasp-d);
-}
-.tabs [data-v='jardin'] svg {
-  width: 62px;
-  height: 62px;
-  margin-top: -34px;
-  padding: 16px;
-  border-radius: 50%;
-  color: #fff;
-  background: linear-gradient(145deg, var(--rasp-l), var(--rasp));
-  box-shadow:
-    0 0 0 5px #fff,
-    0 10px 20px color-mix(in srgb, var(--rasp) 45%, transparent);
-}
-.tabs [data-v='jardin'][aria-current='page'] svg {
-  background: linear-gradient(145deg, var(--gold), var(--gold-d));
-}
-
 /* Mascotte : un hibou diplômé, aux couleurs de l'enfant */
 .mascotte {
   position: absolute;
@@ -353,19 +329,6 @@ body {
   text-align: center;
   font-size: 24px;
 }
-/* Sept onglets (quand l'enfant a des défis) : étiquettes plus petites pour ne pas se chevaucher */
-.tabs:has([data-v='defis']:not([hidden])) button {
-  font-size: 11px;
-}
-.tabs:has([data-v='defis']:not([hidden])) svg {
-  width: 22px;
-  height: 22px;
-}
-.tabs:has([data-v='defis']:not([hidden])) [data-v='jardin'] svg {
-  width: 56px;
-  height: 56px;
-}
-
 /* Missions du jour : l'état devient une coche ronde, comme dans la liste des habitudes */
 .pan .st {
   flex-direction: column;
@@ -703,12 +666,6 @@ body {
   }
   .tabs button {
     min-height: 64px;
-  }
-  .tabs [data-v='jardin'] svg {
-    width: 52px;
-    height: 52px;
-    margin-top: 0;
-    padding: 13px;
   }
   .toast {
     bottom: 32px;

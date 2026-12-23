@@ -59,7 +59,9 @@ import {applyTheme} from './theme.js';
 import {bounds, hMax} from './views/aujourdhui.js';
 import {bilanText} from './views/parent.js';
 import {afterRestore, restore} from './restauration.js';
-import {bump, buzz, go, render, setLang, show, switchKid, sync} from './render.js';
+import {STAT} from '../i18n/textes-fixes.js';
+import {ic} from './icones.js';
+import {bump, buzz, dansPlus, go, render, setLang, show, switchKid, sync} from './render.js';
 import {SY, fbReq} from '../sync/firebase/client.js';
 import {afterFam, awardPrizes, syncNow, syncSoon} from '../sync/firebase/synchronisation.js';
 import {famCreate, famJoin, famReset, joinLink} from '../sync/firebase/famille.js';
@@ -275,7 +277,16 @@ const confirmee = (nom, decrire, fait) => ({
   },
 });
 export const ACT = {
-  tab: b => go(b.dataset.v),
+  tab(b) {
+    closeSheet(true); // ouvert depuis « Plus »
+    go(b.dataset.v);
+  },
+  plus() {
+    const noms = {hashr: ['n2', 'neck'], defis: ['n6', 'trophy'], parent: ['n5', 'lock']};
+    const tuile = v =>
+      `<button class="kid${v === ui.view ? ' on' : ''}" data-act="tab" data-v="${v}"><span class="av">${ic(noms[v][1])}</span>${L(...STAT[noms[v][0]])}</button>`;
+    openSheet(`<h2 id="sht">${L(...STAT.n8)}</h2><div class="kids">${dansPlus().map(tuile).join('')}</div>`);
+  },
   close: () => closeSheet(true),
   prev: () => moveDay(-1),
   next: () => moveDay(1),

@@ -31,15 +31,12 @@ function focusKey(el) {
     if (el.dataset[k] != null) s += `[data-${k}="${CSS.escape(el.dataset[k])}"]`;
   return s;
 }
+/* Les écrans rangés dans « Plus » : la sourate et les défis seulement si l'enfant en a. */
+export const dansPlus = () => [has('h') && 'hashr', myDefis().length && 'defis', 'parent'].filter(Boolean);
 export function render(P = plan(st)) {
   if (ui.fa) return renderSuiviFamille();
   decorer();
-  const hb = $('.tabs [data-v="hashr"]'),
-    db = $('.tabs [data-v="defis"]'),
-    nd = !myDefis().length;
-  if (hb) hb.hidden = !has('h');
-  if (db) db.hidden = nd;
-  if ((ui.view === 'hashr' && !has('h')) || (ui.view === 'defis' && nd)) {
+  if (['hashr', 'defis'].includes(ui.view) && !dansPlus().includes(ui.view)) {
     show('aujourdhui', true);
     return;
   }
@@ -105,7 +102,8 @@ export function show(v, replace) {
     if (el) el.hidden = x !== v;
   });
   $$('.tabs button').forEach(b => {
-    if (b.dataset.v === v) b.setAttribute('aria-current', 'page');
+    if (b.dataset.v === (['hashr', 'defis', 'parent'].includes(v) ? 'plus' : v))
+      b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
   });
   if (location.hash.slice(1) !== v) {

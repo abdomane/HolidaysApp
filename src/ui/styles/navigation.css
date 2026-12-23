@@ -8,8 +8,7 @@
   width: min(600px, calc(100% - 20px));
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: 4px;
+  grid-auto-columns: minmax(max-content, 1fr); /* égaux, sauf si un nom a besoin de plus de place */
   padding: 6px;
   background: #fff;
   border-radius: 26px;
@@ -30,7 +29,7 @@
   border-radius: 20px;
   background: none;
   color: var(--ink-2);
-  font: 700 13px/1 var(--fd);
+  font: 700 14px/1 var(--fd);
 }
 .tabs svg {
   width: 26px;
