@@ -1,4 +1,4 @@
-// Un seul gabarit d'en-tête : Missions 240 px au plus, tous les autres écrans de la même hauteur.
+// Un seul gabarit d'en-tête : la même hauteur partout, sauf Missions et Sourate, qui gardent le collier ou la médaille.
 import {expect, test} from '@playwright/test';
 import {grandeFamille} from '../fixtures/jeux.js';
 import {espaceParent, fermer, onglet, ouvrir} from '../support/app.js';
@@ -15,15 +15,28 @@ for (const lang of ['fr', 'ar'])
       await fermer(page);
       const boite = s => page.locator(s).boundingBox();
       const accueil = await boite('#v-aujourdhui .band');
-      expect(accueil.height).toBeLessThanOrEqual(240);
+      expect(accueil.height).toBeLessThanOrEqual(345);
+      // le collier ou la médaille est dans la bande du haut
+      const dedans = (dessin, bande) => {
+        expect(dessin.height).toBeGreaterThan(100);
+        expect(dessin.y).toBeGreaterThan(bande.y);
+        expect(dessin.y + dessin.height).toBeLessThanOrEqual(bande.y + bande.height);
+      };
+      dedans(await boite('#neck1 svg'), accueil);
       // les pastilles et le nom ne se touchent pas ; la langue est du côté opposé aux étoiles
       expect(croisent(await boite('#v-aujourdhui .hgrp'), await boite('#hi'))).toBe(false);
       const langue = await boite('#lgb');
       const etoiles = await boite('#v-aujourdhui .spill:not(.cpill)');
       expect(langue.x < etoiles.x).toBe(lang === 'fr');
 
+      await onglet(page, 'hashr');
+      const sourate = await boite('#v-hashr .band');
+      expect(sourate.height).toBeLessThanOrEqual(400);
+      dedans(await boite('#neck2 svg'), sourate);
+      expect(croisent(await boite('#v-hashr .mascotte'), await boite('#neck2 svg'))).toBe(false);
+
       const hauteurs = {};
-      const vues = ['habitudes', 'hashr', 'jardin', 'tresor', 'defis'];
+      const vues = ['habitudes', 'jardin', 'tresor', 'defis'];
       for (const vue of vues) {
         await onglet(page, vue);
         hauteurs[vue] = (await boite(`#v-${vue} .band`)).height;

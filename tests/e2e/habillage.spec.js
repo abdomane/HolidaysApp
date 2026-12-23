@@ -3,7 +3,7 @@ import {enCours} from '../fixtures/jeux.js';
 import {fermer, ouvrir} from '../support/app.js';
 
 for (const lang of ['fr', 'ar'])
-  test(`habillage : le hibou guide vers la mission à faire, en tête, et les cinq onglets sont alignés (${lang})`, async ({
+  test(`le hibou guide vers la mission à faire, en tête, et les cinq onglets sont alignés (${lang})`, async ({
     page,
   }) => {
     const erreurs = await ouvrir(page, {...enCours(), lang});

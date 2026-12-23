@@ -7,8 +7,7 @@ import {esc, f1} from '../../core/texte.js';
 import {tColor} from '../../regles/taches.js';
 import {spk} from '../icones.js';
 import {ill} from './illustrations.js';
-import {medaille, nomMedaille} from './medaille.js';
-import {rang} from './rang.js';
+import {medaille} from './medaille.js';
 import {ui} from '../../state/interface.js';
 import {TT, dayStat, learned, plan} from '../../core/memorisation.js';
 
@@ -29,13 +28,11 @@ export function necklace(box, big) {
     tf = row.from;
     tt = row.to;
   }
-  const etat = {T, A, appris: Lr, tf, tt, anim: ui.anim, sens: rtl ? -1 : 1},
-    enMedaille = st.s.g === 'm',
-    label = L(`${T} perles, ${Lr} versets appris`, `${T} لؤلؤة، ${Lr} محفوظة`);
-  if (!big) return rang(box, W, etat, enMedaille, enMedaille ? nomMedaille(T, Lr) : label);
-  if (enMedaille) return medaille(box, W, etat);
+  if (st.s.g === 'm')
+    return medaille(box, big, W, {T, A, appris: Lr, tf, tt, anim: ui.anim, sens: rtl ? -1 : 1});
   const narrow = W < 620,
-    sag = narrow ? Math.min(W * 0.34, 180) : Math.min(W * 0.19, 200);
+    /* dans la bande du haut : grand sur l'écran Sourate, plus plat sur Missions */
+    sag = big ? Math.min(W * (narrow ? 0.32 : 0.16), 150) : Math.min(W * 0.14, 70);
   const top = 22,
     px = narrow ? 18 : 42,
     x0 = px,
@@ -64,15 +61,16 @@ export function necklace(box, big) {
     };
   const m = 10,
     sp = (Lg - 2 * m) / T,
-    r = Math.max(3, Math.min(23, sp * 0.46));
-  const R = Math.max(13, Math.min(40, Math.max(r, 9) * 1.7)),
+    r = Math.max(3, Math.min(big ? 23 : 20, sp * 0.46));
+  const R = Math.max(13, Math.min(big ? 40 : 32, Math.max(r, 9) * 1.7)),
     low = top + sag,
     pcy = low + r + R + 8,
     H = Math.ceil(pcy + R + 16);
   const full = !!st.rec || Lr >= T,
     gold = '#FFC23D',
+    id = big ? 'b' : 's',
     thread = 'rgba(255,255,255,.7)';
-  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(label)}"><defs><mask id="mkb"><circle cx="${f1(cx)}" cy="${f1(pcy)}" r="${f1(R)}" fill="#fff"/><circle cx="${f1(cx + R * 0.42)}" cy="${f1(pcy - R * 0.3)}" r="${f1(R * 0.8)}" fill="#000"/></mask></defs>`;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(L(`${T} perles, ${Lr} versets appris`, `${T} لؤلؤة، ${Lr} محفوظة`))}"><defs><mask id="mk${id}"><circle cx="${f1(cx)}" cy="${f1(pcy)}" r="${f1(R)}" fill="#fff"/><circle cx="${f1(cx + R * 0.42)}" cy="${f1(pcy - R * 0.3)}" r="${f1(R * 0.8)}" fill="#000"/></mask></defs>`;
   s += [
     [0.5, 0.1, 8],
     [0.36, 0.3, 5],
@@ -85,7 +83,7 @@ export function necklace(box, big) {
   s += `<path d="M${x0} ${top}Q${f1(cx)} ${f1(cy)} ${x1} ${top}" fill="none" stroke="${thread}" stroke-width="2"/>`;
   s += `<line x1="${f1(cx)}" y1="${f1(low)}" x2="${f1(cx)}" y2="${f1(pcy - R)}" stroke="${full ? gold : thread}" stroke-width="2"/><circle cx="${f1(cx)}" cy="${f1(pcy - R - 2)}" r="4" fill="none" stroke="${gold}" stroke-width="2.4"/>`;
   s +=
-    `<circle cx="${f1(cx)}" cy="${f1(pcy)}" r="${f1(R)}" fill="${full ? 'url(#gGold)' : 'url(#gPearl)'}" mask="url(#mkb)"/>` +
+    `<circle cx="${f1(cx)}" cy="${f1(pcy)}" r="${f1(R)}" fill="${full ? 'url(#gGold)' : 'url(#gPearl)'}" mask="url(#mk${id})"/>` +
     spk(cx + R * 0.5, pcy - R * 0.12, R * 0.24, gold);
   s += `<circle cx="${x0}" cy="${top}" r="5" fill="${gold}"/><circle cx="${x1}" cy="${top}" r="5" fill="${gold}"/>`;
   for (let i = 0; i < T; i++) {
