@@ -18,6 +18,7 @@ export function openSheet(html, opts = {}) {
   document.body.style.overflow = 'hidden';
   $('.sh').scrollTop = 0;
   setTimeout(() => {
+    if ($('#shc').contains(document.activeElement)) return; // on écrit déjà : ne pas déplacer le curseur
     const f = sh.querySelector('[data-focus]') || sh.querySelector('#shc button, #shc input');
     if (f) safely(() => f.focus({preventScroll: true}));
   }, 80);
