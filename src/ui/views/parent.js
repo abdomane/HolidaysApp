@@ -29,6 +29,7 @@ import {isApp, isFramed} from '../plateforme.js';
 import {backupExtras} from '../restauration.js';
 import {defisCard, famCard, malusCard} from './parent-famille.js';
 import {envoieEnLigne, suiviCard} from './parent-suivi.js';
+import {boutonFiche} from './fiche.js';
 import {plansCard} from './parent-plans.js';
 import {catalogueBonnesActions, catalogueHabitudes, demandesPieces} from './pieces.js';
 import {liste, termine} from '../../core/plans.js';
@@ -385,6 +386,7 @@ export function renderParent(P) {
     plans: () => [
       plansCard(
         has('l') && !termine(st) ? stp('goal', L('Histoires à lire par jour', 'عدد القصص يوميًا'), 1, 6) : '',
+        boutonFiche(),
       ),
       `<div class="card wide" id="c-tasks"><h2>${L('Tâches du programme', 'مهام البرنامج')}</h2><p class="lead2">${L(`Ajoutez, retirez ou changez l’ordre des tâches de ${who}. Chaque tâche est un pétale de la fleur du jour et rapporte une étoile. Faite hors de la liste du jour, elle rapporte des pièces d’or à la place (réglables ci-dessous).`, `يمكن إضافة مهام ${who} أو إزالتها أو تغيير ترتيبها. كل مهمة بتلة من زهرة اليوم وتربح نجمة. وإذا أُنجزت خارج قائمة اليوم فإنها تربح عملات ذهبية بدل النجمة (يمكن ضبطها أدناه).`)}</p><div class="tkl">${tlist}</div>
       ${removed.length ? `<p class="lab">${L('Tâches retirées : touchez pour les remettre', 'مهام مُزالة: اضغط لإرجاعها')}</p><div class="chips">${removed.map(id => `<button class="chip" data-act="tk-on" data-id="${esc(id)}">+ ${esc(tName(id))}</button>`).join('')}</div>` : ''}

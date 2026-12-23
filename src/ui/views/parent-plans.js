@@ -28,7 +28,7 @@ const boutonRenommer = pid =>
   `<button class="lnk" data-act="plan-ren" data-id="${esc(pid)}">${L('Renommer', 'إعادة تسمية')}</button>`;
 
 /* histoires : le réglage « histoires à lire par jour » du plan affiché, déjà mis en forme (vide si sans objet). */
-export function plansCard(histoires = '') {
+export function plansCard(histoires = '', imprimer = '') {
   const T = today(),
     l = liste(st),
     who = st.s.name.trim() || L('cet enfant', 'هذا الطفل');
@@ -59,7 +59,7 @@ export function plansCard(histoires = '') {
       l.findIndex(v => v.s.pid === st.s.pid),
     ),
     histoires,
-  )}<button class="btn2 main" data-act="plan-new" ${l.length >= MAXP ? 'disabled' : ''}>${L('Créer un plan', 'إنشاء خطة')}</button></div>`;
+  )}<button class="btn2 main" data-act="plan-new" ${l.length >= MAXP ? 'disabled' : ''}>${L('Créer un plan', 'إنشاء خطة')}</button>${termine(st, T) ? '' : imprimer}</div>`;
 }
 
 /* Les réglages qui appartiennent au plan affiché : ses dates et le nombre d'histoires par jour. */

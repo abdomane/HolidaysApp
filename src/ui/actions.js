@@ -49,6 +49,7 @@ import {
   donner,
   valider,
 } from '../core/pieces.js';
+import {fermerFiche, ouvrirFiche} from './views/fiche.js';
 import {planSheet, renommerSheet} from './views/parent-plans.js';
 import {HA0} from '../data/habitudes-defaut.js';
 import {cocher, decocher, etat, validerTout} from '../core/habitudes.js';
@@ -437,6 +438,9 @@ export const ACT = {
     a.m = a.m === mn ? 0 : mn;
     sync();
   },
+  fiche: () => ouvrirFiche(),
+  'fiche-imp': () => window.print(),
+  'fiche-fin': () => fermerFiche(),
   'plan-new': () => openSheet(planSheet()),
   'plan-ren': b => openSheet(renommerSheet(b.dataset.id)),
   'plan-ren-ok': b => {
