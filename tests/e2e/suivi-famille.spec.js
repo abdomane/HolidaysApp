@@ -483,6 +483,46 @@ test('valider une bonne action en choisissant les pièces, ou la refuser', async
   expect(erreurs).toEqual([]);
 });
 
+test('accorder ou refuser une conversion', async ({page}) => {
+  const etat = {copies: copies()};
+  await serveurParent(page, etat);
+  await ouvrir(page);
+  await connecter(page);
+  const conversion = demandeDe(page, 'conversion');
+  await conversion.getByRole('button', {name: 'Accorder : 8 pièces d’or'}).click();
+  await expect(conversion).toContainText('Accordée, en attente de la tablette');
+  expect(etat.demandes).toMatchObject([{type: 'conversion', decision: 'accepter', cible_id: 'conv1'}]);
+  expect(etat.demandes[0]).not.toHaveProperty('pieces');
+  await conversion.getByRole('button', {name: 'Annuler'}).click();
+  await conversion.getByRole('button', {name: /Refuser/}).click();
+  await expect(conversion).toContainText('Refusée, en attente de la tablette');
+});
+
+test('accorder une conversion sans assez de pièces : rien ne part', async ({page}) => {
+  const [a, b] = enfants();
+  a.ba.got = [];
+  const etat = {copies: [ligne(a), ligne(b)]};
+  await serveurParent(page, etat);
+  await ouvrir(page);
+  await connecter(page);
+  await demandeDe(page, 'conversion')
+    .getByRole('button', {name: /Accorder/})
+    .click();
+  await expect(page.locator('#toast')).toHaveText('Pas assez de pièces d’or.');
+  expect(etat.demandes || []).toEqual([]);
+});
+
+test('une conversion en arabe', async ({page}) => {
+  await serveurParent(page, {copies: copies(['سلمى', 'يونس'])});
+  await ouvrir(page);
+  await page.locator('label:has([name="ob-lang"][value="ar"])').click();
+  await connecter(page);
+  await demandeDe(page, 'conversion').getByRole('button', {name: /قبول/}).click();
+  await expect(demandeDe(page, 'conversion')).toContainText('مقبول، بانتظار اللوحة');
+  await expect(cartes(page).first().locator('.sfa')).not.toContainText(/[a-zà-ÿ]{3,}/i);
+  expect(await deborde(page)).toBeLessThanOrEqual(0);
+});
+
 test('valider une bonne action en arabe', async ({page}) => {
   await serveurParent(page, {copies: copies(['سلمى', 'يونس'])});
   await ouvrir(page);

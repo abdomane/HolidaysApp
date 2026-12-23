@@ -163,6 +163,35 @@ for (const [lang, message] of [
     expect(erreurs).toEqual([]);
   });
 
+for (const [lang, message] of [
+  ['fr', /Papa ou Maman a validé\s: \+5 pièces d’or et \+2 étoiles/],
+  ['ar', 'أكّد بابا أو ماما: +5 عملات ذهبية و+نجمتان'],
+])
+  test(`bonne action et conversion acceptées à distance (${lang})`, async ({page}) => {
+    const demandes = [
+      {id: 'd1', type: 'action', decision: 'accepter', cible_id: 'action1', pieces: 5},
+      {id: 'd2', type: 'conversion', decision: 'accepter', cible_id: 'conv1', pieces: null},
+    ].map(d => ({...d, enfant_gid: 'GIDTEST000k1'}));
+    const recues = await serveur(page, 200, () => 201, demandes);
+    const kid = enfant('k1', 'Enfant A', {
+      ba: {
+        list: [],
+        req: [{id: 'action1', t: 'Aider à table', k: '', c: 3, note: '', at: 1}],
+        got: [{id: 'action0', t: 'Ranger', k: '', n: 8, at: 1}],
+        conv: [],
+        creq: [{id: 'conv1', p: 8, at: 1}],
+      },
+    });
+    const erreurs = await ouvrir(page, famille([kid], {lang}));
+    await espaceParent(page);
+    await relier(page);
+    await expect(page.locator('#toast')).toHaveText(message);
+    await expect.poll(() => demandes).toEqual([]);
+    const {ba} = copies(recues)[0].contenu.enfant;
+    expect([ba.req, ba.creq, ba.got.map(g => g.n), ba.conv.map(c => c.p)]).toEqual([[], [], [8, 5], [8]]);
+    expect(erreurs).toEqual([]);
+  });
+
 test('un code mal tapé ou aucun enfant choisi : rien ne part, et la saisie reste', async ({page}) => {
   const recues = await serveur(page);
   await ouvrir(page, jeu());

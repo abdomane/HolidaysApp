@@ -3,6 +3,7 @@
 import {PIECES_PAR_ETOILE} from '../../data/programme.js';
 import {today} from '../../core/dates.js';
 import {enAttente} from '../../core/habitudes.js';
+import {possedees} from '../../core/pieces.js';
 import {afficher, planDuJour} from '../../core/plans.js';
 import {resume} from '../../core/suivi-parent.js';
 import {NB, esc} from '../../core/texte.js';
@@ -121,10 +122,11 @@ function boutonsReponse(gid, type, cible, nom) {
     type === 'action'
       ? `data-act="fa-pieces" data-gid="${esc(gid)}" data-id="${esc(cible)}"`
       : reponse(gid, type, cible, 'accepter');
-  return `<div class="sfr">${bouton(accepter, L('Valider', 'تأكيد'), ' main')}
+  const oui = type === 'conversion' ? L('Accorder', 'قبول') : L('Valider', 'تأكيد');
+  return `<div class="sfr">${bouton(accepter, oui, ' main')}
     ${bouton(reponse(gid, type, cible, 'refuser'), L('Refuser', 'رفض'), '')}</div>`;
 }
-/* « عادة » est féminin en arabe, « عمل » masculin. */
+/* « عادة » est féminin en arabe, « عمل » et « تحويل » masculins. */
 const ENVOYEE = {
   habitude: {
     accepter: () => L('Validée, en attente de la tablette', 'مؤكَّدة، بانتظار اللوحة'),
@@ -132,6 +134,10 @@ const ENVOYEE = {
   },
   action: {
     accepter: () => L('Validée, en attente de la tablette', 'مؤكَّد، بانتظار اللوحة'),
+    refuser: () => L('Refusée, en attente de la tablette', 'مرفوض، بانتظار اللوحة'),
+  },
+  conversion: {
+    accepter: () => L('Accordée, en attente de la tablette', 'مقبول، بانتظار اللوحة'),
     refuser: () => L('Refusée, en attente de la tablette', 'مرفوض، بانتظار اللوحة'),
   },
 };
@@ -158,10 +164,7 @@ function aValider(e, liste) {
   const libres = sansReponse(e).length;
   const nom = attendues ? L('Attend votre réponse', 'بانتظار ردّكم') : L('Réponses envoyées', 'ردود مُرسَلة');
   const toutes = L(`Valider les ${libres} habitudes`, `تأكيد العادات (${libres})`);
-  const note = L(
-    'Conversions et récompenses : répondez sur la tablette.',
-    'التحويلات والمكافآت: يكون الردّ على اللوحة.',
-  );
+  const note = L('Récompenses : répondez sur la tablette.', 'المكافآت: يكون الردّ على اللوحة.');
   return `<section class="sfa"><h3 class="sft"><span>${nom}</span>${attendues ? `<b>${attendues}</b>` : ''}</h3>
     ${e.relie && libres > 1 ? `<button class="btn2 main" ${reponse(e.gid, 'habitude', '', 'accepter')}>${toutes}</button>` : ''}
     <ul>${montrees.map(x => ligneAttente(e, x)).join('')}</ul>
@@ -426,6 +429,8 @@ async function apresReponse(r, fa, changer) {
   return actualiserSuivi();
 }
 const enfantLu = gid => ui.fa.lu?.enfants.find(x => x.gid === gid && x.kid);
+/* La tablette le revérifie au moment d'appliquer. */
+const assezDePieces = (k, id) => !!k && k.ba.creq.some(q => q.id === id && q.p <= possedees(k));
 /* Une ligne, ou toutes les habitudes de l'enfant si le bouton n'en vise aucune. */
 export async function repondre(bouton) {
   const {gid, type, id, v, n} = bouton.dataset;
@@ -433,6 +438,8 @@ export async function repondre(bouton) {
   const e = enfantLu(gid);
   const cibles = id ? [id] : e ? sansReponse(e).map(q => q.id) : [];
   if (!cibles.length) return;
+  if (type === 'conversion' && v === 'accepter' && !assezDePieces(e?.kid, id))
+    return toast(L('Pas assez de pièces d’or.', 'لا تكفي العملات الذهبية.'));
   bouton.disabled = true;
   const r = await compte.repondre({gid, type, decision: v, cibles, pieces: Number(n) || undefined});
   bouton.disabled = false;

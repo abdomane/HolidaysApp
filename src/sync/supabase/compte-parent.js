@@ -154,7 +154,7 @@ export function compteParent(projet, outils = {}) {
       return /^[A-Z2-9]{12}$/.test(code) ? {ok: true, code} : {ok: false, raison: 'serveur'};
     },
 
-    /* Répondre à ce qui attend (type : habitude ou action ; pieces : pour une bonne action acceptée) ; la tablette applique la réponse quand elle est ouverte et connectée.
+    /* Répondre à ce qui attend (type : habitude, action ou conversion ; pieces : pour une bonne action acceptée) ; la tablette applique la réponse quand elle est ouverte et connectée.
        {ok: true, demandes}, ou {ok: false, raison} : deja (une réponse attend déjà), session, reseau, serveur. */
     async repondre({gid, type, decision, cibles, pieces}) {
       const demandes = cibles.map(cible => ({

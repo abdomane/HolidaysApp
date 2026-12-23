@@ -249,15 +249,18 @@ Aucun texte arabe neuf trouvé.
 
 ## Répondre aux enfants à distance (pas encore publié sur les tablettes)
 
-| Écran                   | Français                                               | Arabe                                      | OK  |
-| ----------------------- | ------------------------------------------------------ | ------------------------------------------ | --- |
-| Téléphone du parent     | Habitude du mer. 23 déc.                               | عادة يوم الأربعاء، 23 ديسمبر               | ☐   |
-| Téléphone du parent     | Validée, en attente de la tablette                     | مؤكَّدة، بانتظار اللوحة                      | ☐   |
-| Téléphone du parent     | Refusée, en attente de la tablette                     | مرفوضة، بانتظار اللوحة                     | ☐   |
-| Téléphone du parent     | Réponses envoyées                                      | ردود مُرسَلة                                 | ☐   |
-| Téléphone, bonne action | Validée, en attente de la tablette                     | مؤكَّد، بانتظار اللوحة                       | ☐   |
-| Téléphone, bonne action | Refusée, en attente de la tablette                     | مرفوض، بانتظار اللوحة                      | ☐   |
-| Téléphone du parent     | Conversions et récompenses : répondez sur la tablette. | التحويلات والمكافآت: يكون الردّ على اللوحة. | ☐   |
-| Téléphone du parent     | Une réponse a déjà été envoyée.                        | سبق إرسال ردّ.                              | ☐   |
-| Téléphone du parent     | Trop tard : la tablette a déjà traité cette réponse.   | فات الأوان: عالجت اللوحة هذا الردّ بالفعل.  | ☐   |
-| Tablette de l’enfant    | Papa ou Maman a validé : +2 pièces d’or                | أكّد بابا أو ماما: +عملتان ذهبيتان          | ☐   |
+| Écran                   | Français                                              | Arabe                                     | OK  |
+| ----------------------- | ----------------------------------------------------- | ----------------------------------------- | --- |
+| Téléphone du parent     | Habitude du mer. 23 déc.                              | عادة يوم الأربعاء، 23 ديسمبر              | ☐   |
+| Téléphone du parent     | Validée, en attente de la tablette                    | مؤكَّدة، بانتظار اللوحة                     | ☐   |
+| Téléphone du parent     | Refusée, en attente de la tablette                    | مرفوضة، بانتظار اللوحة                    | ☐   |
+| Téléphone du parent     | Réponses envoyées                                     | ردود مُرسَلة                                | ☐   |
+| Téléphone, bonne action | Validée, en attente de la tablette                    | مؤكَّد، بانتظار اللوحة                      | ☐   |
+| Téléphone, bonne action | Refusée, en attente de la tablette                    | مرفوض، بانتظار اللوحة                     | ☐   |
+| Téléphone, conversion   | Accordée, en attente de la tablette                   | مقبول، بانتظار اللوحة                     | ☐   |
+| Téléphone, conversion   | Refusée, en attente de la tablette                    | مرفوض، بانتظار اللوحة                     | ☐   |
+| Téléphone du parent     | Récompenses : répondez sur la tablette.               | المكافآت: يكون الردّ على اللوحة.           | ☐   |
+| Téléphone du parent     | Une réponse a déjà été envoyée.                       | سبق إرسال ردّ.                             | ☐   |
+| Téléphone du parent     | Trop tard : la tablette a déjà traité cette réponse.  | فات الأوان: عالجت اللوحة هذا الردّ بالفعل. | ☐   |
+| Tablette de l’enfant    | Papa ou Maman a validé : +2 pièces d’or               | أكّد بابا أو ماما: +عملتان ذهبيتان         | ☐   |
+| Tablette de l’enfant    | Papa ou Maman a validé : +5 pièces d’or et +2 étoiles | أكّد بابا أو ماما: +5 عملات ذهبية و+نجمتان | ☐   |
