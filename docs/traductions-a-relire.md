@@ -284,20 +284,26 @@ Aucun texte arabe neuf trouvé.
 
 ## Fiche à imprimer (2026-12-23)
 
-| Écran            | Français                                                                                               | Arabe                                                                      | Relu |
-| ---------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- | ---- |
-| Fiche à imprimer | Imprimer le programme                                                                                  | طباعة البرنامج                                                             | ☐    |
-| Fiche à imprimer | Programme à imprimer                                                                                   | برنامج للطباعة                                                             | ☐    |
-| Fiche à imprimer | Pour garder ou envoyer le fichier, choisissez « Enregistrer en PDF » dans la fenêtre d’impression.     | للاحتفاظ بالملف أو إرساله، اختاروا «حفظ بتنسيق PDF» في نافذة الطباعة.      | ☐    |
-| Fiche à imprimer | Avant d’imprimer, notez dans l’application les jours déjà faits : la fiche part de ce qui y est coché. | قبل الطباعة، سجّلوا في التطبيق الأيام المنجزة: تعتمد الورقة على ما سُجِّل فيه. | ☐    |
-| Fiche à imprimer | Imprimer ou enregistrer en PDF                                                                         | طباعة أو حفظ PDF                                                           | ☐    |
-| Fiche à imprimer | Mon programme – (prénom)                                                                               | برنامج (الاسم)                                                             | ☐    |
-| Fiche à imprimer | Page 1 sur 2                                                                                           | الصفحة 1 من 2                                                              | ☐    |
-| Fiche à imprimer | Mes missions                                                                                           | مهامي                                                                      | ☐    |
-| Fiche à imprimer | Mes habitudes                                                                                          | عاداتي                                                                     | ☐    |
-| Fiche à imprimer | 3 histoires par jour                                                                                   | 3 قصص كل يوم                                                               | ☐    |
-| Fiche à imprimer | Récitation / Révision / Repos                                                                          | التسميع / مراجعة / راحة                                                    | ☐    |
-| Fiche à imprimer | Signature de Papa ou Maman                                                                             | توقيع بابا أو ماما                                                         | ☐    |
-| Fiche à imprimer | Coche une case quand c’est fait.                                                                       | ضعي علامة في الخانة عند الإنجاز. / ضع علامة في الخانة عند الإنجاز.         | ☐    |
-| Fiche à imprimer | À noter pour la tablette                                                                               | ملاحظات للوحة                                                              | ☐    |
-| Fiche à imprimer | Sourates révisées, histoires lues, pages écrites…                                                      | السور المراجَعة، القصص المقروءة، الصفحات المكتوبة…                          | ☐    |
+| Écran                     | Français                                                                                                | Arabe                                                                       | Relu |
+| ------------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ---- |
+| Fiche à imprimer          | Imprimer le programme                                                                                   | طباعة البرنامج                                                              | ☐    |
+| Fiche à imprimer          | Programme à imprimer                                                                                    | برنامج للطباعة                                                              | ☐    |
+| Fiche à imprimer          | Pour garder ou envoyer le fichier, choisissez « Enregistrer en PDF » dans la fenêtre d’impression.      | للاحتفاظ بالملف أو إرساله، اختاروا «حفظ بتنسيق PDF» في نافذة الطباعة.       | ☐    |
+| Fiche à imprimer          | Avant d’imprimer, notez dans l’application les jours déjà faits : la fiche part de ce qui y est coché.  | قبل الطباعة، سجّلوا في التطبيق الأيام المنجزة: تعتمد الورقة على ما سُجِّل فيه.  | ☐    |
+| Fiche à imprimer          | Imprimer ou enregistrer en PDF                                                                          | طباعة أو حفظ PDF                                                            | ☐    |
+| Fiche à imprimer          | Mon programme – (prénom)                                                                                | برنامج (الاسم)                                                              | ☐    |
+| Fiche à imprimer          | Page 1 sur 2                                                                                            | الصفحة 1 من 2                                                               | ☐    |
+| Fiche à imprimer          | Mes missions                                                                                            | مهامي                                                                       | ☐    |
+| Fiche à imprimer          | Mes habitudes                                                                                           | عاداتي                                                                      | ☐    |
+| Fiche à imprimer          | 3 histoires par jour                                                                                    | 3 قصص كل يوم                                                                | ☐    |
+| Fiche à imprimer          | Récitation / Révision / Repos                                                                           | التسميع / مراجعة / راحة                                                     | ☐    |
+| Fiche à imprimer          | Signature de Papa ou Maman                                                                              | توقيع بابا أو ماما                                                          | ☐    |
+| Fiche à imprimer          | Coche une case quand c’est fait.                                                                        | ضعي علامة في الخانة عند الإنجاز. / ضع علامة في الخانة عند الإنجاز.          | ☐    |
+| Fiche à imprimer          | À noter pour la tablette                                                                                | ملاحظات للوحة                                                               | ☐    |
+| Fiche à imprimer          | Sourates révisées, histoires lues, pages écrites…                                                       | السور المراجَعة، القصص المقروءة، الصفحات المكتوبة…                           | ☐    |
+| Habitudes d’un jour passé | Noter un jour passé                                                                                     | تسجيل يوم سابق                                                              | ☐    |
+| Habitudes d’un jour passé | Habitudes d’un jour passé                                                                               | عادات يوم سابق                                                              | ☐    |
+| Habitudes d’un jour passé | Choisissez le jour, puis cochez ce que votre enfant a fait. Les pièces d’or sont données tout de suite. | اختاروا اليوم، ثم ضعوا علامة على ما أنجزه طفلكم. تُمنح العملات الذهبية فورًا. | ☐    |
+| Habitudes d’un jour passé | Choisissez une date des 31 derniers jours.                                                              | اختاروا تاريخًا من آخر 31 يومًا.                                              | ☐    |
+| Habitudes d’un jour passé | C’est noté : +2 pièces d’or                                                                             | تم الحفظ: عملتان ذهبيتان                                                    | ☐    |
+| Habitudes d’un jour passé | Cochez au moins une habitude.                                                                           | ضعوا علامة على عادة واحدة على الأقل.                                        | ☐    |

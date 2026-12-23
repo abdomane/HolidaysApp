@@ -23,6 +23,7 @@ import {envois} from '../sync/supabase/suivi.js';
 import {dfDraft} from './views/parent-famille.js';
 import {choisirMotDePasse, lienRecu, recevoirLien} from './views/lien-parent.js';
 import {fermerFiche} from './views/fiche.js';
+import {afficherJour} from './views/saisie-habitudes.js';
 import {changerMotDePasse} from './views/mot-de-passe.js';
 import {actualiserSuivi, connecterParent} from './views/suivi-famille.js';
 import {closeSheet, toast} from './components/fenetres.js';
@@ -126,6 +127,7 @@ document.addEventListener('focusout', () => {
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'p-start' || t.id === 'p-end') setDates();
+  else if (t.id === 'hj-d') afficherJour();
   else if (t.name === 'p-lang') setLang(t.value);
   else if (t.name === 'ob-lang') {
     ui.obDraft = {
