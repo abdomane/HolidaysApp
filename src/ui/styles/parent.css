@@ -330,7 +330,7 @@ html[dir='rtl'] .pback svg {
   color: var(--rasp);
 }
 .kch small {
-  font: 600 13px/1.1 var(--fd);
+  font: 600 14px/1.1 var(--fd);
   color: var(--ink-2);
 }
 .pick summary {
@@ -746,8 +746,8 @@ claude-share {
   flex: 1 1 100%;
 }
 .tkc button {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 2px solid var(--pink-2);
   background: #fff;

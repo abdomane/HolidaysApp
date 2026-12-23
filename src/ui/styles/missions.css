@@ -340,7 +340,7 @@
   font-weight: 700;
 }
 .sc small {
-  font: 600 13px var(--fd);
+  font: 600 14px var(--fd);
 }
 [dir='rtl'] .sc small,
 [dir='rtl'] .sb small {
@@ -453,7 +453,7 @@
   font: 800 32px/1 var(--fd);
 }
 .pgb small {
-  font: 700 13px/1 var(--fd);
+  font: 700 14px/1 var(--fd);
   margin-top: 2px;
 }
 .pgb[aria-pressed='true'] {

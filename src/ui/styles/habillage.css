@@ -290,7 +290,7 @@ body {
   display: block;
   margin-top: 2px;
   font: 700 15px/1.2 var(--fd);
-  color: var(--gold-d);
+  color: var(--gold-text);
 }
 .hk {
   flex: none;
@@ -310,7 +310,7 @@ body {
 .hr.attente .hk {
   border-color: var(--gold);
   background: #fff6d8;
-  color: var(--gold-d);
+  color: var(--gold-text);
 }
 .hr.attente .htx small {
   color: var(--ink-2);
@@ -337,7 +337,7 @@ body {
   padding: 0;
   background: none;
   color: var(--ink-2);
-  font: 700 12px/1.15 var(--fd);
+  font: 700 14px/1.15 var(--fd);
   text-align: center;
 }
 .pan:not(.done) .st::before {

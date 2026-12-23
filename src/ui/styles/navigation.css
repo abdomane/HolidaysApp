@@ -134,7 +134,7 @@
   position: absolute;
   top: 6px;
   inset-inline-start: 9px;
-  font: 800 13px/1 var(--fd);
+  font: 800 14px/1 var(--fd);
   color: var(--j-d);
 }
 .sb .ar {
@@ -143,14 +143,14 @@
   line-height: 1.15;
 }
 .sb small {
-  font: 600 13px/1.15 var(--fd);
+  font: 600 14px/1.15 var(--fd);
   color: var(--ink-2);
 }
 .sb em {
   position: absolute;
   top: 6px;
   inset-inline-end: 9px;
-  font: 800 13px/1 var(--fd);
+  font: 800 14px/1 var(--fd);
   font-style: normal;
   color: var(--j-d);
 }
@@ -368,7 +368,7 @@
   display: none;
 }
 .maj button {
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 16px;
   border-radius: 99px;
   border: 0;
