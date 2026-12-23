@@ -1,7 +1,8 @@
 # Base de données du suivi parent
 
 La conception est dans [docs/securite/conception-supabase.md](../docs/securite/conception-supabase.md). Les
-migrations et la fonction sont appliquées au projet de test, pas encore à la production.
+migrations et la fonction sont appliquées au projet de test, pas encore à la production : les étapes sont dans
+[docs/MISE-EN-PRODUCTION.md](../docs/MISE-EN-PRODUCTION.md).
 
 | Dossier ou fichier | Contenu                                                                         |
 | ------------------ | ------------------------------------------------------------------------------- |
