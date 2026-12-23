@@ -15,36 +15,6 @@ body {
   background: transparent;
 }
 
-/* En-tête : dégradé, grand arrondi en bas, bulles décoratives */
-.band {
-  isolation: isolate;
-  margin-bottom: 22px;
-  padding-bottom: 20px;
-  border-radius: 0 0 36px 36px;
-  background: linear-gradient(
-    165deg,
-    var(--per-h, var(--rasp-l)) 0%,
-    var(--per-b, var(--rasp)) 55%,
-    color-mix(in srgb, var(--per-b, var(--rasp)) 88%, #000) 100%
-  );
-  box-shadow: 0 12px 28px var(--ombre);
-}
-.band::after {
-  display: none;
-}
-.band::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 94% 8%, rgba(255, 255, 255, 0.2) 0 44px, transparent 45px),
-    radial-gradient(circle at 4% 72%, rgba(255, 255, 255, 0.13) 0 60px, transparent 61px),
-    radial-gradient(circle at 76% 58%, rgba(255, 255, 255, 0.09) 0 30px, transparent 31px);
-}
-
 /* Cartes : plus d'ombre dure, une lueur de la couleur de la matière */
 .card,
 .pan,
@@ -144,10 +114,10 @@ body {
 /* Mascotte : un hibou diplômé, aux couleurs de l'enfant */
 .mascotte {
   position: absolute;
-  bottom: 14px;
+  bottom: 12px;
   inset-inline-end: max(14px, calc((100% - 1240px) / 2 + 14px));
-  width: 86px;
-  height: 94px;
+  width: 92px;
+  height: 92px;
   filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.2));
   animation: mbob 3.4s ease-in-out infinite;
   pointer-events: none;
@@ -569,6 +539,7 @@ body {
 @media (max-width: 480px) {
   #v-aujourdhui .hrow {
     flex-wrap: wrap;
+    row-gap: 2px;
   }
   #v-aujourdhui .hrow > div:first-child {
     order: 2;
@@ -627,14 +598,6 @@ body {
   height: 114px;
   filter: drop-shadow(0 6px 6px rgba(61, 10, 36, 0.2));
 }
-/* En-tête des habitudes : la place du hibou */
-.bandh {
-  min-height: 150px;
-}
-.bandh .hrow {
-  padding-inline-end: 96px;
-}
-
 /* Grand écran : la navigation passe sur le côté, en colonne */
 @media (min-width: 1024px) {
   .view {
@@ -692,11 +655,6 @@ body {
 .mascotte .ill {
   width: 100%;
   height: 100%;
-}
-.mascotte {
-  width: 96px;
-  height: 96px;
-  bottom: 10px;
 }
 .ill.fete {
   animation: mbob 2.4s ease-in-out infinite;
@@ -778,16 +736,6 @@ body {
 .hbravo b {
   font: 800 19px/1.25 var(--fd);
 }
-.bandi .hrow {
-  padding-inline-end: 104px;
-}
-.mascotte.haut {
-  top: 14px;
-  bottom: auto;
-  width: 92px;
-  height: 92px;
-}
-
 /* Thème de période : des dessins discrets derrière l'en-tête, et une phrase sous l'en-tête */
 .pdeco {
   position: absolute;

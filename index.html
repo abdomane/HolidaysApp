@@ -37,7 +37,7 @@
 <main id="contenu" tabindex="-1">
 <div class="alerte" id="alerte" role="alert" hidden></div>
 <section id="v-aujourdhui" class="view">
-  <header class="band">
+  <header class="band accueil">
     <div class="hrow">
       <div><h1 class="hi" id="hi">Salam&nbsp;!</h1><p class="date" id="hdate"></p></div>
       <div class="hgrp"><button class="lgb" id="lgb" data-act="lang"></button><button class="avb" id="havb" data-act="who" hidden></button><button class="spill cpill" data-act="tab" data-v="tresor" data-ta="coins"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4" fill="currentColor"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="#fff" stroke-width="1.4" opacity=".75"/><path fill="#fff" d="M12 7.4l1.2 2.5 2.7.4-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.4z"/></svg><b id="hcoins">0</b></button><button class="spill" data-act="tab" data-v="tresor" data-ta="stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6l2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 16.9l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z"/></svg><b id="hstars">0</b></button></div>
@@ -52,7 +52,7 @@
 </section>
 
 <section id="v-habitudes" class="view" hidden>
-  <header class="band bandh">
+  <header class="band">
     <div class="hrow"><div><h1 class="hi" data-t="ht">Mes habitudes</h1><p class="date" id="ha-lead"></p></div></div>
     <div class="mascotte" data-ill="owl-fete" aria-hidden="true"></div>
   </header>
@@ -60,34 +60,34 @@
 </section>
 
 <section id="v-hashr" class="view" hidden>
-  <header class="band bandi">
-    <div class="mascotte haut" data-ill="book" aria-hidden="true"></div>
+  <header class="band">
+    <div class="mascotte" data-ill="book" aria-hidden="true"></div>
     <div class="hrow"><div><p class="ar arh" lang="ar" id="hs-ar">سورة الحشر</p><h1 class="hi" id="hs-t">Ma sourate</h1><p class="date" id="hs-sub"></p></div></div>
-    <div class="neck" id="neck2"></div>
-    <div class="figs" id="hs-figs"></div>
   </header>
-  <div class="wrap" id="hs-body"></div>
+  <div class="wrap">
+    <div class="scene"><div class="neck" id="neck2"></div><div class="figs" id="hs-figs"></div></div>
+    <div id="hs-body"></div>
+  </div>
 </section>
 
 <section id="v-jardin" class="view" hidden>
-  <header class="band bandi">
-    <div class="mascotte haut" data-ill="flower" aria-hidden="true"></div>
+  <header class="band">
+    <div class="mascotte" data-ill="flower" aria-hidden="true"></div>
     <div class="hrow"><div><h1 class="hi" data-t="jt">Mon jardin des vacances</h1><p class="date" data-t="js">Une fleur par jour. Quand toutes les missions sont faites, elle fleurit.</p></div></div>
-    <div class="figs" id="jfigs"></div>
   </header>
-  <div class="wrap"><div class="gard" id="garden"></div></div>
+  <div class="wrap"><div class="card figs" id="jfigs"></div><div class="gard" id="garden"></div></div>
 </section>
 
 <section id="v-tresor" class="view" hidden>
   <header class="band">
     <div class="hrow"><div><h1 class="hi" data-t="et">Mes résultats</h1><p class="date" id="tr-lead"></p></div></div>
-    <div class="trs">
+  </header>
+  <div class="wrap">
+    <div class="scene trs">
       <div class="trbig"><span class="trimg" data-ill="star" aria-hidden="true"></span><div><b id="tr-n">0</b><span id="tr-sub"></span></div></div>
       <div class="trbig tco"><span class="trimg" data-ill="coin" aria-hidden="true"></span><div><b id="tr-c">0</b><span id="tr-csub"></span></div></div>
       <div class="trbig tma"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4" fill="currentColor"/><path fill="#fff" d="M7 10.8h10v2.4H7z"/></svg><div><b id="tr-m">0</b><span id="tr-msub"></span></div></div>
     </div>
-  </header>
-  <div class="wrap">
     <div class="ong" role="tablist" data-ta="et">
       <button role="tab" id="tr-o1" aria-controls="tr-p1" data-act="tr-o" data-v="" data-t="o1">Résultats</button>
       <button role="tab" id="tr-o2" aria-controls="tr-p2" data-act="tr-o" data-v="recompenses" data-t="o2">Récompenses</button>

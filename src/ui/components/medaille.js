@@ -9,22 +9,26 @@ const OR = '#FFC23D';
 const OR_FONCE = '#E29700';
 
 /* etat : versets à apprendre (T), premier verset (A), appris, à faire aujourd'hui (tf à tt), animation. */
-export function medaille(box, big, W, {T, A, appris, tf, tt, anim, sens}) {
-  const R = Math.min(big ? 132 : 78, W * 0.36),
+export const nomMedaille = (T, appris) => {
+  const nom = sName(st.s.mem.n);
+  return L(
+    `Médaille de la sourate ${nom} : ${appris} versets appris sur ${T}`,
+    `وسام سورة ${nom}: ${appris} من ${T}`,
+  );
+};
+
+export function medaille(box, W, {T, A, appris, tf, tt, anim, sens}) {
+  const R = Math.min(132, W * 0.36),
     cx = W / 2,
-    cy = R + (big ? 62 : 30),
+    cy = R + 62,
     H = Math.ceil(cy + R + 14);
-  const r = Math.max(3, Math.min(big ? 17 : 12, ((2 * Math.PI * (R - 14)) / T) * 0.44)),
+  const r = Math.max(3, Math.min(17, ((2 * Math.PI * (R - 14)) / T) * 0.44)),
     anneau = R - r - 3,
     face = anneau - r - 5;
   const finie = !!st.rec || appris >= T,
     nom = sName(st.s.mem.n),
     police = Math.min(face * 0.4, (face * 3) / Math.max(6, nom.length));
-  const label = L(
-    `Médaille de la sourate ${nom} : ${appris} versets appris sur ${T}`,
-    `وسام سورة ${nom}: ${appris} من ${T}`,
-  );
-  let s = `<svg class="med" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(label)}">`;
+  let s = `<svg class="med" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(nomMedaille(T, appris))}">`;
   s += [
     [0.08, 0.16, 8],
     [0.9, 0.22, 6],

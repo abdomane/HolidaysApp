@@ -3,6 +3,9 @@
   max-width: 1160px;
   margin: 4px auto 0;
 }
+#neck1 {
+  max-width: 1240px;
+}
 .neck svg {
   display: block;
   margin: 0 auto;
@@ -58,16 +61,19 @@
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 8px 16px;
+  gap: 2px 8px;
   max-width: 1240px;
   margin: 0 auto;
-  padding: 2px 0 6px;
 }
 .capt {
-  font: 600 19px/1.2 var(--fd);
+  font: 600 16px/1.2 var(--fd);
+}
+.cap .pill {
+  padding: 6px 10px;
+  font-size: 14px;
 }
 .capt b {
-  font-size: clamp(30px, 5vw, 40px);
+  font-size: 26px;
   font-weight: 800;
   margin-inline-end: 4px;
 }
