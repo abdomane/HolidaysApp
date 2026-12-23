@@ -169,10 +169,10 @@ test('une liaison abîmée ou d’un autre projet est ignorée', async () => {
   }
 });
 
-test('le suivi reste fermé dans l’application publiée', async () => {
+test('le suivi est ouvert en développement et sur l’application publiée, pas ailleurs', async () => {
   const {suiviOuvert} = await import('../../src/sync/supabase/projets.js');
-  expect(suiviOuvert('127.0.0.1')).toBe(true);
-  expect(suiviOuvert('localhost')).toBe(true);
-  for (const hote of ['abdomane.github.io', '', 'exemple.invalid'])
+  for (const hote of ['127.0.0.1', 'localhost', 'abdomane.github.io'])
+    expect(suiviOuvert(hote), hote).toBe(true);
+  for (const hote of ['', 'exemple.invalid', 'abdomane.github.io.exemple.invalid', 'github.io'])
     expect(suiviOuvert(hote), hote).toBe(false);
 });

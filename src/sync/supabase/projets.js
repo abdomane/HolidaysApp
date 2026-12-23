@@ -14,6 +14,6 @@ export const PROJETS = {
 /* Seule l'application publiée vise la production ; le développement et les tests restent sur le projet de test. */
 export const projetPour = hote => (hote === 'abdomane.github.io' ? PROJETS.production : PROJETS.test);
 
-/* Le suivi à distance reste invisible sur les tablettes tant que la production n'est pas prête :
-   seuls le développement et les tests l'affichent. */
-export const suiviOuvert = hote => ['127.0.0.1', 'localhost'].includes(hote);
+/* Le suivi à distance s'affiche sur l'application publiée et en développement. Sans compte parent ni code de liaison,
+   une tablette n'envoie rien : voir les tests « application publiée ». Pour le refermer, retirer l'adresse publiée. */
+export const suiviOuvert = hote => ['127.0.0.1', 'localhost', 'abdomane.github.io'].includes(hote);
