@@ -867,14 +867,11 @@ body {
   height: 52px;
 }
 .periode {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  justify-content: center;
   width: fit-content;
+  max-width: min(92%, 520px);
   margin: 0 auto 14px;
-  padding: 6px 20px;
-  border-radius: 99px;
+  overflow: hidden;
+  border-radius: 26px;
   background: linear-gradient(120deg, var(--per-h), var(--per-b));
   color: #fff;
   font: 700 19px/1.3 var(--fd);
@@ -882,9 +879,22 @@ body {
 .periode[hidden] {
   display: none;
 }
+.periode span {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 20px;
+}
 .periode .ill {
   width: 38px;
   height: 38px;
+}
+.periode .photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
 }
 .ths.deco {
   grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));

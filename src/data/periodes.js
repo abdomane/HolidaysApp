@@ -1,4 +1,5 @@
-/* Les thèmes de période. Pour ajouter, changer ou retirer un thème, il suffit de toucher à cette liste :
+/* Les thèmes de période livrés avec l'application. L'administrateur les change ou en ajoute sans publier de version,
+   depuis sa page (docs/DECORS.md) ; ceux-ci servent sans réseau. Un thème de cette liste :
    - n : son nom, et salut : la phrase affichée à l'enfant (français, arabe) ;
    - dates : du premier au dernier jour. « MM-JJ » revient chaque année, « AAAA-MM-JJ » ne sert qu'une fois ;
    - couleurs : le dégradé de l'en-tête, du haut vers le bas (assez foncées pour y lire du blanc) ;

@@ -329,3 +329,6 @@ Aucun texte arabe neuf trouvé.
 | Réglage du décor      | En ce moment : aucun décor                                                                                                                                           | الآن: بدون زينة                                                                                                         | ☐    |
 | Réglage du décor      | du 1er juillet au 31 août, chaque année                                                                                                                              | من 1 يوليو إلى 31 أغسطس، كل سنة                                                                                         | ☐    |
 | Réglage du décor      | dates à venir                                                                                                                                                        | المواعيد لاحقًا                                                                                                          | ☐    |
+
+Les textes de la page de l'administrateur (`src/admin/`) sont aussi en arabe, mais seul le propriétaire les lit : ils ne
+bloquent pas une publication.

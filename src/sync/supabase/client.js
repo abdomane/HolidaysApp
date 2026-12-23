@@ -141,6 +141,8 @@ export function connexion(projet, outils = {}) {
       if (ok) garder({access_token: acces, refresh_token: suite, expires_in: 0});
       return {...r, ok};
     },
+    /* une fonction ouverte à tous, sans session */
+    publique: (nom, corps) => envoyer(`/rest/v1/rpc/${nom}`, {methode: 'POST', corps}),
     rest: (chemin, options) => avecSession(`/rest/v1/${chemin}`, options),
     fonction: (nom, corps) =>
       (lire() ? avecSession : envoyer)(`/functions/v1/${nom}`, {methode: 'POST', corps}),

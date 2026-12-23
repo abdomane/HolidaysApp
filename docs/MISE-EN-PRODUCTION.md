@@ -118,7 +118,8 @@ La base passe toujours **avant** l'écran : sinon l'accord échoue, comme au pre
 🤖 Une PR courte :
 
 - `suiviOuvert` (`src/sync/supabase/projets.js`) accepte aussi `abdomane.github.io` ;
-- les tests « application publiée » vérifient désormais qu'une tablette **non reliée** n'envoie rien.
+- les tests « application publiée » vérifient désormais qu'une tablette **non reliée** n'envoie rien (depuis les décors
+  réglés en ligne, elle les lit, sans rien dire de l'enfant : [DECORS.md](DECORS.md)).
 
 - [x] 🧑 « Oui » pour la fusion, une fois la CI verte.
 - [x] 🤖 Le site sert la nouvelle version, et rien ne part vers Supabase sans liaison.

@@ -21,6 +21,12 @@ function projetSupabase() {
   return nom;
 }
 
+/* Une fonction : les tests construisent plusieurs versions à la suite. */
+export const definitions = () => ({
+  __VERSION__: JSON.stringify(version()),
+  __PROJET__: JSON.stringify(projetSupabase()),
+});
+
 /* Seule la version publiée peut apparaître dans les moteurs de recherche. */
 const nonIndexee = () => ({
   name: 'mes-vacances-non-indexee',
@@ -45,7 +51,7 @@ const pageAbsente = () => ({
 });
 
 export default defineConfig({
-  define: {__VERSION__: JSON.stringify(version()), __PROJET__: JSON.stringify(projetSupabase())},
+  define: definitions(),
   // Chemins relatifs : l’application est servie sous /HolidaysApp/ et les données suivent cette adresse.
   base: './',
   // Le CSS de la page est conservé tel quel : ni minification, ni réécriture pour d’anciens navigateurs.

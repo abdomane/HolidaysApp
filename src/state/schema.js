@@ -2,7 +2,6 @@
 import {SCN} from '../data/sourates.js';
 import {JNAME, JUZ} from '../data/juz.js';
 import {CCOL, THEMES} from '../data/themes.js';
-import {PERIODES} from '../data/periodes.js';
 import {ICN} from '../data/icones.js';
 import {IDEAS, IDS, LANGUES, MAXP, MAXT, MAXV, MAX_BA, MAX_HA, PIECES_PAR_ETOILE} from '../data/programme.js';
 import {ICONES_RW, RW0} from '../data/recompenses-defaut.js';
@@ -411,7 +410,7 @@ export const freshStore = () => ({
 /* La langue, le décor de la période, le code parent et l'enfant affiché de la tablette. */
 const reglagesDeTablette = shape('tablette', {
   lang: choix(['fr', 'ar'], 'fr'),
-  deco: choix(['auto', 'non', ...Object.keys(PERIODES)], 'auto'),
+  deco: v => (/^[a-z][a-z0-9]{1,19}$/.test(v || '') ? v : 'auto'), // un décor inconnu vaut « auto » : voir core/periodes.js
   pin: v => (/^\d{4}$/.test(v || '') ? v : ''),
   cur: (v, _, ctx) => (ctx.kids.some(k => k.id === v) ? v : ctx.kids[0].id),
 });
