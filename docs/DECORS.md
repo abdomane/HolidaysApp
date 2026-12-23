@@ -13,10 +13,11 @@ déjà ouverte.
 
 🧑 le propriétaire, 🤖 Claude après accord. D'abord le projet de test, puis la production.
 
-- [ ] 🤖 Installer la migration `20261223000005_decors.sql` (projet de test).
-- [ ] 🧑 « SQL Editor » : `supabase/outils/nommer-administrateur.sql`, avec l'adresse de ton compte (projet de test).
-- [ ] 🧑 Essayer : changer un décor sur la page, puis ouvrir la version d'essai.
-- [ ] 🤖 puis 🧑 Les mêmes étapes sur la production.
+- [x] 🤖 Installer la migration `20261223000005_decors.sql` (projet de test).
+- [x] 🧑 « SQL Editor » : `supabase/outils/nommer-administrateur.sql`, avec l'adresse de ton compte (projet de test).
+- [x] 🧑 Essayer : changer un décor sur la page, puis ouvrir la version d'essai.
+- [x] 🤖 puis 🧑 La migration et l'administrateur, sur la production.
+- [ ] 🧑 Essayer sur la production, une fois la page publiée (fusion de `dev` dans `main`).
 
 ## Ce que la page permet
 
