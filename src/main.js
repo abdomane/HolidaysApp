@@ -31,7 +31,7 @@ import {surveillerMiseAJour, verifierRegulierement} from './ui/mise-a-jour.js';
 import {decorer, suivreDecors} from './ui/periode.js';
 import {VIEWS, applyLang, applyTheme} from './ui/theme.js';
 import {necklace} from './ui/components/dessins.js';
-import {go, show} from './ui/render.js';
+import {ecran, go, show} from './ui/render.js';
 import {awardPrizes, syncNow, syncSoon} from './sync/firebase/synchronisation.js';
 import {askJoin} from './sync/firebase/famille.js';
 import {ESSAI, OUVERT, compte, envois} from './sync/supabase/suivi.js';
@@ -88,7 +88,7 @@ function start(data) {
     ui.join = jm[1];
     safely(() => history.replaceState(null, '', location.pathname + location.search));
   }
-  show(VIEWS.includes(v0) && v0 !== 'parent' ? v0 : 'aujourdhui', true);
+  show(VIEWS.includes(ecran(v0)) && ecran(v0) !== 'parent' ? v0 : 'aujourdhui', true);
   if (h === 'parent') go('parent');
   const hasJoin = !!ui.join;
   /* jamais sur la tablette d'un enfant : le téléphone du parent n'a aucun profil */

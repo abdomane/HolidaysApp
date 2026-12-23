@@ -5,6 +5,7 @@ import {N, pl} from '../../i18n/nombres.js';
 import {dLow} from '../../i18n/dates.js';
 import {$} from '../dom.js';
 import {st} from '../../state/store.js';
+import {ui} from '../../state/interface.js';
 import {esc} from '../../core/texte.js';
 import {rwName, tColor, tIcon, tName} from '../../regles/taches.js';
 import {IDS} from '../../data/programme.js';
@@ -94,6 +95,13 @@ function colonneEtoiles(P, S) {
   return `${rows ? `<ul class="dtl">${rows}</ul>` : `<p class="small">${L('Pas encore d’étoile : fais ta première mission !', G('لا نجوم بعد: أنجزي مهمتك الأولى!', 'لا نجوم بعد: أنجز مهمتك الأولى!'))}</p>`}<ul class="dtb">${reste}</ul>`;
 }
 export function renderTresor(P) {
+  ['tr-o1', 'tr-o2', 'tr-o3'].forEach((id, i) => {
+    const b = $('#' + id),
+      on = b.dataset.v === ui.tr;
+    b.setAttribute('aria-selected', on);
+    b.tabIndex = on ? 0 : -1;
+    $(`#tr-p${i + 1}`).hidden = !on;
+  });
   renderPieces();
   const S = stars(st, P),
     B = badges(st, P);

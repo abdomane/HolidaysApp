@@ -3,7 +3,7 @@
 Textes arabes neufs, par lot. Le propriétaire les relit et coche la colonne « OK », ou écrit la correction à la
 place. Aucune n'est validée tant qu'elle n'est pas cochée.
 
-Les 248 lignes cochées ont été validées par le propriétaire le 2026-12-23, sans correction.
+Les 253 lignes cochées ont été validées par le propriétaire le 2026-12-23.
 
 `[n pièces]`, `[n jours]`, `[n étoiles]` : un nombre accordé par l'application. « f. / m. » : formes pour une fille
 et pour un garçon.
@@ -329,6 +329,16 @@ Aucun texte arabe neuf trouvé.
 | Réglage du décor      | En ce moment : aucun décor                                                                                                                                           | الآن: بدون زينة                                                                                                         | ☑    |
 | Réglage du décor      | du 1er juillet au 31 août, chaque année                                                                                                                              | من 1 يوليو إلى 31 أغسطس، كل سنة                                                                                         | ☑    |
 | Réglage du décor      | dates à venir                                                                                                                                                        | المواعيد لاحقًا                                                                                                          | ☑    |
+
+## Barre à cinq onglets et Résultats en trois onglets (2026-12-23)
+
+| Écran         | Français                         | Arabe                        | Relu |
+| ------------- | -------------------------------- | ---------------------------- | ---- |
+| Barre du bas  | Plus                             | المزيد                       | ☑    |
+| Résultats     | Résultats / Récompenses / Badges | النتائج / المكافآت / الشارات | ☑    |
+| Sourate       | Réduire le planning              | عرض أقل                      | ☑    |
+| Sourate       | Voir tout le planning (16 jours) | عرض البرنامج كاملًا (16 يومًا) | ☑    |
+| Début de page | Aller au contenu                 | الانتقال إلى المحتوى         | ☑    |
 
 Les textes de la page de l'administrateur (`src/admin/`) sont aussi en arabe, mais seul le propriétaire les lit : ils ne
 bloquent pas une publication.

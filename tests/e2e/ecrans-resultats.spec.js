@@ -1,7 +1,7 @@
 // Écran Résultats (trois colonnes), pièces d'or lisibles, sourates déjà révisées, plages de sourates.
 import {expect, test} from '@playwright/test';
 import {enfant, famille, jour, journee, malus} from '../fixtures/jeux.js';
-import {composer, espaceParent, lire, onglet, ouvrir} from '../support/app.js';
+import {composer, espaceParent, fermer, lire, onglet, ouvrir} from '../support/app.js';
 
 const jeu = lang => {
   const k = enfant('k1', 'Enfant A', {
@@ -18,7 +18,7 @@ const jeu = lang => {
 };
 
 for (const lang of ['fr', 'ar'])
-  test(`écran Résultats : compteurs, trois colonnes, récompenses en bas (${lang})`, async ({page}) => {
+  test(`écran Résultats : compteurs et trois colonnes (${lang})`, async ({page}) => {
     const erreurs = await ouvrir(page, jeu(lang));
     await onglet(page, 'tresor');
     await expect(page.locator('#tr-c')).toHaveText('6');
@@ -29,7 +29,7 @@ for (const lang of ['fr', 'ar'])
     const somme = lignes.reduce((a, t) => a + Number(t.replace('+', '')), 0);
     const gagnees = Number(await page.locator('#tr-st .dtb li:first-child .v').textContent());
     expect(somme).toBe(gagnees);
-    // les trois colonnes sont côte à côte sur grand écran, les récompenses dessous
+    // les trois colonnes sont côte à côte sur grand écran
     await expect(page.locator('#tr-earn li')).toHaveCount(5);
     await page.setViewportSize({width: 1200, height: 900});
     const haut = async s => (await page.locator(s).first().boundingBox()).y;
@@ -39,7 +39,46 @@ for (const lang of ['fr', 'ar'])
     expect(
       new Set([await x('.tcol >> nth=0'), await x('.tcol >> nth=1'), await x('.tcol >> nth=2')]).size,
     ).toBe(3);
-    expect(await haut('#tr-rw')).toBeGreaterThan(await haut('#tr-mal'));
+    expect(erreurs).toEqual([]);
+  });
+
+for (const lang of ['fr', 'ar'])
+  test(`les Résultats en trois onglets : un seul à la fois, avec son adresse (${lang})`, async ({page}) => {
+    const erreurs = await ouvrir(page, jeu(lang));
+    await onglet(page, 'tresor');
+    const onglets = page.locator('#v-tresor [role="tab"]');
+    await expect(onglets).toHaveText(
+      lang === 'fr' ? ['Résultats', 'Récompenses', 'Badges'] : ['النتائج', 'المكافآت', 'الشارات'],
+    );
+    const vu = async n => {
+      await expect(page.locator('#v-tresor [role="tabpanel"]:visible')).toHaveAttribute('id', `tr-p${n}`);
+      await expect(page.locator('#v-tresor [aria-selected="true"]')).toHaveAttribute('id', `tr-o${n}`);
+      await expect(page.locator('#tr-c')).toBeVisible(); // les compteurs restent
+    };
+    await vu(1);
+    await onglets.nth(1).click();
+    await vu(2);
+    await expect(page).toHaveURL(/#tresor\/recompenses$/);
+    // au clavier, la flèche suit le sens de lecture
+    await page.keyboard.press(lang === 'fr' ? 'ArrowRight' : 'ArrowLeft');
+    await vu(3);
+    await expect(onglets.nth(2)).toBeFocused();
+    await page.keyboard.press('Home');
+    await vu(1);
+    await page.keyboard.press('End');
+    await page.reload();
+    await fermer(page);
+    await vu(3);
+    // la barre du bas revient au premier onglet
+    await onglet(page, 'tresor');
+    await vu(1);
+    await expect(page).toHaveURL(/#tresor$/);
+    // l'adresse d'un onglet inconnu montre le premier
+    await page.evaluate(() => (location.hash = 'tresor/autre'));
+    await vu(1);
+    // aucun nom d'onglet ne déborde sur un petit téléphone
+    await page.setViewportSize({width: 320, height: 640});
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
     expect(erreurs).toEqual([]);
   });
 
@@ -109,6 +148,7 @@ test('récompenses : deux par ligne sur téléphone, trois par ligne sur grand �
   };
   await ouvrir(page, famille([k]));
   await onglet(page, 'tresor');
+  await page.click('#tr-o2');
   const hauts = () =>
     page.locator('#tr-rw .rw').evaluateAll(l => l.map(e => Math.round(e.getBoundingClientRect().top)));
   // téléphone (390 px) : deux cartes illustrées par ligne

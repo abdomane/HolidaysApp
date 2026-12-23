@@ -1,4 +1,5 @@
 export const STAT = {
+  saut: ['Aller au contenu', 'الانتقال إلى المحتوى'],
   bat: ['Mes bonnes actions', 'أعمالي الطيبة'],
   essai: ['Version d’essai : données de test seulement', 'نسخة تجريبية: بيانات اختبار فقط'],
   maj1: ['Une nouvelle version est prête.', 'نسخة جديدة جاهزة.'],
@@ -14,6 +15,9 @@ export const STAT = {
   mlt: ['Mes malus', 'خصوماتي'],
   rwt: ['Mes récompenses', 'مكافآتي'],
   bgt: ['Mes badges', 'شاراتي'],
+  o1: ['Résultats', 'النتائج'],
+  o2: ['Récompenses', 'المكافآت'],
+  o3: ['Badges', 'الشارات'],
   pt: ['Espace parent', 'ركن الوالدين'],
   sft: ['Suivi des enfants', 'متابعة الأطفال'],
   sfs: ['Les tablettes envoient leurs changements toutes seules.', 'تُرسل اللوحات تغييراتها تلقائيًا.'],
@@ -25,11 +29,13 @@ export const STAT = {
   n5: ['Parent', 'الوالدان'],
   n6: ['Défis', 'تحدياتي'],
   n7: ['Habitudes', 'عاداتي'],
+  n8: ['Plus', 'المزيد'],
   ht: ['Mes habitudes', 'عاداتي الطيبة'],
   dt: ['Mes défis', 'تحدياتي'],
 };
 export const STATA = {
   nav: ['Écrans', 'الشاشات'],
+  et: ['Mes résultats', 'نتائجي'],
   pnav: ['Rubriques de l’espace parent', 'أقسام ركن الوالدين'],
   close: ['Fermer', 'إغلاق'],
   stars: ['Mes étoiles', 'نجومي'],

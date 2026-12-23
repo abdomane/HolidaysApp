@@ -3,6 +3,8 @@ import {today} from '../core/dates.js';
 
 export const ui = {
   view: 'aujourdhui',
+  plOuvert: false, // planning de la sourate déplié
+  tr: '', // onglet de l'écran Résultats
   day: today(),
   lastToday: today(),
   unlocked: false,

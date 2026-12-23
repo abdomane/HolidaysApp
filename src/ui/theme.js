@@ -6,6 +6,8 @@ import {$$} from './dom.js';
 import {st} from '../state/store.js';
 import {showAlert} from './alerte.js';
 
+/* Les onglets de l'écran Résultats, dans leur adresse : #tresor, #tresor/recompenses, #tresor/badges. */
+export const ONGLETS = ['', 'recompenses', 'badges'];
 export const VIEWS = ['aujourdhui', 'habitudes', 'hashr', 'jardin', 'tresor', 'defis', 'parent'];
 export function applyTheme() {
   const t = THEMES[st.s.theme] || THEMES.rasp,
