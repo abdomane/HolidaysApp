@@ -8,8 +8,12 @@ import {connexion} from './client.js';
 
 export const CLE_PARENT = 'mesVacances.parent';
 
+/* Ce qu'une tablette sait appliquer quand sa copie ne le dit pas encore. */
+const REPONSES_D_AVANT = ['habitude', 'action', 'conversion'];
+
 /* Une copie vient d'une tablette qu'on ne contrôle pas : elle est remise d'aplomb comme une sauvegarde.
-   Renvoie {gid, le, kid, malus}, ou {gid, le, erreur} : version (application à mettre à jour) ou illisible. */
+   Renvoie {gid, le, kid, malus, reponses}, ou {gid, le, erreur} : version (application à mettre à jour) ou
+   illisible. */
 export function lireCopie({enfant_gid: gid, contenu, version_format: version, maj_le: le}) {
   if (version > VERSION_FORMAT) return {gid, le, erreur: 'version'};
   const lue = safely(() => {
@@ -20,7 +24,8 @@ export function lireCopie({enfant_gid: gid, contenu, version_format: version, ma
       fam: {malus: {[gid]: contenu.malus}},
       mty: contenu.motifs,
     });
-    return kids[0].gid === gid ? {gid, le, kid: kids[0], malus: fam.malus[gid] || {}} : null;
+    const reponses = Array.isArray(contenu.reponses) ? contenu.reponses : REPONSES_D_AVANT;
+    return kids[0].gid === gid ? {gid, le, kid: kids[0], malus: fam.malus[gid] || {}, reponses} : null;
   }, null);
   return lue || {gid, le, erreur: 'illisible'};
 }
@@ -183,7 +188,8 @@ export function compteParent(projet, outils = {}) {
       return /^[A-Z2-9]{12}$/.test(code) ? {ok: true, code} : {ok: false, raison: 'serveur'};
     },
 
-    /* Répondre à ce qui attend (type : habitude, action ou conversion ; pieces : pour une bonne action acceptée).
+    /* Répondre à ce qui attend (type : habitude, action, conversion ou recompense ; pieces : pour une bonne action
+       acceptée).
        La tablette applique la réponse quand elle est ouverte et connectée.
        {ok: true, demandes}, ou {ok: false, raison} : deja (une réponse attend déjà), session, reseau, serveur. */
     async repondre({gid, type, decision, cibles, pieces}) {

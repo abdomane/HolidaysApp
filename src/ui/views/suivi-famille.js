@@ -128,11 +128,12 @@ function boutonsReponse(gid, type, cible, nom) {
     type === 'action'
       ? `data-act="fa-pieces" data-gid="${esc(gid)}" data-id="${esc(cible)}"`
       : reponse(gid, type, cible, 'accepter');
-  const oui = type === 'conversion' ? L('Accorder', 'قبول') : L('Valider', 'تأكيد');
+  const accorde = type === 'conversion' || type === 'recompense';
+  const oui = accorde ? L('Accorder', 'قبول') : L('Valider', 'تأكيد');
   return `<div class="sfr">${bouton(accepter, oui, ' main')}
     ${bouton(reponse(gid, type, cible, 'refuser'), L('Refuser', 'رفض'), '')}</div>`;
 }
-/* « عادة » est féminin en arabe, « عمل » et « تحويل » masculins. */
+/* « عادة » et « مكافأة » sont féminins en arabe, « عمل » et « تحويل » masculins. */
 const ENVOYEE = {
   habitude: {
     accepter: () => L('Validée, en attente de la tablette', 'مؤكَّدة، بانتظار اللوحة'),
@@ -146,23 +147,30 @@ const ENVOYEE = {
     accepter: () => L('Accordée, en attente de la tablette', 'مقبول، بانتظار اللوحة'),
     refuser: () => L('Refusée, en attente de la tablette', 'مرفوض، بانتظار اللوحة'),
   },
+  recompense: {
+    accepter: () => L('Accordée, en attente de la tablette', 'مقبولة، بانتظار اللوحة'),
+    refuser: () => L('Refusée, en attente de la tablette', 'مرفوضة، بانتظار اللوحة'),
+  },
 };
+/* Une tablette pas encore rechargée répondrait « impossible » à un type qu'elle ne connaît pas. */
+const repondable = (e, type) => type in ENVOYEE && e.reponses.includes(type);
 const reponseEnvoyee = ({id, type, decision}) => `<div class="sfr"><em>${ENVOYEE[type][decision]()}</em>
     <button class="btn2" data-act="fa-annul" data-id="${esc(id)}">${L('Annuler', 'إلغاء')}</button></div>`;
 /* Une tablette retirée ne lira plus aucune réponse : ses lignes restent sans bouton. */
-function ligneAttente({gid, relie}, {type, cible, ligne}) {
+function ligneAttente(e, {type, cible, ligne}) {
+  const {gid, relie} = e;
   const envoyee = reponsesDe(gid).find(d => d.type === type && d.cible_id === cible);
   const [genre, nom, valeur] = ATTENTES[type](envoyee?.pieces ? {...ligne, c: envoyee.pieces} : ligne);
   let suite = '';
   if (envoyee) suite = reponseEnvoyee(envoyee);
-  else if (type in ENVOYEE) suite = boutonsReponse(gid, type, cible, nom);
+  else if (repondable(e, type)) suite = boutonsReponse(gid, type, cible, nom);
   return `<li data-type="${type}" data-cible="${esc(cible)}">
     <span><small>${genre}</small>${esc(nom)}</span><b>${valeur}</b>${relie ? suite : ''}</li>`;
 }
 function aValider(e, liste) {
   if (!liste.length) return '';
-  const iciAussi = liste.filter(x => x.type in ENVOYEE);
-  const surTablette = liste.filter(x => !(x.type in ENVOYEE));
+  const iciAussi = liste.filter(x => repondable(e, x.type));
+  const surTablette = liste.filter(x => !repondable(e, x.type));
   const montrees = [...iciAussi, ...surTablette.slice(0, MAX_ATTENTES)];
   const n = liste.length - montrees.length;
   const repondues = reponsesDe(e.gid).map(d => d.cible_id);
@@ -170,12 +178,15 @@ function aValider(e, liste) {
   const libres = sansReponse(e).length;
   const nom = attendues ? L('Attend votre réponse', 'بانتظار ردّكم') : L('Réponses envoyées', 'ردود مُرسَلة');
   const toutes = L(`Valider les ${libres} habitudes`, `تأكيد العادات (${libres})`);
-  const note = L('Récompenses : répondez sur la tablette.', 'المكافآت: يكون الردّ على اللوحة.');
+  const note = L(
+    `Récompenses${NB}: répondez sur la tablette, ou rechargez-la pour répondre d’ici.`,
+    'المكافآت: يكون الردّ على اللوحة، أو أعيدوا تحميلها للردّ من هنا.',
+  );
   return `<section class="sfa"><h3 class="sft"><span>${nom}</span>${attendues ? `<b>${attendues}</b>` : ''}</h3>
     ${e.relie && libres > 1 ? `<button class="btn2 main" ${reponse(e.gid, 'habitude', '', 'accepter')}>${toutes}</button>` : ''}
     <ul>${montrees.map(x => ligneAttente(e, x)).join('')}</ul>
     ${n > 0 ? `<p class="small">${L(`Et ${n} de plus.`, `و${n} غيرها.`)}</p>` : ''}
-    ${surTablette.length ? `<p class="small">${note}</p>` : ''}</section>`;
+    ${e.relie && surTablette.length ? `<p class="small">${note}</p>` : ''}</section>`;
 }
 
 const faitOuPas = fait => (fait ? L('Fait', 'تمّ') : L('Pas encore', 'ليس بعد'));

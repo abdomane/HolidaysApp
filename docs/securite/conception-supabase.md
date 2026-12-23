@@ -133,7 +133,7 @@ publique : il ne lit et n'écrit **rien**, dans aucune table.
 | -------------------------- | --------------------------------- | -------------------------------------------------- | ------ |
 | `id`                       | identifiant créé par le téléphone | **clé primaire** (empêche les doublons)            | oui    |
 | `famille_id`, `enfant_gid` | identifiant, texte                | pour qui                                           | oui    |
-| `type`                     | texte                             | `habitude`, `action` ou `conversion`               | oui    |
+| `type`                     | texte                             | `habitude`, `action`, `conversion`, `recompense`   | oui    |
 | `decision`                 | texte                             | `accepter` ou `refuser`                            | oui    |
 | `cible_id`                 | texte                             | la ligne en attente sur la tablette                | oui    |
 | `pieces`                   | nombre entier (1 à 20)            | pour une bonne action acceptée                     | non    |
@@ -252,18 +252,17 @@ un autre sujet. Elles restent dans la copie, où les parents les voient.
 
 ### Réponse à une demande de récompense (décision 9)
 
-**Pas dans la livraison 2** : décision 9 confirmée par le propriétaire le 2026-12-23. Le parent voit la demande sur son
-téléphone et y répond sur la tablette. Ordre de travail de la livraison 2 : habitudes, bonnes actions, conversions.
+**Ajoutée** : le propriétaire a levé la décision 9 le 2026-12-23. La conception est dans
+[conception-synchro-reglages.md](conception-synchro-reglages.md), section 8 (lot 1).
 
-Si on l'ajoute plus tard, elle devient un type de demande : `recompense`, avec `cible_id` = la demande en attente et
-`accepter` ou `refuser`. Deux conséquences :
-
-- **la table `demandes` change** (un type de plus) : une migration et ses tests pgTAP, pas écrits à ce jour ;
-- l'accord d'une récompense est aujourd'hui écrit dans l'écran (`src/ui/actions.js`) : il faudra le déplacer dans
-  `core/`, sans changer la règle, pour que la tablette l'applique sans écran.
-
-L'écran du parent est déjà prêt pour les quatre types : `attentes()` (`src/core/suivi-parent.js`) donne pour chaque
-ligne son `type` et sa `cible`, les deux colonnes attendues par `demandes`. Pour l'instant il les affiche seulement.
+- Un type de demande de plus, `recompense`, avec `cible_id` = la demande en attente et `accepter` ou `refuser`
+  (migration `20261223000006_demandes_recompense.sql`).
+- La règle est dans `src/core/recompenses.js`, inchangée : les étoiles sont réservées dès la demande, accorder ne vérifie
+  rien de plus.
+- La copie d'un enfant dit ce que sa tablette sait appliquer (`contenu.reponses`), sans changer `VERSION_FORMAT`. Le
+  téléphone ne montre « Accorder » et « Refuser » que si `recompense` y est. Sinon, il dit de recharger la tablette.
+- **Ordre d'installation** : la migration d'abord, l'application ensuite. Sans elle, la base refuse la réponse et le
+  téléphone affiche un message d'erreur ; rien n'est perdu.
 
 ### Tests pgTAP en plus
 
@@ -288,7 +287,6 @@ modifier, en français et en arabe.
 
 - pendant le Ramadan, les catalogues se changent seulement sur chaque tablette, comme aujourd'hui : les récompenses
   « spéciales Ramadan » sont à saisir avant le 8 février ;
-- le parent voit à distance une demande de récompense, mais y répond sur la tablette ;
 - la conception pourra bouger après l'usage réel des livraisons 1 et 2 ;
 - aucune donnée n'est perdue : les catalogues restent sur la tablette et voyagent dans la copie.
 
@@ -408,7 +406,7 @@ un autre navigateur que l'application installée, qui a ses propres données : �
 ## 5. Les demandes du parent
 
 Une demande porte : un identifiant unique créé par le téléphone, l'enfant, le type (valider ou refuser une
-habitude, une bonne action ou une conversion), la ligne visée, le nombre de pièces, la date et l'expiration.
+habitude, une bonne action, une conversion ou une récompense), la ligne visée, le nombre de pièces, la date et l'expiration.
 
 | Risque                                               | Protection                                                                                                 |
 | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -425,7 +423,11 @@ La validation prend effet **à la prochaine ouverture de l'application sur la ta
 **État du code** : habitudes, bonnes actions et conversions sont faites (`src/core/reponses.js`,
 `src/sync/supabase/envoi.js`). La tablette applique, enregistre, envoie sa copie, puis confirme : une étape qui échoue
 est refaite au passage suivant, chaque minute. Un parent peut annuler sa réponse tant qu'elle n'est pas appliquée.
-Essayé avec succès par le propriétaire sur la version d'essai, avec le projet de test, le 2026-12-23.
+Essayé avec succès par le propriétaire sur la version d'essai, avec le projet de test, le 2026-12-23. Les récompenses
+sont codées depuis, pas encore essayées en ligne.
+
+À savoir : si un parent répond à une récompense, un autre téléphone resté sur l'ancienne version ne sait pas afficher
+cette réponse et son écran peut rester bloqué jusqu'à ce qu'on recharge l'application.
 
 ## 6. Données
 
@@ -477,7 +479,7 @@ tant qu'on ne sait pas la restaurer : garde la sauvegarde en texte actuelle.
 | 6   | Code d'appairage                           | usage unique, 10 minutes                                                            |
 | 7   | Expiration d'une demande                   | 7 jours                                                                             |
 | 8   | Textes libres dans la copie                | les copier, et compléter la note RGPD                                               |
-| 9   | Demandes de récompenses à distance         | pas dans la livraison 2 (non prévu au plan)                                         |
+| 9   | Demandes de récompenses à distance         | d'abord non ; **oui depuis le 2026-12-23** (conception-synchro-reglages.md, § 8)    |
 | 10  | Sauvegardes                                | plan de secours maintenant ; offre Pro ou export avant d'ouvrir à d'autres familles |
 | 11  | Service d'envoi d'e-mails                  | pas maintenant ; obligatoire avant d'ouvrir à d'autres familles                     |
 | 12  | Double authentification GitHub et Supabase | l'activer                                                                           |

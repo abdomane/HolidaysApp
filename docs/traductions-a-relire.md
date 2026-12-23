@@ -340,5 +340,17 @@ Aucun texte arabe neuf trouvé.
 | Sourate       | Voir tout le planning (16 jours) | عرض البرنامج كاملًا (16 يومًا) | ☑    |
 | Début de page | Aller au contenu                 | الانتقال إلى المحتوى         | ☑    |
 
+## Répondre aux récompenses depuis le téléphone (2026-12-23)
+
+« Accorder » et « Refuser » sont déjà relus.
+
+| Écran                | Français                                                                     | Arabe                                                          | Relu |
+| -------------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------- | ---- |
+| Téléphone du parent  | (récompense) Accordée, en attente de la tablette                             | مقبولة، بانتظار اللوحة                                         | ☐    |
+| Téléphone du parent  | (récompense) Refusée, en attente de la tablette                              | مرفوضة، بانتظار اللوحة                                         | ☐    |
+| Téléphone du parent  | Récompenses : répondez sur la tablette, ou rechargez-la pour répondre d’ici. | المكافآت: يكون الردّ على اللوحة، أو أعيدوا تحميلها للردّ من هنا. | ☐    |
+| Tablette de l’enfant | Récompense accordée : [nom]                                                  | تمّت الموافقة على المكافأة: [الاسم]                             | ☐    |
+| Tablette de l’enfant | Récompenses accordées : [noms]                                               | تمّت الموافقة على المكافآت: [الأسماء]                           | ☐    |
+
 Les textes de la page de l'administrateur (`src/admin/`) sont aussi en arabe, mais seul le propriétaire les lit : ils ne
 bloquent pas une publication.

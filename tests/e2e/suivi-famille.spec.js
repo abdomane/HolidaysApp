@@ -495,9 +495,6 @@ test('valider une bonne action en choisissant les pièces, ou la refuser', async
   await ligneAction.getByRole('button', {name: /Refuser/}).click();
   await expect(ligneAction).toContainText('Refusée, en attente de la tablette');
   await expect(ligneAction).toContainText('+3 pièces d’or');
-  // les récompenses se traitent encore sur la tablette
-  await expect(demandeDe(page, 'recompense').getByRole('button')).toHaveCount(0);
-  await expect(cartes(page).first().locator('.sfa')).toContainText('répondez sur la tablette');
   expect(erreurs).toEqual([]);
 });
 
@@ -529,6 +526,63 @@ test('accorder une conversion sans assez de pièces : rien ne part', async ({pag
   await expect(page.locator('#toast')).toHaveText('Pas assez de pièces d’or.');
   expect(etat.demandes || []).toEqual([]);
 });
+
+test('accorder ou refuser une récompense', async ({page}) => {
+  const etat = {copies: copies()};
+  await serveurParent(page, etat);
+  const erreurs = await ouvrir(page);
+  await connecter(page);
+  const recompense = demandeDe(page, 'recompense');
+  await expect(cartes(page).first().locator('.sfa')).not.toContainText('sur la tablette');
+  await recompense.getByRole('button', {name: 'Accorder : Choisir le film'}).click();
+  await expect(recompense).toContainText('Accordée, en attente de la tablette');
+  expect(etat.demandes).toMatchObject([{type: 'recompense', decision: 'accepter', cible_id: 'recomp1'}]);
+  expect(etat.demandes[0]).not.toHaveProperty('pieces');
+  await recompense.getByRole('button', {name: 'Annuler'}).click();
+  await recompense.getByRole('button', {name: /Refuser/}).click();
+  await expect(recompense).toContainText('Refusée, en attente de la tablette');
+  expect(await deborde(page)).toBeLessThanOrEqual(0);
+  expect(erreurs).toEqual([]);
+});
+
+test('une récompense en arabe', async ({page}) => {
+  await serveurParent(page, {copies: copies(['سلمى', 'يونس'])});
+  await ouvrir(page);
+  await page.locator('label:has([name="ob-lang"][value="ar"])').click();
+  await connecter(page);
+  const recompense = demandeDe(page, 'recompense');
+  await recompense.getByRole('button', {name: 'قبول: اختيار الفيلم'}).click();
+  await expect(recompense).toContainText('مقبولة، بانتظار اللوحة');
+  await recompense.getByRole('button', {name: 'إلغاء'}).click();
+  await recompense.getByRole('button', {name: /رفض/}).click();
+  await expect(recompense).toContainText('مرفوضة، بانتظار اللوحة');
+  await expect(cartes(page).first().locator('.sfa')).not.toContainText(/[a-zà-ÿ]{3,}/i);
+  expect(await deborde(page)).toBeLessThanOrEqual(0);
+});
+
+for (const [lang, note, accorder] of [
+  ['fr', 'rechargez-la pour répondre d’ici', 'Accorder : 8 pièces d’or'],
+  ['ar', 'أعيدوا تحميلها للردّ من هنا', 'قبول: 8 عملات ذهبية'],
+])
+  test(`tablette pas encore rechargée : aucun bouton pour la récompense (${lang})`, async ({page}) => {
+    const anciennes = copies(['سلمى', 'يونس']);
+    for (const c of anciennes) delete c.contenu.reponses;
+    const etat = {copies: anciennes};
+    await serveurParent(page, etat);
+    await ouvrir(page);
+    if (lang === 'ar') await page.locator('label:has([name="ob-lang"][value="ar"])').click();
+    await connecter(page);
+    await expect(demandeDe(page, 'recompense').getByRole('button')).toHaveCount(0);
+    await expect(cartes(page).first().locator('.sfa')).toContainText(note);
+    // les autres demandes gardent leurs boutons
+    await expect(demandeDe(page, 'conversion').getByRole('button', {name: accorder})).toBeVisible();
+    expect(await deborde(page)).toBeLessThanOrEqual(0);
+    // une fois rechargée, la tablette l'annonce dans sa copie suivante
+    etat.copies = copies(['سلمى', 'يونس']).map(c => ({...c, maj_le: '2026-12-24T10:31:00+00:00'}));
+    await page.click('[data-act="fa-lire"]');
+    await expect(demandeDe(page, 'recompense').getByRole('button')).toHaveCount(2);
+    await expect(cartes(page).first().locator('.sfa')).not.toContainText(note);
+  });
 
 test('une conversion en arabe', async ({page}) => {
   await serveurParent(page, {copies: copies(['سلمى', 'يونس'])});

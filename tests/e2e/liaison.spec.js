@@ -192,6 +192,45 @@ for (const [lang, message] of [
     expect(erreurs).toEqual([]);
   });
 
+for (const [lang, message] of [
+  ['fr', /Papa ou Maman a validé\s: \+2 étoiles\. Récompense accordée\s: Choisir le film/],
+  ['ar', 'أكّد بابا أو ماما: +نجمتان. تمّت الموافقة على المكافأة: اختيار الفيلم'],
+])
+  test(`une récompense accordée à distance (${lang})`, async ({page}) => {
+    const demandes = [
+      {id: 'd1', type: 'recompense', decision: 'accepter', cible_id: 'recomp1'},
+      {id: 'd2', type: 'conversion', decision: 'accepter', cible_id: 'conv1'},
+      {id: 'd3', type: 'recompense', decision: 'refuser', cible_id: 'recomp2'},
+    ].map(d => ({...d, enfant_gid: 'GIDTEST000k1', pieces: null}));
+    const recues = await serveur(page, 200, () => 201, demandes);
+    const kid = enfant('k1', 'Enfant A', {
+      bonus: 20,
+      rw: {
+        list: [],
+        req: [
+          {id: 'recomp1', k: '', t: 'Choisir le film', a: 'اختيار الفيلم', c: 6, at: 1},
+          {id: 'recomp2', k: '', t: 'Une glace', a: 'مثلجات', c: 9, at: 1},
+        ],
+        got: [],
+      },
+      ba: {
+        list: [],
+        req: [],
+        got: [{id: 'action0', t: 'Ranger', k: '', n: 8, at: 1}],
+        conv: [],
+        creq: [{id: 'conv1', p: 8, at: 1}],
+      },
+    });
+    const erreurs = await ouvrir(page, famille([kid], {lang}));
+    await espaceParent(page);
+    await relier(page);
+    await expect(page.locator('#toast')).toHaveText(message);
+    await expect.poll(() => demandes).toEqual([]);
+    const {rw} = copies(recues)[0].contenu.enfant;
+    expect([rw.req, rw.got.map(g => [g.id, g.c])]).toEqual([[], [['recomp1', 6]]]);
+    expect(erreurs).toEqual([]);
+  });
+
 test('un code mal tapé ou aucun enfant choisi : rien ne part, et la saisie reste', async ({page}) => {
   const recues = await serveur(page);
   await ouvrir(page, jeu());

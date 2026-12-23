@@ -3,6 +3,7 @@
    reçue deux fois ne donne jamais deux fois les pièces ni les étoiles. */
 import {PIECES_PAR_ETOILE} from '../data/programme.js';
 import {accorderConversion, annulerConversion, valider} from './pieces.js';
+import {accorderRecompense, refuserRecompense} from './recompenses.js';
 
 const piecesPermises = n => Number.isInteger(n) && n >= 1 && n <= 20;
 const RIEN = {pieces: 0, etoiles: 0};
@@ -37,10 +38,19 @@ const TYPES = {
       accorderConversion(k, q.id, at).ok ? {...RIEN, etoiles: q.p / PIECES_PAR_ETOILE} : null,
     refuser: (k, q) => annulerConversion(k, q.id),
   },
+  recompense: {
+    attente: k => k.rw.req,
+    acceptees: k => k.rw.got,
+    accepter: (k, q, at) => ({...RIEN, recompense: accorderRecompense(k, q.id, at)}),
+    refuser: (k, q) => refuserRecompense(k, q.id),
+  },
 };
+/* Ce que cette version sait appliquer. La copie le dit aux parents : leur téléphone ne propose rien d'autre. */
+export const TYPES_DE_REPONSE = Object.keys(TYPES);
 
-/* demande : une ligne de la table `demandes`. Renvoie {statut, pieces, etoiles, change} : le statut à renvoyer au
-   serveur, ce que l'enfant gagne, et si ses données ont changé. */
+/* demande : une ligne de la table `demandes`. Renvoie {statut, pieces, etoiles, recompense, change} : le statut
+   à renvoyer au serveur, ce que l'enfant gagne (`recompense` : celle qui vient d'être accordée), et si ses données ont
+   changé. */
 export function appliquer(k, {type, decision, cible_id: cible, pieces}, at) {
   const accepte = decision === 'accepter';
   const impossible = {statut: 'impossible', ...RIEN, change: false};

@@ -64,6 +64,8 @@ test('la copie nomme son enfant et la version du format', async () => {
   expect(c.contenu.enfant.s.name).toBe('Enfant A');
   expect(c.contenu.enfant.pl.map(p => p.s.pid)).toEqual(['planancien']);
   expect(c.contenu.motifs.map(m => m.t)).toEqual(['Motif de la famille']);
+  // le téléphone ne propose que ce que cette tablette sait appliquer
+  expect(c.contenu.reponses).toEqual(['habitude', 'action', 'conversion', 'recompense']);
 });
 
 test('ni code parent, ni clé, ni adresse, ni autre enfant ne partent', async () => {

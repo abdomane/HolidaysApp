@@ -171,6 +171,14 @@ test('une copie illisible, étrangère ou trop récente ne fait rien planter', a
   const bonne = ligne(enfants()[0]);
   expect(lireCopie(bonne)).toMatchObject({gid: A, le: ENVOI, kid: {s: {name: 'Enfant A'}}, malus: {}});
   expect(lireCopie({...bonne, version_format: 99}).erreur).toBe('version');
+  // une tablette pas encore rechargée n'annonce pas ce qu'elle sait appliquer
+  expect(lireCopie(bonne).reponses).toContain('recompense');
+  for (const reponses of [undefined, null, 'recompense'])
+    expect(lireCopie({...bonne, contenu: {...bonne.contenu, reponses}}).reponses).toEqual([
+      'habitude',
+      'action',
+      'conversion',
+    ]);
   for (const contenu of [null, 'x', {}, {enfant: null}, {enfant: 3}, {enfant: []}])
     expect(lireCopie({...bonne, contenu}).erreur).toBe('illisible');
   expect(lireCopie({...bonne, enfant_gid: B}).erreur).toBe('illisible');
