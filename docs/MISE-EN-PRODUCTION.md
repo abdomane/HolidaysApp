@@ -35,9 +35,10 @@ de faible activité : une base préparée puis laissée vide risque de s'arrête
 - [ ] 🧑 Activer la double authentification sur GitHub et sur Supabase : ces deux comptes donnent accès à tout.
 - [ ] 🧑 Dire si le téléphone du parent a déjà l'application **avec un profil d'enfant**. Le bouton « Je suis parent »
       n'apparaît qu'au premier lancement, sans profil. Sinon, utiliser un autre navigateur sur ce téléphone.
-- [ ] 🤖 Écrire et essayer sur le test le script qui rattache un compte à une famille **existante**. Il n'existe pas
-      encore (`rattacher-parent.sql` crée toujours une nouvelle famille). Il sert pour l'autre parent, et si un mot
-      de passe est oublié.
+- [x] 🤖 Script qui rattache un compte à une famille **existante** : `supabase/outils/rattacher-a-la-famille.sql`
+      (`rattacher-parent.sql` crée, lui, une nouvelle famille). Il sert pour l'autre parent, et si un mot de passe est
+      oublié. Essayé le 2026-12-23 sur la base **locale** (10 cas sur données fabriquées : autre parent, compte
+      propriétaire recréé, sept refus). Pas encore essayé en ligne.
 - [ ] 🧑 Dire si l'autre parent doit suivre dès le début.
 - [ ] 🤖 Préparer la PR d'ouverture de l'étape 4, sans la fusionner.
 
@@ -157,15 +158,15 @@ que la tablette, et aucun envoi n'est resté bloqué plus d'une journée sans ra
 
 ## Si quelque chose ne va pas
 
-| Problème                             | Que faire                                                                                                                                                                                                                       |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Arrêter l'envoi tout de suite**    | 🧑 téléphone : « Retirer » la tablette, ou « Demander le retrait » pour toutes                                                                                                                                                  |
-| Refermer les écrans                  | 🤖 annuler la PR de l'étape 4, publier ; effectif sur une tablette **après** « Recharger »                                                                                                                                      |
-| « Envoi refusé », sans l'avoir voulu | la délier, puis la relier avec un nouveau code                                                                                                                                                                                  |
-| Plus rien n'arrive, partout          | 🧑 tableau de bord : projet en pause ? « Resume project » ; les tablettes renvoient ensuite                                                                                                                                     |
-| Mot de passe oublié                  | le tableau de bord ne sait qu'envoyer un e-mail, et l'application n'a pas d'écran pour choisir un nouveau mot de passe. 🧑 supprimer puis recréer le compte ; 🤖 le rattacher à la **même** famille avec le script de l'étape 0 |
-| Téléphone perdu                      | 🧑 fermer les sessions du compte (« SQL Editor », table `auth.sessions`) ; l'accès peut durer encore une heure. **Pas encore essayé** : 🤖 à préparer et essayer sur le test                                                    |
-| Base perdue                          | refaire les étapes 1 à 3 et relier les tablettes : elles renvoient leur copie                                                                                                                                                   |
+| Problème                             | Que faire                                                                                                                                                                                                                                                       |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Arrêter l'envoi tout de suite**    | 🧑 téléphone : « Retirer » la tablette, ou « Demander le retrait » pour toutes                                                                                                                                                                                  |
+| Refermer les écrans                  | 🤖 annuler la PR de l'étape 4, publier ; effectif sur une tablette **après** « Recharger »                                                                                                                                                                      |
+| « Envoi refusé », sans l'avoir voulu | la délier, puis la relier avec un nouveau code                                                                                                                                                                                                                  |
+| Plus rien n'arrive, partout          | 🧑 tableau de bord : projet en pause ? « Resume project » ; les tablettes renvoient ensuite                                                                                                                                                                     |
+| Mot de passe oublié                  | le tableau de bord ne sait qu'envoyer un e-mail, et l'application n'a pas d'écran pour choisir un nouveau mot de passe. 🧑 supprimer puis recréer le compte ; 🤖 le rattacher à la **même** famille avec `rattacher-a-la-famille.sql` (`role = 'proprietaire'`) |
+| Téléphone perdu                      | 🧑 fermer les sessions du compte (« SQL Editor », table `auth.sessions`) ; l'accès peut durer encore une heure. **Pas encore essayé** : 🤖 à préparer et essayer sur le test                                                                                    |
+| Base perdue                          | refaire les étapes 1 à 3 et relier les tablettes : elles renvoient leur copie                                                                                                                                                                                   |
 
 **La tablette reste la source.** La copie en ligne ne sait pas la restaurer : garder la sauvegarde en texte. L'offre
 gratuite n'a pas de sauvegarde automatique.
