@@ -23,7 +23,17 @@ async function serveur(page, statut = 200, copie = () => 201, demandes = []) {
       return repondre(statut, statut === 200 ? COMPTE : {erreur: 'code'});
     if (chemin.endsWith('/token'))
       return repondre(200, {access_token: 'acces', refresh_token: 'suite', expires_in: 3600});
-    if (chemin.endsWith('/demandes') && q.method() === 'GET') return repondre(200, demandes);
+    if (chemin.endsWith('/demandes') && q.method() === 'GET') {
+      // comme la vraie base : seuls les types demandés par la tablette lui sont rendus
+      const types = new URL(q.url()).searchParams
+        .get('type')
+        ?.replace(/^in\.\(|\)$/g, '')
+        .split(',');
+      return repondre(
+        200,
+        demandes.filter(d => !types || types.includes(d.type)),
+      );
+    }
     if (chemin.endsWith('/demandes')) {
       const id = new URL(q.url()).searchParams.get('id').replace('eq.', '');
       demandes.splice(

@@ -1,6 +1,7 @@
 /* Relier cette tablette au compte d'un parent, contre un code à usage unique.
    La liaison est gardée à part des données de l'application : une sauvegarde restaurée ailleurs ne l'emporte pas. */
 import {safely} from '../../core/outils.js';
+import {TYPES_DE_REPONSE} from '../../core/reponses.js';
 import {connexion} from './client.js';
 
 export const CLE_LIAISON = 'mesVacances.liaison';
@@ -71,8 +72,8 @@ export function liaison(projet, outils = {}) {
        « now » est l'heure du serveur, celle de la tablette peut être fausse. */
     demandes: () =>
       client.rest(
-        'demandes?select=id,enfant_gid,type,decision,cible_id,pieces&statut=eq.en_attente&type=in.(habitude,action,conversion)' +
-          '&expire_le=gt.now&order=cree_le',
+        'demandes?select=id,enfant_gid,type,decision,cible_id,pieces&statut=eq.en_attente' +
+          `&type=in.(${TYPES_DE_REPONSE.join(',')})&expire_le=gt.now&order=cree_le`,
       ),
     /* statut : appliquee ou impossible */
     repondre: (id, statut) =>
