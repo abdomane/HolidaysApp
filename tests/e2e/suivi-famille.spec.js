@@ -404,3 +404,119 @@ test.describe('application publiée', () => {
     for (const adresse of versSupabase) expect(adresse).toContain('bvosethvvzxayzbylsbp.supabase.co');
   });
 });
+
+/* ——— Répondre aux habitudes ——— */
+
+const habitude = page => cartes(page).first().locator('.sfa li[data-type="habitude"]');
+const deuxHabitudes = noms => {
+  const [a, b] = enfants(noms);
+  a.ba.req.push({
+    ...a.ba.req[1],
+    id: 'habit3',
+    jr: '2026-12-23',
+    h: 'ha3',
+    t: 'Boire de l’eau',
+    a: 'شرب الماء',
+  });
+  return [ligne(a), ligne(b)];
+};
+
+test('valider une habitude : la réponse attend la tablette, puis on peut l’annuler', async ({page}) => {
+  const etat = {copies: copies()};
+  const recues = await serveurParent(page, etat);
+  const erreurs = await ouvrir(page);
+  await connecter(page);
+  await expect(cartes(page).first().locator('.sfa .sft b')).toHaveText('4');
+  // les autres demandes se traitent encore sur la tablette
+  await expect(cartes(page).first().locator('.sfa li:not([data-type="habitude"]) button')).toHaveCount(0);
+  await expect(cartes(page).first().locator('.sfa')).toContainText('répondez sur la tablette');
+  await habitude(page).getByRole('button', {name: 'Valider : Faire mon lit'}).click();
+  await expect(habitude(page)).toContainText('Validée, en attente de la tablette');
+  await expect(cartes(page).first().locator('.sfa .sft b')).toHaveText('3');
+  expect(etat.demandes).toMatchObject([
+    {
+      famille_id: 'f1',
+      enfant_gid: 'GIDTEST000k1',
+      type: 'habitude',
+      decision: 'accepter',
+      cible_id: 'habit1',
+    },
+  ]);
+  // toujours là après un rechargement
+  await page.reload();
+  await expect(habitude(page)).toContainText('en attente de la tablette');
+  await habitude(page).getByRole('button', {name: 'Annuler'}).click();
+  await expect(habitude(page).getByRole('button', {name: /Refuser/})).toBeVisible();
+  expect(etat.demandes[0].statut).toBe('annulee');
+  await habitude(page)
+    .getByRole('button', {name: /Refuser/})
+    .click();
+  await expect(habitude(page)).toContainText('Refusée, en attente de la tablette');
+  expect(ecrits(recues)).toEqual(['demandes', 'demandes', 'demandes']);
+  expect(await deborde(page)).toBeLessThanOrEqual(0);
+  expect(erreurs).toEqual([]);
+});
+
+test('valider toutes les habitudes d’un coup, celle d’hier comprise', async ({page}) => {
+  const etat = {copies: deuxHabitudes()};
+  await serveurParent(page, etat);
+  await ouvrir(page);
+  await connecter(page);
+  await expect(habitude(page).nth(1)).toContainText('Habitude du mer. 23 déc.');
+  await page.getByRole('button', {name: 'Valider les 2 habitudes'}).click();
+  await expect(habitude(page)).toContainText([/Validée/, /Validée/]);
+  await expect(page.getByRole('button', {name: /Valider les/})).toHaveCount(0);
+  expect(etat.demandes.map(d => d.cible_id)).toEqual(['habit1', 'habit3']);
+});
+
+test('l’autre parent a déjà répondu, ou la tablette a déjà traité la réponse', async ({page}) => {
+  const etat = {copies: copies()};
+  await serveurParent(page, etat);
+  await ouvrir(page);
+  await connecter(page);
+  await expect(habitude(page)).toBeVisible();
+  etat.demandes = [
+    {id: 'd1', enfant_gid: 'GIDTEST000k1', type: 'habitude', decision: 'refuser', cible_id: 'habit1'},
+  ];
+  etat.demandes[0].statut = 'en_attente';
+  await habitude(page)
+    .getByRole('button', {name: /Valider/})
+    .click();
+  await expect(page.locator('#toast')).toContainText('déjà été envoyée');
+  await expect(habitude(page)).toContainText('Refusée');
+  etat.demandes[0].statut = 'appliquee';
+  await habitude(page).getByRole('button', {name: 'Annuler'}).click();
+  await expect(page.locator('#toast')).toContainText('Trop tard');
+});
+
+test('sans réseau, ou tablette retirée : aucune réponse n’est annoncée comme envoyée', async ({page}) => {
+  const etat = {copies: copies()};
+  await serveurParent(page, etat);
+  await ouvrir(page);
+  await connecter(page);
+  await expect(habitude(page)).toBeVisible();
+  etat.panne = 'reseau';
+  await habitude(page)
+    .getByRole('button', {name: /Valider/})
+    .click();
+  await expect(page.locator('#toast')).toContainText('Pas de connexion');
+  await expect(habitude(page).getByRole('button', {name: /Valider/})).toBeEnabled();
+  Object.assign(etat, {panne: null, tablettes: []});
+  await page.click('[data-act="fa-lire"]');
+  await expect(cartes(page).first()).toContainText('Tablette retirée');
+  await expect(habitude(page).getByRole('button')).toHaveCount(0);
+});
+
+test('répondre aux habitudes en arabe', async ({page}) => {
+  await serveurParent(page, {copies: deuxHabitudes(['سلمى', 'يونس'])});
+  await ouvrir(page);
+  await page.locator('label:has([name="ob-lang"][value="ar"])').click();
+  await connecter(page);
+  await expect(page.getByRole('button', {name: 'تأكيد العادات (2)'})).toBeVisible();
+  await habitude(page).first().getByRole('button', {name: 'تأكيد: ترتيب سريري'}).click();
+  await expect(habitude(page).first()).toContainText('مؤكَّدة، بانتظار اللوحة');
+  await habitude(page).nth(1).getByRole('button', {name: /رفض/}).click();
+  await expect(habitude(page).nth(1)).toContainText('مرفوضة، بانتظار اللوحة');
+  await expect(cartes(page).first().locator('.sfa')).not.toContainText(/[a-zà-ÿ]{3,}/i);
+  expect(await deborde(page)).toBeLessThanOrEqual(0);
+});

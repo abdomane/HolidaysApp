@@ -26,6 +26,7 @@ import {dayStat, plan, totals} from './core/memorisation.js';
 import {afficher, planDuJour} from './core/plans.js';
 import {badges, newBadges, stars} from './regles/etoiles.js';
 import {isFramed} from './ui/plateforme.js';
+import {annoncerReponses} from './ui/reponses.js';
 import {surveillerMiseAJour, verifierRegulierement} from './ui/mise-a-jour.js';
 import {VIEWS, applyLang, applyTheme} from './ui/theme.js';
 import {necklace} from './ui/components/dessins.js';
@@ -47,6 +48,7 @@ surEnregistrement(() => {
   envois.bientot();
 });
 envois.surEtat(majSuivi);
+envois.surReponses(annoncerReponses);
 
 function start(data) {
   const v2 = readLS(KEY),

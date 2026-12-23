@@ -1,6 +1,8 @@
-/* Le téléphone du parent : se connecter, suivre ses enfants, relier et retirer leurs tablettes. Les réponses
-   aux demandes viendront ensuite. */
+/* Le téléphone du parent : se connecter, suivre ses enfants, valider leurs habitudes, relier et retirer leurs
+   tablettes. */
 import {PIECES_PAR_ETOILE} from '../../data/programme.js';
+import {today} from '../../core/dates.js';
+import {enAttente} from '../../core/habitudes.js';
 import {afficher, planDuJour} from '../../core/plans.js';
 import {resume} from '../../core/suivi-parent.js';
 import {NB, esc} from '../../core/texte.js';
@@ -38,6 +40,9 @@ export const ERREURS = {
     ),
   serveur: () =>
     L('Le service a un problème. Réessayez plus tard.', 'هناك مشكلة في الخدمة. أعيدوا المحاولة لاحقًا.'),
+  deja: () => L('Une réponse a déjà été envoyée.', 'سبق إرسال ردّ.'),
+  traitee: () =>
+    L('Trop tard : la tablette a déjà traité cette réponse.', 'فات الأوان: عالجت اللوحة هذا الردّ بالفعل.'),
 };
 const erreur = () => (ui.fa.erreur ? `<p class="warn" role="alert">${ERREURS[ui.fa.erreur]()}</p>` : '');
 
@@ -87,24 +92,67 @@ function chiffres({etoiles, pieces}) {
 
 /* type de demande → [genre, nom, valeur] */
 const ATTENTES = {
-  habitude: q => [L('Habitude', 'عادة'), haName(q), `+${N(q.c, 'pc')}`],
+  habitude: q => [
+    q.jr && q.jr !== today()
+      ? L(`Habitude du ${dShort(q.jr).toLowerCase()}`, `عادة يوم ${dShort(q.jr)}`)
+      : L('Habitude', 'عادة'),
+    haName(q),
+    `+${N(q.c, 'pc')}`,
+  ],
   action: q => [L('Bonne action', 'عمل طيب'), baName(q), `+${N(q.c, 'pc')}`],
   conversion: q => [L('Conversion', 'تحويل'), N(q.p, 'pc'), `+${N(q.p / PIECES_PAR_ETOILE, 'st')}`],
   recompense: q => [L('Récompense', 'مكافأة'), rwName(q), N(q.c, 'st')],
 };
-function aValider(liste) {
+const reponsesDe = gid => ui.fa.lu.demandes.filter(d => d.enfant_gid === gid);
+/* Les habitudes d'un enfant auxquelles aucun parent n'a encore répondu. */
+function sansReponse({gid, kid}) {
+  const repondues = reponsesDe(gid).map(d => d.cible_id);
+  return enAttente(kid).filter(q => !repondues.includes(q.id));
+}
+function boutonsReponse(gid, cible, nom) {
+  const bouton = (decision, texte, classe) =>
+    `<button class="btn2${classe}" data-act="fa-rep" data-gid="${esc(gid)}" data-id="${esc(cible)}"
+      data-v="${decision}" aria-label="${esc(`${texte}${L(`${NB}: `, ': ')}${nom}`)}">${texte}</button>`;
+  return `<div class="sfr">${bouton('accepter', L('Valider', 'تأكيد'), ' main')}
+    ${bouton('refuser', L('Refuser', 'رفض'), '')}</div>`;
+}
+function reponseEnvoyee({id, decision}) {
+  const texte =
+    decision === 'accepter'
+      ? L('Validée, en attente de la tablette', 'مؤكَّدة، بانتظار اللوحة')
+      : L('Refusée, en attente de la tablette', 'مرفوضة، بانتظار اللوحة');
+  return `<div class="sfr"><em>${texte}</em>
+    <button class="btn2" data-act="fa-annul" data-id="${esc(id)}">${L('Annuler', 'إلغاء')}</button></div>`;
+}
+/* Une tablette retirée ne lira plus aucune réponse : ses lignes restent sans bouton. */
+function ligneAttente({gid, relie}, {type, cible, ligne}) {
+  const [genre, nom, valeur] = ATTENTES[type](ligne);
+  const envoyee = reponsesDe(gid).find(d => d.type === type && d.cible_id === cible);
+  let reponse = '';
+  if (envoyee) reponse = reponseEnvoyee(envoyee);
+  else if (relie && type === 'habitude') reponse = boutonsReponse(gid, cible, nom);
+  return `<li data-type="${type}" data-cible="${esc(cible)}">
+    <span><small>${genre}</small>${esc(nom)}</span><b>${valeur}</b>${relie ? reponse : ''}</li>`;
+}
+function aValider(e, liste) {
   if (!liste.length) return '';
-  const lignes = liste.slice(0, MAX_ATTENTES).map(({type, cible, ligne}) => {
-    const [genre, nom, valeur] = ATTENTES[type](ligne);
-    return `<li data-type="${type}" data-cible="${esc(cible)}">
-      <span><small>${genre}</small>${esc(nom)}</span><b>${valeur}</b></li>`;
-  });
-  const nom = L('Attend votre réponse', 'بانتظار ردّكم');
-  const n = liste.length - lignes.length;
-  const reste = n > 0 ? `<p class="small">${L(`Et ${n} de plus.`, `و${n} غيرها.`)}</p>` : '';
-  return `<section class="sfa"><h3 class="sft"><span>${nom}</span><b>${liste.length}</b></h3>
-    <ul>${lignes.join('')}</ul>${reste}
-    <p class="small">${L('Pour l’instant, répondez sur la tablette.', 'حاليًا، يكون الرد على اللوحة.')}</p></section>`;
+  const habitudes = liste.filter(x => x.type === 'habitude');
+  const autres = liste.filter(x => x.type !== 'habitude');
+  const montrees = [...habitudes, ...autres.slice(0, MAX_ATTENTES)];
+  const n = liste.length - montrees.length;
+  const libres = sansReponse(e).length;
+  const attendues = libres + autres.length;
+  const nom = attendues ? L('Attend votre réponse', 'بانتظار ردّكم') : L('Réponses envoyées', 'ردود مُرسَلة');
+  const toutes = L(`Valider les ${libres} habitudes`, `تأكيد العادات (${libres})`);
+  const surTablette = L(
+    'Bonnes actions, conversions et récompenses : répondez sur la tablette.',
+    'الأعمال الطيبة والتحويلات والمكافآت: يكون الردّ على اللوحة.',
+  );
+  return `<section class="sfa"><h3 class="sft"><span>${nom}</span>${attendues ? `<b>${attendues}</b>` : ''}</h3>
+    ${e.relie && libres > 1 ? `<button class="btn2 main" data-act="fa-rep" data-gid="${esc(e.gid)}" data-v="accepter">${toutes}</button>` : ''}
+    <ul>${montrees.map(x => ligneAttente(e, x)).join('')}</ul>
+    ${n > 0 ? `<p class="small">${L(`Et ${n} de plus.`, `و${n} غيرها.`)}</p>` : ''}
+    ${autres.length ? `<p class="small">${surTablette}</p>` : ''}</section>`;
 }
 
 const faitOuPas = fait => (fait ? L('Fait', 'تمّ') : L('Pas encore', 'ليس بعد'));
@@ -169,7 +217,7 @@ function carteEnfant(e) {
   const r = resume(k, e.malus);
   return `<article class="card sf" data-gid="${esc(e.gid)}" style="--km:${kidColor(k)}">
     <header class="sfh"><span class="av">${esc(initial(k))}</span><h2>${esc(kidName(k))}</h2></header>
-    ${envoi(e)}${chiffres(r)}${aValider(r.attentes)}${missions(k, r)}${habitudes(r)}${planEnCours(k, r)}</article>`;
+    ${envoi(e)}${chiffres(r)}${aValider(e, r.attentes)}${missions(k, r)}${habitudes(r)}${planEnCours(k, r)}</article>`;
 }
 
 /* ——— Les tablettes ——— */
@@ -354,6 +402,34 @@ export async function retirerTablette(id) {
   if (!r.ok) return signaler(r.raison);
   toast(L('Tablette retirée', 'تمت إزالة اللوحة'));
   return actualiserSuivi();
+}
+/* Après une réponse ou son annulation : l'écran le montre tout de suite, puis relit ce qui est en ligne. */
+async function apresReponse(r, fa, changer) {
+  if (ui.fa !== fa) return; // déconnecté entre-temps
+  if (r.ok && fa.lu) fa.lu.demandes = changer(fa.lu.demandes);
+  if (!r.ok) signaler(r.raison);
+  if (r.raison === 'reseau' || r.raison === 'session') return;
+  return actualiserSuivi();
+}
+/* Une habitude, ou toutes celles de l'enfant si le bouton n'en vise aucune. */
+export async function repondreHabitudes(bouton) {
+  const {gid, id, v} = bouton.dataset;
+  const fa = ui.fa;
+  const e = fa.lu?.enfants.find(x => x.gid === gid);
+  const cibles = id ? [id] : e?.kid ? sansReponse(e).map(q => q.id) : [];
+  if (!cibles.length) return;
+  bouton.disabled = true;
+  const r = await compte.repondre(gid, v, cibles);
+  bouton.disabled = false;
+  return apresReponse(r, fa, demandes => [...demandes, ...r.demandes]);
+}
+export async function annulerReponse(bouton) {
+  const {id} = bouton.dataset;
+  const fa = ui.fa;
+  bouton.disabled = true;
+  const r = await compte.annuler(id);
+  bouton.disabled = false;
+  return apresReponse(r, fa, demandes => demandes.filter(d => d.id !== id));
 }
 export function ouvrirSuivi() {
   if (!OUVERT) return;

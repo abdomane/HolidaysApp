@@ -21,6 +21,10 @@ async function monter({relies = [A], repondre = () => accepte} = {}) {
     recues: [],
     etats: 0,
     repondre,
+    demandes: [],
+    reponses: [],
+    enregistre: true,
+    gains: [],
   };
   let suite = null;
   t.e = envoi(
@@ -30,15 +34,31 @@ async function monter({relies = [A], repondre = () => accepte} = {}) {
         t.recues.push(copie);
         return t.repondre(copie);
       },
+      demandes: async () => {
+        await t.retenue;
+        return t.demandes ? {ok: true, statut: 200, donnees: t.demandes} : {ok: false, statut: 0};
+      },
+      repondre: async (id, statut) => {
+        t.reponses.push([id, statut]);
+        return t.repond || {ok: true, statut: 204};
+      },
     },
     () => store,
     {
       maintenant: () => 1000,
       dans: (f, ms) => (suite = {f, ms}),
       annuler: () => (suite = null),
+      enregistrer: () => t.enregistre,
     },
   );
   t.e.surEtat(() => t.etats++);
+  t.e.surReponses(r => t.gains.push(...r.map(x => [x.kid.gid, x.gain])));
+  /* retient la lecture des demandes ; renvoie de quoi la laisser finir */
+  t.lireDemandes = () => {
+    let finir;
+    t.retenue = new Promise(ok => (finir = ok));
+    return finir;
+  };
   t.prevu = () => suite?.ms ?? null;
   t.passer = async () => {
     const {f} = suite;
@@ -148,6 +168,7 @@ test('deux envois ne se croisent jamais', async () => {
   t.repondre = () => new Promise(ok => (finir = () => ok(accepte)));
   const premier = t.e.maintenant();
   await t.e.maintenant();
+  await expect.poll(() => t.recues.length).toBe(1);
   expect(t.recues).toHaveLength(1);
   finir();
   await premier;
@@ -169,4 +190,95 @@ test('un profil pas encore créé ne part pas', async () => {
   t.store.kids[0].ok = false;
   await t.e.maintenant();
   expect(t.recues).toEqual([]);
+});
+
+/* Les réponses données par un parent sur son téléphone. */
+const attend = id => ({id, t: 'Lit', k: 'lit', c: 2, note: '', at: 1, h: 'ha1', jr: '2026-12-24'});
+const pieces = req => ({list: [], req, got: [], conv: [], creq: []});
+const demande = (id, gid, cible, decision = 'accepter') => ({
+  id,
+  enfant_gid: gid,
+  type: 'habitude',
+  decision,
+  cible_id: cible,
+});
+async function avecDemandes(plus) {
+  const t = await monter(plus);
+  t.store.kids[0].ba = pieces([attend('h1'), attend('h2')]);
+  t.demandes = [demande('d1', A, 'h1'), demande('d2', A, 'h2', 'refuser')];
+  return t;
+}
+
+test('une réponse est appliquée, puis la copie part à jour, puis le parent est prévenu', async () => {
+  const t = await avecDemandes();
+  t.repondre = () => {
+    expect(t.reponses).toEqual([]);
+    return accepte;
+  };
+  await t.e.maintenant();
+  const {req, got} = t.recues[0].contenu.enfant.ba;
+  expect([req.length, got.map(g => [g.id, g.n])]).toEqual([0, [['h1', 2]]]);
+  expect(t.reponses).toEqual([
+    ['d1', 'appliquee'],
+    ['d2', 'appliquee'],
+  ]);
+  expect(t.gains).toEqual([
+    [A, 2],
+    [A, 0],
+  ]);
+});
+
+test('réponse au serveur perdue : la demande revient, sans pièce en double', async () => {
+  const t = await avecDemandes();
+  t.repond = {ok: false, statut: 0};
+  await t.e.maintenant();
+  t.repond = null;
+  await t.passer();
+  expect(t.store.kids[0].ba.got).toHaveLength(1);
+  expect(t.reponses.slice(2)).toEqual([
+    ['d1', 'appliquee'],
+    ['d2', 'appliquee'],
+  ]);
+  expect(t.gains).toHaveLength(2);
+});
+
+test('rien n’est annoncé comme appliqué si la tablette n’a pas pu enregistrer, ou si la copie n’est pas partie', async () => {
+  const t = await avecDemandes();
+  t.enregistre = false;
+  await t.e.maintenant();
+  expect(t.reponses).toEqual([]);
+  t.enregistre = true;
+  t.store.kids[0].bonus = 1;
+  t.repondre = () => ({ok: false, statut: 500});
+  await t.passer();
+  expect(t.reponses).toEqual([]);
+  t.repondre = () => accepte;
+  await t.passer();
+  expect(t.reponses).toHaveLength(2);
+});
+
+test('la demande d’un enfant non relié est ignorée, et des demandes illisibles n’arrêtent pas l’envoi', async () => {
+  const t = await monter();
+  t.store.kids[1].ba = pieces([attend('h9')]);
+  t.demandes = [demande('d9', B, 'h9')];
+  await t.e.maintenant();
+  expect(t.store.kids[1].ba.req).toHaveLength(1);
+  expect(t.reponses).toEqual([]);
+  t.demandes = null;
+  t.store.kids[0].bonus = 1;
+  await t.passer();
+  expect(t.recues).toHaveLength(2);
+  expect(t.e.etat().erreur).toBe('');
+});
+
+test('des données restaurées pendant la lecture des demandes : la réponse va dans les nouvelles', async () => {
+  const t = await avecDemandes();
+  const anciennes = t.store.kids[0];
+  const lire = t.lireDemandes();
+  const envoi = t.e.maintenant();
+  t.store.kids[0] = {...enfant('k1', 'Enfant A'), ba: pieces([attend('h1')])};
+  lire();
+  await envoi;
+  expect(anciennes.ba.got).toEqual([]);
+  expect(t.store.kids[0].ba.got).toHaveLength(1);
 });

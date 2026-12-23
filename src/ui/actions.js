@@ -69,12 +69,14 @@ import {ouvrirMotDePasse} from './views/mot-de-passe.js';
 import {
   accepterAccord,
   actualiserSuivi,
+  annulerReponse,
   avantRetrait,
   demanderCode,
   demanderRetrait,
   ouvrirSuivi,
   quitterSuivi,
   refusVautRetrait,
+  repondreHabitudes,
   retirerTablette,
 } from './views/suivi-famille.js';
 import {dfDraft} from './views/parent-famille.js';
@@ -1148,6 +1150,8 @@ export const ACT = {
   /* Téléphone du parent */
   'fa-ouvrir': () => ouvrirSuivi(),
   'fa-lire': () => actualiserSuivi(),
+  'fa-rep': b => repondreHabitudes(b),
+  'fa-annul': b => annulerReponse(b),
   'fa-code': b => demanderCode(b),
   'fa-mdp': () => ouvrirMotDePasse(),
   'fa-accord': b => accepterAccord(b),

@@ -10,8 +10,8 @@ const ENTETES = {'access-control-allow-origin': '*', 'access-control-allow-heade
 const COMPTE = {email: 'tablette@tablettes.invalid', motDePasse: 'secret', famille: 'f1', appareil: 'a1'};
 
 /* Simule Supabase ; renvoie les demandes reçues. `statut` : réponse de la fonction de liaison ; `copie` : réponse
-   à l'envoi de la copie d'un enfant. */
-async function serveur(page, statut = 200, copie = () => 201) {
+   à l'envoi de la copie d'un enfant ; `demandes` : les réponses des parents, retirées une fois confirmées. */
+async function serveur(page, statut = 200, copie = () => 201, demandes = []) {
   const recues = [];
   await page.route(SERVEUR, route => {
     const q = route.request();
@@ -23,6 +23,14 @@ async function serveur(page, statut = 200, copie = () => 201) {
       return repondre(statut, statut === 200 ? COMPTE : {erreur: 'code'});
     if (chemin.endsWith('/token'))
       return repondre(200, {access_token: 'acces', refresh_token: 'suite', expires_in: 3600});
+    if (chemin.endsWith('/demandes') && q.method() === 'GET') return repondre(200, demandes);
+    if (chemin.endsWith('/demandes')) {
+      const id = new URL(q.url()).searchParams.get('id').replace('eq.', '');
+      demandes.splice(
+        demandes.findIndex(d => d.id === id),
+        1,
+      );
+    }
     if (chemin.endsWith('/copies')) return repondre(copie(q.postDataJSON()), {});
     return route.fulfill({status: 204, headers: ENTETES});
   });
@@ -112,6 +120,49 @@ for (const [lang, statut, attendu] of [
     expect(deborde).toBeLessThanOrEqual(0);
   });
 
+for (const [lang, message] of [
+  ['fr', /Papa ou Maman a validé\s: \+2 pièces d’or/],
+  ['ar', 'أكّد بابا أو ماما: +عملتان ذهبيتان'],
+])
+  test(`un parent valide une habitude depuis son téléphone : l’enfant reçoit ses pièces (${lang})`, async ({
+    page,
+  }) => {
+    const demandes = [];
+    const recues = await serveur(page, 200, () => 201, demandes);
+    const lit = {
+      id: 'habit1',
+      t: 'Faire mon lit',
+      k: 'lit',
+      c: 2,
+      note: '',
+      at: 1,
+      h: 'ha1',
+      jr: '2026-12-24',
+    };
+    const kid = enfant('k1', 'Enfant A', {
+      ba: {list: [], req: [lit], got: [], conv: [], creq: []},
+      ha: {list: [{id: 'ha1', k: 'lit', t: 'Faire mon lit', c: 2, i: '🛏️'}]},
+    });
+    const erreurs = await ouvrir(page, famille([kid], {lang}));
+    await espaceParent(page);
+    demandes.push({
+      id: 'd1',
+      enfant_gid: 'GIDTEST000k1',
+      type: 'habitude',
+      decision: 'accepter',
+      cible_id: 'habit1',
+    });
+    await relier(page);
+    await expect(page.locator('#toast')).toHaveText(message);
+    await expect.poll(() => demandes).toEqual([]);
+    const reponse = recues.find(r => r.chemin.endsWith('/demandes') && r.corps);
+    expect(reponse.corps).toEqual({statut: 'appliquee'});
+    expect(copies(recues)[0].contenu.enfant.ba.got).toMatchObject([{id: 'habit1', n: 2}]);
+    const garde = await page.evaluate(() => JSON.parse(localStorage.getItem('mesVacances.v2')).kids[0].ba);
+    expect([garde.req, garde.got.map(g => g.n)]).toEqual([[], [2]]);
+    expect(erreurs).toEqual([]);
+  });
+
 test('un code mal tapé ou aucun enfant choisi : rien ne part, et la saisie reste', async ({page}) => {
   const recues = await serveur(page);
   await ouvrir(page, jeu());
@@ -193,10 +244,9 @@ test.describe('application publiée', () => {
     expect(new URL(page.url()).hostname).toBe('abdomane.github.io');
     await expect(page.locator('#c-kids')).toBeVisible();
     await expect(carte(page)).toBeVisible();
-    await expect.poll(() => versSupabase.length, {timeout: 15000}).toBeGreaterThan(0);
+    const partis = () => versSupabase.map(q => q.corps).join();
+    await expect.poll(partis, {timeout: 15000}).toContain('GIDTEST000k1');
     for (const q of versSupabase) expect(q.url).toContain(url);
-    const envoye = versSupabase.map(q => q.corps).join();
-    expect(envoye).toContain('GIDTEST000k1');
-    expect(envoye).not.toMatch(/GIDTEST000k2|Enfant B|1234/);
+    expect(partis()).not.toMatch(/GIDTEST000k2|Enfant B|1234/);
   });
 });

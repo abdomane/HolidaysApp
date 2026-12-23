@@ -410,17 +410,21 @@ un autre navigateur que l'application installée, qui a ses propres données : �
 Une demande porte : un identifiant unique créé par le téléphone, l'enfant, le type (valider ou refuser une
 habitude, une bonne action ou une conversion), la ligne visée, le nombre de pièces, la date et l'expiration.
 
-| Risque                                               | Protection                                                                      |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Demande envoyée deux fois (réseau)                   | même identifiant : la base n'en garde qu'une                                    |
-| Les deux parents valident la même ligne              | une seule demande en attente par ligne ; le second voit « déjà fait »           |
-| Déjà validé sur la tablette, ou décoché par l'enfant | les fonctions actuelles ne trouvent plus la ligne : statut « déjà traitée »     |
-| Appliquée, mais statut non renvoyé                   | la tablette garde la liste des identifiants appliqués                           |
-| Demande très ancienne                                | **expire après 7 jours**                                                        |
-| Valeur anormale                                      | la tablette revérifie tout : 1 à 20 pièces, solde suffisant pour une conversion |
+| Risque                                               | Protection                                                                                                 |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Demande envoyée deux fois (réseau)                   | même identifiant : la base n'en garde qu'une                                                               |
+| Les deux parents valident la même ligne              | une seule demande en attente par ligne ; le second voit « déjà fait »                                      |
+| Déjà validé sur la tablette, ou décoché par l'enfant | la ligne n'est plus en attente : « appliquée » si le résultat est celui demandé, sinon « impossible »      |
+| Appliquée, mais statut non renvoyé                   | la tablette relit le résultat dans ses données : la ligne déjà validée ne donne jamais de nouvelles pièces |
+| Demande très ancienne                                | **expire après 7 jours**                                                                                   |
+| Valeur anormale                                      | la tablette revérifie tout : 1 à 20 pièces, solde suffisant pour une conversion                            |
 
 La validation prend effet **à la prochaine ouverture de l'application sur la tablette**. Le téléphone affiche donc
 « en attente » jusque-là.
+
+**État du code** : les habitudes sont faites (`src/core/reponses.js`, `src/sync/supabase/envoi.js`). Bonnes actions et
+conversions viendront ensuite. La tablette applique, enregistre, envoie sa copie, puis confirme : une étape qui échoue
+est refaite au passage suivant, chaque minute. Un parent peut annuler sa réponse tant qu'elle n'est pas appliquée.
 
 ## 6. Données
 

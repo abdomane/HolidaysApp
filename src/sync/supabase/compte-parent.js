@@ -55,6 +55,7 @@ export function compteParent(projet, outils = {}) {
     const r = await client.rest(`rpc/${nom}`, {methode: 'POST', corps});
     return r.ok ? {ok: true} : echec(r);
   };
+  let idFamille = '';
   let lues = new Map(); // enfant → sa dernière copie lue : elle n'est retéléchargée que si sa date a changé
 
   async function deconnecter() {
@@ -94,24 +95,29 @@ export function compteParent(projet, outils = {}) {
     /* L'envoi s'arrête tout de suite ; les données en ligne sont ensuite effacées à la main. */
     demanderRetrait: () => operation('demander_retrait'),
 
-    /* {ok: true, accord, accordLe, enfants, tablettes, sansCopie}, ou {ok: false, raison} : session (à refaire),
+    /* {ok: true, accord, accordLe, enfants, tablettes, demandes, sansCopie}, ou {ok: false, raison} : session (à refaire),
        reseau, serveur. Sans accord en cours, les données des enfants ne sont pas téléchargées.
+       demandes : les réponses que les tablettes n'ont pas encore appliquées.
        sansCopie : le nombre d'enfants reliés dont la tablette n'a encore rien envoyé. */
     async lire() {
-      const [familles, dates, liens, appareils] = await Promise.all([
-        client.rest('familles?select=consentement_version,consentement_le,retrait_demande_le'),
+      const [familles, dates, liens, appareils, demandes] = await Promise.all([
+        client.rest('familles?select=id,consentement_version,consentement_le,retrait_demande_le'),
         client.rest('copies?select=enfant_gid,maj_le&order=enfant_gid'),
         client.rest('appareil_enfants?select=appareil_id,enfant_gid'),
         client.rest('appareils?select=id,relie_le,vu_le&retire_le=is.null&order=relie_le'),
+        client.rest(
+          'demandes?select=id,enfant_gid,type,decision,cible_id&statut=eq.en_attente&expire_le=gt.now',
+        ),
       ]);
-      for (const r of [familles, dates, liens, appareils])
+      for (const r of [familles, dates, liens, appareils, demandes])
         if (!r.ok || !Array.isArray(r.donnees)) return echec(r);
       const famille = familles.donnees[0];
       const accord = etatAccord(famille);
+      idFamille = famille?.id;
       const accordLe = famille?.retrait_demande_le || famille?.consentement_le || null;
       if (accord !== 'donne') {
         lues = new Map();
-        return {ok: true, accord, accordLe, enfants: [], tablettes: [], sansCopie: 0};
+        return {ok: true, accord, accordLe, enfants: [], tablettes: [], demandes: [], sansCopie: 0};
       }
       const gids = dates.donnees.map(c => c.enfant_gid);
       const nouvelles = dates.donnees.filter(c => lues.get(c.enfant_gid)?.le !== c.maj_le);
@@ -135,6 +141,7 @@ export function compteParent(projet, outils = {}) {
           vu: t.vu_le,
           enfants: liens.donnees.filter(l => l.appareil_id === t.id).map(l => l.enfant_gid),
         })),
+        demandes: demandes.donnees,
         sansCopie: [...relies].filter(g => !gids.includes(g)).length,
       };
     },
@@ -145,6 +152,36 @@ export function compteParent(projet, outils = {}) {
       if (!r.ok) return echec(r);
       const code = r.donnees;
       return /^[A-Z2-9]{12}$/.test(code) ? {ok: true, code} : {ok: false, raison: 'serveur'};
+    },
+
+    /* Répondre à des habitudes cochées ; la tablette applique la réponse quand elle est ouverte et connectée.
+       {ok: true, demandes}, ou {ok: false, raison} : deja (une réponse attend déjà), session, reseau, serveur. */
+    async repondre(gid, decision, cibles) {
+      const demandes = cibles.map(cible => ({
+        id: crypto.randomUUID(),
+        famille_id: idFamille,
+        enfant_gid: gid,
+        type: 'habitude',
+        decision,
+        cible_id: cible,
+      }));
+      const r = await client.rest('demandes', {
+        methode: 'POST',
+        entetes: {Prefer: 'return=minimal'},
+        corps: demandes,
+      });
+      if (r.ok) return {ok: true, demandes};
+      return r.statut === 409 ? {ok: false, raison: 'deja'} : echec(r);
+    },
+    /* Reprendre une réponse, tant que la tablette ne l'a pas appliquée ; sinon, la raison est « traitee ». */
+    async annuler(id) {
+      const r = await client.rest(`demandes?id=eq.${encodeURIComponent(id)}&select=id`, {
+        methode: 'PATCH',
+        entetes: {Prefer: 'return=representation'},
+        corps: {statut: 'annulee'},
+      });
+      if (r.ok && r.donnees?.length === 1) return {ok: true};
+      return r.ok || r.statut === 400 ? {ok: false, raison: 'traitee'} : echec(r);
     },
 
     /* La tablette perd ses droits tout de suite. La base répond « ok » même sans ligne trouvée : on la vérifie. */
