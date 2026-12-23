@@ -1,5 +1,6 @@
 // Faux Supabase pour le téléphone d'un parent : connexion, puis lecture des copies de ses enfants.
 import {copieEnfant} from '../../src/core/copie.js';
+import {VERSION_ACCORD} from '../../src/data/accord.js';
 import {INSTANT, enfant, jour, journee} from '../fixtures/jeux.js';
 
 const SERVEUR = 'https://blsocgfhkxlgkjtrpirz.supabase.co/**';
@@ -7,6 +8,14 @@ const ENTETES = {'access-control-allow-origin': '*', 'access-control-allow-heade
 export const PARENT = {email: 'parent@essai.invalid', motDePasse: 'mot de passe d’essai'};
 export const CODE = 'ABCDEFGH2345';
 export const ENVOI = '2026-12-24T10:30:00+00:00';
+
+/* La ligne de `familles` : accord donné par défaut. */
+export const accord = (plus = {}) => ({
+  consentement_version: VERSION_ACCORD,
+  consentement_le: ENVOI,
+  retrait_demande_le: null,
+  ...plus,
+});
 
 const HABITUDES = [
   {id: 'ha1', k: 'lit', t: 'Faire mon lit', c: 1, i: '🛏️'},
@@ -65,7 +74,7 @@ export const ligne = (kid, plus = {}) => ({
   ...plus,
 });
 
-/* etat : {copies, relies, tablettes, jetons, parents, panne}, modifiable pendant le test. Renvoie les demandes
+/* etat : {copies, relies, tablettes, accord, jetons, parents, panne}, modifiable pendant le test. Renvoie les demandes
    reçues. Sans `tablettes`, une seule tablette porte tous les enfants reliés. */
 export async function serveurParent(page, etat) {
   const recues = [];
@@ -84,6 +93,17 @@ export async function serveurParent(page, etat) {
     if (table === 'logout') return route.fulfill({status: 204, headers: ENTETES});
     if (etat.panne) return etat.panne === 'reseau' ? route.abort() : repondre(etat.panne, {});
     if (table === 'parents') return repondre(200, etat.parents || [{famille_id: 'f1'}]);
+    etat.accord ||= accord();
+    if (table === 'familles') return repondre(200, [etat.accord]);
+    if (table === 'donner_accord') {
+      etat.accord = accord({consentement_version: q.postDataJSON().p_version});
+      return route.fulfill({status: 204, headers: ENTETES});
+    }
+    if (table === 'demander_retrait') {
+      etat.accord = {...etat.accord, retrait_demande_le: ENVOI};
+      etat.tablettes = [];
+      return route.fulfill({status: 204, headers: ENTETES});
+    }
     const relies = etat.relies || etat.copies.map(c => c.enfant_gid);
     etat.tablettes ||= relies.length ? [{id: 'ap1', relie_le: ENVOI, vu_le: ENVOI, enfants: relies}] : [];
     if (table === 'appareil_enfants')

@@ -34,7 +34,12 @@ La CI fait la même chose (`.github/workflows/db.yml`).
 3. Toutes les lignes doivent commencer par `OK`, jusqu'à « ménage ».
 
 Le script efface ses copies et retire ses tablettes. Il reste dans le projet de test deux tablettes « retirées », leurs
-deux comptes techniques et deux codes déjà utilisés : le parent n'a pas le droit de les effacer.
+deux comptes techniques et parfois deux codes déjà utilisés : le parent n'a pas le droit de les effacer. Il donne aussi
+l'accord de la famille d'essai, demande son retrait, puis le redonne.
+
+## Après une demande de retrait
+
+L'envoi est déjà arrêté. `outils/effacer-apres-retrait.sql` montre les demandes, puis efface les données en ligne.
 
 ## Jamais dans le dépôt
 

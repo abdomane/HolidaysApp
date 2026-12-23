@@ -2,7 +2,7 @@
 import {expect, test} from '@playwright/test';
 import {enfant, famille} from '../fixtures/jeux.js';
 import {ouvrir} from '../support/app.js';
-import {ENVOI, PARENT, connecter, enfants, ligne, serveurParent} from '../support/serveur-parent.js';
+import {ENVOI, PARENT, accord, connecter, enfants, ligne, serveurParent} from '../support/serveur-parent.js';
 
 const copies = noms => enfants(noms).map(k => ligne(k));
 const cartes = page => page.locator('#sf-body .sf');
@@ -114,6 +114,117 @@ test('envoi ancien, tablette retirée, copie trop récente, aucun enfant', async
   Object.assign(etat, {copies: [], relies: [], tablettes: []});
   await page.click('[data-act="fa-lire"]');
   await expect(page.locator('#sf-body .vide')).toContainText('Aucune tablette');
+});
+
+const SANS_ACCORD = {consentement_version: null, consentement_le: null};
+const ecrits = recues => recues.filter(r => r.methode !== 'GET' && r.table !== 'token').map(r => r.table);
+
+test('première connexion : rien avant l’accord, et la case n’est jamais cochée d’avance', async ({page}) => {
+  const etat = {copies: copies(), accord: accord(SANS_ACCORD)};
+  const recues = await serveurParent(page, etat);
+  const erreurs = await ouvrir(page);
+  await connecter(page);
+  const texte = page.locator('#c-accord');
+  await expect(texte).toContainText('convictions religieuses');
+  await expect(texte).toContainText('Francfort');
+  await expect(cartes(page)).toHaveCount(0);
+  await expect(page.locator('#c-tab')).toHaveCount(0);
+  await expect(page.locator('#fa-coche')).not.toBeChecked();
+  expect(await deborde(page)).toBeLessThanOrEqual(0);
+
+  // sans la case, le bouton explique ce qui manque et n'envoie rien
+  await page.click('[data-act="fa-accord"]');
+  await expect(page.locator('#toast')).toContainText('Cochez la case');
+  expect(ecrits(recues)).toEqual([]);
+
+  // une relecture automatique ne décoche pas la case
+  await page.check('#fa-coche');
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(page.locator('#fa-coche')).toBeChecked();
+  await page.click('[data-act="fa-accord"]');
+  await expect(cartes(page)).toHaveCount(2);
+  await expect(texte).toHaveCount(0);
+  expect(ecrits(recues)).toEqual(['donner_accord']);
+  await expect(page.locator('#c-votre-accord')).toContainText('24 déc.');
+  expect(erreurs).toEqual([]);
+});
+
+test('refuser : le téléphone est déconnecté et rien n’est envoyé', async ({page}) => {
+  const recues = await serveurParent(page, {copies: copies(), accord: accord(SANS_ACCORD)});
+  await ouvrir(page);
+  await connecter(page);
+  await page.click('[data-act="fa-refus"]');
+  await expect(page.locator('#ob')).toBeVisible();
+  await expect(page.locator('#toast')).toContainText('Rien n’est envoyé');
+  expect(ecrits(recues)).toEqual(['logout']);
+});
+
+test('demander le retrait : une confirmation, puis plus aucune donnée, et on peut changer d’avis', async ({
+  page,
+}) => {
+  const etat = {copies: copies()};
+  const recues = await serveurParent(page, etat);
+  await ouvrir(page);
+  await connecter(page);
+  await expect(cartes(page)).toHaveCount(2);
+  await page.click('[data-act="fa-oubli"]');
+  await expect(page.locator('#shc')).toContainText('s’arrête tout de suite');
+  expect(ecrits(recues)).toEqual([]);
+  await page.click('[data-act="fa-oubli-ok"]');
+  await expect(page.locator('#c-accord')).toContainText(/demande de retrait.*24 déc\./);
+  await expect(cartes(page)).toHaveCount(0);
+  await expect(page.locator('#fa-coche')).not.toBeChecked();
+  await page.check('#fa-coche');
+  await page.click('[data-act="fa-accord"]');
+  await expect(page.locator('#c-tab')).toBeVisible();
+  await expect(tablettes(page)).toHaveCount(0);
+  expect(ecrits(recues)).toEqual(['demander_retrait', 'donner_accord']);
+});
+
+test('un nouveau texte : le parent le relit, et le refuser propose le retrait', async ({page}) => {
+  const recues = await serveurParent(page, {
+    copies: copies(),
+    accord: accord({consentement_version: 'essai'}),
+  });
+  await ouvrir(page);
+  await connecter(page);
+  await expect(page.locator('#c-accord')).toContainText('Ce texte a changé');
+  await page.click('[data-act="fa-refus"]');
+  await page.click('[data-act="fa-oubli-ok"]');
+  await expect(page.locator('#c-accord')).toContainText('demande de retrait');
+  expect(ecrits(recues)).toEqual(['demander_retrait']);
+});
+
+test('sans réseau : l’accord et le retrait ne sont pas annoncés comme faits', async ({page}) => {
+  const etat = {copies: copies(), accord: accord(SANS_ACCORD)};
+  await serveurParent(page, etat);
+  await ouvrir(page);
+  await connecter(page);
+  await page.check('#fa-coche');
+  etat.panne = 'reseau';
+  await page.click('[data-act="fa-accord"]');
+  await expect(page.locator('#toast')).toContainText('Pas de connexion');
+  await expect(page.locator('#fa-coche')).toBeChecked();
+  await expect(page.locator('[data-act="fa-accord"]')).toBeEnabled();
+});
+
+test('l’accord et le retrait en arabe', async ({page}) => {
+  await serveurParent(page, {copies: copies(['سلمى', 'يونس']), accord: accord(SANS_ACCORD)});
+  await ouvrir(page);
+  await page.locator('label:has([name="ob-lang"][value="ar"])').click();
+  await connecter(page);
+  const texte = page.locator('#c-accord');
+  await expect(texte.locator('h2')).toHaveText('موافقتكم');
+  await expect(texte).toContainText('المعتقدات الدينية');
+  await expect(texte).not.toContainText(/\b(?!Supabase)[A-Za-zÀ-ÿ]{3,}/);
+  expect(await deborde(page)).toBeLessThanOrEqual(0);
+  await page.check('#fa-coche');
+  await page.click('[data-act="fa-accord"]');
+  await expect(page.locator('#c-votre-accord')).toContainText('طلب سحب الموافقة');
+  await page.click('[data-act="fa-oubli"]');
+  await expect(page.locator('#shc')).not.toContainText(/[a-zÀ-ÿ]{3,}/);
+  await page.click('[data-act="fa-oubli-ok"]');
+  await expect(texte).toContainText('طلب');
 });
 
 const tablettes = page => page.locator('#c-tab li');

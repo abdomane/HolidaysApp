@@ -28,7 +28,8 @@ Les sourates mémorisées et le Juz Amma peuvent révéler des convictions relig
 
 - Demandé à la création du compte, avant tout envoi de données d'enfant : case non cochée d'avance.
 - Texte court, en français et en arabe, qui nomme le caractère religieux possible du contenu.
-- Date et version du texte acceptées enregistrées ; retrait possible à tout moment (suppression du compte).
+- Date et version du texte acceptées enregistrées ; retrait possible à tout moment
+  (bouton « Demander le retrait » : l'envoi s'arrête aussitôt, l'effacement est fait à la main).
 - Sans compte, l'application reste utilisable : les données restent sur la tablette.
 
 ## Conservation et suppression

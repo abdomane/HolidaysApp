@@ -16,6 +16,7 @@ import {closeSheet, openSheet, toast} from '../components/fenetres.js';
 import {ill} from '../components/illustrations.js';
 import {$, $$} from '../dom.js';
 import {ic} from '../icones.js';
+import {carteAccord, pageAccord} from './accord.js';
 import {nomDuPlan} from './parent-plans.js';
 import {quand} from './parent-suivi.js';
 
@@ -224,6 +225,7 @@ function fenetreDuCode(code) {
 
 function famille() {
   const {lu, occupe} = ui.fa;
+  if (lu && lu.accord !== 'donne') return erreur() + pageAccord(lu.accord, lu.accordLe);
   const combien = lu?.sansCopie ? N(lu.sansCopie, 'k') : '';
   const attente = L(
     `Tablette reliée. Premier envoi attendu pour ${combien}.`,
@@ -240,7 +242,7 @@ function famille() {
       ? `<div class="card vide">${ill('owl', 'vh')}<p>${sansTablette}</p></div>`
       : '';
   return `${erreur()}${attendus}${aucun}<div class="sfg">${(lu?.enfants || []).map(carteEnfant).join('')}</div>
-    ${lu ? carteTablettes(lu) : ''}
+    ${lu ? carteTablettes(lu) + carteAccord(lu.accordLe) : ''}
     <button class="btn2 main" data-act="fa-lire" ${occupe ? 'disabled' : ''}>${relire}</button>
     <button class="btn2" data-act="fa-quit">${L('Se déconnecter', 'تسجيل الخروج')}</button>`;
 }
@@ -249,7 +251,10 @@ export function renderSuiviFamille() {
   $$('.view').forEach(v => (v.hidden = v.id !== 'v-suivi'));
   $('.tabs').hidden = true;
   $('#sf-lang').textContent = L('العربية', 'Français');
+  const coche = $('#fa-coche')?.checked;
   $('#sf-body').innerHTML = compte.connecte() ? famille() : formulaire();
+  // l'écran se redessine à chaque lecture : la case déjà cochée le reste
+  if (coche && $('#fa-coche')) $('#fa-coche').checked = true;
 }
 
 /* ——— Actions ——— */
@@ -293,6 +298,26 @@ function signaler(raison) {
   Object.assign(ui.fa, {erreur: raison, lu: null});
   renderSuiviFamille();
 }
+export async function accepterAccord(bouton) {
+  const fa = ui.fa;
+  if (!$('#fa-coche').checked) {
+    toast(L('Cochez la case pour accepter.', 'ضعوا علامة في المربع للموافقة.'));
+    return $('#fa-coche').focus();
+  }
+  bouton.disabled = true;
+  const r = await compte.donnerAccord();
+  bouton.disabled = false;
+  if (ui.fa !== fa) return; // déconnecté entre-temps
+  return r.ok ? actualiserSuivi() : signaler(r.raison);
+}
+export async function demanderRetrait() {
+  const fa = ui.fa;
+  const r = await compte.demanderRetrait();
+  if (ui.fa !== fa) return;
+  return r.ok ? actualiserSuivi() : signaler(r.raison);
+}
+/* Refuser un texte qui a changé, c'est retirer l'accord d'avant : sinon les tablettes continueraient d'envoyer. */
+export const refusVautRetrait = () => ui.fa.lu?.accord === 'nouveau';
 export async function demanderCode(bouton) {
   const fa = ui.fa;
   bouton.disabled = true;

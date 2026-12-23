@@ -16,10 +16,8 @@ begin
   if exists (select 1 from public.parents p where p.compte_id = compte) then
     raise exception 'ce compte est déjà rattaché à une famille';
   end if;
-  -- « essai » : le texte de consentement n'existe pas encore. En production, rien à rattacher avant lui.
-  insert into public.familles (consentement_version, consentement_le, consentement_par)
-  values ('essai', now(), compte)
-  returning id into famille;
+  -- aucun accord ici : le parent le donne lui-même dans l'application, à sa première connexion
+  insert into public.familles default values returning id into famille;
   insert into public.parents (famille_id, compte_id, role) values (famille, compte, 'proprietaire');
 end
 $$;

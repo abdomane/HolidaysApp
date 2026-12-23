@@ -58,6 +58,9 @@ const entree = await compte.connecter(mail, passe);
 constater(entree.ok, 'le parent se connecte comme dans l’application', entree.raison);
 if (!entree.ok) process.exit(1);
 const parent = connexion(projet, {coffre: () => telephone});
+const accorde = await compte.donnerAccord();
+constater(accorde.ok && (await compte.lire()).accord === 'donne', 'il donne l’accord de sa famille', accorde);
+if (!accorde.ok) process.exit(1);
 const code = async () => (await compte.creerCode()).code;
 
 const store = normStore({v: 3, pin: '9876', kids: enfants().map((k, i) => ({...k, gid: GIDS[i]}))});
@@ -120,6 +123,19 @@ try {
     'la tablette retirée ne peut plus rien envoyer',
     t1.e.etat(),
   );
+
+  // la demande de retrait enlève TOUTES les tablettes de la famille : seulement s'il n'y a que celles de l'essai
+  if (restantes.every(t => tablettes.includes(t.id))) {
+    const oubli = await compte.demanderRetrait();
+    const apres = await compte.lire();
+    constater(oubli.ok && apres.accord === 'retrait', 'il demande le retrait de son accord', oubli);
+    aine.bonus++;
+    await t2.e.maintenant();
+    constater(t2.e.etat().refus.includes('essaiAine'), 'plus aucune tablette ne peut envoyer', t2.e.etat());
+    constater(!(await compte.creerCode()).ok, 'et plus aucun code ne peut être créé');
+    await compte.donnerAccord();
+    constater((await compte.lire()).accord === 'donne', 'il peut redonner son accord');
+  } else console.log('--     retrait de l’accord non essayé : une autre tablette est reliée à cette famille');
 } finally {
   // ménage : les tablettes d'essai sont retirées, les copies d'essai effacées, puis on vérifie
   const corps = {retire_le: new Date().toISOString()};
