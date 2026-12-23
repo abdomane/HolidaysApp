@@ -49,6 +49,30 @@ const demander = async (admin, corps, {methode = 'POST', origine = ORIGINE} = {}
   return {statut: r.status, entetes: r.headers, texte, corps: texte ? JSON.parse(texte) : null};
 };
 
+test('l’adresse d’essai est autorisée sur le projet de test, jamais en production', async () => {
+  const {originesPour} = await import('../../supabase/functions/relier-tablette/traiter.js');
+  const {PROJETS} = await import('../../src/sync/supabase/projets.js');
+  const essai = 'https://dev.holidaysapp-dev.pages.dev';
+  expect(originesPour(PROJETS.test.url)).toEqual([ORIGINE, essai]);
+  for (const url of [PROJETS.production.url, '', undefined, `${PROJETS.test.url}.exemple.invalid`])
+    expect(originesPour(url), String(url)).toEqual([ORIGINE]);
+
+  const permise = async (origine, url) => {
+    const r = await traiter(
+      new Request('https://exemple.invalid', {method: 'OPTIONS', headers: {origin: origine}}),
+      {
+        admin: faux(),
+        origines: originesPour(url),
+      },
+    );
+    return r.headers.get('access-control-allow-origin');
+  };
+  expect(await permise(essai, PROJETS.test.url)).toBe(essai);
+  expect(await permise(ORIGINE, PROJETS.test.url)).toBe(ORIGINE);
+  expect(await permise(essai, PROJETS.production.url)).toBeNull();
+  expect(await permise('https://autre.holidaysapp-dev.pages.dev', PROJETS.test.url)).toBeNull();
+});
+
 test('seule l’origine de l’application est autorisée par le navigateur', async () => {
   const autorisee = await demander(faux(), undefined, {methode: 'OPTIONS'});
   const autre = await demander(faux(), undefined, {methode: 'OPTIONS', origine: 'https://exemple.invalid'});
