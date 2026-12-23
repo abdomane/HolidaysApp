@@ -38,7 +38,7 @@ for (const [type, texte] of [
     expect(await session(page)).toBeNull(); // rien n'est gardé avant le nouveau mot de passe
     await choisir(page, NOUVEAU);
     await expect(page.locator('#toast')).toHaveText('Mot de passe enregistré');
-    await expect(page.locator('#sf-body .sf')).toHaveCount(2);
+    await expect(page.locator('#sf-body .sfk')).toHaveCount(2);
     expect(etat.nouveau).toBe(NOUVEAU);
     expect(recues.filter(r => r.table === 'user').map(r => r.jeton)).toEqual(['jetonlien', 'jetonlien']);
     expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(NOUVEAU);
@@ -62,7 +62,7 @@ test('saisie à corriger, puis refus du serveur : le message le dit et la saisie
 test('le mot de passe est déjà celui du compte : c’est fait', async ({page}) => {
   await parLeLien(page, lien('recovery'), {etat: {refusMdp: 'same_password'}});
   await choisir(page, NOUVEAU);
-  await expect(page.locator('#sf-body .sf')).toHaveCount(2);
+  await expect(page.locator('#sf-body .sfk')).toHaveCount(2);
 });
 
 test('compte pas encore rattaché : le mot de passe est enregistré, et l’écran le dit', async ({page}) => {

@@ -1,33 +1,276 @@
-/* Téléphone du parent : une carte par enfant */
+/* Téléphone du parent : la liste des enfants, le menu d'un enfant, puis une rubrique */
+/* pas de barre d'enfant ici : sa place reste au contenu */
+#v-suivi {
+  padding-inline-start: 0;
+}
 #sf-body {
   padding-top: 18px;
 }
-.sfg {
+#sf-ret {
+  margin-inline-end: 12px;
+}
+html[dir='rtl'] #sf-ret svg,
+html[dir='rtl'] .sfk > svg,
+html[dir='rtl'] .sfm > button > svg {
+  transform: scaleX(-1);
+}
+#v-suivi .hrow > div:not(.pact) {
+  flex: 1;
+  min-width: 0;
+}
+#v-suivi h1 {
+  outline: 0;
+  overflow-wrap: break-word;
+}
+/* Une ligne qui ouvre un écran : un enfant, ou une rubrique */
+.sfks {
   display: grid;
-  gap: 24px;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.sfk,
+.sfm {
+  border: 0;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow:
+    0 10px 26px color-mix(in srgb, var(--rasp) 17%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--rasp) 10%, transparent);
+}
+.sfk,
+.sfm > button,
+.sfm > p {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 64px;
+  margin: 0;
+  padding: 14px 16px;
+  color: var(--ink);
+  font: 700 18px/1.25 var(--fd);
+  text-align: start;
+}
+.sfk .av {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  font-size: 24px;
+}
+.sfk > svg,
+.sfm > button > svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--rasp);
+}
+.sfkn,
+.sfm span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sfkn b {
+  display: block;
+  font-size: 20px;
+}
+.sfk small,
+.sfm small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-2);
+  font: 400 15px/1.35 var(--fb);
+}
+.sfk small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+}
+.sfk small span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.sfk .ill {
+  width: 22px;
+  height: 22px;
+}
+.sfq {
+  white-space: nowrap;
+  display: inline-block;
+  margin: 6px 6px 0 0;
+  padding: 5px 12px;
+  border-radius: 99px;
+  background: var(--l-t);
+  color: var(--l-d);
+  font: 700 14px/1.3 var(--fd);
+}
+html[dir='rtl'] .sfq {
+  margin: 6px 0 0 6px;
+}
+.sfq.att {
+  background: var(--rasp);
+  color: #fff;
+}
+.sfq.vieux {
+  background: #fff1d0;
+  color: #6b4500;
+}
+.sfm {
+  overflow: hidden;
   margin-bottom: 12px;
 }
-@media (min-width: 900px) {
-  .sfg {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-  }
+.sfm > button {
+  border: 0;
+  background: none;
 }
-.sfh {
+.sfm > button + button,
+.sfm > p + p {
+  border-top: 1px solid var(--pink-2);
+}
+.sfm em {
+  color: var(--rasp);
+  font-weight: 700;
+  font-style: normal;
+}
+.sfg {
+  margin: 22px 4px 10px;
+  font: 800 19px/1.2 var(--fd);
+}
+.sfi {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--rasp) 10%, #fff);
+  color: var(--rasp);
+  font-size: 24px;
+  font-style: normal;
+}
+.sfi svg {
+  width: 26px;
+  height: 26px;
+}
+.sfi .ill {
+  width: 34px;
+  height: 34px;
+}
+.bientot p {
+  color: var(--ink-2);
+}
+.bientot .sfi {
+  opacity: 0.55;
+}
+.sfx {
+  margin-bottom: 14px;
+}
+/* Lecture en ligne : lignes grises, ou message d'échec */
+.sfch {
+  display: grid;
+  gap: 14px;
+}
+.sfch i {
+  height: 84px;
+  border-radius: 26px;
+  background: color-mix(in srgb, var(--rasp) 9%, #fff);
+}
+.sfpb {
+  margin-bottom: 16px;
+}
+.sfpb .btn2 {
+  width: 100%;
+  margin: 0;
+}
+/* Rubrique : les demandes, la trace des réponses, la liste */
+.sfrub {
+  display: grid;
+  gap: 18px;
+}
+.sfrub > .sf {
+  display: grid;
+  gap: 12px;
+}
+.sfrub .sfa {
+  margin-top: 0;
+}
+.sfc .sfl b {
+  flex: none;
+  max-width: 45%;
+  font-size: 15px;
+  text-align: end;
+}
+.sfc .sfl .sfi {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 14px;
+}
+.sfc .sfl .sfi svg {
+  width: 26px;
+  height: 26px;
+}
+.sfc .small {
+  margin-top: 10px;
+}
+.sftr {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sftr li {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 10px;
+  padding: 12px 16px;
+  border: 2px solid var(--l-d);
+  border-radius: 20px;
+  background: #fff;
+  line-height: 1.35;
 }
-.sfh .av {
+.sftr li.refuser {
+  border-color: var(--pink-2);
+}
+.sftr svg {
   flex: none;
-  width: 48px;
-  height: 48px;
-  font-size: 24px;
+  width: 28px;
+  height: 28px;
+  color: var(--l-d);
 }
-.sfh h2 {
-  margin: 0;
+.sftr .refuser svg {
+  color: var(--ink-2);
+}
+.sftr span {
+  min-width: 0;
   overflow-wrap: anywhere;
+}
+.sftr small {
+  display: block;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+@media (min-width: 900px) {
+  .sfdeux {
+    display: grid;
+    grid-template-columns: 310px minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+  }
+  .sfdeux .sfk[aria-current],
+  .sfdeux .sfm [aria-current] {
+    background: color-mix(in srgb, var(--rasp) 12%, #fff);
+  }
+  .sfdeux .sf {
+    margin-bottom: 18px;
+  }
+  .sfrub.deux {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
 }
 .sfe {
   padding: 10px 14px;
@@ -45,7 +288,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  margin: 14px 0 6px;
+  margin: 0 0 14px;
 }
 .sfn > div {
   display: grid;
@@ -76,6 +319,10 @@
   margin: 18px 0 8px;
   font-size: 19px;
 }
+.sfc > .sft:first-child,
+.jour > .sft:first-child {
+  margin-top: 0;
+}
 .sf .hbar {
   height: 10px;
 }
@@ -94,14 +341,15 @@
   border-bottom: 1px solid var(--pink-2);
   line-height: 1.3;
 }
-.sfl li:last-child {
+.sfl li:last-child,
+.sfa li:last-child {
   border-bottom: 0;
 }
 .sfl span,
 .sfa li span {
   flex: 1;
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .sfl small {
   color: var(--ink-2);
@@ -129,7 +377,8 @@
   margin-top: 16px;
   padding: 2px 14px 12px;
   border-radius: 20px;
-  border: 2px solid var(--gold);
+  border: 2px solid var(--rasp);
+  background: #fff;
 }
 .sfa .sft {
   margin-top: 12px;
@@ -138,7 +387,7 @@
   min-width: 28px;
   padding: 2px 8px;
   border-radius: 99px;
-  background: var(--gold);
+  background: color-mix(in srgb, var(--rasp) 10%, #fff);
   text-align: center;
   font-size: 15px;
 }
@@ -168,6 +417,7 @@
 }
 .sfr .btn2 {
   flex: 1;
+  min-height: 52px;
   margin: 0;
 }
 .sfr em {
@@ -177,8 +427,22 @@
   font-size: 15px;
   font-style: normal;
 }
-.sfr em + .btn2 {
-  flex: none;
+.sfr.env {
+  flex-wrap: wrap;
+}
+.sfr.env em,
+.sfr.env .btn2 {
+  flex: 0 0 100%;
+}
+.sfr em {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--rasp) 7%, #fff);
+  font-weight: 700;
+}
+.sfr em.accepter {
+  background: var(--l-t);
+  color: var(--l-d);
 }
 .sfa .small {
   margin-top: 8px;

@@ -129,12 +129,14 @@ export function compteParent(projet, outils = {}) {
     /* L'envoi s'arrête tout de suite ; les données en ligne sont ensuite effacées à la main. */
     demanderRetrait: () => operation('demander_retrait'),
 
-    /* {ok: true, accord, accordLe, enfants, tablettes, demandes, sansCopie}, ou {ok: false, raison} :
+    /* {ok: true, accord, accordLe, enfants, tablettes, demandes, traces, sansCopie}, ou {ok: false, raison} :
        session (à refaire), reseau, serveur. Sans accord en cours, les données des enfants ne sont pas téléchargées.
-       demandes : les réponses que les tablettes n'ont pas encore appliquées.
+       demandes : les réponses que les tablettes n'ont pas encore appliquées ; traces : celles aux récompenses,
+       appliquées depuis moins de 7 jours.
        sansCopie : le nombre d'enfants reliés dont la tablette n'a encore rien envoyé. */
     async lire() {
-      const [familles, dates, liens, appareils, demandes] = await Promise.all([
+      const semaine = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
+      const [familles, dates, liens, appareils, demandes, traces] = await Promise.all([
         client.rest('familles?select=id,consentement_version,consentement_le,retrait_demande_le'),
         client.rest('copies?select=enfant_gid,maj_le&order=enfant_gid'),
         client.rest('appareil_enfants?select=appareil_id,enfant_gid'),
@@ -142,8 +144,12 @@ export function compteParent(projet, outils = {}) {
         client.rest(
           'demandes?select=id,enfant_gid,type,decision,cible_id,pieces&statut=eq.en_attente&expire_le=gt.now',
         ),
+        client.rest(
+          'demandes?select=id,enfant_gid,decision,cible_id,traitee_le&type=eq.recompense&statut=eq.appliquee' +
+            `&traitee_le=gt.${semaine}&order=traitee_le.desc&limit=20`,
+        ),
       ]);
-      for (const r of [familles, dates, liens, appareils, demandes])
+      for (const r of [familles, dates, liens, appareils, demandes, traces])
         if (!r.ok || !Array.isArray(r.donnees)) return echec(r);
       const famille = familles.donnees[0];
       const accord = etatAccord(famille);
@@ -151,7 +157,16 @@ export function compteParent(projet, outils = {}) {
       const accordLe = famille?.retrait_demande_le || famille?.consentement_le || null;
       if (accord !== 'donne') {
         lues = new Map();
-        return {ok: true, accord, accordLe, enfants: [], tablettes: [], demandes: [], sansCopie: 0};
+        return {
+          ok: true,
+          accord,
+          accordLe,
+          enfants: [],
+          tablettes: [],
+          demandes: [],
+          traces: [],
+          sansCopie: 0,
+        };
       }
       const gids = dates.donnees.map(c => c.enfant_gid);
       const nouvelles = dates.donnees.filter(c => lues.get(c.enfant_gid)?.le !== c.maj_le);
@@ -176,6 +191,7 @@ export function compteParent(projet, outils = {}) {
           enfants: liens.donnees.filter(l => l.appareil_id === t.id).map(l => l.enfant_gid),
         })),
         demandes: demandes.donnees,
+        traces: traces.donnees,
         sansCopie: [...relies].filter(g => !gids.includes(g)).length,
       };
     },

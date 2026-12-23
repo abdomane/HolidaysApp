@@ -426,6 +426,9 @@ est refaite au passage suivant, chaque minute. Un parent peut annuler sa répons
 Essayé avec succès par le propriétaire sur la version d'essai, avec le projet de test, le 2026-12-23. Les récompenses
 sont codées depuis, pas encore essayées en ligne.
 
+Une demande refusée disparaît de la copie. Pour afficher « Refusée » pendant 7 jours, le téléphone qui a répondu garde
+dans `mesVacances.refus` le nom de la récompense, sans le prénom de l'enfant. Il l'efface à la déconnexion.
+
 À savoir : si un parent répond à une récompense, un autre téléphone resté sur l'ancienne version ne sait pas afficher
 cette réponse et son écran peut rester bloqué jusqu'à ce qu'on recharge l'application.
 

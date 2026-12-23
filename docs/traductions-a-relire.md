@@ -352,5 +352,37 @@ Aucun texte arabe neuf trouvé.
 | Tablette de l’enfant | Récompense accordée : [nom]                                                  | تمّت الموافقة على المكافأة: [الاسم]                             | ☐    |
 | Tablette de l’enfant | Récompenses accordées : [noms]                                               | تمّت الموافقة على المكافآت: [الأسماء]                           | ☐    |
 
+## Mode parent : accueil, menu par enfant et rubriques (2026-12-23)
+
+| Écran            | Français                                                                                           | Arabe                                                             | Relu |
+| ---------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ---- |
+| Accueil          | Vos enfants                                                                                        | أطفالكم                                                           | ☐    |
+| Accueil          | À jour · à l’instant / il y a 2 minutes                                                            | محدَّث · الآن / قبل دقيقتين                                         | ☐    |
+| Accueil          | Dernière lecture il y a 12 minutes                                                                 | آخر تحديث: قبل 12 دقيقة                                           | ☐    |
+| Accueil          | Chargement…                                                                                        | جارٍ التحميل…                                                      | ☐    |
+| Accueil          | Réessayer                                                                                          | إعادة المحاولة                                                    | ☐    |
+| Accueil          | Tablette retirée                                                                                   | أُزيلت اللوحة                                                      | ☐    |
+| Accueil          | Tablettes et compte                                                                                | اللوحات والحساب                                                   | ☐    |
+| Accueil          | Relier, retirer, mot de passe                                                                      | ربط وإزالة وكلمة المرور                                           | ☐    |
+| Accueil          | Ajouter un enfant et les sauvegardes : sur la tablette.                                            | إضافة طفل والنسخ الاحتياطية: على اللوحة.                          | ☐    |
+| Menu d’un enfant | Réglages de l’enfant                                                                               | إعدادات الطفل                                                     | ☐    |
+| Menu d’un enfant | Suivi                                                                                              | المتابعة                                                          | ☐    |
+| Menu d’un enfant | Bientôt                                                                                            | قريبًا                                                             | ☐    |
+| Menu d’un enfant | Aujourd’hui                                                                                        | اليوم                                                             | ☐    |
+| Menu d’un enfant | Missions, habitudes, plan en cours                                                                 | المهام والعادات والخطة الحالية                                    | ☐    |
+| Menu d’un enfant | 1 en attente · 6 dans la liste                                                                     | 1 بانتظار الردّ · 6 في القائمة                                     | ☐    |
+| Rubrique         | La liste                                                                                           | القائمة                                                           | ☐    |
+| Rubrique         | Cette liste se modifie sur la tablette.                                                            | تُعدَّل هذه القائمة على اللوحة.                                      | ☐    |
+| Rubrique         | Aucune récompense pour l’instant                                                                   | لا توجد مكافآت بعد                                                | ☐    |
+| Rubrique         | Aucune habitude pour l’instant                                                                     | لا توجد عادات بعد                                                 | ☐    |
+| Rubrique         | Aucune bonne action pour l’instant                                                                 | لا توجد أعمال طيبة بعد                                            | ☐    |
+| Récompenses      | Accorder « [nom] » ?                                                                               | قبول «[الاسم]»؟                                                   | ☐    |
+| Récompenses      | Cette demande a déjà réservé 6 étoiles. La tablette les retirera quand elle recevra votre réponse. | النجوم المحجوزة لهذا الطلب: 6 نجوم. ستخصمها اللوحة عند وصول ردّكم. | ☐    |
+| Récompenses      | Accordée le mer. 23 déc.                                                                           | مقبولة بتاريخ الأربعاء، 23 ديسمبر                                 | ☐    |
+| Récompenses      | Refusée le mer. 23 déc.                                                                            | مرفوضة بتاريخ الأربعاء، 23 ديسمبر                                 | ☐    |
+| Récompenses      | La tablette a appliqué votre réponse.                                                              | طبّقت اللوحة ردّكم.                                                 | ☐    |
+| Partout          | Retour (lecteur d’écran)                                                                           | رجوع                                                              | ☐    |
+| Partout          | Rubriques (lecteur d’écran)                                                                        | الأقسام                                                           | ☐    |
+
 Les textes de la page de l'administrateur (`src/admin/`) sont aussi en arabe, mais seul le propriétaire les lit : ils ne
 bloquent pas une publication.

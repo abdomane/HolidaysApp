@@ -1,7 +1,7 @@
 // Un seul gabarit d'en-tête : la même hauteur partout, sauf Missions et Sourate, qui gardent le collier ou la médaille.
 import {expect, test} from '@playwright/test';
 import {grandeFamille} from '../fixtures/jeux.js';
-import {espaceParent, fermer, onglet, ouvrir} from '../support/app.js';
+import {creerProfil, espaceParent, fermer, onglet, ouvrir} from '../support/app.js';
 
 const croisent = (a, b) =>
   a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
@@ -98,4 +98,22 @@ test('le décor de période reste dans l’en-tête', async ({page}) => {
   await expect(deco).toHaveCSS('overflow', 'hidden');
   const [d, b] = [await deco.boundingBox(), await page.locator('#v-habitudes .band').boundingBox()];
   expect(d.y + d.height).toBeLessThanOrEqual(b.y + b.height + 1);
+});
+
+/* Un drapeau à la place du nom de la langue ; le nom reste donné aux lecteurs d'écran. */
+test('espace parent : le drapeau change la langue, dans les deux sens', async ({page}) => {
+  const erreurs = await ouvrir(page);
+  await creerProfil(page);
+  await espaceParent(page, '');
+  const bouton = page.locator('#plg');
+  await expect(bouton).toHaveAccessibleName('العربية');
+  await expect(bouton.locator('svg.drap')).toBeVisible();
+  const {width, height} = await bouton.boundingBox();
+  expect(Math.min(width, height)).toBeGreaterThanOrEqual(48);
+  await bouton.click();
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(bouton).toHaveAccessibleName('Français');
+  await bouton.click();
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+  expect(erreurs).toEqual([]);
 });

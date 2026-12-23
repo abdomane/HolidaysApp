@@ -155,3 +155,15 @@ Les textes arabes restent à faire relire par un arabophone avant la publication
 - **Les listes sont déjà dans la copie** : les trois rubriques peuvent les afficher avant les lots 2 et 3, sans « Ajouter »
   ni modification.
 - Les maquettes et les captures ne sont pas dans le dépôt.
+
+## 11. Découpage choisi : deux PR (2026-12-23)
+
+1. **PR 1** : répondre aux récompenses, accueil famille, menu par enfant, « Aujourd'hui », « Bientôt », grand écran. Les
+   trois listes se lisent et se modifient encore sur la tablette.
+2. **PR 2** : modifier les trois listes depuis le téléphone (lots 2 et 3), avec les états d à h.
+
+Écarts de la PR 1 avec la maquette : la bande du haut garde la hauteur et le décor de l'application ; les rubriques
+utilisent ses icônes au trait ; pas de « 6 sur 30 », puisque rien ne s'ajoute encore depuis le téléphone.
+
+Choix du propriétaire (2026-12-24) : une flèche ronde à la place du mot « Actualiser », et un drapeau à la place du nom
+de la langue. Pour l'arabe, c'est le drapeau de la langue (« ض » sur fond vert), pas celui d'un pays.

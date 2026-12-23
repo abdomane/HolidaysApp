@@ -33,7 +33,7 @@ export const ui = {
   rlK: null,
   rlErr: '',
   rlOn: false,
-  fa: null, // le téléphone du parent : {email, erreur, occupe, lu}, ou {page} pour un lien reçu par e-mail
+  fa: null, // le téléphone du parent : {email, erreur, occupe, lu, luLe, ou}, ou {page} pour un lien reçu par e-mail
   lien: null, // ce lien : {lien, email, raison}
   join: null,
   newPrize: null,

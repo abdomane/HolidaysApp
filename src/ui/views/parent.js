@@ -16,6 +16,7 @@ import {NB, esc, wj} from '../../core/texte.js';
 import {piecesParMission} from '../../core/missions.js';
 import {champsNom} from '../components/champs-nom.js';
 import {ICONE_DE_DEPART, RW0} from '../../data/recompenses-defaut.js';
+import {boutonLangue} from '../components/drapeaux.js';
 import {ill} from '../components/illustrations.js';
 import {enL, freeCol, rwName, tColor, tIcon, tName, tSub} from '../../regles/taches.js';
 import {ic} from '../icones.js';
@@ -291,7 +292,7 @@ export function renderParent(P) {
             'Enfants, tâches, sourates, planning, récompenses et bilan.',
             'الأطفال، المهام، السور، البرنامج، المكافآت والحصيلة.',
           );
-  $('#plg').textContent = L('العربية', 'Français');
+  boutonLangue($('#plg'));
   const stp = (k, lab, lo, hi) =>
     `<div class="kv"><span>${lab}</span><div class="stp"><button data-act="st" data-k="${k}" data-v="-1" aria-label="${L('Moins', 'أقل')}" ${s[k] <= lo ? 'disabled' : ''}>−</button><output>${s[k]}</output><button data-act="st" data-k="${k}" data-v="1" aria-label="${L('Plus', 'أكثر')}" ${s[k] >= hi ? 'disabled' : ''}>+</button></div></div>`;
   const prow = P.all
