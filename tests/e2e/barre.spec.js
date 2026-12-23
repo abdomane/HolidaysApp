@@ -60,3 +60,20 @@ test('sur tablette, le rail de côté a les mêmes cinq entrées', async ({page}
   expect(y).toHaveLength(5);
   expect(y).toEqual([...y].sort((a, b) => a - b));
 });
+
+for (const lang of ['fr', 'ar'])
+  test(`au clavier, « Aller au contenu » passe devant l’en-tête sans changer d’écran (${lang})`, async ({
+    page,
+  }) => {
+    await ouvrir(page, {...enCours(), lang});
+    await onglet(page, 'jardin');
+    await page.evaluate(() => document.activeElement.blur());
+    const saut = page.locator('.saut');
+    await expect(saut).toHaveCSS('opacity', '0');
+    await saut.focus();
+    await expect(saut).toHaveCSS('opacity', '1');
+    await expect(saut).toHaveText(lang === 'fr' ? 'Aller au contenu' : 'الانتقال إلى المحتوى');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('main')).toBeFocused();
+    await expect(page.locator('#v-jardin')).toBeVisible();
+  });

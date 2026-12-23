@@ -277,6 +277,7 @@ const confirmee = (nom, decrire, fait) => ({
   },
 });
 export const ACT = {
+  saut: () => $('#contenu').focus(), // un lien changerait l'adresse, donc l'écran
   tab(b) {
     closeSheet(true); // ouvert depuis « Plus »
     go(b.dataset.v);

@@ -59,9 +59,16 @@ ol {
 h1,
 h2,
 h3 {
+  text-wrap: balance;
   font-family: var(--fd);
   font-weight: 800;
   line-height: 1.05;
+}
+a,
+button,
+label,
+summary {
+  touch-action: manipulation; /* un double appui rapide ne zoome pas */
 }
 button,
 input,
@@ -85,6 +92,36 @@ button:disabled {
 }
 [hidden] {
   display: none !important;
+}
+main:focus {
+  outline: 0;
+}
+/* Au clavier seulement : passe devant l'en-tête et va droit au contenu */
+.saut {
+  position: fixed;
+  z-index: 80;
+  top: 8px;
+  inset-inline-start: 8px;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 99px;
+  background: #fff;
+  color: var(--rasp-d);
+  font-weight: 700;
+}
+.saut:not(:focus) {
+  opacity: 0;
+  pointer-events: none;
+}
+/* Un compteur qui change ne fait pas bouger ce qui l'entoure */
+.spill,
+.trbig b,
+.dtl,
+.dtb,
+.pcn b,
+.rp {
+  font-variant-numeric: tabular-nums;
 }
 .ar {
   font-family: var(--fd);
