@@ -169,16 +169,19 @@ Conséquences :
 
 ## 6. Environnements et configuration
 
-| | Local | Staging | Production |
+| | Développement | Version d'essai | Production |
 |---|---|---|---|
-| Où | `npm run dev` | `https://abdomane.github.io/HolidaysApp/staging/` (branche `develop`) | `https://abdomane.github.io/HolidaysApp/` (branche `main`) |
-| Données en ligne | Faux serveur, puis Supabase local (`supabase start`) | Projet Firebase de test, puis projet Supabase de test | Projet de production |
-| Configuration | `.env.development` | `.env.staging` | `.env.production` |
-| Variables | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (publiques par conception) | idem | idem |
-| Secrets (CI uniquement, jamais dans le dépôt) | — | Jeton Supabase, mot de passe de base pour les migrations | idem |
+| Branche | branches de travail | `dev` | `main` |
+| Où | sur l'ordinateur : `npm run dev` | Cloudflare Pages : `https://dev.holidaysapp-dev.pages.dev` | `https://abdomane.github.io/HolidaysApp/` |
+| Projet Supabase | celui de **test** | celui de **test** | celui de **production** |
+| Construction | sans réglage | `PROJET_SUPABASE=test` (`deploy-dev.yml`) | `PROJET_SUPABASE=production` (`deploy.yml` seulement) |
+| Signes visibles | aucun | bandeau « Version d'essai », non indexée | aucun |
 
 Notes :
-- GitHub Pages ne publie qu'un site par dépôt. Le staging est donc un **sous-dossier** : le workflow construit `develop` dans `/staging/` et `main` à la racine, puis publie le tout.
+- **`dev` n'est publiée qu'à son adresse d'essai**, jamais sous `abdomane.github.io`, même dans un sous-dossier : le navigateur range les données par adresse de site, donc une version d'essai y lirait et modifierait les données des vraies tablettes.
+- L'adresse d'essai est **publique** pour qui la connaît : n'y saisir que des prénoms inventés. L'accès peut être limité dans Cloudflare (projet > « Settings » > « General » > « Enable access policy »).
+- Les chemins sont relatifs (`base: './'`) : la même construction marche sous `/HolidaysApp/` et à la racine.
+- La production demande **deux** conditions : une construction faite avec `PROJET_SUPABASE=production` et l'adresse publiée (`projetPour`, dans `src/sync/supabase/projets.js`). Dans tous les autres cas, l'application parle au projet de test. Les adresses et les clés publiques des deux projets sont dans ce fichier.
 - Aujourd'hui, l'adresse de la base Firebase est saisie par le parent dans l'application, pas dans le dépôt. Ce fonctionnement provisoire disparaît avec Supabase.
 - Les variables d'environnement de Vite sont **visibles dans le navigateur**. On n'y met jamais de secret.
 
@@ -186,15 +189,23 @@ Notes :
 
 ## 7. Intégration continue
 
-**`ci.yml`** (à chaque *pull request*) :
+**`ci.yml`** (à chaque *pull request* vers `dev` ou `main`, et avant chaque publication) :
 1. Installation (`npm ci`), ESLint, Prettier en vérification, contrôle de parité français/arabe des textes.
 2. Tests unitaires et de caractérisation (Vitest).
 3. Construction (`vite build`) et **budget de taille** à fixer au lot L0 (mesure actuelle : 225 Ko compressés pour les 8 fichiers servis, icônes comprises, dont 167 Ko pour la page et les polices ; le client Supabase s'y ajoutera).
 4. Tests de bout en bout (Playwright) contre le faux serveur.
 
-**`deploy.yml`** (sur `main`) : construction, puis publication sur GitHub Pages.
+**`deploy.yml`** (sur `main` seulement) : construction, puis publication sur GitHub Pages.
+**`deploy-dev.yml`** (sur `dev` seulement) : construction, puis publication de la version d'essai sur Cloudflare Pages. Sans les deux secrets ci-dessous, il s'arrête avec un avertissement, sans erreur.
 **`db.yml`** (Phase 1) : `supabase start`, application des migrations, tests pgTAP, vérification qu'aucune migration existante n'a été modifiée.
 **Dependabot** : mises à jour hebdomadaires. **Analyse des secrets** de GitHub : activée.
+
+**Mettre en place la version d'essai** (une seule fois, par le propriétaire ; aucune valeur secrète ne va dans le dépôt ni dans une conversation) :
+
+1. Cloudflare, offre gratuite : créer le projet Pages `holidaysapp-dev`, avec `main` comme branche de production. En ligne de commande : `npx wrangler pages project create holidaysapp-dev --production-branch=main`. Rien n'est envoyé depuis `main` : `dev` y est un « aperçu », à l'adresse `dev.<projet>.pages.dev`.
+2. Cloudflare : créer un jeton limité à « Account > Cloudflare Pages > Edit », et noter l'identifiant du compte.
+3. GitHub, « Settings » > « Secrets and variables » > « Actions » : enregistrer `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`.
+4. Relier une tablette depuis la version d'essai : l'adresse est autorisée par `originesPour` (`supabase/functions/relier-tablette/traiter.js`), sur le projet Supabase de **test** seulement. Si elle change, la corriger là, puis redéployer la fonction sur ce projet.
 
 ---
 
@@ -204,12 +215,20 @@ Notes :
 
 | Élément | Convention |
 |---|---|
-| Branches | `feature/…`, `fix/…`, `chore/…`, `docs/…` ; `main` protégée (pull request obligatoire, CI verte) |
+| Branches | `feature/…`, `fix/…`, `chore/…`, `docs/…`, créées depuis `dev` ; `main` ne contient que ce qui est publié. À protéger toutes les deux dans GitHub (pull request obligatoire, CI verte) |
 | Commits | Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`) |
-| Pull requests | Une idée cohérente ; fusion par « squash » ; courtes |
+| Pull requests | Une idée cohérente ; courtes ; vers `dev` ; fusion par « Create a merge commit » |
 | Tests | Obligatoires avant fusion |
 | SQL | Une migration versionnée par évolution, jamais modifiée après fusion |
-| Production | Déploiement après validation du staging |
+| Production | Une pull request `dev` → `main` par version |
+
+**De `dev` à `main`**
+
+1. Chaque branche de travail part de `dev` et y revient par une pull request.
+2. Pour publier une version : une pull request `dev` → `main`, CI verte, « Create a merge commit ». La fusion publie sur les tablettes. Ne pas supprimer `dev` après la fusion.
+3. Correction urgente : une branche `fix/…` créée depuis `main`, une pull request vers `main`, puis `main` refusionnée dans `dev` aussitôt, sinon la version suivante perdrait la correction.
+4. Dates : une version avant le 25 janvier 2027, une avant le 1er février. À partir du 8 février et jusqu'à la fin des vacances de février, `main` ne reçoit que des corrections de bugs.
+5. L'ouverture du suivi à distance sur les tablettes (`suiviOuvert`, adresse publiée ; la version d'essai l'affiche déjà) n'entre dans `dev` que lorsque la base de production est prête (étapes 1 à 3 de `MISE-EN-PRODUCTION.md`) : sinon elle partirait avec la version suivante.
 
 **Modèle de pull request** (cases à cocher) : tests ajoutés ou mis à jour ; textes français **et** arabe ; aucun secret ni donnée réelle ; documentation mise à jour ; comportement visible décrit ; capture d'écran pour toute modification d'interface.
 

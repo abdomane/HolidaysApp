@@ -168,15 +168,18 @@ test('en arabe : la carte se lit de droite à gauche, le code de gauche à droit
 test.describe('application publiée', () => {
   test.use({serviceWorkers: 'block'});
 
-  test('la carte n’existe pas, et rien ne part vers Supabase', async ({page, baseURL}) => {
+  test('une tablette reliée n’écrit que vers la production, pour l’enfant relié', async ({page, baseURL}) => {
+    // rien ne sort vraiment : chaque demande vers Supabase est notée, puis coupée
     const versSupabase = [];
-    page.on('request', q => q.url().includes('supabase.co') && versSupabase.push(q.url()));
+    await page.route('https://*.supabase.co/**', route => {
+      versSupabase.push({url: route.request().url(), corps: route.request().postData() || ''});
+      return route.abort();
+    });
     // l'application construite, servie sous l'adresse des tablettes
     await page.route('https://abdomane.github.io/**', async route => {
       const {pathname} = new URL(route.request().url());
       await route.fulfill({response: await route.fetch({url: baseURL + pathname})});
     });
-    // même si une liaison à la production traînait, rien ne doit partir
     const url = 'https://bvosethvvzxayzbylsbp.supabase.co';
     const liee = {url, famille: 'f1', appareil: 'a1', enfants: ['GIDTEST000k1'], le: '2026-12-22T00:00:00Z'};
     const session = {url, acces: 'acces', suite: 'suite', fin: Date.parse('2030-01-01')};
@@ -189,7 +192,11 @@ test.describe('application publiée', () => {
     await espaceParent(page);
     expect(new URL(page.url()).hostname).toBe('abdomane.github.io');
     await expect(page.locator('#c-kids')).toBeVisible();
-    await expect(carte(page)).toHaveCount(0);
-    expect(versSupabase).toEqual([]);
+    await expect(carte(page)).toBeVisible();
+    await expect.poll(() => versSupabase.length, {timeout: 15000}).toBeGreaterThan(0);
+    for (const q of versSupabase) expect(q.url).toContain(url);
+    const envoye = versSupabase.map(q => q.corps).join();
+    expect(envoye).toContain('GIDTEST000k1');
+    expect(envoye).not.toMatch(/GIDTEST000k2|Enfant B|1234/);
   });
 });

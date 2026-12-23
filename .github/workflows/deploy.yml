@@ -1,5 +1,6 @@
 name: Publication
 
+# Seule main est publiée. Jamais dev : même adresse, donc mêmes données locales que les vraies tablettes.
 # Réglage nécessaire : Settings > Pages > Source : « GitHub Actions ».
 on:
   push:
@@ -38,6 +39,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          PROJET_SUPABASE: production
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

@@ -11,9 +11,20 @@ export const PROJETS = {
   },
 };
 
-/* Seule l'application publiée vise la production ; le développement et les tests restent sur le projet de test. */
-export const projetPour = hote => (hote === 'abdomane.github.io' ? PROJETS.production : PROJETS.test);
+const LOCALES = ['127.0.0.1', 'localhost'],
+  TABLETTES = 'abdomane.github.io';
 
-/* Le suivi à distance reste invisible sur les tablettes tant que la production n'est pas prête :
-   seuls le développement et les tests l'affichent. */
-export const suiviOuvert = hote => ['127.0.0.1', 'localhost'].includes(hote);
+/* La production demande les deux : une construction faite pour elle (main, voir deploy.yml) et l'adresse publiée.
+   Tout le reste, dont la branche dev, le développement et les tests, va au projet de test. */
+export const projetPour = (hote, version) =>
+  version === 'production' && hote === TABLETTES ? PROJETS.production : PROJETS.test;
+
+/* La version de dev, publiée à sa propre adresse. */
+export const versionEssai = (hote, version) =>
+  version === 'test' && !!hote && ![...LOCALES, TABLETTES].includes(hote);
+
+/* Le suivi à distance s'affiche en développement, sur la version d'essai, et sur les tablettes avec la version de main.
+   Sans compte parent ni code de liaison, une tablette n'envoie rien : voir les tests « application publiée ».
+   Pour le refermer sur les tablettes, retirer la dernière condition. */
+export const suiviOuvert = (hote, version) =>
+  LOCALES.includes(hote) || versionEssai(hote, version) || (hote === TABLETTES && version === 'production');

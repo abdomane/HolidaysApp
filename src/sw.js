@@ -25,6 +25,10 @@ self.addEventListener('activate', e => {
     .then(() => self.clients.claim()));
 });
 
+/* Certains hébergeurs (Cloudflare) redirigent index.html vers ./ : gardée telle quelle, une réponse redirigée est
+   refusée par le navigateur quand elle sert de page. On la rend sans la trace de la redirection. */
+const servir = r => (r && r.redirected ? new Response(r.body, {status: r.status, headers: r.headers}) : r);
+
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
@@ -43,8 +47,8 @@ self.addEventListener('fetch', e => {
     const c = await caches.open(CACHE);
     const hit = await c.match(req, {ignoreSearch: true});
     const net = fetch(req, {cache: 'no-cache'}).then(r => { if (r && r.ok) c.put(req, r.clone()); return r; });
-    if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
+    if (hit) { e.waitUntil(net.catch(() => {})); return servir(hit); }
     try { return await net; }
-    catch { return (await c.match('./index.html')) || Response.error(); }
+    catch { return servir(await c.match('./index.html')) || Response.error(); }
   })());
 });

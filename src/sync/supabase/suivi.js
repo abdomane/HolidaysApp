@@ -3,9 +3,11 @@ import {store} from '../../state/store.js';
 import {compteParent} from './compte-parent.js';
 import {envoi} from './envoi.js';
 import {liaison} from './liaison.js';
-import {projetPour, suiviOuvert} from './projets.js';
+import {projetPour, suiviOuvert, versionEssai} from './projets.js';
 
-export const OUVERT = suiviOuvert(location.hostname);
-export const suivi = liaison(projetPour(location.hostname));
-export const compte = compteParent(projetPour(location.hostname));
+export const OUVERT = suiviOuvert(location.hostname, __PROJET__);
+export const ESSAI = versionEssai(location.hostname, __PROJET__);
+const projet = projetPour(location.hostname, __PROJET__);
+export const suivi = liaison(projet);
+export const compte = compteParent(projet);
 export const envois = envoi({...suivi, etat: () => (OUVERT ? suivi.etat() : null)}, () => store);

@@ -1,7 +1,7 @@
 // Le téléphone du parent : « Je suis parent » au premier lancement, connexion, puis suivi en lecture seule.
 import {expect, test} from '@playwright/test';
 import {enfant, famille} from '../fixtures/jeux.js';
-import {ouvrir} from '../support/app.js';
+import {creerProfil, espaceParent, ouvrir, rubrique} from '../support/app.js';
 import {ENVOI, PARENT, accord, connecter, enfants, ligne, serveurParent} from '../support/serveur-parent.js';
 
 const copies = noms => enfants(noms).map(k => ligne(k));
@@ -156,7 +156,8 @@ test('refuser : le téléphone est déconnecté et rien n’est envoyé', async 
   await page.click('[data-act="fa-refus"]');
   await expect(page.locator('#ob')).toBeVisible();
   await expect(page.locator('#toast')).toContainText('Rien n’est envoyé');
-  expect(ecrits(recues)).toEqual(['logout']);
+  // la déconnexion part juste après l'affichage : on l'attend
+  await expect.poll(() => ecrits(recues)).toEqual(['logout']);
 });
 
 test('demander le retrait : une confirmation, puis plus aucune donnée, et on peut changer d’avis', async ({
@@ -350,23 +351,56 @@ test('la tablette d’un enfant n’entre jamais dans l’écran du parent', asy
 test.describe('application publiée', () => {
   test.use({serviceWorkers: 'block'});
 
-  test('« Je suis parent » n’existe pas, et rien ne part vers Supabase', async ({page, baseURL}) => {
+  // Sert l'application locale sous l'adresse publiée, et note tout ce qui part vers Supabase (sans le laisser partir).
+  async function publiee(page, baseURL) {
     const versSupabase = [];
-    page.on('request', q => q.url().includes('supabase.co') && versSupabase.push(q.url()));
+    await page.route('https://*.supabase.co/**', route => {
+      versSupabase.push(route.request().url());
+      return route.abort();
+    });
     await page.route('https://abdomane.github.io/**', async route => {
       const {pathname} = new URL(route.request().url());
       await route.fulfill({response: await route.fetch({url: baseURL + pathname})});
     });
-    // même si une session de parent traînait
+    return versSupabase;
+  }
+
+  test('« Je suis parent » s’affiche au premier lancement, et rien ne part vers Supabase', async ({
+    page,
+    baseURL,
+  }) => {
+    const versSupabase = await publiee(page, baseURL);
+    await page.goto('https://abdomane.github.io/index.html');
+    await expect(page.locator('#ob')).toBeVisible();
+    await expect(page.locator('[data-act="fa-ouvrir"]')).toBeVisible();
+    await page.waitForTimeout(5000);
+    expect(versSupabase).toEqual([]);
+  });
+
+  test('une tablette non reliée n’envoie rien, même après des changements', async ({page, baseURL}) => {
+    const versSupabase = await publiee(page, baseURL);
+    await page.goto('https://abdomane.github.io/index.html');
+    await creerProfil(page);
+    await espaceParent(page);
+    await expect(page.locator('#c-suivi')).toBeVisible();
+    await expect(page.locator('[data-act="rl-go"]')).toBeVisible();
+    await rubrique(page, 'recompenses');
+    await page.click('[data-act="bonus"][data-v="1"]');
+    await page.waitForTimeout(6000); // un envoi partirait 4 secondes après l'enregistrement
+    expect(versSupabase).toEqual([]);
+    expect(await page.evaluate(() => localStorage.getItem('mesVacances.liaison'))).toBeNull();
+  });
+
+  test('une session de parent oubliée ne vise que la production, jamais le test', async ({page, baseURL}) => {
+    const versSupabase = await publiee(page, baseURL);
     await page.addInitScript(() => {
       const url = 'https://bvosethvvzxayzbylsbp.supabase.co';
       localStorage.setItem('mesVacances.parent', url);
       localStorage.setItem('mesVacances.supabase', JSON.stringify({url, acces: 'a', suite: 's', fin: 2e12}));
     });
     await page.goto('https://abdomane.github.io/index.html');
-    await expect(page.locator('#ob')).toBeVisible();
-    await expect(page.locator('[data-act="fa-ouvrir"]')).toHaveCount(0);
-    await expect(page.locator('#v-suivi')).toBeHidden();
-    expect(versSupabase).toEqual([]);
+    await page.waitForTimeout(3000);
+    expect(versSupabase.length).toBeGreaterThan(0);
+    for (const adresse of versSupabase) expect(adresse).toContain('bvosethvvzxayzbylsbp.supabase.co');
   });
 });

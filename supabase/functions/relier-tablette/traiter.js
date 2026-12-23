@@ -2,8 +2,13 @@
 // Appelée sans session, c'est le code à usage unique qui protège. La logique est ici, sans rien de propre au
 // serveur, pour être testée par tests/unit/relier.spec.js ; index.ts ne fait que la brancher.
 const ORIGINE = 'https://abdomane.github.io';
+// Version d'essai (branche dev) : autorisée par le projet de test seulement, reconnu à son adresse.
+const ORIGINE_ESSAI = 'https://dev.holidaysapp-dev.pages.dev';
+const URL_TEST = 'https://blsocgfhkxlgkjtrpirz.supabase.co';
 const CODE = /^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{12}$/;
 const GID = /^[A-Za-z0-9]{4,40}$/;
+
+export const originesPour = url => (url === URL_TEST ? [ORIGINE, ORIGINE_ESSAI] : [ORIGINE]);
 
 const empreinteDe = async texte => {
   const octets = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texte));
@@ -32,10 +37,11 @@ const ou = (resultat, etape) => {
 };
 
 // admin() : client Supabase avec la clé secrète. journal : les détails d'une panne restent sur le serveur.
-export async function traiter(requete, {admin, journal = console.error}) {
+export async function traiter(requete, {admin, origines = [ORIGINE], journal = console.error}) {
   const entetes = {'Content-Type': 'application/json', 'Cache-Control': 'no-store', Vary: 'Origin'};
-  if (requete.headers.get('origin') === ORIGINE) {
-    entetes['Access-Control-Allow-Origin'] = ORIGINE;
+  const origine = requete.headers.get('origin');
+  if (origines.includes(origine)) {
+    entetes['Access-Control-Allow-Origin'] = origine;
     entetes['Access-Control-Allow-Headers'] = 'apikey, content-type';
     entetes['Access-Control-Allow-Methods'] = 'POST, OPTIONS';
   }

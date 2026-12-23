@@ -1,0 +1,48 @@
+name: Version d'essai
+
+# Publie dev sur Cloudflare Pages : une autre adresse que les tablettes, donc jamais leurs données.
+# Réglages nécessaires (GitHub > Settings > Secrets and variables > Actions) : CLOUDFLARE_ACCOUNT_ID, et
+# CLOUDFLARE_API_TOKEN, un jeton limité à « Account > Cloudflare Pages > Edit ». Étapes : docs/ORGANISATION-DU-REPO.md.
+on:
+  push:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: version-essai
+  cancel-in-progress: true
+
+jobs:
+  # Rien n'est publié si les tests échouent.
+  verifier:
+    uses: ./.github/workflows/ci.yml
+
+  publier:
+    needs: verifier
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PROJET: holidaysapp-dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          PROJET_SUPABASE: test
+      # Les secrets ne sont donnés qu'à cette étape. Tant qu'ils manquent, elle s'arrête sans erreur.
+      - name: Publier sur Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::warning::Secrets Cloudflare absents : la version d'essai n'est pas publiée."
+            exit 0
+          fi
+          npx --yes wrangler@4.177.0 pages deploy dist --project-name="$PROJET" --branch=dev

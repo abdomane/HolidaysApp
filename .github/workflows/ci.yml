@@ -1,6 +1,7 @@
 name: CI
 
-# Lancée sur chaque pull request, et avant chaque publication (deploy.yml).
+# Lancée sur chaque pull request (vers dev ou main), et avant chaque publication : main (deploy.yml), dev
+# (deploy-dev.yml).
 on:
   pull_request:
   workflow_call:
