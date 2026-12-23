@@ -1,0 +1,183 @@
+# Mise en production du suivi à distance
+
+Liste des étapes pour ouvrir la livraison 1 : le parent **voit** le programme de ses enfants depuis son téléphone.
+Écrite le 2026-12-23. **Étapes 1 à 3 faites le même jour** ; la suivante est l'étape 4. Aucune adresse, aucun mot de passe ici.
+
+**Qui fait quoi** : 🧑 le propriétaire, 🤖 Claude. Chaque étape 🤖 en ligne attend un « oui » du propriétaire pour
+elle seule. Claude ne demande et ne reçoit jamais un mot de passe.
+
+## Où on en est
+
+|                           | Test (`HolidaysApp-TST`)          | Production (`HolidaysApp-PRD`) |
+| ------------------------- | --------------------------------- | ------------------------------ |
+| Inscription publique      | fermée                            | fermée                         |
+| Tables et règles d'accès  | migrations 1 à 4                  | migrations 1 à 4               |
+| Fonction de liaison       | installée                         | installée                      |
+| Compte parent et famille  | un compte d'essai                 | compte du propriétaire         |
+| Écrans dans l'application | visibles sur l'ordinateur de dév. | publiés, **cachés**            |
+| Essai complet             | 19 contrôles sur 19 (2026-12-23)  | à faire, étapes 5 et 6         |
+
+## Quand le faire
+
+Le contrôle final est la décision du **25 janvier 2027**. Le gel des publications commence le 8 février.
+
+**Conseil : faire les étapes 2 à 6 avant le 3 janvier**, fin des vacances. Les enfants se servent de l'application
+tous les jours, donc l'essai est réel, et il reste trois semaines pour corriger. Sinon, la semaine du 11 janvier
+convient encore.
+
+**Faire les étapes 2 à 5 dans la même journée, si possible.** Supabase met en pause un projet gratuit après 7 jours
+de faible activité : une base préparée puis laissée vide risque de s'arrêter (voir « Si quelque chose ne va pas »).
+
+## Étape 0 : avant de commencer
+
+- [x] 🧑 Relire le texte de l'accord (`src/ui/views/accord.js`), surtout l'autorité parentale. Validé le 2026-12-23.
+- [x] 🧑 Relire les lignes arabes de [traductions-a-relire.md](traductions-a-relire.md). Validées le 2026-12-23.
+- [x] 🧑 Activer la double authentification sur GitHub et sur Supabase : ces deux comptes donnent accès à tout.
+- [ ] 🧑 Dire si le téléphone du parent a déjà l'application **avec un profil d'enfant**. Le bouton « Je suis parent »
+      n'apparaît qu'au premier lancement, sans profil. Sinon, utiliser un autre navigateur sur ce téléphone.
+- [x] 🤖 Script qui rattache un compte à une famille **existante** : `supabase/outils/rattacher-a-la-famille.sql`
+      (`rattacher-parent.sql` crée, lui, une nouvelle famille). Il sert pour l'autre parent, et si un mot de passe est
+      oublié. Essayé le 2026-12-23 sur la base **locale** (données fabriquées : autre parent, propriétaire
+      remplacé, sept refus). Pas encore essayé en ligne.
+- [ ] 🧑 Dire si l'autre parent doit suivre dès le début.
+- [x] 🤖 Préparer la PR d'ouverture de l'étape 4, sans la fusionner.
+
+**On continue si** les deux relectures sont faites et que la CI de `main` est verte.
+
+## Étape 1 : simuler, sans rien changer
+
+Faite le 2026-12-23.
+
+🤖 Depuis `main` à jour :
+
+```powershell
+npx supabase db push --dry-run --remote=bvosethvvzxayzbylsbp
+```
+
+- [x] La cible affichée est `HolidaysApp-PRD`, et l'identifiant `bvosethvvzxayzbylsbp`. L'outil écrit « production »
+      à côté des **deux** projets : seuls le nom et l'identifiant comptent.
+- [x] Les quatre migrations `20261222000001` à `20261223000004` sont annoncées, et rien d'autre.
+
+## Étape 2 : la base
+
+Faite le 2026-12-23.
+
+🤖 Après un « oui » :
+
+```powershell
+npx supabase db push --remote=bvosethvvzxayzbylsbp
+```
+
+🧑 Contrôle, à coller dans le tableau de bord de `HolidaysApp-PRD` (« SQL Editor »). Il ne fait que lire :
+
+```sql
+select
+  (select count(*) from pg_tables where schemaname = 'public') as tables,
+  (select count(*) from pg_tables where schemaname = 'public' and rowsecurity) as tables_protegees,
+  (select count(*) from public.familles) as familles,
+  (select count(*) from auth.users) as comptes,
+  has_function_privilege('authenticated', 'public.donner_accord(text)', 'execute') as parent_accord,
+  has_function_privilege('anon', 'public.donner_accord(text)', 'execute') as anonyme_accord,
+  has_function_privilege('anon', 'public.creer_code()', 'execute') as anonyme_code;
+```
+
+- [x] Attendu : 7 tables, 7 protégées, 0 famille, 0 compte, puis `true`, `false`, `false`.
+- [x] 🧑 « Advisors » > « Security » : aucune **erreur**. Les avertissements sur `creer_code`, `donner_accord` et
+      `demander_retrait` sont voulus. Celui sur les mots de passe divulgués demande l'offre payante.
+
+**Revenir en arrière** : rien à faire. Sans compte ni écran, cette base vide ne sert à personne.
+
+## Étape 3 : la fonction, puis le compte parent
+
+🤖 Après un « oui » :
+
+```powershell
+npx supabase functions deploy relier-tablette --use-api --no-verify-jwt --remote=bvosethvvzxayzbylsbp
+```
+
+- [x] 🤖 Sans créer de donnée : une lecture simple répond 405, un code inventé répond 403, et seule l'adresse de
+      l'application est autorisée (CORS).
+
+🧑 Dans le tableau de bord de `HolidaysApp-PRD` :
+
+- [ ] « Authentication » : l'inscription publique est toujours fermée, et la longueur minimale du mot de passe est 12.
+- [x] « Authentication » > « Users » > « Add user » > « Create new user » (pas l'invitation par e-mail : l'application
+      n'a pas encore d'écran pour la recevoir) : ton adresse, un mot de passe long **différent de celui du
+      test**, créé et gardé par un gestionnaire de mots de passe, confirmation automatique cochée.
+- [x] « SQL Editor » : coller `supabase/outils/rattacher-parent.sql`, remplacer l'adresse **dans l'éditeur seulement**,
+      lancer. Attendu : une ligne `proprietaire` datée de maintenant.
+
+**Revenir en arrière** : supprimer le compte dans « Users ». Aucune donnée d'enfant n'existe encore.
+
+## Étape 4 : ouvrir les écrans
+
+La base passe toujours **avant** l'écran : sinon l'accord échoue, comme au premier essai du 2026-12-23.
+
+🤖 Une PR courte :
+
+- `suiviOuvert` (`src/sync/supabase/projets.js`) accepte aussi `abdomane.github.io` ;
+- les tests « application publiée » vérifient désormais qu'une tablette **non reliée** n'envoie rien.
+
+- [ ] 🧑 « Oui » pour la fusion, une fois la CI verte.
+- [ ] 🤖 Le site sert la nouvelle version, et rien ne part vers Supabase sans liaison.
+
+**Ce qui change pour les tablettes** : après « Recharger », une carte « Suivi à distance » apparaît dans l'espace
+parent, et le bouton « Je suis parent » au tout premier lancement. **Toutes** les tablettes les voient, y compris
+celles des cousins, mais sans compte ni code rien n'est envoyé.
+
+## Étape 5 : essai avec un enfant inventé
+
+🧑 Sans toucher à une vraie tablette. Le script `essai-envoi.mjs` ne vise que le projet de test : ici, on essaie à la
+main, sur un ordinateur, avec **deux fenêtres séparées** (une privée et un autre navigateur, par exemple).
+
+- [ ] Fenêtre « parent » : « Je suis parent », connexion, lecture et accord.
+- [ ] « Relier une tablette » : un code s'affiche, valable 10 minutes.
+- [ ] Fenêtre « tablette » : créer un profil inventé, puis espace parent > « Suivi à distance » : code, enfant, relier.
+- [ ] Cocher une mission : elle arrive chez le parent en une minute environ.
+- [ ] Fenêtre « parent » : « Retirer » la tablette. Dans l'autre, cocher une mission : « Envoi refusé » s'affiche, et le
+      parent ne reçoit plus rien.
+- [ ] « Demander le retrait », puis effacer avec `supabase/outils/effacer-apres-retrait.sql` (partie 1, puis 2).
+- [ ] Redonner l'accord : la famille est prête, sans donnée d'essai.
+
+**On continue si** tout est coché. Sinon, on s'arrête : aucune donnée réelle n'est en ligne.
+
+## Étape 6 : une vraie tablette, un seul enfant
+
+- [ ] 🧑 Sur la tablette : espace parent, faire la **sauvegarde en texte** et la garder ailleurs.
+- [ ] 🧑 Noter les étoiles, les pièces et le nombre de journées complètes.
+- [ ] 🧑 « Recharger », puis relier avec un code, en cochant **un seul** enfant.
+- [ ] 🧑 Comparer le téléphone et la tablette : mêmes étoiles, pièces, missions et habitudes. Le faire aussi en arabe.
+- [ ] 🧑 Couper le Wi-Fi, cocher une mission, le remettre : l'envoi reprend tout seul.
+- [ ] 🧑 Regarder pendant **trois jours** : la date du dernier envoi avance, et rien n'a changé pour l'enfant.
+- [ ] 🧑 Relier les autres enfants. Une tablette déjà reliée doit être déliée, puis reliée avec un nouveau code.
+
+Un enfant n'a qu'une seule tablette reliée. Les cousins attendent : il faut le compte et l'accord de **leurs** parents,
+dans une famille à part, et la liste « Avant d'ouvrir des comptes hors de la famille » de la
+[note RGPD](securite/rgpd-note-courte.md).
+
+## Étape 7 : la décision du 25 janvier
+
+**Oui** si, pendant au moins une semaine : aucune étoile ni pièce n'a changé à tort, le téléphone montre la même chose
+que la tablette, et aucun envoi n'est resté bloqué plus d'une journée sans raison connue.
+**Non** sinon : on referme l'écran, et l'application continue comme avant.
+
+## Si quelque chose ne va pas
+
+| Problème                             | Que faire                                                                                                                                                                                                                                                                                                                                                                              |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Arrêter l'envoi tout de suite**    | 🧑 téléphone : « Retirer » la tablette, ou « Demander le retrait » pour toutes                                                                                                                                                                                                                                                                                                         |
+| Refermer les écrans                  | 🤖 annuler la PR de l'étape 4, publier ; effectif sur une tablette **après** « Recharger »                                                                                                                                                                                                                                                                                             |
+| « Envoi refusé », sans l'avoir voulu | la délier, puis la relier avec un nouveau code                                                                                                                                                                                                                                                                                                                                         |
+| Plus rien n'arrive, partout          | 🧑 tableau de bord : projet en pause ? « Resume project » ; les tablettes renvoient ensuite                                                                                                                                                                                                                                                                                            |
+| Mot de passe oublié                  | le tableau de bord ne sait qu'envoyer un e-mail, et l'application n'a pas d'écran pour choisir un nouveau mot de passe. Propriétaire : 🧑 créer un compte avec une **autre** adresse, 🤖 le rattacher avec `rattacher-a-la-famille.sql` (`role_voulu = 'proprietaire'`), 🧑 **puis** supprimer l'ancien (la base refuse l'ordre inverse). Autre parent : supprimer, recréer, rattacher |
+| Téléphone perdu                      | 🧑 fermer les sessions du compte (« SQL Editor », table `auth.sessions`) ; l'accès peut durer encore une heure. **Pas encore essayé** : 🤖 à préparer et essayer sur le test                                                                                                                                                                                                           |
+| Base perdue                          | refaire les étapes 1 à 3 et relier les tablettes : elles renvoient leur copie                                                                                                                                                                                                                                                                                                          |
+
+**La tablette reste la source.** La copie en ligne ne sait pas la restaurer : garder la sauvegarde en texte. L'offre
+gratuite n'a pas de sauvegarde automatique.
+
+## Pas encore prêt, et accepté pour la famille seulement
+
+- L'effacement automatique après 24 mois et la suppression du compte par le parent.
+- L'effacement après une demande de retrait se fait à la main : à regarder souvent, le délai légal est d'un mois.
+- Aucun e-mail n'est envoyé : personne n'est prévenu d'une demande de retrait.

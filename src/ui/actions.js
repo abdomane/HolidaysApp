@@ -65,6 +65,7 @@ import {famCreate, famJoin, famReset, joinLink} from '../sync/firebase/famille.j
 import {lireCode} from '../sync/supabase/liaison.js';
 import {envois, suivi} from '../sync/supabase/suivi.js';
 import {avantOubli} from './views/accord.js';
+import {ouvrirMotDePasse} from './views/mot-de-passe.js';
 import {
   accepterAccord,
   actualiserSuivi,
@@ -77,6 +78,7 @@ import {
   retirerTablette,
 } from './views/suivi-famille.js';
 import {dfDraft} from './views/parent-famille.js';
+import {ouvrirModeParent} from './views/mode-parent.js';
 import {enfantsChoisis} from './views/parent-suivi.js';
 import {closeSheet, confirmSheet, copy, openSheet, showText, toast} from './components/fenetres.js';
 import {kidChooser, kidSheet, onboard, radioVal} from './components/profils.js';
@@ -309,7 +311,7 @@ export const ACT = {
   },
   'kid-del': () =>
     openSheet(
-      `<h2 id="sht">${L(`Supprimer le profil de ${esc(kidName(st))}${NB}?`, `حذف ملف ${esc(kidName(st))}؟`)}</h2><p class="lead">${L('Ses missions, ses étoiles et ses récompenses seront effacées de cet appareil. Pensez à copier la sauvegarde avant.', G('ستُمحى مهامها ونجومها ومكافآتها من هذا الجهاز. يُنصح بنسخ النسخة الاحتياطية قبل ذلك.', 'ستُمحى مهامه ونجومه ومكافآته من هذا الجهاز. يُنصح بنسخ النسخة الاحتياطية قبل ذلك.'))}</p><button class="btn danger" data-act="kid-del-ok">${L('Oui, supprimer', 'نعم، احذف')}</button><button class="lnk" data-act="close">${L('Annuler', 'إلغاء')}</button>`,
+      `<h2 id="sht">${L(`Supprimer le profil de ${esc(kidName(st))}${NB}?`, `حذف ملف ${esc(kidName(st))}؟`)}</h2><p class="lead">${L('Ses missions, ses étoiles et ses récompenses seront effacées de cet appareil. Pensez à copier la sauvegarde avant.', G('ستُمحى مهامها ونجومها ومكافآتها من هذا الجهاز. يُنصح بحفظ نسخة احتياطية قبل ذلك.', 'ستُمحى مهامه ونجومه ومكافآته من هذا الجهاز. يُنصح بحفظ نسخة احتياطية قبل ذلك.'))}</p><button class="btn danger" data-act="kid-del-ok">${L('Oui, supprimer', 'نعم، احذف')}</button><button class="lnk" data-act="close">${L('Annuler', 'إلغاء')}</button>`,
     ),
   'kid-del-ok': () => {
     if (store.kids.length < 2) return;
@@ -1147,6 +1149,7 @@ export const ACT = {
   'fa-ouvrir': () => ouvrirSuivi(),
   'fa-lire': () => actualiserSuivi(),
   'fa-code': b => demanderCode(b),
+  'fa-mdp': () => ouvrirMotDePasse(),
   'fa-accord': b => accepterAccord(b),
   'fa-refus': b => {
     if (refusVautRetrait()) return ACT['fa-oubli'](b);
@@ -1368,40 +1371,48 @@ export const ACT = {
   ),
   reset: () =>
     openSheet(
-      `<h2 id="sht">${L(`Tout effacer${NB}?`, 'مسح كل شيء؟')}</h2><p class="lead">${L('Les profils, les missions notées, les étoiles, les récompenses et les réglages seront supprimés de cet appareil. Pensez à copier la sauvegarde avant.', 'ستُحذف الملفات والمهام المسجّلة والنجوم والمكافآت والإعدادات من هذا الجهاز. يُنصح بنسخ النسخة الاحتياطية قبل ذلك.')}</p><button class="btn danger" data-act="reset-ok">${L('Oui, tout effacer', 'نعم، امسح كل شيء')}</button><button class="lnk" data-act="close">${L('Annuler', 'إلغاء')}</button>`,
+      `<h2 id="sht">${L(`Tout effacer${NB}?`, 'مسح كل شيء؟')}</h2><p class="lead">${L('Les profils, les missions notées, les étoiles, les récompenses et les réglages seront supprimés de cet appareil. Pensez à copier la sauvegarde avant.', 'ستُحذف الملفات والمهام المسجّلة والنجوم والمكافآت والإعدادات من هذا الجهاز. يُنصح بحفظ نسخة احتياطية قبل ذلك.')}</p><button class="btn danger" data-act="reset-ok">${L('Oui, tout effacer', 'نعم، امسح كل شيء')}</button><button class="lnk" data-act="close">${L('Annuler', 'إلغاء')}</button>`,
     ),
-  'reset-ok': async () => {
-    const S = store.sync;
+  'reset-ok': () => toutEffacer(''),
+  'reset-force': b => {
     closeSheet(true);
-    if (!S) return wipe();
-    clearTimeout(SY.timer);
-    clearTimeout(SY.soon);
-    try {
-      await fbReq('PATCH', `${S.url}/familles/${S.fam}.json`, cloudRemoval());
-    } catch {
-      confirmSheet(
-        L('La base ne répond pas', 'القاعدة لا تستجيب'),
-        L(
-          'Les enfants de cette tablette resteront visibles sur les autres tablettes. Réessayez avec Internet, ou ' +
-            'effacez quand même.',
-          'سيبقى أطفال هذه اللوحة ظاهرين على اللوحات الأخرى. أعيدوا المحاولة مع ' +
-            'الإنترنت، أو امسحوا رغم ذلك.',
-        ),
-        'reset-force',
-        '',
-        L('Effacer quand même', 'المسح رغم ذلك'),
-        true,
-      );
-      return;
-    }
-    wipe();
+    wipe(b.dataset.id);
   },
-  'reset-force': () => {
-    closeSheet(true);
-    wipe();
+  'md-parent': () => ouvrirModeParent(),
+  'md-parent-ok': () => {
+    if ($('#md-coche').checked) return toutEffacer('parent');
+    toast(L('Cochez la case pour continuer.', 'ضعوا علامة في المربع للمتابعة.'));
+    $('#md-coche').focus();
   },
 };
-function wipe() {
+/* suite : 'parent' ouvre ensuite la connexion du parent, vide revient au premier lancement. */
+async function toutEffacer(suite) {
+  const S = store.sync;
+  closeSheet(true);
+  if (!S) return wipe(suite);
+  clearTimeout(SY.timer);
+  clearTimeout(SY.soon);
+  try {
+    await fbReq('PATCH', `${S.url}/familles/${S.fam}.json`, cloudRemoval());
+  } catch {
+    confirmSheet(
+      L('La base ne répond pas', 'القاعدة لا تستجيب'),
+      L(
+        'Les enfants de cette tablette resteront visibles sur les autres tablettes. Réessayez avec Internet, ou ' +
+          'effacez quand même.',
+        'سيبقى أطفال هذه اللوحة ظاهرين على اللوحات الأخرى. أعيدوا المحاولة مع ' +
+          'الإنترنت، أو امسحوا رغم ذلك.',
+      ),
+      'reset-force',
+      suite,
+      L('Effacer quand même', 'المسح رغم ذلك'),
+      true,
+    );
+    return;
+  }
+  wipe(suite);
+}
+function wipe(suite) {
   if (LS) [UNDO_KEY, PLANS_KEY, KEY1, ...badKeys()].forEach(k => LS.removeItem(k));
   suivi.delier();
   ui.rlCode = '';
@@ -1418,7 +1429,8 @@ function wipe() {
   saveNow();
   closeSheet(true);
   show('aujourdhui');
-  onboard();
+  if (suite === 'parent') ouvrirSuivi();
+  else onboard();
 }
 /* Ce qu’il faut retirer de la base quand cette tablette quitte la famille. */
 function cloudRemoval() {

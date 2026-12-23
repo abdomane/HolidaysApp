@@ -191,3 +191,83 @@ test('le résumé reprend les règles de la tablette, et range ce qui attend une
   expect(avec.etoiles.avail).toBe(0);
   expect(avec.etoiles.dette).toBeGreaterThan(0);
 });
+
+/* Changer de mot de passe : `etat.refus` = {étape: [statut, error_code]} ; `coupeA` : étape où le réseau tombe. */
+async function monterMotDePasse(etat = {}) {
+  const {compteParent} = await import('../../src/sync/supabase/compte-parent.js');
+  const donnees = new Map();
+  const coffre = {
+    getItem: k => donnees.get(k) ?? null,
+    setItem: (k, v) => donnees.set(k, String(v)),
+    removeItem: k => donnees.delete(k),
+  };
+  const demandes = [];
+  let n = 0;
+  const demander = async (url, {method, headers, body}) => {
+    const {pathname} = new URL(url);
+    const quoi = `${method} ${pathname.split('/').pop()}`;
+    demandes.push({quoi, jeton: headers.Authorization?.slice(7), corps: body && JSON.parse(body)});
+    if (quoi === 'GET parents') return json(200, [{famille_id: 'f1'}]);
+    if (n && etat.coupeA === quoi) throw new TypeError('réseau');
+    if (n && etat.refus?.[quoi]) return json(etat.refus[quoi][0], {error_code: etat.refus[quoi][1]});
+    if (quoi === 'POST token')
+      return json(200, {...JETONS, access_token: `acces${++n}`, refresh_token: `suite${n}`});
+    if (quoi === 'GET user') return json(200, {email: PARENT.email});
+    return json(200, {});
+  };
+  const compte = compteParent(PROJET, {demander, coffre: () => coffre});
+  await compte.connecter(PARENT.email, PARENT.motDePasse);
+  demandes.length = 0;
+  const jeton = () => JSON.parse(donnees.get('mesVacances.supabase') || 'null')?.acces;
+  return {compte, demandes, donnees, jeton};
+}
+const NOUVEAU = 'un nouveau mot de passe';
+
+test('changer de mot de passe : l’ancien est vérifié, puis le nouveau part avec la session neuve', async () => {
+  const m = await monterMotDePasse();
+  expect(await m.compte.changerMotDePasse(PARENT.motDePasse, NOUVEAU)).toEqual({ok: true});
+  expect(m.demandes).toEqual([
+    {quoi: 'GET user', jeton: 'acces1', corps: undefined},
+    {quoi: 'POST token', jeton: undefined, corps: {email: PARENT.email, password: PARENT.motDePasse}},
+    {quoi: 'PUT user', jeton: 'acces2', corps: {password: NOUVEAU, current_password: PARENT.motDePasse}},
+  ]);
+  expect(m.jeton()).toBe('acces2');
+  expect(JSON.stringify([...m.donnees])).not.toMatch(/mot de passe/);
+});
+
+test('ancien mot de passe faux : rien n’est changé, et le parent reste connecté', async () => {
+  const m = await monterMotDePasse({refus: {'POST token': [400, 'invalid_credentials']}});
+  expect(await m.compte.changerMotDePasse('faux', NOUVEAU)).toEqual({ok: false, raison: 'actuel'});
+  expect(m.demandes.map(d => d.quoi)).toEqual(['GET user', 'POST token']);
+  expect(m.jeton()).toBe('acces1');
+});
+
+for (const [nom, etat, raison] of [
+  ['trop d’essais', {refus: {'POST token': [429, 'over_request_rate_limit']}}, 'limite'],
+  ['trop faible', {refus: {'PUT user': [422, 'weak_password']}}, 'faible'],
+  ['identique', {refus: {'PUT user': [422, 'same_password']}}, 'meme'],
+  ['panne', {refus: {'PUT user': [500, '']}}, 'serveur'],
+  ['réseau coupé avant', {coupeA: 'POST token'}, 'reseau'],
+  // la réponse s'est perdue : le changement a peut-être été enregistré
+  ['réseau coupé pendant', {coupeA: 'PUT user'}, 'incertain'],
+])
+  test(`changement refusé (${nom}) : la raison est dite, et le parent reste connecté`, async () => {
+    const m = await monterMotDePasse(etat);
+    expect(await m.compte.changerMotDePasse(PARENT.motDePasse, NOUVEAU)).toEqual({ok: false, raison});
+    expect(m.compte.connecte()).toBe(true);
+  });
+
+test('changement refusé : la session d’avant est fermée, une seule reste ouverte', async () => {
+  const m = await monterMotDePasse({refus: {'PUT user': [422, 'same_password']}});
+  await m.compte.changerMotDePasse(PARENT.motDePasse, NOUVEAU);
+  expect(m.demandes.at(-1)).toMatchObject({quoi: 'POST logout', jeton: 'acces1'});
+  expect(m.jeton()).toBe('acces2');
+});
+
+test('sans session, aucun changement ne part', async () => {
+  const m = await monterMotDePasse();
+  await m.compte.deconnecter();
+  m.demandes.length = 0;
+  expect(await m.compte.changerMotDePasse('a', NOUVEAU)).toEqual({ok: false, raison: 'session'});
+  expect(m.demandes).toEqual([]);
+});

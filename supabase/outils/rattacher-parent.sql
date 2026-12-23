@@ -1,6 +1,7 @@
 -- Rattache un compte parent à une nouvelle famille, dont il devient le propriétaire.
--- Pour le projet de TEST : à coller dans le tableau de bord Supabase (« SQL Editor »), après avoir créé le compte
--- dans « Authentication » > « Users » > « Add user », confirmation automatique cochée.
+-- Projet de test, ou de production (étapes : docs/MISE-EN-PRODUCTION.md). À coller dans le tableau de bord Supabase
+-- (« SQL Editor »), après avoir créé le compte dans « Authentication » > « Users » > « Add user », confirmation
+-- automatique cochée.
 -- Remplace l'adresse ci-dessous dans l'éditeur seulement : aucune adresse réelle ne va dans le dépôt.
 do $$
 declare

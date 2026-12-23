@@ -156,7 +156,8 @@ test('refuser : le téléphone est déconnecté et rien n’est envoyé', async 
   await page.click('[data-act="fa-refus"]');
   await expect(page.locator('#ob')).toBeVisible();
   await expect(page.locator('#toast')).toContainText('Rien n’est envoyé');
-  expect(ecrits(recues)).toEqual(['logout']);
+  // la déconnexion part juste après l'affichage : on l'attend
+  await expect.poll(() => ecrits(recues)).toEqual(['logout']);
 });
 
 test('demander le retrait : une confirmation, puis plus aucune donnée, et on peut changer d’avis', async ({
