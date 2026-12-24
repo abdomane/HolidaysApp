@@ -42,6 +42,7 @@ kid = {
 
 journée = {
   tk: [ tâches de ce jour-là ],
+  goal: 1..6,                              // histoires demandées ce jour-là
   h: { n, at, p, r },                      // mémorisation
   j: [ n° de sourates révisées ],
   l: [ { t, at } ],                        // histoires

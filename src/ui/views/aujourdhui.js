@@ -15,7 +15,7 @@ import {ic} from '../icones.js';
 import {ui} from '../../state/interface.js';
 import {has, initial} from '../../state/enfant.js';
 import {NAMEX, mWhat, vv} from '../../regles/libelles.js';
-import {TT, dayStat, isDone, juzCount, learned, mFull, mine} from '../../core/memorisation.js';
+import {TT, dayStat, isDone, juzCount, learned, mFull, mine, objectif} from '../../core/memorisation.js';
 import {termine} from '../../core/plans.js';
 import {stars} from '../../regles/etoiles.js';
 import {flower, necklace} from '../components/dessins.js';
@@ -251,7 +251,7 @@ function pJ(d, P, ro) {
 }
 function pL(d, P, ro) {
   const list = (st.d[d] || {}).l || [],
-    gl = st.s.goal,
+    gl = objectif(st, d),
     done = list.length >= gl;
   const sub = list.length
     ? L(`${list.length} sur ${N(gl, 'h')}`, `${list.length} من ${N(gl, 'h')}`)

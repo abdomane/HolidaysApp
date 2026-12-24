@@ -67,6 +67,12 @@ export function plan(k) {
   }
   return {rows, by, rec, all, left: Math.max(0, T - cum)};
 }
+/* L'objectif d'histoires d'un jour : un jour passé garde le sien, aujourd'hui et les jours à venir suivent
+   le réglage. */
+export const objectif = (k, d) => {
+  const x = k.d[d];
+  return d < today() && x && x.goal ? x.goal : k.s.goal;
+};
 export function isDone(k, d, id, row) {
   const x = k.d[d] || {};
   if (id === 'h')
@@ -76,7 +82,7 @@ export function isDone(k, d, id, row) {
         ? !!(x.h && x.h.r)
         : Number(x.h && x.h.n) > 0 || !!(x.h && x.h.r);
   if (id === 'j') return (x.j || []).length > 0;
-  if (id === 'l') return (x.l || []).length >= k.s.goal;
+  if (id === 'l') return (x.l || []).length >= objectif(k, d);
   if (id === 'e') return Number(x.e && x.e.p) > 0;
   if (id === 'a') return ((x.a && x.a.k) || []).length > 0 || !!((x.a && x.a.n) || '').trim();
   return !!(x.x && x.x[id] && x.x[id].k);
