@@ -96,6 +96,24 @@ try {
   await t1.e.maintenant();
   constater((await lu('essaiAine'))?.kid?.bonus === aine.bonus, 'un changement arrive chez le parent');
 
+  // le parent répond à tout ce qui attend ; la tablette doit recevoir chaque réponse et l'appliquer
+  const cibles = {
+    habitude: aine.ba.req.find(q => q.h)?.id,
+    action: aine.ba.req.find(q => !q.h)?.id,
+    conversion: aine.ba.creq[0]?.id,
+    recompense: aine.rw.req[0]?.id,
+  };
+  for (const [type, cible] of Object.entries(cibles)) {
+    const r = await compte.repondre({gid: 'essaiAine', type, decision: 'accepter', cibles: [cible]});
+    constater(r.ok, `le parent accepte : ${type}`, r);
+  }
+  await t1.e.maintenant();
+  const enAttente = [...aine.ba.req, ...aine.ba.creq, ...aine.rw.req].map(q => q.id);
+  const oubliees = Object.keys(cibles).filter(type => enAttente.includes(cibles[type]));
+  constater(oubliees.length === 0, 'la tablette applique les quatre réponses', oubliees);
+  const encore = (await compte.lire()).demandes.filter(d => d.enfant_gid === 'essaiAine');
+  constater(encore.length === 0, 'et le parent ne les voit plus en attente', encore);
+
   const t2 = await tablette(['essaiAine']);
   constater(t2.ok, 'une seconde tablette reprend l’aîné', t2.r);
   aine.bonus++;
