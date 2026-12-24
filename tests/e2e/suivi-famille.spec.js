@@ -832,13 +832,10 @@ test('le menu d’un enfant : ses rubriques, et le bouton retour du téléphone 
     /Bonnes actions.*2 en attente · 1 sur 12/s,
     /Malus.*0 sur 12/s,
     /Aujourd’hui.*Missions, habitudes, plan en cours/s,
+    /Bilan.*Ce qui a été fait, à copier/s,
   ]);
   // les rubriques à venir se voient, sans pouvoir être touchées
-  await expect(page.locator('.bientot p')).toHaveText([
-    /Plans et programme/,
-    /Donner un malus, défis/,
-    /Bilan/,
-  ]);
+  await expect(page.locator('.bientot p')).toHaveText([/Plans et programme/, /Donner un malus, défis/]);
   await expect(page.locator('.bientot button')).toHaveCount(0);
 
   await ouvrirRubrique(page, 'recompenses');

@@ -472,5 +472,14 @@ Aucun texte arabe neuf trouvé.
 | Suppression    | Il disparaît des tablettes et de ce téléphone. Les malus déjà donnés sont gardés.         | سيختفي من اللوحات ومن هذا الهاتف. الخصومات السابقة تبقى.      | ☑    |
 | Tablette       | Cette liste est la même sur toutes les tablettes reliées et sur le téléphone des parents. | هذه القائمة واحدة على كل اللوحات المرتبطة وعلى هاتف الوالدين. | ☑    |
 
+## Bilan sur le téléphone des parents (2026-12-24)
+
+Le bilan lui-même reprend les textes déjà utilisés sur la tablette.
+
+| Écran | Français                    | Arabe                    | Relu |
+| ----- | --------------------------- | ------------------------ | ---- |
+| Menu  | Ce qui a été fait, à copier | ما تم إنجازه، للنسخ      | ☐    |
+| Bilan | du 19 déc. au 3 janv.       | من 19 ديسمبر إلى 3 يناير | ☐    |
+
 Les textes de la page de l'administrateur (`src/admin/`) sont aussi en arabe, mais seul le propriétaire les lit : ils ne
 bloquent pas une publication.
