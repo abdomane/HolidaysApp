@@ -37,10 +37,10 @@ export function reglagesEnLigne(liaison, outils = {}) {
   }
 
   const ligneDe = ({gid, genre, id, contenu}) => ({enfant_gid: gid, genre, local_id: id, contenu});
-  /* La base dit pourquoi elle refuse un plan : le parent doit le savoir (dates croisées surtout). */
+  /* Seules les dates croisées sont dites au parent : il peut y remédier. Un autre refus (base pas encore à jour,
+     par exemple) reste silencieux, comme pour une liste : tout est essayé de nouveau au passage suivant. */
   const noter = (refuses, {gid, genre, id}, r) => {
-    if (genre === PLAN && r.statut === 400 && r.donnees?.message)
-      refuses.push({gid, id, raison: r.donnees.message});
+    if (genre === PLAN && r.donnees?.message === 'plan croisé') refuses.push({gid, id});
   };
   /* Les créations partent ensemble ; si l'une est refusée, chacune est essayée seule. Renvoie celles acceptées. */
   async function creer(envois, refuses) {

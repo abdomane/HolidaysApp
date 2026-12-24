@@ -95,17 +95,15 @@ function plein({genre, id, recu}) {
     `<b>${nom}: لم يُرسَل، القائمة ممتلئة</b> (${listePleine(genre)}). احذفوا عنصرًا وسيُرسَل هذا تلقائيًا.`,
   )}</p>`;
 }
-/* Un plan que la base refuse : surtout des dates déjà prises par un plan créé ailleurs. */
-function refuse({id, raison}) {
+/* Un plan dont les dates sont déjà prises par un plan créé ailleurs. */
+function refuse({id}) {
   const sien = nomIci(id);
   if (!sien) return '';
   const nom = guillemets(sien);
-  return raison === 'plan croisé'
-    ? `<p>${L(
-        `<b>${nom}${NB}: pas envoyé, dates croisées.</b> Un autre plan a ces dates en ligne. Changez les dates de l’un des deux.`,
-        `<b>${nom}: لم تُرسَل، التواريخ متقاطعة.</b> توجد خطة أخرى بالتواريخ نفسها. غيّروا تواريخ إحداهما.`,
-      )}</p>`
-    : `<p>${L(`<b>${nom}${NB}: pas envoyé.</b>`, `<b>${nom}: لم تُرسَل.</b>`)}</p>`;
+  return `<p>${L(
+    `<b>${nom}${NB}: pas envoyé, dates croisées.</b> Un autre plan a ces dates en ligne. Changez les dates de l’un des deux.`,
+    `<b>${nom}: لم تُرسَل، التواريخ متقاطعة.</b> توجد خطة أخرى بالتواريخ نفسها. غيّروا تواريخ إحداهما.`,
+  )}</p>`;
 }
 
 export function listesEnLigne() {
