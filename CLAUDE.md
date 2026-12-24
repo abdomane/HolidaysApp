@@ -67,33 +67,17 @@ Données locales : `mesVacances.v2`, plus trois copies de secours, `mesVacances.
 1. **L0** Filet de sécurité : vrais tests avec assertions (étoiles, badges, plan, défis sur 3 jeux de données), ESLint + Prettier, CI. Les scripts exploratoires de `tests/legacy/` servent de base, mais n'ont pas d'assertions.
 2. **L1** Correctifs de données F-01 à F-07 et F-09, sur le fichier actuel.
 3. **L2** Découpage en modules (voir l'arborescence de `docs/ORGANISATION-DU-REPO.md`), sans changer le comportement. 4. **L3** Suppression de l'état global `st`. 5. **L4** Factorisation ciblée. 6. **L5** Registre d'événements d'étoiles. 7. **L6** Optimisation légère. 8. **L7** Nettoyage. Faits et publiés : L0 à L4 et L7 ; restent L5 puis L6, reportés après le Ramadan.
-**Où on en est (2026-12-22, main = beecb9d, PR 1 à 22, CI verte).** Publiés sur les tablettes : L0 à L3, le bandeau de mise à jour (F-11, une partie de L6),
-les plans de vacances multiples (données v3), les badges cumulés, les pièces d'or avec les bonnes actions et la
-conversion 4 contre 1 (PR 11), l'espace parent en six rubriques et le compteur de pièces en haut (PR 12), l'écran
-Résultats en trois colonnes, les noms français/arabe avec traduction proposée (PR 13), et la « PR D » (PR 14) : mission
-hors de la liste du jour = pièces d'or (réglable par tâche), récitation 10 puis 2 par jour suivant, dette de malus
-affichée (seule valeur figée changée : enCours, étoiles gagnées 59 → 57).
-Publiés ensuite : PR 15, renommer un plan (nom français et arabe, même plan terminé) et créer le même plan pour
-plusieurs enfants d'un coup (un plan indépendant par enfant) ; PR 16, **L4 terminé** : le lint n'a plus aucun
-avertissement et ses règles sont des erreurs ; `safely(fn, repli)` et `safelyAsync` (`src/core/outils.js`) remplacent
-les `catch` vides ; `confirmee(nom, decrire, fait)` (`src/ui/actions.js`) fabrique les paires « demander / `-ok` » ;
-`shape(nom, {champ: règle})` (`src/core/normaliser.js`) remplace les normalisations écrites à la main de
-`src/state/schema.js` et produit un **rapport d'anomalies** (`avecRapport`) : chaque valeur corrigée à la lecture est
-signalée dans la console au démarrage et comptée dans le message de restauration d'une sauvegarde. Deux défauts
-trouvés et corrigés au passage : le catalogue de bonnes actions de départ (identifiants `b1` à `b3`) disparaissait au
-rechargement, et des enfants illisibles (`kids: [null]`) faisaient planter le démarrage ; PR 17, **L7 terminé**
-(`teamTotal`, icône `link`, classe `.dfe`, exports inutiles supprimés ; les 12 autres classes « sans référence » sont
-fabriquées par le code et restent ; deux couleurs en dur remplacées par leur variable).
-Publiés ensuite (refonte illustrée) : PR 18, refonte visuelle côté enfants ; PR 19, habitudes du jour validées par le
-parent (voir « Règles métier ») ; PR 20, images en pâte à modeler, carte « à faire maintenant », niveau et série ;
-PR 21, images à la demande (cache séparé, repli en émoji), script `scripts/images.mjs` et les deux budgets de poids.
-PR 22 : configuration d’agents (confirmation avant d’écrire sur GitHub, `/point-etat`).
-Restes : monter les actions GitHub (avertissement Node 20, `checkout@v4`, `setup-node@v4`, `upload-pages-artifact@v3`).
-**Prochaine étape : suivi parent sur Supabase, avant le Ramadan** (plan du 2026-12-22) : livraison 1, le parent
-**voit** à distance (go/no-go le 25 janvier 2027) ; livraison 2, il **valide** à distance (go/no-go le 1er février).
-Gel des publications du 8 février à la fin des vacances de février : corrections de bugs seulement. L5 (journal des
-étoiles) est reporté après le Ramadan. Avant d’ouvrir les comptes : `docs/securite/rgpd-note-courte.md`. Les textes
-arabes neufs se relisent dans `docs/traductions-a-relire.md`.
+**Où on en est (2026-12-24).** L0 à L4 et L7 sont publiés ; L5 (journal des étoiles) puis L6 attendent la fin du
+Ramadan. L’historique des PR est dans `docs/HISTORIQUE.md`.
+- **Flux** : une PR vise `dev` (branche par défaut ; sa version d’essai, https://dev.holidaysapp-dev.pages.dev, utilise
+  le projet Supabase de test). Une PR `dev` → `main` publie sur les tablettes (projet de production) : seulement après
+  essai et accord, et avec les migrations déjà installées en production (`docs/MISE-EN-PRODUCTION.md`).
+- **Publié sur les tablettes** (`main`, PR 48) : suivi à distance par les parents (voir, puis valider).
+- **Dans `dev`, pas encore publié** (PR 55) : navigation à cinq onglets, mode parent sur le téléphone (menu par enfant,
+  réponses aux récompenses, listes et malus modifiables, effacement d’un enfant en ligne). Migrations 6 à 8 à installer
+  en production avant publication.
+- **Calendrier** : gel des publications du 8 février 2027 à la fin des vacances de février (corrections seulement).
+- Textes arabes neufs : à relire dans `docs/traductions-a-relire.md` (validés : `docs/traductions-relues.md`).
 - Les phases 1 à 8 de la feuille de route (Supabase, comptes, migration, synchronisation, freemium, communauté, sécurité, bêta) viennent ensuite. Chaque étape doit rester déployable.
 
 ## Façon de travailler
@@ -120,6 +104,20 @@ arabes neufs se relisent dans `docs/traductions-a-relire.md`.
 - Édition de plusieurs fichiers : écris un script Python dans le dossier temporaire de la session avec l'outil
   d'écriture, avec une fonction `edit(chemin, [(ancien, nouveau)])` qui vérifie que chaque texte est unique ; ne passe
   pas par des commandes `heredoc` contenant du code de suppression (le contrôle de sécurité les refuse).
+- **Quels tests lancer** (le filtre porte sur le nom du fichier) :
+
+| Rubrique touchée                    | Commande                                                   |
+| ----------------------------------- | ---------------------------------------------------------- |
+| Habitudes                           | `npx playwright test habitudes`                            |
+| Plans de vacances                   | `npx playwright test plans`                                |
+| Pièces d’or, étoiles, dette         | `npx playwright test pieces`                               |
+| Espace parent (tablette)            | `npx playwright test famille parent-rubriques confirmations` |
+| Mode parent, suivi à distance       | `npx playwright test mode-parent suivi lien-parent`        |
+| Malus, listes, réponses à distance  | `npx playwright test malus suivi-listes reponses`          |
+| Sauvegarde, stockage, mot de passe  | `npx playwright test sauvegarde stockage mot-de-passe`     |
+| Règles (`src/core/`)                | `npx playwright test unit --only-changed=origin/dev`, puis `npx playwright test caracterisation` |
+
+  Ces filtres servent pendant le travail ; la suite complète reste obligatoire avant un commit et en CI.
 - Reste lisible : pas de ligne de plus de 120 caractères dans le code nouveau (quelques gabarits HTML repris de l'ancien fichier les dépassent encore : à reprendre si on les touche).
 
 ## Confidentialité et sécurité (le dépôt sera public)
