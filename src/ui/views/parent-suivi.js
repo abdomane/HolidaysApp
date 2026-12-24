@@ -70,8 +70,8 @@ function etatEnvoi() {
       ),
     refus: () =>
       L(
-        `Envoi refusé pour ${noms}${NB}: la tablette a été retirée du compte, ou une autre l’a remplacée. Pour reprendre, déliez-la puis reliez-la avec un nouveau code.`,
-        `رُفض الإرسال (${noms}): أُزيلت اللوحة من الحساب أو حلّت محلها لوحة أخرى. للاستئناف، افصلوها ثم اربطوها من جديد برمز جديد.`,
+        `Envoi refusé pour ${noms}${NB}: la tablette a été retirée du compte, une autre l’a remplacée, ou les données en ligne ont été supprimées. Pour reprendre, déliez-la puis reliez-la avec un nouveau code.`,
+        `رُفض الإرسال (${noms}): أُزيلت اللوحة من الحساب، أو حلّت محلها لوحة أخرى، أو حُذفت البيانات من الإنترنت. للاستئناف، افصلوها ثم اربطوها من جديد برمز جديد.`,
       ),
   }[erreur]();
   return `<p class="warn">${texte}${dernier ? `<br><small>${dernier}</small>` : ''}</p>`;

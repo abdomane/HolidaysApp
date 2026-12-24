@@ -12,4 +12,8 @@ export function retenirNom(id, {k, t, a}) {
   safely(() => localStorage.setItem(CLE, JSON.stringify(noms)));
 }
 export const nomRetenu = id => lire()[id];
+export function oublierCeux(ids) {
+  const noms = Object.entries(lire()).filter(([id]) => !ids.includes(id));
+  safely(() => localStorage.setItem(CLE, JSON.stringify(Object.fromEntries(noms))));
+}
 export const oublierNoms = () => safely(() => localStorage.removeItem(CLE));

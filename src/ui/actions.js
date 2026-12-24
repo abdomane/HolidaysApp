@@ -2,10 +2,23 @@
 import {QR} from '../vendor/qr.js';
 import {SAR, SCN, SFR} from '../data/sourates.js';
 import {JUZ} from '../data/juz.js';
-import {IDEAS, IDS, LANGUES, MAXP, MAXT, MAXV, MAX_BA, MAX_HA, PIECES_PAR_ETOILE} from '../data/programme.js';
+import {
+  IDEAS,
+  IDS,
+  LANGUES,
+  MAXP,
+  MAXT,
+  MAXV,
+  MAX_BA,
+  MAX_HA,
+  MAX_MOTIFS,
+  MAX_RW,
+  PIECES_PAR_ETOILE,
+} from '../data/programme.js';
 import {FB_RULES} from '../data/regles-firebase.js';
 import {add, okISO, span, today} from '../core/dates.js';
 import {okId, rid} from '../core/ids.js';
+import {FAMILLE} from '../core/reglages.js';
 import {AR, G, L} from '../i18n/langue.js';
 import {N} from '../i18n/nombres.js';
 import {$, $$} from './dom.js';
@@ -68,7 +81,9 @@ import {afterFam, awardPrizes, syncNow, syncSoon} from '../sync/firebase/synchro
 import {famCreate, famJoin, famReset, joinLink} from '../sync/firebase/famille.js';
 import {lireCode} from '../sync/supabase/liaison.js';
 import {choisirPieces} from './components/pieces-a-donner.js';
-import {envois, suivi} from '../sync/supabase/suivi.js';
+import {avantSuppression, changerValeur, ouvrirElement, supprimerElement} from './views/suivi-modifier.js';
+import {envois, reglages, suivi} from '../sync/supabase/suivi.js';
+import {CLE_AVANT_REGLAGES} from '../sync/supabase/reglages.js';
 import {avantOubli} from './views/accord.js';
 import {ouvrirLien, quitterLien} from './views/lien-parent.js';
 import {ouvrirMotDePasse} from './views/mot-de-passe.js';
@@ -77,10 +92,12 @@ import {
   actualiserSuivi,
   aller,
   annulerReponse,
+  avantEffacement,
   avantRetrait,
   confirmerRecompense,
   demanderCode,
   demanderRetrait,
+  effacerEnfant,
   ouvrirRubrique,
   ouvrirSuivi,
   quitterSuivi,
@@ -195,7 +212,8 @@ async function traduireChamps(b) {
   b.disabled = true;
   try {
     const t = await traduire(source, versAr ? 'fr' : 'ar', versAr ? 'ar' : 'fr');
-    (versAr ? fa : ft).value = t.slice(0, 40);
+    const champ = versAr ? fa : ft;
+    champ.value = t.slice(0, champ.maxLength);
     toast(L('Traduction proposée : relisez-la.', 'تمّ اقتراح ترجمة: يُرجى مراجعتها.'));
   } catch {
     toast(L('Traduction impossible pour l’instant (connexion ?).', 'تعذّرت الترجمة حاليًا (الاتصال؟).'));
@@ -921,6 +939,7 @@ export const ACT = {
     toast(L('Demande refusée', 'رُفض الطلب'));
   },
   'rw-add': () => {
+    if (st.rw.list.length >= MAX_RW) return;
     const id = 'r' + Date.now().toString(36);
     st.rw.list.push({id, k: '', t: 'Nouvelle récompense', a: 'مكافأة جديدة', c: 10});
     sync();
@@ -931,6 +950,10 @@ export const ACT = {
         el.select();
       }
     }, 60);
+  },
+  'rg-compris': () => {
+    for (const gid of [st.gid, FAMILLE]) reglages.compris(gid);
+    render();
   },
   'pan-go': b => {
     const el = $('#pan-' + CSS.escape(b.dataset.id));
@@ -1020,7 +1043,7 @@ export const ACT = {
     render();
   },
   'mt-add': () => {
-    if (store.mty.length >= 12) return;
+    if (store.mty.length >= MAX_MOTIFS) return;
     const id = 'm' + Date.now().toString(36);
     store.mty.push({id, k: '', t: 'Nouveau malus', a: 'خصم جديد', v: 2});
     ui.mtOpen = true;
@@ -1190,6 +1213,9 @@ export const ACT = {
   'fa-rec': b => confirmerRecompense(b),
   'fa-enfant': b => aller({gid: b.dataset.gid}),
   'fa-rub': b => ouvrirRubrique(b.dataset.v),
+  'fa-el': b => ouvrirElement(b),
+  'fa-el-c': b => changerValeur(b),
+  ...confirmee('fa-el-suppr', avantSuppression, () => supprimerElement()),
   'fa-compte': () => aller({compte: true}),
   'fa-haut': () => remonter(),
   'fa-annul': b => annulerReponse(b),
@@ -1210,6 +1236,11 @@ export const ACT = {
     'fa-ret',
     b => avantRetrait(b.dataset.id),
     b => retirerTablette(b.dataset.id),
+  ),
+  ...confirmee(
+    'fa-effacer',
+    b => avantEffacement(b.dataset.gid),
+    b => effacerEnfant(b.dataset.id),
   ),
   'fa-retour': () => {
     quitterSuivi();
@@ -1460,7 +1491,7 @@ async function toutEffacer(suite) {
   wipe(suite);
 }
 function wipe(suite) {
-  if (LS) [UNDO_KEY, PLANS_KEY, KEY1, ...badKeys()].forEach(k => LS.removeItem(k));
+  if (LS) [UNDO_KEY, PLANS_KEY, KEY1, CLE_AVANT_REGLAGES, ...badKeys()].forEach(k => LS.removeItem(k));
   suivi.delier();
   ui.rlCode = '';
   ui.rlK = null;

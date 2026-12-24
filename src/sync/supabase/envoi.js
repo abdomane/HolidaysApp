@@ -1,6 +1,7 @@
-/* Appliquer les réponses des parents, puis leur envoyer la copie des enfants reliés. La tablette reste la source :
-   en retour, elle ne lit que ces réponses. */
+/* Appliquer les réponses des parents, mettre les listes d'accord avec celles en ligne, puis envoyer la copie des
+   enfants reliés. Les résultats (étoiles, pièces, journées) ne viennent jamais d'en ligne. */
 import {copieEnfant} from '../../core/copie.js';
+import {FAMILLE, listeDesMotifs, motifsDe} from '../../core/reglages.js';
 import {appliquer} from '../../core/reponses.js';
 
 const ATTENTE = 5000; // regroupe les enregistrements rapprochés
@@ -16,6 +17,8 @@ export function envoi(liaison, lireStore, outils = {}) {
     dans = (f, ms) => setTimeout(f, ms),
     annuler = m => clearTimeout(m),
     enregistrer = () => true,
+    reglages = null, // reglagesEnLigne()
+    saisieEnCours = () => false,
   } = outils;
   let minuteur = null,
     enCours = false,
@@ -24,7 +27,8 @@ export function envoi(liaison, lireStore, outils = {}) {
     traitees = new Map(), // enfant → {texte, statut} de la dernière copie acceptée (0) ou refusée
     etat = {le: 0, erreur: '', refus: []},
     prevenir = () => {},
-    annoncer = () => {};
+    annoncer = () => {},
+    listesChangees = () => {};
 
   const active = () => {
     const l = liaison.etat();
@@ -61,6 +65,23 @@ export function envoi(liaison, lireStore, outils = {}) {
     return garde ? faites : []; // non enregistrées : elles seront relues et confirmées plus tard
   }
 
+  /* Une liste ne change pas sous les doigts du parent qui la modifie : ce sera au prochain passage. Une lecture ou
+     un envoi manqué ne se signale pas non plus : tout est comparé de nouveau dans une minute. */
+  async function accorderListes(lues, enfants, store) {
+    if (!reglages || !lues.ok || !Array.isArray(lues.donnees) || saisieEnCours()) return;
+    /* un enfant refusé (effacé en ligne, ou suivi par une autre tablette) l'est aussi pour ses listes */
+    const acceptes = enfants.filter(k => !etat.refus.includes(k.gid));
+    if (!acceptes.length) return;
+    const famille = {gid: FAMILLE, mty: listeDesMotifs(store.mty)};
+    const garder = () => {
+      store.mty = motifsDe(famille.mty);
+      return enregistrer();
+    };
+    const {change, envois} = reglages.comparer([...acceptes, famille], lues.donnees, garder);
+    if (change) listesChangees();
+    if (envois.length) await reglages.envoyer(envois);
+  }
+
   async function maintenant() {
     const l = active();
     if (enCours || !l) return;
@@ -73,7 +94,10 @@ export function envoi(liaison, lireStore, outils = {}) {
     enCours = true;
     encore = false;
     try {
-      const lues = await liaison.demandes();
+      const [lues, listes] = await Promise.all([
+        liaison.demandes(),
+        reglages ? reglages.lire() : {ok: false},
+      ]);
       if (active()?.appareil !== appareil) {
         encore = true; // déliée ou reliée autrement pendant la lecture
         return;
@@ -84,6 +108,11 @@ export function envoi(liaison, lireStore, outils = {}) {
         reponses = appliquerTout((lues.ok && lues.donnees) || [], enfants),
         refus = [];
       let erreur = '';
+      await accorderListes(listes, enfants, store);
+      if (active()?.appareil !== appareil || lireStore() !== store) {
+        encore = true; // déliée, ou sauvegarde restaurée pendant l'envoi des listes
+        return;
+      }
       for (const kid of enfants) {
         const statut = await traiter(copieEnfant(kid, store));
         /* le parent voit la copie à jour avant que sa réponse ne soit plus « en attente » ; une confirmation
@@ -113,5 +142,7 @@ export function envoi(liaison, lireStore, outils = {}) {
     surEtat: suite => (prevenir = suite),
     /* suite reçoit [{kid, pieces, etoiles}] : les réponses qui viennent de changer les données */
     surReponses: suite => (annoncer = suite),
+    /* une liste vient de changer depuis un autre appareil */
+    surListes: suite => (listesChangees = suite),
   };
 }

@@ -7,6 +7,10 @@ pas encore codés. Ce n'est pas un avis juridique.
 et les **textes libres** (titres d'histoires, notes, noms des tâches). Avec Firebase seul, ces textes libres ne
 quittaient pas la tablette.
 
+Les **listes** (récompenses, habitudes, bonnes actions) ont aussi leur propre table, `reglages`, que la tablette et les
+parents modifient tous les deux. Elle garde le nom, le prix, la date et l'appareil du dernier changement, ainsi que le
+compte qui l'a fait. Un élément supprimé y reste, désactivé, jusqu'à l'effacement de l'enfant ou de la famille.
+
 ## Données prévues
 
 | Qui     | Données                                                                                          | Remarque                                  |
@@ -38,7 +42,8 @@ Les sourates mémorisées et le Juz Amma peuvent révéler des convictions relig
 - Une seule copie par enfant, la dernière : aucun historique en ligne.
 - Demandes des parents : expirent après 7 jours, effacées 30 jours après traitement (**à coder**).
 - Codes pour relier une tablette : valables 10 minutes, effacés après un jour (au code demandé ensuite).
-- Le parent peut supprimer un enfant ou son compte : tout est effacé en base (**à coder avant l'ouverture**).
+- Le parent peut supprimer un enfant depuis son téléphone : copie, réponses et listes sont effacées en base aussitôt
+  (migration 8) ; la tablette garde ses données. Supprimer son compte est encore **à coder avant l'ouverture**.
 - Sauvegardes du fournisseur : durée à vérifier selon l'offre choisie.
 - Accès et export : la sauvegarde en texte existe déjà sur la tablette ; un export du compte est à prévoir.
 

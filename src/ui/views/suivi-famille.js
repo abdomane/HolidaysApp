@@ -25,14 +25,14 @@ import {
   envoi,
   envoiVieux,
   etatTablette,
-  jourCourt,
   menuEnfant,
   reponse,
   resumeEnfant,
   rubrique,
   sansReponse,
 } from './suivi-enfant.js';
-import {oublierNoms, retenirNom} from './suivi-noms.js';
+import {jourCourt} from './suivi-dates.js';
+import {oublierCeux, oublierNoms, retenirNom} from './suivi-noms.js';
 
 const RYTHME = 60000;
 const DUREE_CODE = 10 * 60000; // comme `invitations.expire_le` dans la base
@@ -409,6 +409,46 @@ export async function retirerTablette(id) {
   if (ui.fa !== fa) return;
   if (!r.ok) return signaler(r.raison);
   toast(L('Tablette retirée', 'تمت إزالة اللوحة'));
+  return actualiserSuivi();
+}
+/* Ce que dit la confirmation avant d'effacer un enfant : seules les données en ligne disparaissent. */
+export function avantEffacement(gid) {
+  const e = enfantLu(gid);
+  if (!e) return null;
+  const effet = L(
+    'Ses missions, ses étoiles, ses listes et vos réponses disparaissent d’Internet pour toujours, pour tous les parents.',
+    'تُحذف المهام والنجوم والقوائم وردودكم من الإنترنت نهائيًا، لكل الوالدين.',
+  );
+  const suite = e.relie
+    ? L(
+        'Sa tablette garde tout, mais n’enverra plus rien pour cet enfant. Pour reprendre le suivi, il faudra un nouveau code.',
+        'تحتفظ اللوحة بكل شيء، لكنها لن ترسل شيئًا عن هذا الطفل. لاستئناف المتابعة يلزم رمز جديد.',
+      )
+    : L(
+        'Aucune tablette n’est reliée pour cet enfant : si la sienne est perdue ou effacée, il ne restera rien.',
+        'لا توجد لوحة مرتبطة لهذا الطفل: إذا ضاعت اللوحة أو حُذفت بياناتها فلن يبقى شيء.',
+      );
+  const nom = kidName(e.kid);
+  return {
+    titre: esc(L(`Supprimer les données en ligne${NB}: ${nom}${NB}?`, `حذف البيانات من الإنترنت: ${nom}؟`)),
+    texte: `${effet} ${suite}`,
+    id: gid,
+    bouton: L('Supprimer pour toujours', 'حذف نهائي'),
+    danger: true,
+  };
+}
+export async function effacerEnfant(gid) {
+  const fa = ui.fa;
+  const r = await compte.effacerEnfant(gid);
+  if (ui.fa !== fa) return; // déconnecté entre-temps
+  if (!r.ok) return signaler(r.raison);
+  const {lu} = fa;
+  if (lu) {
+    oublierCeux([...lu.demandes, ...lu.traces].filter(d => d.enfant_gid === gid).map(d => d.id));
+    lu.enfants = lu.enfants.filter(e => e.gid !== gid);
+  }
+  toast(L('Données en ligne supprimées', 'تم حذف البيانات من الإنترنت'));
+  if (fa.ou.gid === gid) (fa.ou.rub ? aller : remonter)({});
   return actualiserSuivi();
 }
 /* Après une réponse ou son annulation : l'écran le montre tout de suite, puis relit ce qui est en ligne. */

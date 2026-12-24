@@ -789,3 +789,11 @@ claude-share {
   text-align: center;
   font: 800 20px/1 var(--fd);
 }
+/* une chose à voir, sans gravité : la carte le dit aussi en toutes lettres */
+.card.jaune {
+  border: 2px solid #c98a00;
+  background: #fff8e6;
+}
+.card.jaune p {
+  margin: 8px 0;
+}

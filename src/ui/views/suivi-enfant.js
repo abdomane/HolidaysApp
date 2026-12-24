@@ -1,7 +1,6 @@
 /* Le téléphone du parent : un enfant. Son résumé, ce qui attend une réponse, et ses rubriques. */
 import {PIECES_PAR_ETOILE} from '../../data/programme.js';
-import {ICONE_DE_DEPART} from '../../data/recompenses-defaut.js';
-import {iso, today} from '../../core/dates.js';
+import {today} from '../../core/dates.js';
 import {enAttente} from '../../core/habitudes.js';
 import {NB, esc} from '../../core/texte.js';
 import {dShort} from '../../i18n/dates.js';
@@ -14,6 +13,8 @@ import {ill} from '../components/illustrations.js';
 import {ic} from '../icones.js';
 import {nomDuPlan} from './parent-plans.js';
 import {quand} from './parent-suivi.js';
+import {jourCourt} from './suivi-dates.js';
+import {aRecharger, catalogue, compte, rechargez} from './suivi-listes.js';
 import {nomRetenu} from './suivi-noms.js';
 
 const UN_JOUR = 24 * 3600 * 1000;
@@ -24,7 +25,6 @@ const MAX_ATTENTES = 6;
 const barre = (n, total) => `<div class="hbar"><i style="width:${Math.round((n / total) * 100)}%"></i></div>`;
 const titre = (texte, n, total) =>
   `<h3 class="sft"><span>${texte}</span>${total ? `<b dir="ltr">${n}/${total}</b>` : ''}</h3>`;
-export const jourCourt = t => dShort(iso(new Date(t))).toLowerCase();
 
 export const envoiVieux = ({le, relie}) => !relie || Date.now() - new Date(le) > UN_JOUR;
 export const etatTablette = relie =>
@@ -225,46 +225,29 @@ function planEnCours(k, {statut, plan: p}) {
 
 /* ——— Les rubriques ——— */
 
-/* types : les demandes traitées dans la rubrique ; lignes : [dessin, nom, valeur] de chaque élément de la liste. */
+/* types : les demandes traitées dans la rubrique ; genre : la liste qu'elle montre. */
 export const RUBRIQUES = {
   recompenses: {
     ic: 'gift',
     nom: () => L('Récompenses', 'المكافآت'),
     types: ['recompense'],
-    vide: () => L('Aucune récompense pour l’instant', 'لا توجد مكافآت بعد'),
-    lignes: k => k.rw.list.map(r => [ill(r.ic || ICONE_DE_DEPART[r.k] || 'gift'), rwName(r), N(r.c, 'st')]),
+    genre: 'recompense',
   },
-  habitudes: {
-    ic: 'check',
-    nom: () => L('Habitudes', 'العادات'),
-    types: ['habitude'],
-    vide: () => L('Aucune habitude pour l’instant', 'لا توجد عادات بعد'),
-    lignes: k => k.ha.list.map(h => [esc(h.i), haName(h), N(h.c, 'pc')]),
-  },
+  habitudes: {ic: 'check', nom: () => L('Habitudes', 'العادات'), types: ['habitude'], genre: 'habitude'},
   actions: {
     ic: 'heart',
     nom: () => L('Bonnes actions', 'الأعمال الطيبة'),
     types: ['action', 'conversion'],
-    vide: () => L('Aucune bonne action pour l’instant', 'لا توجد أعمال طيبة بعد'),
-    lignes: k => k.ba.list.map(b => [ic('heart'), baName(b), N(b.c, 'pc')]),
+    genre: 'bonne_action',
   },
+  malus: {ic: 'moins', nom: () => L('Malus', 'الخصومات'), types: [], genre: 'motif'},
   jour: {ic: 'flower', nom: () => L('Aujourd’hui', 'اليوم')},
 };
 const BIENTOT = [
   ['cal', () => L('Plans et programme', 'الخطط والبرنامج')],
-  ['trophy', () => L('Malus et défis', 'الخصومات والتحديات')],
+  ['trophy', () => L('Donner un malus, défis', 'إعطاء خصم والتحديات')],
   ['book', () => L('Bilan', 'الحصيلة')],
 ];
-
-function catalogue(k, {lignes, vide}) {
-  const liste = lignes(k);
-  const note = `<p class="small">${L('Cette liste se modifie sur la tablette.', 'تُعدَّل هذه القائمة على اللوحة.')}</p>`;
-  if (!liste.length) return `<div class="card vide">${ill('owl', 'vh')}<p><b>${vide()}</b></p>${note}</div>`;
-  const ligne = ([dessin, nom, valeur]) =>
-    `<li><i class="sfi" aria-hidden="true">${dessin}</i><span>${esc(nom)}</span><b>${valeur}</b></li>`;
-  return `<section class="card sfc">${titre(L('La liste', 'القائمة'))}
-    <ul class="sfl">${liste.map(ligne).join('')}</ul>${note}</section>`;
-}
 
 /* Le haut du menu d'un enfant : ses chiffres, sa tablette et tout ce qui attend une réponse. */
 export const resumeEnfant = ({e, r}) =>
@@ -278,12 +261,12 @@ export function menuEnfant({e, r}, courante = '') {
       <i class="sfi" aria-hidden="true">${ic(icone)}</i><span>${nom()}<small>${detail}</small></span>${ic('right')}</button>`;
   };
   const liste = id => {
-    const {types, lignes} = RUBRIQUES[id];
+    const {types, genre} = RUBRIQUES[id];
     const attend = enAttenteDe(
       e,
       r.attentes.filter(x => types.includes(x.type)),
     );
-    const total = L(`${lignes(e.kid).length} dans la liste`, `${lignes(e.kid).length} في القائمة`);
+    const total = compte(e, genre);
     return ligne(
       id,
       attend ? `<em>${L(`${attend} en attente`, `${attend} بانتظار الردّ`)}</em> · ${total}` : total,
@@ -293,10 +276,12 @@ export function menuEnfant({e, r}, courante = '') {
   const grise = ([icone, nom]) =>
     `<p><i class="sfi" aria-hidden="true">${ic(icone)}</i><span>${nom()}</span></p>`;
   const jour = L('Missions, habitudes, plan en cours', 'المهام والعادات والخطة الحالية');
+  const listes = ['recompenses', 'habitudes', 'actions', 'malus'].map(liste).join('');
   return `<nav class="sfnav" aria-label="${L('Rubriques', 'الأقسام')}">
-    ${groupe(L('Réglages de l’enfant', 'إعدادات الطفل'), ['recompenses', 'habitudes', 'actions'].map(liste).join(''))}
+    ${aRecharger(e) ? rechargez() : ''}${groupe(L('Réglages de l’enfant', 'إعدادات الطفل'), listes)}
     ${groupe(L('Suivi', 'المتابعة'), ligne('jour', jour))}</nav>
-    <div class="sfnav bientot">${groupe(L('Bientôt', 'قريبًا'), BIENTOT.map(grise).join(''))}</div>`;
+    <div class="sfnav bientot">${groupe(L('Bientôt', 'قريبًا'), BIENTOT.map(grise).join(''))}</div>
+    <button class="btn2 danger" data-act="fa-effacer" data-gid="${esc(e.gid)}">${L('Supprimer ses données en ligne', 'حذف بيانات الطفل من الإنترنت')}</button>`;
 }
 
 export function rubrique({e, r}, id) {
@@ -309,5 +294,5 @@ export function rubrique({e, r}, id) {
   const suivi = id === 'recompenses' ? traces(e) : '';
   const haut = `${demandes}${suivi ? `<ul class="sftr">${suivi}</ul>` : ''}`;
   return `<div class="sfrub${haut ? ' deux' : ''}">${haut ? `<div class="sf">${haut}</div>` : ''}
-    ${catalogue(e.kid, RUBRIQUES[id])}</div>`;
+    ${catalogue(e, RUBRIQUES[id].genre)}</div>`;
 }

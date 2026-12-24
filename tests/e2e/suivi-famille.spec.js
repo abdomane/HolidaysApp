@@ -258,6 +258,65 @@ test('sans réseau : l’accord et le retrait ne sont pas annoncés comme faits'
   await expect(page.locator('[data-act="fa-accord"]')).toBeEnabled();
 });
 
+for (const [lang, noms, bouton, titre, garde, fait] of [
+  [
+    'fr',
+    ['Enfant A', 'Enfant B'],
+    'Supprimer ses données en ligne',
+    'Supprimer les données en ligne : Enfant A ?',
+    'Sa tablette garde tout',
+    'Données en ligne supprimées',
+  ],
+  [
+    'ar',
+    ['سلمى', 'يونس'],
+    'حذف بيانات الطفل من الإنترنت',
+    'حذف البيانات من الإنترنت: سلمى؟',
+    'تحتفظ اللوحة بكل شيء',
+    'تم حذف البيانات من الإنترنت',
+  ],
+])
+  test(`supprimer les données en ligne d’un seul enfant (${lang})`, async ({page}) => {
+    const etat = {copies: copies(noms)};
+    const recues = await serveurParent(page, etat);
+    const effacements = () => recues.filter(r => r.table === 'effacer_enfant').length;
+    const erreurs = await ouvrir(page);
+    if (lang === 'ar') await page.locator('label:has([name="ob-lang"][value="ar"])').click();
+    await connecterEtOuvrir(page);
+    await page.getByRole('button', {name: bouton}).click();
+    await expect(page.locator('#shc h2')).toHaveText(titre);
+    await expect(page.locator('#shc')).toContainText(garde);
+    if (lang === 'ar') await expect(page.locator('#shc')).not.toContainText(/[a-zÀ-ÿ]{3,}/);
+    expect(await deborde(page)).toBeLessThanOrEqual(0);
+    await page.locator('#shc [data-act="close"]').click();
+    expect(effacements()).toBe(0);
+    // sans réseau : rien n'est annoncé, l'enfant reste
+    etat.panne = 'reseau';
+    await page.click('[data-act="fa-effacer"]');
+    await page.click('[data-act="fa-effacer-ok"]');
+    await expect(page.locator('#sf-h')).toHaveText(noms[0]);
+    await expect(page.locator('#toast')).not.toContainText(fait);
+    etat.panne = '';
+    await page.click('[data-act="fa-effacer"]');
+    await page.click('[data-act="fa-effacer-ok"]');
+    await expect(page.locator('#toast')).toContainText(fait);
+    await expect(cartes(page)).toHaveText([new RegExp(noms[1])]);
+    expect(etat.tablettes[0].enfants).toEqual(['GIDTEST000k2']);
+    await page.reload();
+    await expect(cartes(page)).toHaveText([new RegExp(noms[1])]);
+    expect(erreurs).toEqual([]);
+  });
+
+test('tablette retirée : la suppression prévient qu’il peut ne rien rester', async ({page}) => {
+  await serveurParent(page, {copies: copies(), relies: ['GIDTEST000k2'], tablettes: []});
+  await ouvrir(page);
+  await connecter(page);
+  await cartes(page).filter({hasText: 'Enfant A'}).click();
+  await page.click('[data-act="fa-effacer"]');
+  await expect(page.locator('#shc')).toContainText('il ne restera rien');
+  await expect(page.locator('#shc')).not.toContainText('garde tout');
+});
+
 test('l’accord et le retrait en arabe', async ({page}) => {
   await serveurParent(page, {copies: copies(['سلمى', 'يونس']), accord: accord(SANS_ACCORD)});
   await ouvrir(page);
@@ -768,13 +827,18 @@ test('le menu d’un enfant : ses rubriques, et le bouton retour du téléphone 
   await connecterEtOuvrir(page);
   const menu = page.locator('nav.sfnav');
   await expect(menu.getByRole('button')).toHaveText([
-    /Récompenses.*1 en attente · 2 dans la liste/s,
-    /Habitudes.*1 en attente · 3 dans la liste/s,
-    /Bonnes actions.*2 en attente · 1 dans la liste/s,
+    /Récompenses.*1 en attente · 2 sur 30/s,
+    /Habitudes.*1 en attente · 3 sur 8/s,
+    /Bonnes actions.*2 en attente · 1 sur 12/s,
+    /Malus.*0 sur 12/s,
     /Aujourd’hui.*Missions, habitudes, plan en cours/s,
   ]);
   // les rubriques à venir se voient, sans pouvoir être touchées
-  await expect(page.locator('.bientot p')).toHaveText([/Plans et programme/, /Malus et défis/, /Bilan/]);
+  await expect(page.locator('.bientot p')).toHaveText([
+    /Plans et programme/,
+    /Donner un malus, défis/,
+    /Bilan/,
+  ]);
   await expect(page.locator('.bientot button')).toHaveCount(0);
 
   await ouvrirRubrique(page, 'recompenses');

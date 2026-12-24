@@ -20,8 +20,24 @@ elle seule. Claude ne demande et ne reçoit jamais un mot de passe.
 **Migration 6 (répondre aux récompenses), à installer avant de publier l'écran qui s'en sert**, avec un « oui » pour
 chaque projet :
 
-- [ ] 🤖 `20261223000006_demandes_recompense.sql` sur le projet de test, avant la fusion dans `dev`.
+- [x] 🤖 `20261223000006_demandes_recompense.sql` sur le projet de test, avant la fusion dans `dev`.
 - [ ] 🧑 Essayer : une demande de récompense sur la version d'essai, accordée depuis le téléphone.
+- [ ] 🤖 La même migration en production, avant la fusion dans `main`.
+
+**Migration 7 (listes modifiables à distance)**, après la 6, avec un « oui » pour chaque projet. Sans elle,
+l'application marche comme avant : les listes se lisent sur le téléphone, sans se modifier.
+
+- [ ] 🤖 `20261224000007_reglages.sql` sur le projet de test.
+- [ ] 🧑 Essayer sur la version d'essai : ajouter, modifier et supprimer une récompense depuis le téléphone, puis en
+      modifier une sur la tablette. Ajouter aussi un malus : il doit arriver sur toutes les tablettes reliées.
+- [ ] 🤖 La même migration en production, avant la fusion dans `main`.
+
+**Migration 8 (supprimer un enfant en ligne)**, après la 7, avec un « oui » pour chaque projet. Sans elle, le bouton
+répond « Le service a un problème » et rien n'est effacé.
+
+- [ ] 🤖 `20261224000008_effacer_enfant.sql` sur le projet de test.
+- [ ] 🧑 Essayer sur la version d'essai avec un enfant inventé : supprimer ses données depuis le téléphone, puis vérifier
+      que la tablette les a toujours.
 - [ ] 🤖 La même migration en production, avant la fusion dans `main`.
 
 ## Quand le faire
