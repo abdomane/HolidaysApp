@@ -24,6 +24,7 @@ import {ui} from './state/interface.js';
 import {daysOf, ranked, standings} from './regles/famille.js';
 import {dayStat, plan, totals} from './core/memorisation.js';
 import {afficher, planDuJour} from './core/plans.js';
+import {today} from './core/dates.js';
 import {badges, newBadges, stars} from './regles/etoiles.js';
 import {isFramed} from './ui/plateforme.js';
 import {annoncerReponses} from './ui/reponses.js';
@@ -51,7 +52,16 @@ surEnregistrement(() => {
 });
 envois.surEtat(majSuivi);
 envois.surReponses(annoncerReponses);
-envois.surListes(softRender);
+/* Une liste ou un plan a changé depuis un autre appareil. Hors de l'espace parent, l'enfant voit le plan du jour. */
+envois.surListes(() => {
+  if (ui.view !== 'parent' && afficher(st, planDuJour(st))) {
+    ui.day = today();
+    ui.hEdit = null;
+    ui.lDraft = '';
+  }
+  ui.prev = null;
+  softRender();
+});
 
 function start(data) {
   const v2 = readLS(KEY),

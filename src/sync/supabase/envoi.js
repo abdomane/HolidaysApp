@@ -79,7 +79,7 @@ export function envoi(liaison, lireStore, outils = {}) {
     };
     const {change, envois} = reglages.comparer([...acceptes, famille], lues.donnees, garder);
     if (change) listesChangees();
-    if (envois.length) await reglages.envoyer(envois);
+    if (envois.length && (await reglages.envoyer(envois))) listesChangees();
   }
 
   async function maintenant() {
