@@ -32,6 +32,7 @@ import {closeSheet, toast} from './components/fenetres.js';
 import {obNote, onboard, radioVal} from './components/profils.js';
 import {unlockOk} from './components/porte.js';
 import {ACT, setDates} from './actions.js';
+import {enregistrerPlan} from './views/suivi-plans-modifier.js';
 import {RW0} from '../data/recompenses-defaut.js';
 import {BA0} from '../data/bonnes-actions-defaut.js';
 import {HA0} from '../data/habitudes-defaut.js';
@@ -210,6 +211,7 @@ document.addEventListener('submit', e => {
   const f = e.target;
   if (f.id === 'fa-form') connecterParent($('#fa-mail').value.trim(), $('#fa-mdp').value);
   else if (f.id === 'el-form') enregistrerElement();
+  else if (f.id === 'pln-form') enregistrerPlan();
   else if (f.id === 'mp-form') changerMotDePasse(f);
   else if (f.id === 'lp-form') choisirMotDePasse(f);
   else if (f.id === 'ob') {

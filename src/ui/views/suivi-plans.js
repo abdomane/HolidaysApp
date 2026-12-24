@@ -6,7 +6,7 @@ import {etoilesDuPlan} from '../../core/etoiles.js';
 import {plan} from '../../core/memorisation.js';
 import {autoKeys, jNames} from '../../core/plan-modifs.js';
 import {PLAN, contenuPlan, textePlan} from '../../core/plans-en-ligne.js';
-import {liste, statut} from '../../core/plans.js';
+import {liste, statut, vide} from '../../core/plans.js';
 import {NB, esc} from '../../core/texte.js';
 import {dShort} from '../../i18n/dates.js';
 import {AR, L} from '../../i18n/langue.js';
@@ -67,6 +67,8 @@ export function plansEnfant({gid, kid}) {
 
 /* La tablette ne sait pas encore recevoir un plan : on le lit, on ne le modifie pas. */
 export const plansARecharger = e => e.relie && !e.plans && !!ui.fa.lu.reglages;
+/* Le téléphone peut modifier les plans : tablette reliée et à jour, et la base sait les ranger. */
+export const modifiable = e => e.relie && e.plans && !!ui.fa.lu.reglages;
 export const comptePlans = e => {
   const n = Math.min(MAXP, plansEnfant(e).plans.length);
   return L(`${n} sur ${MAXP}`, `${n} من ${MAXP}`);
@@ -90,6 +92,10 @@ export function nomPlan(e, pid) {
   const i = plans.findIndex(p => p.pid === pid);
   return i < 0 ? '' : nomDe(plans[i], i);
 }
+/* Les boutons attendent quand la dernière lecture a échoué : ce qui est montré peut être en retard. */
+const fige = () => (ui.fa.erreur ? 'disabled' : '');
+const vise = (action, e, pid) =>
+  `data-act="${action}" data-gid="${esc(e.gid)}"${pid ? ` data-pid="${esc(pid)}"` : ''} ${fige()}`;
 
 const avis = (titre, texte) => `<div class="warn sfw"><b>${titre}</b><br>${texte}</div>`;
 function alertes(e, {retraits, croises}) {
@@ -132,9 +138,14 @@ export function listePlans(e, ouvrir) {
     'Les étoiles, les récompenses et les badges se cumulent d’un plan à l’autre.',
     'تتراكم النجوم والمكافآت والشارات من خطة إلى أخرى.',
   );
+  const plein = vus.plans.length >= MAXP;
+  const creer = modifiable(e)
+    ? `<button class="btn2 main sfplus" ${vise('fa-pl-neuf', e)} ${plein ? 'disabled' : ''}>
+        ${L('Créer un plan', 'إنشاء خطة')}</button>`
+    : '';
   return `${alertes(e, vus)}<section class="card sfc mod">
     <h3 class="sft"><span>${L('Plans de vacances', 'خطط العطلة')}</span><b>${comptePlans(e)}</b></h3>
-    <ul class="sfl sfpl">${vus.plans.map(ligne).join('')}</ul><p class="small">${cumul}</p></section>`;
+    <ul class="sfl sfpl">${vus.plans.map(ligne).join('')}</ul><p class="small">${cumul}</p>${creer}</section>`;
 }
 
 /* « Juz Amma », ou le nom que le parent a donné à sa révision. */
@@ -143,7 +154,7 @@ const nomRevision = r => {
   return ks?.length ? jNames(ks, AR() ? 1 : 0) : r.t || L('Révision', 'المراجعة');
 };
 
-/* Un plan : ce qu'il contient, en lecture. */
+/* Un plan : ce qu'il contient. Le téléphone change son nom et ses dates, ou le retire tant qu'il est vide. */
 export function pagePlan(e, pid) {
   const {plans} = plansEnfant(e);
   const i = plans.findIndex(p => p.pid === pid);
@@ -166,8 +177,26 @@ export function pagePlan(e, pid) {
   );
   const revision = `${esc(nomRevision(s.rev))}${L(', ', '، ')}${N(s.rev.l.length, 's')}`;
   const etoiles = fini && p.vue ? etoilesDuPlan(p.vue, plan(p.vue)) : null;
+  /* un plan que la tablette n'a pas encore envoyé n'a pas de ligne : il se lit seulement */
+  const libre = modifiable(e) && !!p.ligne;
+  const titreDates = L('Nom et dates', 'الاسم والتواريخ');
+  const plus = p.modifie ? modifie(p.modifie) : '';
+  const dates =
+    libre && !fini
+      ? `<li><button ${vise('fa-pl-nom', e, pid)}><i class="sfi" aria-hidden="true">${ic('cal')}</i>
+          <span><b>${titreDates}</b><small>${periode(s)}</small>${plus}</span>${ic('right')}</button></li>`
+      : ligne('cal', L('Dates', 'التواريخ'), periode(s), plus);
+  const renommer =
+    libre && fini
+      ? `<button class="btn2 main sfplus" ${vise('fa-pl-nom', e, pid)}>${L('Renommer', 'إعادة تسمية')}</button>`
+      : '';
+  /* le dernier plan d'un enfant ne se retire pas, ni un plan qui contient des journées */
+  const retirable = libre && !fini && plans.length > 1 && (!p.vue || vide(p.vue));
+  const retirer = retirable
+    ? `<button class="btn2 danger" ${vise('fa-pl-suppr', e, pid)}>${L('Retirer ce plan', 'إزالة هذه الخطة')}</button>`
+    : '';
   const lignes = [
-    ligne('cal', L('Dates', 'التواريخ'), periode(s), p.modifie ? modifie(p.modifie) : ''),
+    dates,
     ligne(
       'check',
       L(`Tâches${NB}: ${s.tasks.length} sur ${MAXT}`, `المهام: ${s.tasks.length} من ${MAXT}`),
@@ -191,5 +220,5 @@ export function pagePlan(e, pid) {
   return `${alertes(e, {retraits: 0, croises: 0})}<section class="card sfc mod">
     <h3 class="sft"><span>${esc(nomDe(p, i))}</span></h3>
     <p class="small">${ETAT[etat]()}${p.attente ? ` ${attend()}` : ''}</p>
-    <ul class="sfl sfpl">${lignes.join('')}</ul><p class="small">${note}</p></section>`;
+    <ul class="sfl sfpl">${lignes.join('')}</ul><p class="small">${note}</p>${renommer}</section>${retirer}`;
 }

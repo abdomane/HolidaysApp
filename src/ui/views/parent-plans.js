@@ -73,7 +73,7 @@ const reglagesDuPlan = (nom, histoires) =>
     <div class="two"><div><label class="lab" for="p-start">${L('Premier jour', 'اليوم الأول')}</label><input class="in" type="date" id="p-start" value="${st.s.start}"></div><div><label class="lab" for="p-end">${L('Dernier jour', 'اليوم الأخير')}</label><input class="in" type="date" id="p-end" value="${st.s.end}"></div></div>${histoires}`;
 
 /* Les deux versions du nom d'un plan et le bouton de traduction. */
-const champsNomPlan = (idT, idA, t, a) =>
+export const champsNomPlan = (idT, idA, t, a) =>
   `<label class="lab" for="${idT}">${L('Nom en français (facultatif)', 'الاسم بالفرنسية (اختياري)')}</label><input class="in" id="${idT}" dir="ltr" lang="fr" maxlength="40" autocomplete="off" value="${esc(t)}" placeholder="${L('Par exemple : Vacances de février', 'مثلًا: Vacances de février')}">
     <label class="lab" for="${idA}">${L('Nom en arabe (facultatif)', 'الاسم بالعربية (اختياري)')}</label><input class="in" id="${idA}" dir="rtl" lang="ar" maxlength="40" autocomplete="off" value="${esc(a)}" placeholder="${L('Par exemple : عطلة الشتاء', 'مثلًا: عطلة الشتاء')}">
     <button type="button" class="lnk" data-act="trad" data-w="pl" data-ft="#${idT}" data-fa="#${idA}">${L('Proposer une traduction', 'اقتراح ترجمة')}</button>`;
