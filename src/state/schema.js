@@ -3,7 +3,18 @@ import {SCN} from '../data/sourates.js';
 import {JNAME, JUZ} from '../data/juz.js';
 import {CCOL, THEMES} from '../data/themes.js';
 import {ICN} from '../data/icones.js';
-import {IDEAS, IDS, LANGUES, MAXP, MAXT, MAXV, MAX_BA, MAX_HA, PIECES_PAR_ETOILE} from '../data/programme.js';
+import {
+  IDEAS,
+  IDS,
+  LANGUES,
+  MAXP,
+  MAXT,
+  MAXV,
+  MAX_BA,
+  MAX_HA,
+  MAX_MOTIFS,
+  PIECES_PAR_ETOILE,
+} from '../data/programme.js';
 import {ICONES_RW, RW0} from '../data/recompenses-defaut.js';
 import {BA0} from '../data/bonnes-actions-defaut.js';
 import {HA0} from '../data/habitudes-defaut.js';
@@ -399,7 +410,7 @@ const motif = shape('motif de malus', {
   v: entier(1, 20, 2),
 });
 const normMty = a =>
-  tableau(motif, {garde: m => obj(m) && m.id, max: 12})(
+  tableau(motif, {garde: m => obj(m) && m.id, max: MAX_MOTIFS})(
     Array.isArray(a) ? a : MAL0.map(([k, f, , v], i) => ({id: 'm' + (i + 1), k, t: f, v})),
   );
 export const freshStore = () => ({

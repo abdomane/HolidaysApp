@@ -2,6 +2,7 @@
    enfants, et gérer ses tablettes. */
 import {VERSION_FORMAT} from '../../core/copie.js';
 import {obj, safely} from '../../core/outils.js';
+import {listeDesMotifs} from '../../core/reglages.js';
 import {VERSION_ACCORD} from '../../data/accord.js';
 import {normStore} from '../../state/schema.js';
 import {connexion} from './client.js';
@@ -12,13 +13,13 @@ export const CLE_PARENT = 'mesVacances.parent';
 const REPONSES_D_AVANT = ['habitude', 'action', 'conversion'];
 
 /* Une copie vient d'une tablette qu'on ne contrôle pas : elle est remise d'aplomb comme une sauvegarde.
-   Renvoie {gid, le, kid, malus, reponses, reglages}, ou {gid, le, erreur} : version (application à mettre à jour) ou
+   Renvoie {gid, le, kid, malus, motifs, reponses, reglages}, ou {gid, le, erreur} : version (application à mettre à jour) ou
    illisible. */
 export function lireCopie({enfant_gid: gid, contenu, version_format: version, maj_le: le}) {
   if (version > VERSION_FORMAT) return {gid, le, erreur: 'version'};
   const lue = safely(() => {
     if (!obj(contenu) || !obj(contenu.enfant)) return null;
-    const {kids, fam} = normStore({
+    const {kids, fam, mty} = normStore({
       v: 3,
       kids: [{...contenu.enfant, id: 'k1', ok: true}],
       fam: {malus: {[gid]: contenu.malus}},
@@ -27,7 +28,8 @@ export function lireCopie({enfant_gid: gid, contenu, version_format: version, ma
     const reponses = Array.isArray(contenu.reponses) ? contenu.reponses : REPONSES_D_AVANT;
     const kid = kids[0],
       reglages = contenu.reglages === true;
-    return kid.gid === gid ? {gid, le, kid, malus: fam.malus[gid] || {}, reponses, reglages} : null;
+    const motifs = listeDesMotifs(mty);
+    return kid.gid === gid ? {gid, le, kid, malus: fam.malus[gid] || {}, motifs, reponses, reglages} : null;
   }, null);
   return lue || {gid, le, erreur: 'illisible'};
 }
@@ -130,6 +132,12 @@ export function compteParent(projet, outils = {}) {
     donnerAccord: () => operation('donner_accord', {p_version: VERSION_ACCORD}),
     /* L'envoi s'arrête tout de suite ; les données en ligne sont ensuite effacées à la main. */
     demanderRetrait: () => operation('demander_retrait'),
+    /* Pour toujours, et tout de suite : la copie de l'enfant, les réponses et ses listes. Sa tablette garde tout. */
+    async effacerEnfant(gid) {
+      const r = await operation('effacer_enfant', {p_gid: gid});
+      if (r.ok) lues.delete(gid);
+      return r;
+    },
 
     /* {ok: true, accord, accordLe, enfants, tablettes, demandes, traces, reglages, sansCopie}, ou {ok: false, raison} :
        session (à refaire), reseau, serveur. Sans accord en cours, les données des enfants ne sont pas téléchargées.

@@ -240,11 +240,12 @@ export const RUBRIQUES = {
     types: ['action', 'conversion'],
     genre: 'bonne_action',
   },
+  malus: {ic: 'moins', nom: () => L('Malus', 'الخصومات'), types: [], genre: 'motif'},
   jour: {ic: 'flower', nom: () => L('Aujourd’hui', 'اليوم')},
 };
 const BIENTOT = [
   ['cal', () => L('Plans et programme', 'الخطط والبرنامج')],
-  ['trophy', () => L('Malus et défis', 'الخصومات والتحديات')],
+  ['trophy', () => L('Donner un malus, défis', 'إعطاء خصم والتحديات')],
   ['book', () => L('Bilan', 'الحصيلة')],
 ];
 
@@ -275,11 +276,12 @@ export function menuEnfant({e, r}, courante = '') {
   const grise = ([icone, nom]) =>
     `<p><i class="sfi" aria-hidden="true">${ic(icone)}</i><span>${nom()}</span></p>`;
   const jour = L('Missions, habitudes, plan en cours', 'المهام والعادات والخطة الحالية');
-  const listes = ['recompenses', 'habitudes', 'actions'].map(liste).join('');
+  const listes = ['recompenses', 'habitudes', 'actions', 'malus'].map(liste).join('');
   return `<nav class="sfnav" aria-label="${L('Rubriques', 'الأقسام')}">
     ${aRecharger(e) ? rechargez() : ''}${groupe(L('Réglages de l’enfant', 'إعدادات الطفل'), listes)}
     ${groupe(L('Suivi', 'المتابعة'), ligne('jour', jour))}</nav>
-    <div class="sfnav bientot">${groupe(L('Bientôt', 'قريبًا'), BIENTOT.map(grise).join(''))}</div>`;
+    <div class="sfnav bientot">${groupe(L('Bientôt', 'قريبًا'), BIENTOT.map(grise).join(''))}</div>
+    <button class="btn2 danger" data-act="fa-effacer" data-gid="${esc(e.gid)}">${L('Supprimer ses données en ligne', 'حذف بيانات الطفل من الإنترنت')}</button>`;
 }
 
 export function rubrique({e, r}, id) {

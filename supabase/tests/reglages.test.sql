@@ -24,6 +24,9 @@ insert into public.appareils (id, famille_id, compte_id, relie_par) values
 insert into public.appareil_enfants (appareil_id, famille_id, enfant_gid) values
   ('da000000-0000-0000-0000-000000000001', 'fa000000-0000-0000-0000-000000000000', 'enfantA1'),
   ('da000000-0000-0000-0000-000000000002', 'fa000000-0000-0000-0000-000000000000', 'enfantA2');
+-- un parent n'écrit que pour un enfant dont la famille a une copie
+insert into public.copies (famille_id, enfant_gid, contenu, version_format, appareil_id)
+  select famille_id, enfant_gid, '{"v":1}', 3, appareil_id from public.appareil_enfants;
 
 -- Un raccourci pour ajouter une ligne chez A.
 create function pg_temp.ajouter(p_gid text, p_genre text, p_id text, p_contenu jsonb default '{"t":"Essai","c":5}')
@@ -119,11 +122,43 @@ from (values
   ('habitude', '{"t":"x","c":1,"i":"123456789"}', 'un dessin trop long'),
   ('habitude', jsonb_build_object('t', repeat('x', 61), 'c', 1)::text, 'un nom trop long'),
   ('habitude', '[]', 'une liste'),
+  ('motif', '{"t":"x","c":1}', 'un malus rangé chez un enfant'),
   ('malus', '{"t":"x","c":1}', 'un genre inconnu')
 ) cas (genre, contenu, quoi);
 select lives_ok(
   $$select pg_temp.ajouter('enfantA1', 'habitude', 'z2', '{"t":"Lit","a":"سرير","k":"lit","c":20,"i":"🛏️","o":3}')$$,
   'un contenu complet est accepté');
+
+-- Les malus : une seule liste pour la famille, 12 au plus.
+select lives_ok($$select pg_temp.ajouter('FAMILLE', 'motif', 'm1')$$, 'le parent ajoute un malus');
+set local request.jwt.claims = '{"sub":"bbbbbbbb-0000-0000-0000-0000000000b0","role":"authenticated"}';
+select throws_ok(
+  $$select pg_temp.ajouter('FAMILLE', 'motif', 'x1')$$, '42501', null, 'une autre famille n''en ajoute pas ici');
+set local request.jwt.claims = '{"sub":"aaaaaaaa-0000-0000-0000-0000000000a1","role":"authenticated"}';
+select results_eq(
+  $$update public.reglages set contenu = '{"t":"Dispute","c":2}' where enfant_gid = 'FAMILLE' returning version$$,
+  array[2], 'une tablette de la famille le modifie');
+set local request.jwt.claims = '{"sub":"aaaaaaaa-0000-0000-0000-0000000000a2","role":"authenticated"}';
+select results_eq(
+  $$select contenu ->> 't' from public.reglages where genre = 'motif'$$, array['Dispute'], 'l''autre le reçoit');
+select lives_ok(
+  $$select pg_temp.ajouter('FAMILLE', 'motif', 'm' || n) from generate_series(2, 12) n$$, 'douze malus');
+select throws_ok(
+  $$select pg_temp.ajouter('FAMILLE', 'motif', 'm13')$$, '23514', 'liste pleine', 'pas un treizième');
+select throws_ok(
+  $$select pg_temp.ajouter('FAMILLE', 'habitude', 'z4')$$, '23514', null, 'aucune autre liste n''est commune');
+select throws_ok(
+  $$select pg_temp.ajouter('FAMILLE', 'motif', 'z5', '{"t":"x","c":21}')$$, '23514', null, 'pas plus de 20 étoiles');
+select throws_ok(
+  format($$select pg_temp.ajouter('FAMILLE', 'motif', 'z6', %L)$$, jsonb_build_object('t', repeat('x', 51), 'c', 1)),
+  '23514', null, 'un nom de malus : 50 caractères');
+set local request.jwt.claims = '{"sub":"bbbbbbbb-0000-0000-0000-0000000000b0","role":"authenticated"}';
+select is_empty($$select 1 from public.reglages where genre = 'motif'$$, 'une autre famille ne les lit pas');
+select throws_ok(
+  $$insert into public.reglages (famille_id, enfant_gid, genre, local_id, contenu)
+    values ('fb000000-0000-0000-0000-000000000000', 'FAMILLE', 'motif', 'm1', '{"t":"x","c":1}')$$,
+  '42501', null, 'sans enfant en ligne, un parent n''en ajoute pas chez lui');
+set local request.jwt.claims = '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}';
 
 -- Après une demande de retrait : plus d'écriture, ni par le parent ni par les tablettes.
 select lives_ok($$select public.demander_retrait()$$, 'le parent demande le retrait');
@@ -138,7 +173,9 @@ select throws_ok(
 
 reset role;
 delete from public.familles where id = 'fa000000-0000-0000-0000-000000000000';
-select is_empty($$select 1 from public.reglages$$, 'supprimer la famille efface ses réglages');
+select is_empty(
+  $$select 1 from public.reglages where famille_id = 'fa000000-0000-0000-0000-000000000000'$$,
+  'supprimer la famille efface ses réglages');
 
 select * from finish();
 rollback;

@@ -117,6 +117,15 @@ export async function serveurParent(page, etat) {
     }
     const relies = etat.relies || etat.copies.map(c => c.enfant_gid);
     etat.tablettes ||= relies.length ? [{id: 'ap1', relie_le: ENVOI, vu_le: ENVOI, enfants: relies}] : [];
+    if (table === 'effacer_enfant') {
+      const gid = q.postDataJSON().p_gid;
+      etat.copies = etat.copies.filter(c => c.enfant_gid !== gid);
+      etat.demandes = (etat.demandes || []).filter(d => d.enfant_gid !== gid);
+      etat.tablettes = etat.tablettes
+        .map(t => ({...t, enfants: t.enfants.filter(g => g !== gid)}))
+        .filter(t => t.enfants.length);
+      return route.fulfill({status: 204, headers: ENTETES});
+    }
     if (table === 'appareil_enfants')
       return repondre(
         200,

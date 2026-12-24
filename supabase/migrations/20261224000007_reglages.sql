@@ -1,5 +1,6 @@
 -- Les listes d'un enfant (récompenses, habitudes, bonnes actions), modifiables sur sa tablette ET sur le téléphone des
 -- parents : docs/securite/conception-synchro-reglages.md, sections 3, 6 et 7. Une ligne par élément.
+-- Les motifs de malus sont une seule liste pour toute la famille : leur enfant_gid vaut toujours « FAMILLE ».
 
 -- Ce que l'application sait lire, et rien d'autre : t et a (noms), k (clé d'origine), c (étoiles ou pièces),
 -- ic ou i (dessin), o (ordre dans la liste).
@@ -17,8 +18,8 @@ language sql immutable set search_path = '' as $$
       when p_contenu ? 'o' and p_contenu ->> 'o' !~ '^[0-9]{1,4}$' then false
       else
         (p_contenu ->> 'c')::integer between 1 and (case when p_genre = 'recompense' then 200 else 20 end)
-        and char_length(p_contenu ->> 't') <= 60
-        and char_length(coalesce(p_contenu ->> 'a', '')) <= 60
+        and char_length(p_contenu ->> 't') <= (case when p_genre = 'motif' then 50 else 60 end)
+        and char_length(coalesce(p_contenu ->> 'a', '')) <= (case when p_genre = 'motif' then 50 else 60 end)
         and coalesce(p_contenu ->> 'k', '') ~ '^[a-z]{0,20}$'
         and coalesce(p_contenu ->> 'ic', '') ~ '^[a-z]{0,12}$'
         and char_length(coalesce(p_contenu ->> 'i', '')) <= 8
@@ -32,7 +33,7 @@ grant usage on schema private to service_role;
 create table public.reglages (
   famille_id uuid not null references public.familles on delete cascade,
   enfant_gid text not null check (enfant_gid ~ '^[A-Za-z0-9]{4,40}$'),
-  genre text not null check (genre in ('recompense', 'habitude', 'bonne_action')),
+  genre text not null check (genre in ('recompense', 'habitude', 'bonne_action', 'motif')),
   -- l'identifiant de l'application (r1, ha1…), jamais réattribué
   local_id text not null check (local_id ~ '^[A-Za-z0-9]{1,40}$'),
   contenu jsonb not null,
@@ -43,6 +44,7 @@ create table public.reglages (
   modifie_depuis text not null default 'parent' check (modifie_depuis in ('parent', 'tablette')),
   modifie_par uuid,
   primary key (famille_id, enfant_gid, genre, local_id),
+  constraint reglages_famille_check check ((genre = 'motif') = (enfant_gid = 'FAMILLE')),
   constraint reglages_contenu_check check (private.reglage_valide(genre, contenu))
 );
 
@@ -91,6 +93,16 @@ grant select (famille_id, enfant_gid, genre, local_id, contenu, actif, version, 
 grant insert (famille_id, enfant_gid, genre, local_id, contenu, actif) on public.reglages to authenticated;
 grant update (contenu, actif) on public.reglages to authenticated;
 
+-- Les listes qu'une tablette lit et écrit : celles de ses enfants, et celle de la famille.
+create function private.listes_de_l_appareil() returns setof text
+language sql stable security definer set search_path = '' as $$
+  select g from private.enfants_de_l_appareil() g
+  union all
+  select 'FAMILLE' where exists (select 1 from private.enfants_de_l_appareil())
+$$;
+revoke all on function private.listes_de_l_appareil() from public;
+grant execute on function private.listes_de_l_appareil() to authenticated;
+
 alter table public.reglages enable row level security;
 
 create policy reglages_lire on public.reglages for select to authenticated
@@ -98,7 +110,7 @@ create policy reglages_lire on public.reglages for select to authenticated
     famille_id = (select private.famille_du_parent())
     or (
       famille_id = (select private.famille_de_l_appareil())
-      and enfant_gid in (select private.enfants_de_l_appareil())
+      and enfant_gid in (select private.listes_de_l_appareil())
     )
   );
 create policy reglages_creer on public.reglages for insert to authenticated
@@ -106,7 +118,7 @@ create policy reglages_creer on public.reglages for insert to authenticated
     famille_id = (select private.famille_en_accord())
     or (
       famille_id = (select private.famille_de_l_appareil())
-      and enfant_gid in (select private.enfants_de_l_appareil())
+      and enfant_gid in (select private.listes_de_l_appareil())
     )
   );
 create policy reglages_modifier on public.reglages for update to authenticated
@@ -114,13 +126,13 @@ create policy reglages_modifier on public.reglages for update to authenticated
     famille_id = (select private.famille_en_accord())
     or (
       famille_id = (select private.famille_de_l_appareil())
-      and enfant_gid in (select private.enfants_de_l_appareil())
+      and enfant_gid in (select private.listes_de_l_appareil())
     )
   )
   with check (
     famille_id = (select private.famille_en_accord())
     or (
       famille_id = (select private.famille_de_l_appareil())
-      and enfant_gid in (select private.enfants_de_l_appareil())
+      and enfant_gid in (select private.listes_de_l_appareil())
     )
   );

@@ -32,7 +32,7 @@ async function monter(etat = {}) {
     if (etat.panne) return json(etat.panne, {});
     if (table === 'parents') return json(200, etat.parents || [{famille_id: 'f1'}]);
     if (table === 'familles') return json(200, [etat.accord || accord()]);
-    if (table === 'donner_accord' || table === 'demander_retrait') {
+    if (['donner_accord', 'demander_retrait', 'effacer_enfant'].includes(table)) {
       etat.recu = [table, JSON.parse(options.body)];
       return new Response(null, {status: 204});
     }
@@ -158,6 +158,17 @@ test('donner son accord envoie la version du texte ; le retrait se demande sans 
   m.etat.coupe = true;
   expect(await m.compte.donnerAccord()).toEqual({ok: false, raison: 'reseau'});
   expect(await m.compte.demanderRetrait()).toEqual({ok: false, raison: 'reseau'});
+});
+
+test('effacer un enfant en ligne, et un échec n’est pas annoncé comme fait', async () => {
+  const m = await monter();
+  await entrer(m);
+  expect(await m.compte.effacerEnfant(A)).toEqual({ok: true});
+  expect(m.etat.recu).toEqual(['effacer_enfant', {p_gid: A}]);
+  m.etat.panne = 404; // la base n'a pas encore cette opération
+  expect(await m.compte.effacerEnfant(A)).toEqual({ok: false, raison: 'serveur'});
+  m.etat.coupe = true;
+  expect(await m.compte.effacerEnfant(A)).toEqual({ok: false, raison: 'reseau'});
 });
 
 test('les tablettes avec leurs enfants, et le retrait d’une seule', async () => {

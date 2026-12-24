@@ -160,6 +160,24 @@ try {
     constater(trop.raison === 'pleine', 'la neuvième habitude est refusée : liste pleine', trop);
   }
 
+  // les malus : une seule liste pour la famille (ceux de départ y restent après l'essai)
+  const MALUS = `essaiMalus${essai}`;
+  const malusEnLigne = async () =>
+    (await compte.lire()).reglages?.find(l => l.enfant_gid === 'FAMILLE' && l.local_id === MALUS);
+  const ecrireMalus = (version, contenu, actif = true) =>
+    compte.ecrireReglage({gid: 'FAMILLE', genre: 'motif', id: MALUS, version, contenu, actif});
+  const malusIci = () => store.mty.find(m => m.id === MALUS);
+  const pose = await ecrireMalus(0, {t: 'Retard', a: 'تأخر', c: 3, o: 40});
+  await t1.e.maintenant();
+  constater(pose.ok && malusIci()?.v === 3, 'un malus ajouté par le parent arrive sur la tablette', pose);
+  if (malusIci()) malusIci().v = 4;
+  await t1.e.maintenant();
+  const vu = await malusEnLigne();
+  constater(vu?.contenu.c === 4, 'le parent voit le malus changé sur la tablette', vu);
+  const ote = await ecrireMalus(vu?.version, vu?.contenu, false);
+  await t1.e.maintenant();
+  constater(ote.ok && !malusIci(), 'supprimé par le parent, il quitte la tablette', ote);
+
   const t2 = await tablette([AINE]);
   constater(t2.ok, 'une seconde tablette reprend l’aîné', t2.r);
   aine.bonus++;
@@ -182,6 +200,27 @@ try {
   cadet.bonus++;
   await t1.e.maintenant();
   constater(t1.e.etat().refus.includes(CADET), 'la tablette retirée ne peut plus rien envoyer', t1.e.etat());
+
+  // supprimer un enfant en ligne : tout disparaît là-bas, sa tablette garde tout et ne peut plus rien envoyer
+  const t3 = await tablette([CADET]);
+  await t3.e.maintenant();
+  constater(!!(await lu(CADET)), 'une troisième tablette suit le cadet', t3.r);
+  const listesCadet = JSON.stringify([cadet.rw.list, cadet.ha.list, cadet.ba.list]);
+  constater((await compte.effacerEnfant(CADET)).ok, 'le parent supprime le cadet en ligne');
+  constater((await compte.effacerEnfant(CADET)).ok, 'recommencer ne dérange rien');
+  cadet.bonus++;
+  await t3.e.maintenant();
+  await t3.e.maintenant();
+  constater(pareil(t3.e.etat().refus, [CADET]), 'sa tablette ne peut plus rien envoyer', t3.e.etat());
+  const listesApres = JSON.stringify([cadet.rw.list, cadet.ha.list, cadet.ba.list]);
+  constater(listesApres === listesCadet, 'elle garde ses listes');
+  const lignesDe = table => parent.rest(`${table}?select=enfant_gid&enfant_gid=eq.${CADET}`);
+  const lignes = await Promise.all(['copies', 'demandes', 'reglages', 'appareil_enfants'].map(lignesDe));
+  constater(
+    lignes.every(r => r.ok && r.donnees.length === 0),
+    'il ne reste aucune ligne de lui',
+  );
+  constater(!!(await lu(AINE)), 'l’aîné est toujours là');
 
   // la demande de retrait enlève TOUTES les tablettes de la famille : seulement s'il n'y a que celles de l'essai
   if (restantes.every(t => tablettes.includes(t.id))) {

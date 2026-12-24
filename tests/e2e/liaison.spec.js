@@ -1,6 +1,6 @@
 // Espace parent, « Suivi à distance » : relier la tablette avec un code. Le serveur est toujours simulé ici.
 import {expect, test} from '@playwright/test';
-import {enfant, famille} from '../fixtures/jeux.js';
+import {enfant, famille, malus} from '../fixtures/jeux.js';
 import {espaceParent, ouvrir, rubrique} from '../support/app.js';
 import {fauxReglages} from '../support/faux-reglages.js';
 
@@ -345,7 +345,7 @@ for (const [lang, remplacee, pleine] of [
     'fr',
     '« Le parc » a changé en ligne. Quelqu’un l’a modifiée avant vous : sa version est gardée (12 étoiles au lieu de ' +
       '15 étoiles).',
-    '« Neuvième » : pas envoyée, liste pleine (8 habitudes sur 8). Supprimez-en une : celle-ci partira toute seule.',
+    '« Neuvième » : pas envoyée, liste pleine (8 habitudes sur 8). Supprimez-en une : l’envoi se fera tout seul.',
   ],
   [
     'ar',
@@ -405,13 +405,71 @@ for (const [lang, remplacee, pleine] of [
 
     // une place se libère : elle part toute seule
     await page.click('[data-act="ha-del"][data-id="h0"]');
-    for (let i = 0; i < 2; i++) {
-      await page.evaluate(() => dispatchEvent(new Event('online')));
-      await page.waitForTimeout(400);
-    }
-    expect(listes.lignes.filter(l => l.genre === 'habitude' && l.actif).map(l => l.local_id)).toContain('h9');
+    await expect
+      .poll(async () => {
+        await page.evaluate(() => dispatchEvent(new Event('online')));
+        return listes.lignes.filter(l => l.genre === 'habitude' && l.actif).map(l => l.local_id);
+      })
+      .toContain('h9');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     if (process.env.VUE)
       await page.locator('#c-listes').screenshot({path: `${process.env.VUE}/tablette-${lang}.png`});
+    expect(erreurs).toEqual([]);
+  });
+
+for (const [lang, ajoute, modifie, partout] of [
+  [
+    'fr',
+    'Retard −3',
+    'Prière oubliée −5',
+    'Cette liste est la même sur toutes les tablettes reliées et sur le téléphone des parents.',
+  ],
+  ['ar', 'تأخر −3', 'صلاة فائتة −5', 'هذه القائمة واحدة على كل اللوحات المرتبطة وعلى هاتف الوالدين.'],
+])
+  test(`les malus de la famille : reçus et envoyés, sans toucher aux malus déjà donnés (${lang})`, async ({
+    page,
+  }) => {
+    const listes = fauxReglages('tablette');
+    await serveur(page, 200, () => 201, [], listes);
+    const donne = {GIDTEST000k1: {mal0000001: malus('mal0000001', 2)}};
+    const erreurs = await ouvrir(
+      page,
+      famille([enfant('k1', 'Enfant A')], {lang, fam: {malus: donne, defis: {}, enfants: {}, dirty: {}}}),
+    );
+    await espaceParent(page);
+    await relier(page);
+    const motifs = () => listes.lignes.filter(l => l.genre === 'motif');
+    await expect.poll(motifs).toHaveLength(4);
+    expect(motifs().every(l => l.enfant_gid === 'FAMILLE')).toBe(true);
+
+    // le téléphone change la prière et ajoute « Retard »
+    const priere = motifs().find(l => l.contenu.k === 'priere');
+    Object.assign(priere, {version: 2, contenu: {...priere.contenu, c: 5}});
+    listes.lignes.push({
+      ...priere,
+      local_id: 'p1',
+      version: 1,
+      contenu: {t: 'Retard', a: 'تأخر', c: 3, o: 9},
+    });
+    await rubrique(page, 'defis');
+    await page.evaluate(() => dispatchEvent(new Event('online')));
+    await expect(page.locator('#c-malus .mtb')).toHaveCount(5);
+    await expect(page.locator('#c-malus .mtb').first()).toHaveText(modifie);
+    await expect(page.locator('#c-malus .mtb').last()).toHaveText(ajoute);
+    await expect(page.locator('#c-malus .mh .mv')).toHaveText('−2');
+    await page.click('#c-malus summary');
+    await expect(page.locator('#c-malus')).toContainText(partout);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    if (process.env.VUE)
+      await page.locator('#c-malus').screenshot({path: `${process.env.VUE}/malus-tab-${lang}.png`});
+
+    // supprimé sur la tablette : supprimé pour toute la famille
+    await page.click('[data-act="mt-del"][data-id="p1"]');
+    await expect
+      .poll(async () => {
+        await page.evaluate(() => dispatchEvent(new Event('online')));
+        return motifs().find(l => l.local_id === 'p1').actif;
+      })
+      .toBe(false);
     expect(erreurs).toEqual([]);
   });

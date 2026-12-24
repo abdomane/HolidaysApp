@@ -1,6 +1,7 @@
-/* Le téléphone du parent : enregistrer ou supprimer une récompense, une habitude ou une bonne action. Il faut
+/* Le téléphone du parent : enregistrer ou supprimer une récompense, une habitude, une bonne action ou un malus. Il faut
    Internet : en cas d'échec, la feuille reste ouverte avec sa saisie, et rien ne change. */
 import {rid} from '../../core/ids.js';
+import {rangement} from '../../core/reglages.js';
 import {NB, esc} from '../../core/texte.js';
 import {L} from '../../i18n/langue.js';
 import {N} from '../../i18n/nombres.js';
@@ -10,7 +11,7 @@ import {compte} from '../../sync/supabase/suivi.js';
 import {closeSheet, openSheet, toast} from '../components/fenetres.js';
 import {$} from '../dom.js';
 import {listePleine} from './listes-en-ligne.js';
-import {LISTES, avisDe, elements, feuille, ordreSuivant, pasSuivant} from './suivi-listes.js';
+import {LISTES, avisDe, elements, feminin, feuille, ordreSuivant, pasSuivant} from './suivi-listes.js';
 import {actualiserSuivi, signaler} from './suivi-famille.js';
 
 /* L'élément ouvert dans la feuille : {gid, genre, x} ; x absent pour un ajout. */
@@ -31,7 +32,7 @@ const AVIS = {
   pleine: genre => ({
     titre: L('La liste est pleine', 'القائمة ممتلئة'),
     texte: L(
-      `${listePleine(genre)}. Supprimez-en une, puis réessayez.`,
+      `${listePleine(genre)}. Supprimez-en un${feminin(genre)}, puis réessayez.`,
       `${listePleine(genre)}. احذفوا عنصرًا ثم أعيدوا المحاولة.`,
     ),
   }),
@@ -53,10 +54,13 @@ const trouver = ({gid, genre}, id) => {
   return e && elements(e, genre).find(x => x.id === id);
 };
 
+/* Il reste toujours un malus à donner sur la tablette. */
+const seul = ({gid, genre}) => genre === 'motif' && elements(enfant(gid), genre).length < 2;
+
 export function ouvrirElement({dataset: {gid, genre, id}}) {
   ouvert = {gid, genre};
   if (id && !(ouvert.x = trouver(ouvert, id))) return;
-  openSheet(feuille(genre, ouvert.x));
+  openSheet(feuille(genre, ouvert.x, null, [], seul(ouvert)));
 }
 export function changerValeur({dataset}) {
   const o = $('#el-c');
@@ -113,6 +117,7 @@ async function montrerActuelle(avant, fa) {
       x,
       AVIS.change(),
       Object.keys(neuf).filter(c => neuf[c] !== vieux[c]),
+      seul(ouvert),
     ),
   );
 }
@@ -123,7 +128,7 @@ async function ecrire(contenu, actif) {
     fa = ui.fa,
     id = o.x?.id || rid(12);
   const r = await compte.ecrireReglage({
-    gid: o.gid,
+    gid: rangement(o.gid, o.genre),
     genre: o.genre,
     id,
     version: o.x?.version || 0,

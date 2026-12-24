@@ -1,6 +1,6 @@
 /* La table `reglages`, simulée avec les règles de la vraie (supabase/migrations/…000007) : version posée par la base,
    écriture seulement sur la version lue, limites, aucune ligne effacée. */
-const LIMITES = {recompense: 30, habitude: 8, bonne_action: 12};
+const LIMITES = {recompense: 30, habitude: 8, bonne_action: 12, motif: 12};
 
 export function fauxReglages(auteur, lignes = []) {
   const f = {lignes, auteur, panne: 0, ecrits: []};

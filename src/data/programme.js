@@ -36,3 +36,5 @@ export const MAX_BA = 12;
 /* Habitudes de chaque jour : au plus 8 au catalogue. */
 export const MAX_HA = 8;
 export const MAX_RW = 30;
+/* Motifs de malus : au plus 12, pour toute la famille. */
+export const MAX_MOTIFS = 12;

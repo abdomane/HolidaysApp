@@ -1,14 +1,21 @@
-/* Les listes d'un enfant, modifiables sur sa tablette et sur le téléphone de ses parents
+/* Les listes d'un enfant, et les malus de la famille, modifiables sur sa tablette et sur le téléphone de ses parents
    (docs/securite/conception-synchro-reglages.md, § 4). Trois états sont comparés : la tablette, ce qu'elle a vu en
    ligne la dernière fois, et la base. Sans ce repère, « supprimé ici » et « ajouté là-bas » se confondraient. */
-import {MAX_BA, MAX_HA, MAX_RW} from '../data/programme.js';
+import {MAX_BA, MAX_HA, MAX_MOTIFS, MAX_RW} from '../data/programme.js';
 
 /* champ : où est la liste dans les données de l'enfant ; dessin : son champ propre ; max : comme dans la base. */
 export const GENRES = {
   recompense: {champ: 'rw', dessin: 'ic', max: MAX_RW, valeurMax: 200},
   habitude: {champ: 'ha', dessin: 'i', max: MAX_HA, valeurMax: 20},
   bonne_action: {champ: 'ba', dessin: '', max: MAX_BA, valeurMax: 20},
+  motif: {champ: 'mty', dessin: '', max: MAX_MOTIFS, valeurMax: 20, nomMax: 50},
 };
+/* Les motifs de malus sont une seule liste pour toute la famille, rangée en ligne sous ce nom. */
+export const FAMILLE = 'FAMILLE';
+export const rangement = (gid, genre) => (genre === 'motif' ? FAMILLE : gid);
+/* Les motifs de la tablette, présentés comme une liste d'enfant (leur valeur s'appelle v), et le retour. */
+export const listeDesMotifs = mty => ({list: mty.map(({v, ...m}) => ({...m, c: v}))});
+export const motifsDe = ({list}) => list.map(({c, ...m}) => ({...m, v: c}));
 const ID = /^[A-Za-z0-9]{1,40}$/;
 
 /* Ce qui se synchronise d'un élément. */
@@ -80,7 +87,8 @@ function fusionnerListe(genre, porteur, vu, lignes, r) {
 export function fusionner(k, vus, lignes) {
   const r = {change: false, envois: [], conflits: [], pleins: []};
   const triees = [...lignes].sort((a, b) => (a.contenu.o ?? 9999) - (b.contenu.o ?? 9999));
-  for (const [genre, {champ}] of Object.entries(GENRES))
+  for (const [genre, {champ}] of Object.entries(GENRES)) {
+    if (!k[champ]) continue; // la famille n'a que des motifs, un enfant n'en a pas
     fusionnerListe(
       genre,
       k[champ],
@@ -88,6 +96,7 @@ export function fusionner(k, vus, lignes) {
       triees.filter(l => l.genre === genre),
       r,
     );
+  }
   return r;
 }
 

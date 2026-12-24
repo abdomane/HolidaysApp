@@ -19,7 +19,9 @@ export function reglagesEnLigne(liaison, outils = {}) {
       if (coffre().getItem(CLE_AVANT_REGLAGES)) return;
       const listes = enfants.map(k => [
         k.gid,
-        Object.values(GENRES).map(({champ}) => [champ, k[champ].list]),
+        Object.values(GENRES)
+          .filter(({champ}) => k[champ])
+          .map(({champ}) => [champ, k[champ].list]),
       ]);
       const objet = Object.fromEntries(listes.map(([gid, l]) => [gid, Object.fromEntries(l)]));
       coffre().setItem(CLE_AVANT_REGLAGES, JSON.stringify(objet));
@@ -50,7 +52,7 @@ export function reglagesEnLigne(liaison, outils = {}) {
        fait. Renvoie {change, envois} : si une liste a changé, et ce qu'il faut envoyer. */
     comparer(enfants, lignes, enregistrer) {
       const m = lire(),
-        avant = structuredClone(enfants.map(k => ({gid: k.gid, rw: k.rw, ha: k.ha, ba: k.ba})));
+        avant = structuredClone(enfants.map(k => ({gid: k.gid, rw: k.rw, ha: k.ha, ba: k.ba, mty: k.mty})));
       let change = false;
       const envois = [];
       m.pleins = [];

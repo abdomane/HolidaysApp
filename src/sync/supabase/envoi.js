@@ -1,6 +1,7 @@
 /* Appliquer les réponses des parents, mettre les listes d'accord avec celles en ligne, puis envoyer la copie des
    enfants reliés. Les résultats (étoiles, pièces, journées) ne viennent jamais d'en ligne. */
 import {copieEnfant} from '../../core/copie.js';
+import {FAMILLE, listeDesMotifs, motifsDe} from '../../core/reglages.js';
 import {appliquer} from '../../core/reponses.js';
 
 const ATTENTE = 5000; // regroupe les enregistrements rapprochés
@@ -66,9 +67,17 @@ export function envoi(liaison, lireStore, outils = {}) {
 
   /* Une liste ne change pas sous les doigts du parent qui la modifie : ce sera au prochain passage. Une lecture ou
      un envoi manqué ne se signale pas non plus : tout est comparé de nouveau dans une minute. */
-  async function accorderListes(lues, enfants) {
+  async function accorderListes(lues, enfants, store) {
     if (!reglages || !lues.ok || !Array.isArray(lues.donnees) || saisieEnCours()) return;
-    const {change, envois} = reglages.comparer(enfants, lues.donnees, enregistrer);
+    /* un enfant refusé (effacé en ligne, ou suivi par une autre tablette) l'est aussi pour ses listes */
+    const acceptes = enfants.filter(k => !etat.refus.includes(k.gid));
+    if (!acceptes.length) return;
+    const famille = {gid: FAMILLE, mty: listeDesMotifs(store.mty)};
+    const garder = () => {
+      store.mty = motifsDe(famille.mty);
+      return enregistrer();
+    };
+    const {change, envois} = reglages.comparer([...acceptes, famille], lues.donnees, garder);
     if (change) listesChangees();
     if (envois.length) await reglages.envoyer(envois);
   }
@@ -99,7 +108,7 @@ export function envoi(liaison, lireStore, outils = {}) {
         reponses = appliquerTout((lues.ok && lues.donnees) || [], enfants),
         refus = [];
       let erreur = '';
-      await accorderListes(listes, enfants);
+      await accorderListes(listes, enfants, store);
       if (active()?.appareil !== appareil || lireStore() !== store) {
         encore = true; // déliée, ou sauvegarde restaurée pendant l'envoi des listes
         return;

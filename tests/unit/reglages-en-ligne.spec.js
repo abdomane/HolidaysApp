@@ -29,7 +29,10 @@ async function monter(rw = liste(['r1', 'Parc', 10], ['r2', 'Glace', 6])) {
   const demander = async (url, o) => {
     const corps = o.body && JSON.parse(o.body);
     let r = {statut: 200, donnees: []};
-    if (url.includes('/reglages')) r = base.repondre(o.method, url, corps);
+    if (t.effacee && o.method !== 'GET') {
+      if (url.includes('/reglages')) t.refusees++;
+      r = {statut: 403, donnees: {}};
+    } else if (url.includes('/reglages')) r = base.repondre(o.method, url, corps);
     else if (url.includes('/copies')) t.copies.push(corps);
     t.apres?.(url, o.method);
     if (t.coupee?.(url, o.method)) throw new Error('réseau');
@@ -198,4 +201,74 @@ test('délier la tablette oublie ce qu’elle avait vu en ligne', async () => {
   expect(t.m.has(t.CLE_REGLAGES)).toBe(true);
   await t.l.delier();
   expect(t.m.has(t.CLE_REGLAGES)).toBe(false);
+});
+
+test('enfant effacé en ligne : la tablette garde ses listes, et ne les renvoie pas à chaque passage', async () => {
+  const t = await monter();
+  await t.passer();
+  const avant = t.noms();
+  t.base.lignes.length = 0;
+  t.effacee = true;
+  t.k.bonus = 1; // la copie a changé : elle part, et elle est refusée
+  await t.passer();
+  expect(t.noms()).toEqual(avant);
+  t.refusees = 0;
+  await t.passer();
+  await t.passer();
+  expect(t.refusees).toBe(0);
+  expect(t.noms()).toEqual(avant);
+  expect(t.changees).toBe(0);
+});
+
+test('les malus : une liste pour la famille, dont la valeur garde son nom sur la tablette', async () => {
+  const t = await monter([]);
+  t.store.mty = [{id: 'm1', k: 'priere', t: 'Prière oubliée', v: 2}];
+  await t.passer();
+  const [l] = t.base.lignes;
+  expect(l).toMatchObject({
+    enfant_gid: 'FAMILLE',
+    genre: 'motif',
+    local_id: 'm1',
+    contenu: {c: 2, k: 'priere'},
+  });
+  Object.assign(l, {version: 2, contenu: {...l.contenu, c: 4}});
+  await t.passer();
+  expect(t.store.mty).toEqual([{id: 'm1', k: 'priere', t: 'Prière oubliée', v: 4}]);
+  expect(t.changees).toBe(1);
+  await t.passer();
+  expect(t.changees).toBe(1);
+  expect(t.base.lignes).toHaveLength(1);
+});
+
+test('les malus d’une seconde tablette rejoignent la liste, sans doubler ceux de départ', async () => {
+  const t = await monter([]);
+  const ligne = (local_id, contenu) => ({
+    enfant_gid: 'FAMILLE',
+    genre: 'motif',
+    local_id,
+    contenu,
+    actif: true,
+    version: 1,
+  });
+  t.base.lignes.push(ligne('m1', {t: 'Prière oubliée', k: 'priere', c: 5, o: 0}));
+  t.store.mty = [
+    {id: 'm1', k: 'priere', t: 'Prière oubliée', v: 2},
+    {id: 'mabc', k: '', t: 'Retard', v: 3},
+  ];
+  await t.passer();
+  expect(t.store.mty.map(m => `${m.t} ${m.v}`)).toEqual(['Prière oubliée 5', 'Retard 3']);
+  expect(t.base.lignes.map(l => l.local_id)).toEqual(['m1', 'mabc']);
+});
+
+test('malus reçus mais non enregistrés sur la tablette : tout est repris au passage suivant', async () => {
+  const t = await monter([]);
+  t.store.mty = [{id: 'm1', k: '', t: 'Retard', v: 3}];
+  await t.passer();
+  Object.assign(t.base.lignes[0], {version: 2, contenu: {t: 'Retard', c: 6, o: 0}});
+  t.garde = false;
+  await t.passer();
+  t.store.mty = [{id: 'm1', k: '', t: 'Retard', v: 3}]; // la tablette a redémarré
+  t.garde = true;
+  await t.passer();
+  expect(t.store.mty[0].v).toBe(6);
 });

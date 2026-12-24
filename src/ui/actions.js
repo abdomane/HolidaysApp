@@ -11,12 +11,14 @@ import {
   MAXV,
   MAX_BA,
   MAX_HA,
+  MAX_MOTIFS,
   MAX_RW,
   PIECES_PAR_ETOILE,
 } from '../data/programme.js';
 import {FB_RULES} from '../data/regles-firebase.js';
 import {add, okISO, span, today} from '../core/dates.js';
 import {okId, rid} from '../core/ids.js';
+import {FAMILLE} from '../core/reglages.js';
 import {AR, G, L} from '../i18n/langue.js';
 import {N} from '../i18n/nombres.js';
 import {$, $$} from './dom.js';
@@ -90,10 +92,12 @@ import {
   actualiserSuivi,
   aller,
   annulerReponse,
+  avantEffacement,
   avantRetrait,
   confirmerRecompense,
   demanderCode,
   demanderRetrait,
+  effacerEnfant,
   ouvrirRubrique,
   ouvrirSuivi,
   quitterSuivi,
@@ -948,7 +952,7 @@ export const ACT = {
     }, 60);
   },
   'rg-compris': () => {
-    reglages.compris(st.gid);
+    for (const gid of [st.gid, FAMILLE]) reglages.compris(gid);
     render();
   },
   'pan-go': b => {
@@ -1039,7 +1043,7 @@ export const ACT = {
     render();
   },
   'mt-add': () => {
-    if (store.mty.length >= 12) return;
+    if (store.mty.length >= MAX_MOTIFS) return;
     const id = 'm' + Date.now().toString(36);
     store.mty.push({id, k: '', t: 'Nouveau malus', a: 'خصم جديد', v: 2});
     ui.mtOpen = true;
@@ -1232,6 +1236,11 @@ export const ACT = {
     'fa-ret',
     b => avantRetrait(b.dataset.id),
     b => retirerTablette(b.dataset.id),
+  ),
+  ...confirmee(
+    'fa-effacer',
+    b => avantEffacement(b.dataset.gid),
+    b => effacerEnfant(b.dataset.id),
   ),
   'fa-retour': () => {
     quitterSuivi();

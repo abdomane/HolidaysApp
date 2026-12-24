@@ -1,11 +1,14 @@
-/* Le téléphone du parent : les récompenses, habitudes et bonnes actions d'un enfant, et la feuille qui les modifie. */
+/* Le téléphone du parent : les récompenses, habitudes et bonnes actions d'un enfant, les malus de la famille, et la
+   feuille qui les modifie. */
 import {BA0} from '../../data/bonnes-actions-defaut.js';
 import {HA0} from '../../data/habitudes-defaut.js';
 import {ICONES_RW, ICONE_DE_DEPART, RW0} from '../../data/recompenses-defaut.js';
-import {GENRES} from '../../core/reglages.js';
+import {MAL0} from '../../data/malus-defaut.js';
+import {GENRES, rangement} from '../../core/reglages.js';
 import {NB, esc} from '../../core/texte.js';
 import {AR, L} from '../../i18n/langue.js';
 import {N} from '../../i18n/nombres.js';
+import {malName} from '../../regles/famille.js';
 import {baName, haName, nomEn, rwName} from '../../regles/taches.js';
 import {ui} from '../../state/interface.js';
 import {ill} from '../components/illustrations.js';
@@ -86,18 +89,48 @@ export const LISTES = {
         'سيختفي من اللوحة ومن هذا الهاتف. العملات المكتسبة تبقى.',
       ),
   },
+  motif: {
+    defauts: MAL0,
+    nom: malName,
+    unite: 'st',
+    affiche: c => L(`−${N(c, 'st')}`, `خصم ${N(c, 'st', 1)}`),
+    dessin: () => ic('moins'),
+    dessins: [],
+    choisi: () => '',
+    depart: 2,
+    commune: () =>
+      L(
+        'Une seule liste pour tous vos enfants, sur le téléphone et sur les tablettes.',
+        'قائمة واحدة لكل أطفالكم، على الهاتف وعلى اللوحات.',
+      ),
+    vide: () => L('Aucun malus pour l’instant', 'لا توجد خصومات بعد'),
+    aide: () =>
+      L('Ajoutez-en un : vous pourrez le donner sur la tablette.', 'أضيفوا خصمًا: يمكنكم إعطاؤه من اللوحة.'),
+    ajouter: () => L('Ajouter un malus', 'إضافة خصم'),
+    modifier: () => L('Modifier le malus', 'تعديل الخصم'),
+    valeur: () => L('Étoiles retirées', 'النجوم المخصومة'),
+    note: () =>
+      L('Les malus déjà donnés gardent leur nom et leur valeur.', 'الخصومات السابقة تحتفظ باسمها وقيمتها.'),
+    suppression: () =>
+      L(
+        'Il disparaît des tablettes et de ce téléphone. Les malus déjà donnés sont gardés.',
+        'سيختفي من اللوحات ومن هذا الهاتف. الخصومات السابقة تبقى.',
+      ),
+  },
 };
+/* « Supprimez-en une », ou « un » pour un malus. */
+export const feminin = genre => (genre === 'motif' ? '' : 'e');
 
 const lignesDe = (gid, genre) =>
-  (ui.fa.lu.reglages || []).filter(l => l.enfant_gid === gid && l.genre === genre);
+  (ui.fa.lu.reglages || []).filter(l => l.enfant_gid === rangement(gid, genre) && l.genre === genre);
 export const placesPrises = (gid, genre) => lignesDe(gid, genre).filter(l => l.actif).length;
 export const ordreSuivant = (gid, genre) =>
   Math.min(9999, 1 + Math.max(-1, ...lignesDe(gid, genre).map(l => l.contenu.o ?? 0)));
 
 /* Les éléments d'une liste, dans l'ordre : ce qui est en ligne, puis ce que la tablette n'a pas encore pu envoyer
    (version 0). Une tablette pas encore rechargée, ou retirée, ne connaît que sa copie. */
-export function elements({gid, kid, reglages}, genre) {
-  const ici = kid[GENRES[genre].champ].list;
+export function elements({gid, kid, motifs, reglages}, genre) {
+  const ici = genre === 'motif' ? motifs.list : kid[GENRES[genre].champ].list;
   if (!reglages) return ici.map(x => ({...x, version: 0}));
   const lignes = lignesDe(gid, genre);
   const connus = new Set(lignes.map(l => l.local_id));
@@ -152,14 +185,16 @@ export function catalogue(e, genre) {
         ${pleine ? 'disabled' : fige}>${l.ajouter()}</button>`
     : '';
   const surTablette = L('Cette liste se modifie sur la tablette.', 'تُعدَّل هذه القائمة على اللوحة.');
-  const note = libre || aRecharger(e) ? '' : `<p class="small">${surTablette}</p>`;
+  const commune = l.commune ? `<p class="small">${l.commune()}</p>` : '';
+  const note = commune + (libre || aRecharger(e) ? '' : `<p class="small">${surTablette}</p>`);
+  const un = `un${feminin(genre)}`;
   const recharger = aRecharger(e) ? rechargez() : '';
   if (!liste.length)
     return `${recharger}<div class="card vide">${ill('owl', 'vh')}<p><b>${l.vide()}</b></p>
-      ${libre ? `<p>${l.aide()}</p>` : note}${ajouter}</div>`;
+      ${libre ? `<p>${l.aide()}</p>${commune}` : note}${ajouter}</div>`;
   const ligne = x => {
     const contenu = `<i class="sfi" aria-hidden="true">${l.dessin(x)}</i>
-      <span>${esc(l.nom(x))}${libre ? etiquette(x, pleine) : ''}</span><b>${N(x.c, l.unite)}</b>`;
+      <span>${esc(l.nom(x))}${libre ? etiquette(x, pleine) : ''}</span><b>${l.affiche ? l.affiche(x.c) : N(x.c, l.unite)}</b>`;
     return libre
       ? `<li><button data-act="fa-el" data-gid="${esc(e.gid)}" data-genre="${genre}" data-id="${esc(x.id)}" ${fige}>
           ${contenu}${ic('right')}</button></li>`
@@ -167,12 +202,12 @@ export function catalogue(e, genre) {
   };
   const attend = pleine && liste.some(x => !x.version);
   const uneAutre = L(
-    `${listePleine(genre)}. Supprimez-en une pour en ajouter une autre.`,
+    `${listePleine(genre)}. Supprimez-en ${un} pour en ajouter ${un} autre.`,
     `${listePleine(genre)}. احذفوا عنصرًا لإضافة آخر.`,
   );
   const plein = attend
     ? `<p class="warn sfw"><b>${L(`Pas envoyé${NB}: liste pleine`, 'لم يُرسَل: القائمة ممتلئة')}</b><br>${L(
-        `${listePleine(genre)}. Supprimez-en une${NB}: celle qui attend partira toute seule.`,
+        `${listePleine(genre)}. Supprimez-en ${un}${NB}: ce qui attend partira tout seul.`,
         `${listePleine(genre)}. احذفوا عنصرًا وسيُرسَل المنتظر تلقائيًا.`,
       )}</p>`
     : pleine
@@ -186,15 +221,16 @@ export function catalogue(e, genre) {
 
 /* ——— La feuille de modification ——— */
 
-/* x : l'élément, ou rien pour un ajout ; avis : {ton, titre, texte} ; change : les champs modifiés ailleurs. */
-export function feuille(genre, x, avis, change = []) {
+/* x : l'élément, ou rien pour un ajout ; avis : {titre, texte} ; change : les champs modifiés ailleurs ;
+   seul : le dernier malus de la liste, qui ne se supprime pas. */
+export function feuille(genre, x, avis, change = [], seul = false) {
   const l = LISTES[genre],
     v = x || {id: '', t: '', a: '', k: '', c: l.depart};
   const choisi = l.choisi(v);
   const dessins = l.dessins.includes(choisi) || !choisi ? l.dessins : [choisi, ...l.dessins];
   const entoure = champ => (change.includes(champ) ? ' change' : '');
   const nom = (id, champ, lg, texte) => `<label class="lab" for="${id}">${texte}</label>
-    <input class="in${entoure(champ)}" id="${id}" autocomplete="off" maxlength="60" dir="${lg === 'ar' ? 'rtl' : 'ltr'}"
+    <input class="in${entoure(champ)}" id="${id}" autocomplete="off" maxlength="${GENRES[genre].nomMax || 60}" dir="${lg === 'ar' ? 'rtl' : 'ltr'}"
       lang="${lg}" value="${esc(nomEn(v, l.defauts, lg))}">`;
   const noms = [
     nom('el-t', 't', 'fr', L('Nom en français', 'الاسم بالفرنسية')),
@@ -207,8 +243,10 @@ export function feuille(genre, x, avis, change = []) {
   const traduire = L('Proposer une traduction', 'اقتراح ترجمة');
   const choixDuDessin = `<fieldset class="eld${entoure('d')}"><legend class="lab">${L('Dessin', 'الرسم')}</legend>
     ${dessins.map(dessin).join('')}</fieldset>`;
-  const supprimer = `<button class="btn2 danger elx" type="button" data-act="fa-el-suppr">
-    ${L('Supprimer', 'حذف')}</button>`;
+  const gardez = L('Gardez au moins un malus dans la liste.', 'أبقوا خصمًا واحدًا على الأقل في القائمة.');
+  const supprimer = seul
+    ? `<p class="small">${gardez}</p>`
+    : `<button class="btn2 danger elx" type="button" data-act="fa-el-suppr">${L('Supprimer', 'حذف')}</button>`;
   return `<form id="el-form" novalidate><h2 id="sht" tabindex="-1" data-focus>${x ? l.modifier() : l.ajouter()}</h2>
     <div id="el-avis" role="alert">${avis ? avisDe(avis) : ''}</div>
     ${(AR() ? noms.reverse() : noms).join('')}
