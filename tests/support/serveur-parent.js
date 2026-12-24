@@ -1,6 +1,7 @@
 // Faux Supabase pour le téléphone d'un parent : connexion, puis lecture des copies de ses enfants.
 import {copieEnfant} from '../../src/core/copie.js';
 import {VERSION_ACCORD} from '../../src/data/accord.js';
+import {fauxReglages} from './faux-reglages.js';
 import {INSTANT, enfant, jour, journee} from '../fixtures/jeux.js';
 
 const SERVEUR = 'https://blsocgfhkxlgkjtrpirz.supabase.co/**';
@@ -75,7 +76,8 @@ export const ligne = (kid, plus = {}) => ({
   ...plus,
 });
 
-/* etat : {copies, relies, tablettes, demandes, accord, jetons, parents, refusMdp, refusLien, panne}, modifiable pendant le test. Renvoie les demandes
+/* etat : {copies, relies, tablettes, demandes, accord, jetons, parents, refusMdp, refusLien, panne,
+   reglages}, modifiable pendant le test. Renvoie les demandes
    reçues. Sans `tablettes`, une seule tablette porte tous les enfants reliés. */
 export async function serveurParent(page, etat) {
   const recues = [];
@@ -138,6 +140,13 @@ export async function serveurParent(page, etat) {
       if (visee.statut !== 'en_attente') return repondre(400, {code: '23514'});
       Object.assign(visee, q.postDataJSON());
       return repondre(200, [{id: visee.id}]);
+    }
+    if (table === 'reglages') {
+      etat.reglages ||= fauxReglages('parent');
+      const r = etat.reglages.repondre(q.method(), q.url(), q.postDataJSON());
+      return r.donnees === null
+        ? route.fulfill({status: r.statut, headers: ENTETES})
+        : repondre(r.statut, r.donnees);
     }
     if (table === 'appareils') {
       const vise = searchParams.get('id')?.replace('eq.', '');

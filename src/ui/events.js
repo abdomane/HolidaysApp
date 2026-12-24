@@ -24,6 +24,7 @@ import {dfDraft} from './views/parent-famille.js';
 import {choisirMotDePasse, lienRecu, recevoirLien} from './views/lien-parent.js';
 import {choisirJeux, fermerFiche} from './views/fiche.js';
 import {afficherJour} from './views/saisie-habitudes.js';
+import {enregistrerElement} from './views/suivi-modifier.js';
 import {changerMotDePasse} from './views/mot-de-passe.js';
 import {actualiserSuivi, connecterParent} from './views/suivi-famille.js';
 import {closeSheet, toast} from './components/fenetres.js';
@@ -207,6 +208,7 @@ document.addEventListener('submit', e => {
   e.preventDefault();
   const f = e.target;
   if (f.id === 'fa-form') connecterParent($('#fa-mail').value.trim(), $('#fa-mdp').value);
+  else if (f.id === 'el-form') enregistrerElement();
   else if (f.id === 'mp-form') changerMotDePasse(f);
   else if (f.id === 'lp-form') choisirMotDePasse(f);
   else if (f.id === 'ob') {

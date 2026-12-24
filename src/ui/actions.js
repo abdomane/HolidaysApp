@@ -79,6 +79,7 @@ import {afterFam, awardPrizes, syncNow, syncSoon} from '../sync/firebase/synchro
 import {famCreate, famJoin, famReset, joinLink} from '../sync/firebase/famille.js';
 import {lireCode} from '../sync/supabase/liaison.js';
 import {choisirPieces} from './components/pieces-a-donner.js';
+import {avantSuppression, changerValeur, ouvrirElement, supprimerElement} from './views/suivi-modifier.js';
 import {envois, reglages, suivi} from '../sync/supabase/suivi.js';
 import {CLE_AVANT_REGLAGES} from '../sync/supabase/reglages.js';
 import {avantOubli} from './views/accord.js';
@@ -207,7 +208,8 @@ async function traduireChamps(b) {
   b.disabled = true;
   try {
     const t = await traduire(source, versAr ? 'fr' : 'ar', versAr ? 'ar' : 'fr');
-    (versAr ? fa : ft).value = t.slice(0, 40);
+    const champ = versAr ? fa : ft;
+    champ.value = t.slice(0, champ.maxLength);
     toast(L('Traduction proposée : relisez-la.', 'تمّ اقتراح ترجمة: يُرجى مراجعتها.'));
   } catch {
     toast(L('Traduction impossible pour l’instant (connexion ?).', 'تعذّرت الترجمة حاليًا (الاتصال؟).'));
@@ -1207,6 +1209,9 @@ export const ACT = {
   'fa-rec': b => confirmerRecompense(b),
   'fa-enfant': b => aller({gid: b.dataset.gid}),
   'fa-rub': b => ouvrirRubrique(b.dataset.v),
+  'fa-el': b => ouvrirElement(b),
+  'fa-el-c': b => changerValeur(b),
+  ...confirmee('fa-el-suppr', avantSuppression, () => supprimerElement()),
   'fa-compte': () => aller({compte: true}),
   'fa-haut': () => remonter(),
   'fa-annul': b => annulerReponse(b),

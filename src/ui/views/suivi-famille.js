@@ -25,13 +25,13 @@ import {
   envoi,
   envoiVieux,
   etatTablette,
-  jourCourt,
   menuEnfant,
   reponse,
   resumeEnfant,
   rubrique,
   sansReponse,
 } from './suivi-enfant.js';
+import {jourCourt} from './suivi-dates.js';
 import {oublierNoms, retenirNom} from './suivi-noms.js';
 
 const RYTHME = 60000;

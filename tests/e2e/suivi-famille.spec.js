@@ -768,9 +768,9 @@ test('le menu d’un enfant : ses rubriques, et le bouton retour du téléphone 
   await connecterEtOuvrir(page);
   const menu = page.locator('nav.sfnav');
   await expect(menu.getByRole('button')).toHaveText([
-    /Récompenses.*1 en attente · 2 dans la liste/s,
-    /Habitudes.*1 en attente · 3 dans la liste/s,
-    /Bonnes actions.*2 en attente · 1 dans la liste/s,
+    /Récompenses.*1 en attente · 2 sur 30/s,
+    /Habitudes.*1 en attente · 3 sur 8/s,
+    /Bonnes actions.*2 en attente · 1 sur 12/s,
     /Aujourd’hui.*Missions, habitudes, plan en cours/s,
   ]);
   // les rubriques à venir se voient, sans pouvoir être touchées

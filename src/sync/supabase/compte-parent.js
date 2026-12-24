@@ -12,7 +12,7 @@ export const CLE_PARENT = 'mesVacances.parent';
 const REPONSES_D_AVANT = ['habitude', 'action', 'conversion'];
 
 /* Une copie vient d'une tablette qu'on ne contrôle pas : elle est remise d'aplomb comme une sauvegarde.
-   Renvoie {gid, le, kid, malus, reponses}, ou {gid, le, erreur} : version (application à mettre à jour) ou
+   Renvoie {gid, le, kid, malus, reponses, reglages}, ou {gid, le, erreur} : version (application à mettre à jour) ou
    illisible. */
 export function lireCopie({enfant_gid: gid, contenu, version_format: version, maj_le: le}) {
   if (version > VERSION_FORMAT) return {gid, le, erreur: 'version'};
@@ -25,7 +25,9 @@ export function lireCopie({enfant_gid: gid, contenu, version_format: version, ma
       mty: contenu.motifs,
     });
     const reponses = Array.isArray(contenu.reponses) ? contenu.reponses : REPONSES_D_AVANT;
-    return kids[0].gid === gid ? {gid, le, kid: kids[0], malus: fam.malus[gid] || {}, reponses} : null;
+    const kid = kids[0],
+      reglages = contenu.reglages === true;
+    return kid.gid === gid ? {gid, le, kid, malus: fam.malus[gid] || {}, reponses, reglages} : null;
   }, null);
   return lue || {gid, le, erreur: 'illisible'};
 }
@@ -129,7 +131,7 @@ export function compteParent(projet, outils = {}) {
     /* L'envoi s'arrête tout de suite ; les données en ligne sont ensuite effacées à la main. */
     demanderRetrait: () => operation('demander_retrait'),
 
-    /* {ok: true, accord, accordLe, enfants, tablettes, demandes, traces, sansCopie}, ou {ok: false, raison} :
+    /* {ok: true, accord, accordLe, enfants, tablettes, demandes, traces, reglages, sansCopie}, ou {ok: false, raison} :
        session (à refaire), reseau, serveur. Sans accord en cours, les données des enfants ne sont pas téléchargées.
        demandes : les réponses que les tablettes n'ont pas encore appliquées ; traces : celles aux récompenses,
        appliquées depuis moins de 7 jours.
@@ -165,19 +167,26 @@ export function compteParent(projet, outils = {}) {
           tablettes: [],
           demandes: [],
           traces: [],
+          reglages: null,
           sansCopie: 0,
         };
       }
       const gids = dates.donnees.map(c => c.enfant_gid);
       const nouvelles = dates.donnees.filter(c => lues.get(c.enfant_gid)?.le !== c.maj_le);
-      if (nouvelles.length) {
-        const liste = nouvelles.map(c => c.enfant_gid).join(',');
-        const r = await client.rest(
-          `copies?select=enfant_gid,contenu,version_format,maj_le&enfant_gid=in.(${liste})`,
-        );
-        if (!r.ok || !Array.isArray(r.donnees)) return echec(r);
-        for (const c of r.donnees) lues.set(c.enfant_gid, lireCopie(c));
-      }
+      const liste = nouvelles.map(c => c.enfant_gid).join(',');
+      const [copies, reglages] = await Promise.all([
+        nouvelles.length
+          ? client.rest(`copies?select=enfant_gid,contenu,version_format,maj_le&enfant_gid=in.(${liste})`)
+          : {ok: true, donnees: []},
+        client.rest(
+          'reglages?select=enfant_gid,genre,local_id,contenu,actif,version,modifie_le,modifie_depuis' +
+            '&order=actif.desc,local_id',
+        ),
+      ]);
+      if (!copies.ok || !Array.isArray(copies.donnees)) return echec(copies);
+      for (const c of copies.donnees) lues.set(c.enfant_gid, lireCopie(c));
+      // une base sans cette table (404) : les listes se lisent dans les copies, sans se modifier
+      if (!reglages.ok && reglages.statut !== 404) return echec(reglages);
       const relies = new Set(liens.donnees.map(l => l.enfant_gid));
       return {
         ok: true,
@@ -192,6 +201,7 @@ export function compteParent(projet, outils = {}) {
         })),
         demandes: demandes.donnees,
         traces: traces.donnees,
+        reglages: reglages.ok ? reglages.donnees : null,
         sansCopie: [...relies].filter(g => !gids.includes(g)).length,
       };
     },
@@ -235,6 +245,27 @@ export function compteParent(projet, outils = {}) {
       });
       if (r.ok && r.donnees?.length === 1) return {ok: true};
       return r.ok || r.statut === 400 ? {ok: false, raison: 'traitee'} : echec(r);
+    },
+
+    /* Ajouter (version 0), modifier ou supprimer (actif faux) un élément d'une liste. {ok: true}, ou {ok: false,
+       raison} : change (la version en ligne a avancé, rien n'est écrit), pleine, session, reseau, serveur. */
+    async ecrireReglage({gid, genre, id, version, contenu, actif}) {
+      const cle = {enfant_gid: gid, genre, local_id: id};
+      const filtre = Object.entries({...cle, version}).map(([k, v]) => `${k}=eq.${encodeURIComponent(v)}`);
+      const r = version
+        ? await client.rest(`reglages?${filtre.join('&')}&select=version`, {
+            methode: 'PATCH',
+            entetes: {Prefer: 'return=representation'},
+            corps: {contenu, actif},
+          })
+        : await client.rest('reglages', {
+            methode: 'POST',
+            entetes: {Prefer: 'return=minimal'},
+            corps: {famille_id: idFamille, ...cle, contenu, actif},
+          });
+      if (r.ok) return !version || r.donnees?.length ? {ok: true} : {ok: false, raison: 'change'};
+      if (r.statut === 409) return {ok: false, raison: 'change'};
+      return r.donnees?.message === 'liste pleine' ? {ok: false, raison: 'pleine'} : echec(r);
     },
 
     /* La tablette perd ses droits tout de suite. La base répond « ok » même sans ligne trouvée : on la vérifie. */
