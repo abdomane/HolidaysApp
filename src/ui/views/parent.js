@@ -6,7 +6,7 @@ import {ICN} from '../../data/icones.js';
 import {IDEAS, IDS, MAXV, MAX_RW, TYPES} from '../../data/programme.js';
 import {iso, today} from '../../core/dates.js';
 import {AR, G, L} from '../../i18n/langue.js';
-import {N, pl} from '../../i18n/nombres.js';
+import {N} from '../../i18n/nombres.js';
 import {dLow, dShort} from '../../i18n/dates.js';
 import {$, $$} from '../dom.js';
 import {rng} from '../../core/outils.js';
@@ -18,13 +18,13 @@ import {champsNom} from '../components/champs-nom.js';
 import {ICONE_DE_DEPART, RW0} from '../../data/recompenses-defaut.js';
 import {boutonLangue} from '../components/drapeaux.js';
 import {ill} from '../components/illustrations.js';
-import {enL, freeCol, rwName, tColor, tIcon, tName, tSub} from '../../regles/taches.js';
+import {freeCol, rwName, tColor, tIcon, tName, tSub} from '../../regles/taches.js';
 import {ic} from '../icones.js';
 import {ui} from '../../state/interface.js';
 import {has, initial, kidColor, kidName} from '../../state/enfant.js';
-import {dfTitle, malName, malusList, malusSum, mv, pctTxt, ranked} from '../../regles/famille.js';
-import {mWhat, rName, xLabel} from '../../regles/libelles.js';
-import {TT, juzCount, plan, totals, xDays} from '../../core/memorisation.js';
+import {malusList} from '../../regles/famille.js';
+import {mWhat, rName} from '../../regles/libelles.js';
+import {TT} from '../../core/memorisation.js';
 import {stars} from '../../regles/etoiles.js';
 import {isApp, isFramed} from '../plateforme.js';
 import {backupExtras} from '../restauration.js';
@@ -32,170 +32,15 @@ import {defisCard, famCard, malusCard} from './parent-famille.js';
 import {envoieEnLigne, suiviCard} from './parent-suivi.js';
 import {listesEnLigne} from './listes-en-ligne.js';
 import {boutonFiche} from './fiche.js';
+import {bilanDuTelephone, carteBilan, texteBilan} from './bilan.js';
 import {plansCard} from './parent-plans.js';
 import {carteDecor} from '../periode.js';
 import {catalogueBonnesActions, catalogueHabitudes, demandesPieces} from './pieces.js';
 import {liste, termine} from '../../core/plans.js';
 
-function bilan(P) {
-  const cnt = juzCount(st),
-    stories = [],
-    pages = [],
-    eng = [],
-    list = st.s.rev.l;
-  for (const d of Object.keys(st.d).sort()) {
-    const x = st.d[d];
-    if (!x) continue;
-    (x.l || []).forEach((l, i) => stories.push([d, (l && l.t) || L(`Histoire ${i + 1}`, `قصة ${i + 1}`)]));
-    if (x.e && x.e.p) pages.push([d, `${N(Number(x.e.p), 'p')}${x.e.b ? ` (${x.e.b})` : ''}`]);
-    if (((x.a && x.a.k) || []).length || ((x.a && x.a.n) || '').trim())
-      eng.push([
-        d,
-        [
-          (x.a.k || []).map(enL).filter(Boolean).join(L(', ', '، ')),
-          x.a.m ? L(`${x.a.m} min`, N(Number(x.a.m), 'mn')) : '',
-          (x.a.n || '').trim(),
-        ]
-          .filter(Boolean)
-          .join(' ; '),
-      ]);
-  }
-  const revised = Object.keys(cnt)
-    .map(Number)
-    .sort((a, b) => b - a);
-  return {cnt, t: totals(st, P), revised, todo: list.filter(n => !cnt[n]), stories, pages, eng};
-}
-export function dayLine(d) {
-  const x = st.d[d];
-  if (!x) return '';
-  const p = [],
-    sep = L(', ', '، ');
-  if (x.h && x.h.n) p.push(L(`mémorisation +${x.h.n} v.`, `حفظ +${N(Number(x.h.n), 'v')}`));
-  if (x.h && x.h.r) p.push(L('révision de la sourate', 'مراجعة السورة'));
-  if ((x.j || []).length)
-    p.push(
-      L('Révision : ', 'مراجعة: ') +
-        x.j
-          .filter(n => SCN[n - 1])
-          .map(n => (AR() ? SAR[n - 1] : SFR[n - 1]))
-          .join(sep),
-    );
-  if ((x.l || []).length)
-    p.push(
-      L('Histoires : ', 'قصص: ') +
-        x.l.map((l, i) => (l && l.t) || L(`histoire ${i + 1}`, `قصة ${i + 1}`)).join(sep),
-    );
-  if (x.e && x.e.p)
-    p.push(L(`Écriture ${x.e.p} p.`, `كتابة ${N(Number(x.e.p), 'p')}`) + (x.e.b ? ' (' + x.e.b + ')' : ''));
-  if (((x.a && x.a.k) || []).length || ((x.a && x.a.n) || '').trim())
-    p.push(
-      L('Anglais : ', 'الإنجليزية: ') +
-        [
-          (x.a.k || []).map(enL).filter(Boolean).join(sep),
-          x.a.m ? L(x.a.m + ' min', N(Number(x.a.m), 'mn')) : '',
-          (x.a.n || '').trim(),
-        ]
-          .filter(Boolean)
-          .join(sep),
-    );
-  if (x.x)
-    for (const [id, v] of Object.entries(x.x))
-      if (v && v.k && st.s.cust[id]) p.push(tName(id) + (v.n ? ` (${v.n})` : ''));
-  return p.join(L(' ; ', '؛ '));
-}
 export function bilanText() {
-  const P = plan(st),
-    b = bilan(P),
-    s = st.s,
-    nm = s.name.trim(),
-    S = stars(st, P),
-    out = [],
-    m = s.mem;
-  out.push(
-    L(
-      `Bilan des vacances${nm ? ' de ' + nm : ''} (${dShort(s.start)} au ${dShort(s.end)})`,
-      `حصيلة عطلة${nm ? ' ' + nm : ''} (${dShort(s.start)} إلى ${dShort(s.end)})`,
-    ),
-  );
-  if (has('h'))
-    out.push(
-      L(
-        `Sourate ${SFR[m.n - 1]} (versets ${m.a} à ${m.b}) : ${b.t.learned} versets appris sur ${TT(st)}${st.rec ? ', récitée ' + dLow(st.rec.d) : ''}`,
-        `سورة ${SAR[m.n - 1]} (الآيات ${m.a} إلى ${m.b}): ${b.t.learned} من ${TT(st)} محفوظة${st.rec ? '، سُمّعت يوم ' + dLow(st.rec.d) : ''}`,
-      ),
-    );
-  st.old.forEach(r =>
-    out.push(
-      L(
-        `Déjà récitée : sourate ${SFR[r.n - 1]} (versets ${r.a} à ${r.b}), ${dLow(r.d)}`,
-        `سُمّعت سابقًا: سورة ${SAR[r.n - 1]} (الآيات ${r.a} إلى ${r.b})، ${dLow(r.d)}`,
-      ),
-    ),
-  );
-  if (has('j'))
-    out.push(
-      L(
-        `${rName()} : ${b.t.juz} sourates révisées sur ${s.rev.l.length}`,
-        `${rName()}: ${b.t.juz} من ${s.rev.l.length} سورة تمت مراجعتها`,
-      ),
-    );
-  if (has('l'))
-    out.push(L(`Histoires en arabe (Asafeer) : ${b.t.stories}`, `قصص بالعربية (أصافير): ${b.t.stories}`));
-  if (has('e')) out.push(L(`Écriture : ${b.t.pages} pages`, `الكتابة: ${N(b.t.pages, 'p')}`));
-  if (has('a'))
-    out.push(
-      L(
-        `Anglais (Preply) : ${b.t.enDays} jours${b.t.enMin ? ', ' + b.t.enMin + ' min' : ''}`,
-        `الإنجليزية (Preply): ${N(b.t.enDays, 'd')}${b.t.enMin ? '، ' + N(b.t.enMin, 'mn') : ''}`,
-      ),
-    );
-  s.tasks
-    .filter(id => !IDS.includes(id))
-    .forEach(id =>
-      out.push(L(`${tName(id)} : ${N(xDays(st, id), 'd')}`, `${tName(id)}: ${N(xDays(st, id), 'd')}`)),
-    );
-  out.push(
-    L(`Journées complètes : ${b.t.full}`, `أيام مكتملة: ${b.t.full}`),
-    L(`Étoiles gagnées : ${S.earned}`, `نجوم مكتسبة: ${S.earned}`),
-  );
-  if (st.rw.got.length)
-    out.push(
-      L('Récompenses obtenues : ', 'مكافآت تم الحصول عليها: ') + st.rw.got.map(rwName).join(L(', ', '، ')),
-    );
-  const ML = malusList(st.gid);
-  if (ML.length)
-    out.push(
-      L(
-        `Malus : ${ML.length}, soit −${malusSum(st.gid)} étoiles`,
-        `الخصومات: ${ML.length}، أي −${N(malusSum(st.gid), 'st')}`,
-      ),
-    );
-  for (const df of Object.values(store.fam.defis))
-    if (!df.x && df.fin && df.k.includes(st.gid)) {
-      if (df.ty === 'c') {
-        const S = ranked(df.fin.cl.map(([g, pct, f]) => ({g, pct, f}))),
-          me = S.find(x => x.g === st.gid);
-        if (me)
-          out.push(
-            L(
-              `${dfTitle(df)} : ${me.r === 1 ? G('1re', '1er') : me.r + 'e'} sur ${S.length} (${pctTxt(me.pct)})`,
-              `${dfTitle(df)}: المركز ${me.r} من ${S.length} (${pctTxt(me.pct)})`,
-            ),
-          );
-      } else
-        out.push(
-          L(
-            `${dfTitle(df)} : ${df.fin.ok ? 'défi réussi' : 'défi non réussi'}`,
-            `${dfTitle(df)}: ${df.fin.ok ? 'نجح التحدي' : 'لم ينجح التحدي'}`,
-          ),
-        );
-    }
-  out.push('', L('Détail par jour', 'التفاصيل حسب اليوم'));
-  for (const d of Object.keys(st.d).sort()) {
-    const line = dayLine(d);
-    if (line) out.push(`${dShort(d)}${L(' : ', ': ')}${line}`);
-  }
-  return out.join('\n');
+  if (ui.fa) return bilanDuTelephone();
+  return texteBilan(st, {malus: malusList(st.gid), defis: store.fam.defis, classement: true});
 }
 function revSummary() {
   const Ls = st.s.rev.l;
@@ -269,8 +114,6 @@ export function renderParent(P) {
   const s = st.s,
     T = today(),
     S = stars(st, P),
-    B = bilan(P),
-    t = B.t,
     nm = s.name.trim(),
     who = nm ? esc(nm) : L('votre enfant', 'طفلك'),
     m = s.mem,
@@ -338,35 +181,6 @@ export function renderParent(P) {
     .map(
       r =>
         `<div class="prw">${champsNom('rw', r, RW0, 60, `rwt-${esc(r.id)}`)}<button class="rwic" data-act="rw-ic" data-id="${esc(r.id)}" aria-label="${L('Changer le dessin', 'تغيير الرسم')}">${ill(r.ic || ICONE_DE_DEPART[r.k] || 'gift')}</button><div class="stp"><button data-act="rw-c" data-id="${esc(r.id)}" data-v="-1" aria-label="${L('Moins d’étoiles', 'نجوم أقل')}">−</button><output>${r.c}</output><button data-act="rw-c" data-id="${esc(r.id)}" data-v="1" aria-label="${L('Plus d’étoiles', 'نجوم أكثر')}">+</button></div><button class="x" data-act="rw-del" data-id="${esc(r.id)}" aria-label="${L('Supprimer cette récompense', 'حذف هذه المكافأة')}">${ic('x')}</button></div>`,
-    )
-    .join('');
-  const lst = (title, arr, on) =>
-    on
-      ? `<h3 class="h3">${title}</h3>${arr.length ? `<ul class="bl">${arr.map(([d, x]) => `<li><b>${esc(dShort(d))}</b> ${esc(x)}</li>`).join('')}</ul>` : `<p class="small">${L('Rien de noté pour l’instant.', 'لا شيء مسجّل بعد.')}</p>`}`
-      : '';
-  const figs = [
-    [`${t.learned}/${TT(st)}`, L('versets mémorisés', 'الآيات المحفوظة'), has('h')],
-    [`${t.juz}/${s.rev.l.length}`, L('sourates révisées', 'السور المراجَعة'), has('j')],
-    [t.stories, L(pl(t.stories, 'histoire lue', 'histoires lues'), 'القصص المقروءة'), has('l')],
-    [t.pages, L(pl(t.pages, 'page écrite', 'pages écrites'), 'الصفحات المكتوبة'), has('e')],
-    [t.enDays, L(pl(t.enDays, 'jour d’anglais', 'jours d’anglais'), 'أيام الإنجليزية'), has('a')],
-    [t.full, L(pl(t.full, 'journée complète', 'journées complètes'), 'الأيام المكتملة'), true],
-  ]
-    .concat(s.tasks.filter(id => !IDS.includes(id)).map(id => [xDays(st, id), xLabel(id), true]))
-    .filter(f => f[2])
-    .map(([v, l]) => `<div class="pf"><b>${v}</b><span>${l}</span></div>`)
-    .join('');
-  const xNotes = s.tasks
-    .filter(id => !IDS.includes(id) && st.s.cust[id].note)
-    .map(id =>
-      lst(
-        esc(tName(id)),
-        Object.keys(st.d)
-          .sort()
-          .filter(d => st.d[d] && st.d[d].x && st.d[d].x[id] && (st.d[d].x[id].n || '').trim())
-          .map(d => [d, st.d[d].x[id].n.trim()]),
-        true,
-      ),
     )
     .join('');
   const allIn = (lo, hi) => rng(lo, hi).every(n => inL.has(n));
@@ -445,19 +259,7 @@ export function renderParent(P) {
       ${st.rw.got.length ? `<h3 class="h3">${L('Déjà obtenues', 'تم الحصول عليها')}</h3><ul class="bl">${st.rw.got.map(x => `<li><b>${esc(dShort(iso(new Date(x.at))))}</b> ${esc(rwName(x))}${L(', ', '، ')}${N(x.c, 'st')}</li>`).join('')}</ul>` : ''}</div>`,
     ],
     defis: () => [malusCard(), defisCard()],
-    bilan: () => [
-      `<div class="card wide" id="c-bil"><h2>${L(`Bilan des vacances de ${who}`, `حصيلة عطلة ${who}`)}</h2><div class="pfs">${figs}</div>
-      ${has('j') ? `<h3 class="h3">${esc(rName())}</h3><p class="small">${B.revised.length ? L(`Révisées${NB}: `, 'تمت مراجعتها: ') + B.revised.map(n => `${esc(AR() ? SAR[n - 1] : wj(SFR[n - 1]))} ×${B.cnt[n]}`).join(L(', ', '، ')) : L('Aucune sourate révisée pour l’instant.', 'لم تتم مراجعة أي سورة بعد.')}</p>${B.revised.length && B.todo.length ? `<p class="small">${L(`Pas encore révisées${NB}: `, 'لم تتم مراجعتها بعد: ')}${B.todo.map(n => esc(AR() ? SAR[n - 1] : wj(SFR[n - 1]))).join(L(', ', '، '))}</p>` : ''}` : ''}
-      ${lst(L('Histoires en arabe', 'قصص بالعربية'), B.stories, has('l'))}${lst(L('Écriture', 'الكتابة'), B.pages, has('e'))}${lst(L('Anglais', 'الإنجليزية'), B.eng, has('a'))}${xNotes}${lst(
-        L('Malus', 'الخصومات'),
-        malusList(st.gid).map(e => [
-          e.d,
-          `${malName(e)} −${mv(e)}${e.r ? L(' (rattrapé)', ' (تم تداركه)') : ''}`,
-        ]),
-        malusList(st.gid).length > 0,
-      )}
-      <button class="btn2 main" data-act="bilan-copy">${L('Copier le bilan', 'نسخ الحصيلة')}</button></div>`,
-    ],
+    bilan: () => [carteBilan(st, {malus: malusList(st.gid), classe: 'card wide'})],
     reglages: () => [
       `<div class="card" id="c-set"><h2>${L('Réglages', 'الإعدادات')}</h2><p class="lab" id="lgl">${L('Langue de l’application', 'لغة التطبيق')}</p><div class="seg2" role="radiogroup" aria-labelledby="lgl"><label><input type="radio" name="p-lang" value="fr" ${AR() ? '' : 'checked'}><span>Français</span></label><label><input type="radio" name="p-lang" value="ar" ${AR() ? 'checked' : ''}><span>العربية</span></label></div>
       <label class="lab" for="p-pin">${L('Code parent à 4 chiffres (pour toute la famille)', 'رمز الوالدين من 4 أرقام (لكل العائلة)')}</label><div class="row"><input class="in" id="p-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="${store.pin ? L('Nouveau code', 'رمز جديد') : L('Choisir un code', 'اختيار رمز')}"><button class="addb" data-act="pin-save">${L('Enregistrer', 'حفظ')}</button></div>${store.pin ? `<button class="lnk" data-act="pin-del">${L('Supprimer le code', 'حذف الرمز')}</button>` : `<p class="warn">${L('Sans code, un calcul protège l’Espace parent.', 'بدون رمز، تحمي عملية حسابية ركن الوالدين.')}</p>`}<p class="small" id="p-ver">${L('Version de l’application', 'إصدار التطبيق')}${NB}: ${__VERSION__}</p></div>`,

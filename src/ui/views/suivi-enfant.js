@@ -11,6 +11,7 @@ import {kidColor} from '../../state/enfant.js';
 import {ui} from '../../state/interface.js';
 import {ill} from '../components/illustrations.js';
 import {ic} from '../icones.js';
+import {carteBilan, malusDe} from './bilan.js';
 import {nomDuPlan} from './parent-plans.js';
 import {quand} from './parent-suivi.js';
 import {jourCourt} from './suivi-dates.js';
@@ -225,6 +226,18 @@ function planEnCours(k, {statut, plan: p}) {
 
 /* ——— Les rubriques ——— */
 
+/* Le plan raconté est celui d'« Aujourd'hui » : en cours, à venir ou le dernier. */
+function bilanDe({gid, kid, malus}) {
+  const [a, b] = [kid.s.start, kid.s.end].map(d => dShort(d).toLowerCase());
+  const periode = L(`du ${a} au ${b}`, `من ${a} إلى ${b}`);
+  return carteBilan(kid, {
+    malus: malusDe({gid, malus}),
+    classe: 'card sf',
+    attrs: `data-bilan="${esc(gid)}"`,
+    sous: `<p class="small">${esc(`${nomDuPlan(kid, 0)} · ${periode}`)}</p>`,
+  });
+}
+
 /* types : les demandes traitées dans la rubrique ; genre : la liste qu'elle montre. */
 export const RUBRIQUES = {
   recompenses: {
@@ -242,11 +255,11 @@ export const RUBRIQUES = {
   },
   malus: {ic: 'moins', nom: () => L('Malus', 'الخصومات'), types: [], genre: 'motif'},
   jour: {ic: 'flower', nom: () => L('Aujourd’hui', 'اليوم')},
+  bilan: {ic: 'book', nom: () => L('Bilan', 'الحصيلة')},
 };
 const BIENTOT = [
   ['cal', () => L('Plans et programme', 'الخطط والبرنامج')],
   ['trophy', () => L('Donner un malus, défis', 'إعطاء خصم والتحديات')],
-  ['book', () => L('Bilan', 'الحصيلة')],
 ];
 
 /* Le haut du menu d'un enfant : ses chiffres, sa tablette et tout ce qui attend une réponse. */
@@ -277,14 +290,16 @@ export function menuEnfant({e, r}, courante = '') {
     `<p><i class="sfi" aria-hidden="true">${ic(icone)}</i><span>${nom()}</span></p>`;
   const jour = L('Missions, habitudes, plan en cours', 'المهام والعادات والخطة الحالية');
   const listes = ['recompenses', 'habitudes', 'actions', 'malus'].map(liste).join('');
+  const fait = L('Ce qui a été fait, à copier', 'ما تم إنجازه، للنسخ');
   return `<nav class="sfnav" aria-label="${L('Rubriques', 'الأقسام')}">
     ${aRecharger(e) ? rechargez() : ''}${groupe(L('Réglages de l’enfant', 'إعدادات الطفل'), listes)}
-    ${groupe(L('Suivi', 'المتابعة'), ligne('jour', jour))}</nav>
+    ${groupe(L('Suivi', 'المتابعة'), ligne('jour', jour) + ligne('bilan', fait))}</nav>
     <div class="sfnav bientot">${groupe(L('Bientôt', 'قريبًا'), BIENTOT.map(grise).join(''))}</div>
     <button class="btn2 danger" data-act="fa-effacer" data-gid="${esc(e.gid)}">${L('Supprimer ses données en ligne', 'حذف بيانات الطفل من الإنترنت')}</button>`;
 }
 
 export function rubrique({e, r}, id) {
+  if (id === 'bilan') return bilanDe(e);
   if (id === 'jour')
     return `<article class="card sf jour">${missions(e.kid, r)}${habitudes(r)}${planEnCours(e.kid, r)}</article>`;
   const demandes = aValider(

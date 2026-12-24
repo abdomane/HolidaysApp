@@ -18,8 +18,8 @@ export const mWhat = () => {
         `الآيات من ${m.a} إلى ${m.b} من سورة ${SAR[m.n - 1]}`,
       );
 };
-export function rName() {
-  const r = st.s.rev;
+export function rName(k = st) {
+  const r = k.s.rev;
   if (r.auto) {
     const ks = autoKeys(r.l) || r.j;
     if (ks && ks.length) return jNames(ks, AR() ? 1 : 0);
@@ -29,4 +29,5 @@ export function rName() {
 export const NAMEX = id => (id === 'h' ? mTitle() : id === 'j' ? rName() : tName(id));
 export const vv = (a, b) =>
   a === b ? L(`Verset ${a}`, `الآية ${a}`) : L(`Versets ${a} à ${b}`, `الآيات ${a} إلى ${b}`);
-export const xLabel = id => esc(tName(id)) + L(` (${pl(xDays(st, id), 'jour', 'jours')})`, ' (أيام)');
+export const xLabel = (id, k = st) =>
+  esc(tName(id, k)) + L(` (${pl(xDays(k, id), 'jour', 'jours')})`, ' (أيام)');

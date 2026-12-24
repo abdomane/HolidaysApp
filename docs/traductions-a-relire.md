@@ -12,4 +12,11 @@ bloquent pas une publication.
 
 ## En attente
 
-Aucun texte en attente.
+### Bilan sur le téléphone des parents (2026-12-24)
+
+Le bilan lui-même reprend les textes déjà utilisés sur la tablette.
+
+| Écran | Français                    | Arabe                    | Relu |
+| ----- | --------------------------- | ------------------------ | ---- |
+| Menu  | Ce qui a été fait, à copier | ما تم إنجازه، للنسخ      | ☐    |
+| Bilan | du 19 déc. au 3 janv.       | من 19 ديسمبر إلى 3 يناير | ☐    |

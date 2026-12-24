@@ -15,7 +15,8 @@ import {plan} from '../core/memorisation.js';
 import {newBadges} from '../regles/etoiles.js';
 import {isFramed} from './plateforme.js';
 import {applyLang, applyTheme} from './theme.js';
-import {dayLine, memNote} from './views/parent.js';
+import {dayLine} from './views/bilan.js';
+import {memNote} from './views/parent.js';
 import {adresse, bump, buzz, go, render, setLang, show, switchKid, sync} from './render.js';
 import {isTyping, syncNow} from '../sync/firebase/synchronisation.js';
 import {askJoin} from '../sync/firebase/famille.js';
@@ -338,7 +339,7 @@ addEventListener('claude:export', e => {
       '#garden',
       plan(st).all.map(d => ({
         [L('Jour', 'اليوم')]: dShort(d),
-        [L('Missions', 'المهام')]: dayLine(d) || L('Rien de noté', 'لا شيء'),
+        [L('Missions', 'المهام')]: dayLine(d, st) || L('Rien de noté', 'لا شيء'),
       })),
     ),
   );

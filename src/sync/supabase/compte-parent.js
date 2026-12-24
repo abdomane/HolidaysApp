@@ -13,7 +13,7 @@ export const CLE_PARENT = 'mesVacances.parent';
 const REPONSES_D_AVANT = ['habitude', 'action', 'conversion'];
 
 /* Une copie vient d'une tablette qu'on ne contrôle pas : elle est remise d'aplomb comme une sauvegarde.
-   Renvoie {gid, le, kid, malus, motifs, reponses, reglages}, ou {gid, le, erreur} : version (application à mettre à jour) ou
+   Renvoie {gid, le, kid, malus, defis, motifs, reponses, reglages}, ou {gid, le, erreur} : version (application à mettre à jour) ou
    illisible. */
 export function lireCopie({enfant_gid: gid, contenu, version_format: version, maj_le: le}) {
   if (version > VERSION_FORMAT) return {gid, le, erreur: 'version'};
@@ -22,14 +22,17 @@ export function lireCopie({enfant_gid: gid, contenu, version_format: version, ma
     const {kids, fam, mty} = normStore({
       v: 3,
       kids: [{...contenu.enfant, id: 'k1', ok: true}],
-      fam: {malus: {[gid]: contenu.malus}},
+      fam: {malus: {[gid]: contenu.malus}, defis: contenu.defis},
       mty: contenu.motifs,
     });
     const reponses = Array.isArray(contenu.reponses) ? contenu.reponses : REPONSES_D_AVANT;
     const kid = kids[0],
       reglages = contenu.reglages === true;
     const motifs = listeDesMotifs(mty);
-    return kid.gid === gid ? {gid, le, kid, malus: fam.malus[gid] || {}, motifs, reponses, reglages} : null;
+    const {malus, defis} = fam;
+    return kid.gid === gid
+      ? {gid, le, kid, malus: malus[gid] || {}, defis, motifs, reponses, reglages}
+      : null;
   }, null);
   return lue || {gid, le, erreur: 'illisible'};
 }

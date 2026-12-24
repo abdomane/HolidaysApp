@@ -612,3 +612,11 @@ html[dir='rtl'] .sfc .sfq {
   width: 100%;
   margin: 12px 0 0;
 }
+/* Le bilan d'un enfant */
+.sf[data-bilan] > .small {
+  margin-bottom: 14px;
+}
+.sf[data-bilan] > .btn2 {
+  width: 100%;
+  margin-inline: 0;
+}
