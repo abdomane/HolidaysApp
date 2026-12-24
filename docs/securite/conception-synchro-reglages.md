@@ -20,13 +20,13 @@ tablette en **lecture seule** ; ici elle peut aussi modifier.
 
 ## 2. Ce qui se synchronise, et ce qui ne se synchronise pas
 
-| Sorte               | Contenu                                                                    | Qui écrit           |
-| ------------------- | -------------------------------------------------------------------------- | ------------------- |
-| Réglages            | récompenses, habitudes, bonnes actions (noms, prix, pièces, dessin, ordre) | tablette et parents |
-| Réglages, plus tard | tâches, pièces par tâche, motifs de malus, plans                           | tablette et parents |
-| Résultats           | journées faites, étoiles, pièces, demandes, récompenses obtenues           | **tablette seule**  |
-| Réponses            | oui ou non d'un parent à une demande (table `demandes`, déjà en service)   | parents             |
-| Jamais en ligne     | code parent, clé et adresse Firebase                                       | personne            |
+| Sorte               | Contenu                                                                             | Qui écrit           |
+| ------------------- | ----------------------------------------------------------------------------------- | ------------------- |
+| Réglages            | récompenses, habitudes, bonnes actions, motifs de malus (noms, prix, dessin, ordre) | tablette et parents |
+| Réglages, plus tard | tâches, pièces par tâche, plans                                                     | tablette et parents |
+| Résultats           | journées faites, étoiles, pièces, demandes, récompenses obtenues                    | **tablette seule**  |
+| Réponses            | oui ou non d'un parent à une demande (table `demandes`, déjà en service)            | parents             |
+| Jamais en ligne     | code parent, clé et adresse Firebase                                                | personne            |
 
 Les résultats ne vont jamais dans les deux sens : c'est ce qui empêche de compter deux fois des étoiles ou des pièces.
 
@@ -129,14 +129,14 @@ C'est la seule demande d'enfant à laquelle on ne répond pas encore à distance
 
 ## 9. Ordre de travail
 
-| Lot | Contenu                                                              | Quand            |
-| --- | -------------------------------------------------------------------- | ---------------- |
-| 1   | Répondre aux demandes de récompense                                  | avant le Ramadan |
-| 2   | Le mécanisme de synchronisation, avec la seule liste des récompenses | avant le Ramadan |
-| 3   | Habitudes et bonnes actions                                          | avant le Ramadan |
-| 4   | Tâches, pièces par tâche, motifs de malus                            | après            |
-| 5   | Plans (dates, jours, sourate, révision) : **conception à part**      | après            |
-| 6   | Malus appliqués et défis, une fois sortis de Firebase                | en dernier       |
+| Lot | Contenu                                                                     | Quand            |
+| --- | --------------------------------------------------------------------------- | ---------------- |
+| 1   | Répondre aux demandes de récompense                                         | avant le Ramadan |
+| 2   | Le mécanisme de synchronisation, avec la seule liste des récompenses        | avant le Ramadan |
+| 3   | Habitudes, bonnes actions, et motifs de malus (une seule liste par famille) | avant le Ramadan |
+| 4   | Tâches, pièces par tâche                                                    | après            |
+| 5   | Plans (dates, jours, sourate, révision) : **conception à part**             | après            |
+| 6   | Malus appliqués et défis, une fois sortis de Firebase                       | en dernier       |
 
 - Un lot, une PR vers `dev`, avec ses tests en arabe. La base change sur le projet de test d'abord, puis en production,
   avec ton accord à chaque fois.

@@ -29,7 +29,15 @@ l'application marche comme avant : les listes se lisent sur le téléphone, sans
 
 - [ ] 🤖 `20261224000007_reglages.sql` sur le projet de test.
 - [ ] 🧑 Essayer sur la version d'essai : ajouter, modifier et supprimer une récompense depuis le téléphone, puis en
-      modifier une sur la tablette.
+      modifier une sur la tablette. Ajouter aussi un malus : il doit arriver sur toutes les tablettes reliées.
+- [ ] 🤖 La même migration en production, avant la fusion dans `main`.
+
+**Migration 8 (supprimer un enfant en ligne)**, après la 7, avec un « oui » pour chaque projet. Sans elle, le bouton
+répond « Le service a un problème » et rien n'est effacé.
+
+- [ ] 🤖 `20261224000008_effacer_enfant.sql` sur le projet de test.
+- [ ] 🧑 Essayer sur la version d'essai avec un enfant inventé : supprimer ses données depuis le téléphone, puis vérifier
+      que la tablette les a toujours.
 - [ ] 🤖 La même migration en production, avant la fusion dans `main`.
 
 ## Quand le faire

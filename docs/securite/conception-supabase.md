@@ -448,6 +448,10 @@ envoi. Les jeux de test font 0,5 à 2 Ko ; un plan bien rempli est estimé à qu
 théorique (3000 lignes de pièces) à environ 500 Ko. Limite proposée : 1 Mo par copie. Le téléphone ne retélécharge
 une copie que si sa date a changé.
 
+**Supprimer un enfant** (migration 8, `effacer_enfant`) : l'un ou l'autre des parents efface en une fois sa copie, les
+réponses, ses listes et sa liaison. Une tablette qui ne suit plus personne est retirée. Un parent n'écrit une réponse
+ou un élément de liste que pour un enfant qui a une copie : un téléphone resté ouvert ne remet rien en ligne.
+
 **Supprimer une famille** : une seule action du propriétaire efface copies, demandes, appareils, invitations et
 parents ; puis les comptes (parents et tablettes) sont supprimés par une fonction du serveur.
 
