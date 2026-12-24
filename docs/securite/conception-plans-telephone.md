@@ -1,7 +1,9 @@
 # Conception : les plans de vacances depuis le mode parent (téléphone)
 
-**Statut : validée par le propriétaire le 2026-12-24 (les sept recommandations de la section 14). Rien n'est
-codé, aucune base n'est modifiée.** Code prévu après le Ramadan, une fois le gel des publications levé.
+**Statut : validée par le propriétaire le 2026-12-24 (les sept recommandations de la section 14). Les lots 0, 1,
+2 et 2 bis sont codés (2026-12-24, à sa demande, sans attendre la fin du Ramadan) ; restent les lots 3 et 4.** La
+migration 9 (`20261224000009_plans.sql`) n'est installée sur aucun projet en ligne. Écart avec les maquettes : « Nouveau
+plan » et « Nom et dates » sont des fenêtres, pas des pages, car l'écran du téléphone est redessiné toutes les minutes.
 
 Elle complète `conception-synchro-reglages.md`, dont elle reprend les règles : le premier arrivé en ligne gagne et
 l'autre est prévenu, une ligne par élément, suppression masquée, résultats écrits par la tablette seule. Elle réunit

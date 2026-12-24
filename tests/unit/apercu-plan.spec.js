@@ -50,3 +50,16 @@ test('changer le nom ne change rien', async () => {
   expect(vu.recitation).toBe(null);
   expect(vu.apres).toEqual(vu.avant);
 });
+
+test('l’aperçu égale ce que la tablette obtient en recevant la ligne', async () => {
+  const {apercu} = await import('../../src/core/apercu-plan.js');
+  const {appliquerContenu, contenuPlan, plansDe} = await import('../../src/core/plans-en-ligne.js');
+  const {normStore} = await import('../../src/state/schema.js');
+  const kid = normStore(enCours()).kids[0];
+  const pid = kid.s.pid;
+  const contenu = contenuPlan({...kid.s, end: jour(21)});
+  const vu = apercu(kid, pid, k => appliquerContenu(k, contenu));
+  const tablette = structuredClone(kid);
+  plansDe(tablette).recevoir({local_id: pid, actif: true, contenu}, {pid});
+  expect(apercu(tablette, pid, () => {}).avant).toEqual(vu.apres);
+});
