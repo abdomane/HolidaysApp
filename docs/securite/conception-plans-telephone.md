@@ -1,7 +1,7 @@
 # Conception : les plans de vacances depuis le mode parent (téléphone)
 
-**Statut : proposée le 2026-12-24, en attente de ta validation (section 14). Rien n'est codé, aucune base n'est
-modifiée.** Code prévu après le Ramadan, une fois le gel des publications levé.
+**Statut : validée par le propriétaire le 2026-12-24 (les sept recommandations de la section 14). Rien n'est
+codé, aucune base n'est modifiée.** Code prévu après le Ramadan, une fois le gel des publications levé.
 
 Elle complète `conception-synchro-reglages.md`, dont elle reprend les règles : le premier arrivé en ligne gagne et
 l'autre est prévenu, une ligne par élément, suppression masquée, résultats écrits par la tablette seule. Elle réunit
@@ -10,7 +10,8 @@ ses lots 4 (tâches, pièces par tâche) et 5 (plans), car les tâches font part
 ## 1. En bref
 
 - Depuis le téléphone, tu pourras créer, régler, renommer et retirer les plans, comme sur la tablette.
-- **Aucune règle d'étoiles, de pièces ou de badges ne change** dans cette conception.
+- **Une seule règle change**, avec ton accord : chaque journée gardera son objectif d'histoires (§ 3). Le reste
+  des règles d'étoiles, de pièces et de badges ne change pas.
 - Certains réglages recalculent les jours passés (c'est déjà vrai sur la tablette, sans rien dire). Le téléphone
   montrera l'effet **avant** d'enregistrer.
 - Une ligne en ligne par plan, dans la table `reglages` qui existe déjà.
@@ -54,7 +55,7 @@ Une journée passée garde **sa liste de tâches**. Elle ne garde pas le reste :
 de journée et les pièces par tâche sont relus au moment du calcul.
 
 Essai avec les vraies règles de `src/core/`, sur un enfant inventé (plan de 14 jours, 9 jours remplis, 3 histoires par
-jour, 63 étoiles, 9 journées complètes) :
+jour, 63 étoiles, 9 journées complètes). La première ligne disparaît avec le lot 2 bis :
 
 | Changement                              | Étoiles     | Journées complètes |
 | --------------------------------------- | ----------- | ------------------ |
@@ -85,16 +86,24 @@ jour, 63 étoiles, 9 journées complètes) :
 | C      | Le passé est figé : chaque journée garde aussi ses réglages             | plus de surprise              | change les règles et le format des données      |
 | D      | Le téléphone ne modifie que les plans à venir                           | aucun risque                  | on ne peut rien corriger pendant les vacances   |
 
-**Recommandation : B.** Le téléphone a déjà la copie complète de l'enfant et les mêmes règles de calcul : il calcule
+**Retenu : B.** Le téléphone a déjà la copie complète de l'enfant et les mêmes règles de calcul : il calcule
 étoiles, pièces, journées complètes et badges avant et après, et n'affiche la fenêtre que si quelque chose baisse
 (maquette 5). Le bouton principal est « Ne rien changer ».
 
 L'aperçu peut s'écarter du résultat : la tablette a pu enregistrer des journées depuis son dernier envoi, ou recevoir le
 changement plusieurs jours après. La fenêtre donne donc l'heure de cet envoi.
 
-**Cas à part, à trancher (D2) :** l'objectif d'histoires est le réglage le plus violent. Le code dit déjà qu'« ajouter
-une tâche ne retire pas d'étoiles passées » ; appliquer la même idée à l'objectif d'histoires serait un changement de
-règle, sur la tablette aussi. Il n'est **pas** fait sans ton accord.
+**Cas à part (D2, validé) : chaque journée garde son objectif d'histoires.** C'est le seul changement de règle, sur
+la tablette aussi ; il est codé à part (lot 2 bis).
+
+- Comme la liste des tâches : la journée retient l'objectif en vigueur, un jour passé n'est plus recalculé, à la hausse
+  comme à la baisse.
+- Les journées déjà enregistrées prennent l'objectif en vigueur au moment de la mise à jour : la mise à jour ne
+  change aucune étoile.
+- Un téléphone resté sur l'ancienne version calcule à l'ancienne jusqu'à son rechargement.
+- Avec le code : mettre à jour `CLAUDE.md` et `docs/REGLES-METIER.md`.
+
+Les dates, le type de journée et les pièces par tâche continuent de recalculer le passé : l'aperçu les couvre.
 
 **Sourate en cours** : si des versets sont notés ou une récitation validée, le téléphone pose la même question que la
 tablette (« Nouvelle sourate ? »). La tablette range alors le certificat avec les anciennes récitations, comme
@@ -193,7 +202,8 @@ train de saisir.
 
 ## 10. Tests
 
-1. Les tests de caractérisation restent identiques : aucune règle ne change.
+1. Les tests de caractérisation restent identiques. Lot 2 bis : un test de plus (changer l'objectif ne touche plus
+   les jours passés).
 2. Un plan passe en ligne et revient sans rien perdre ni inventer.
 3. Chaque ligne du tableau du § 7.
 4. **L'aperçu égale le résultat** : mêmes étoiles, pièces, journées et badges que la tablette après application.
@@ -212,11 +222,12 @@ train de saisir.
 | 0     | Sortir les modifications de plan de `ui/actions.js` vers `core/`, sans changer le comportement      | petit à moyen         |
 | 1     | Migration, synchronisation tablette, messages, note RGPD. Le téléphone affiche les plans en lecture | grand, le plus risqué |
 | 2     | Téléphone : créer (plusieurs enfants), renommer, dates, retirer, aperçu avant → après               | moyen à grand         |
-| 2 bis | Seulement si D2 = oui : chaque journée garde son objectif d'histoires (règle métier)                | petit, à part         |
+| 2 bis | Chaque journée garde son objectif d'histoires (règle métier, D2)                                    | petit, à part         |
 | 3     | Téléphone : tâches, pièces par tâche, histoires par jour                                            | moyen                 |
 | 4     | Téléphone : sourate, versets, rythme, planning, révision                                            | moyen à grand         |
 
-Si D3 = oui, l'aperçu arrive sur la tablette avec les lots 2 et 3. Un lot, une PR vers `dev`, avec ses tests. Une publication est possible après le lot 2.
+L'aperçu arrive aussi sur la tablette, avec les lots 2 et 3 (D3). Un lot, une PR vers `dev`, avec ses tests. Une
+publication est possible après le lot 2.
 
 **Poids** : le noyau mesure 322,6 Ko sur 340 (`origin/dev`, 2026-12-24). Les quatre lots risquent de dépasser : à
 mesurer à chaque lot (voir D6).
@@ -254,6 +265,8 @@ La rubrique « Plans et programme », aujourd'hui grisée dans « Bientôt », r
 | Les jours sur fond rose sont passés : les changer peut retirer des étoiles.                       | الأيام ذات الخلفية الوردية مضت: تغييرها قد ينقص النجوم.              |
 | Ce changement retire des étoiles                                                                  | هذا التغيير ينقص النجوم                                              |
 | Il recalcule aussi les jours passés d'Amira.                                                      | سيُعاد حساب أيام أميرة الماضية أيضًا.                                  |
+| La récitation passe au week-end des 19 et 20 déc.                                                 | ينتقل التسميع إلى عطلة نهاية الأسبوع 19 و20 ديسمبر.                  |
+| Nom et dates / Planning des journées                                                              | الاسم والتواريخ / برنامج الأيام                                      |
 | Badge qui disparaît                                                                               | شارة ستختفي                                                          |
 | Calculé avec le dernier envoi de la tablette, à 14:05.                                            | حُسب من آخر إرسال للوحة، الساعة 14:05.                                |
 | Ne rien changer / Enregistrer quand même                                                          | إبقاء كل شيء / حفظ رغم ذلك                                           |
@@ -262,9 +275,9 @@ La rubrique « Plans et programme », aujourd'hui grisée dans « Bientôt », r
 | La tablette a un autre plan aux mêmes dates. Sur la tablette, changez les dates de l'un des deux. | في اللوحة خطة أخرى بالتواريخ نفسها. غيّروا تواريخ إحداهما على اللوحة. |
 | Ce plan est terminé : vous pouvez le relire et le renommer.                                       | هذه الخطة منتهية: يمكنكم الاطلاع عليها وإعادة تسميتها.               |
 
-## 14. Décisions à prendre
+## 14. Décisions (validées le 2026-12-24 : recommandation retenue)
 
-| N°  | Question                                                          | Ma recommandation                                                                             |
+| N°  | Question                                                          | Retenu                                                                                        |
 | --- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | D1  | Modifier un plan en cours : option A, B, C ou D (§ 3) ?           | **B** : aperçu avant → après, confirmation si quelque chose baisse                            |
 | D2  | L'objectif d'histoires ne doit-il plus changer les jours passés ? | **Oui** (changement de règle), en lot à part ; les pièces par tâche restent ainsi             |
