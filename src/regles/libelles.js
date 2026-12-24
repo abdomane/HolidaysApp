@@ -4,7 +4,7 @@ import {mFull, xDays} from '../core/memorisation.js';
 import {esc} from '../core/texte.js';
 import {AR, L} from '../i18n/langue.js';
 import {pl} from '../i18n/nombres.js';
-import {autoKeys, jNames} from '../state/schema.js';
+import {autoKeys, jNames} from '../core/plan-modifs.js';
 import {st} from '../state/store.js';
 import {sName, tName} from './taches.js';
 

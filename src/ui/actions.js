@@ -4,7 +4,6 @@ import {SAR, SCN, SFR} from '../data/sourates.js';
 import {JUZ} from '../data/juz.js';
 import {
   IDEAS,
-  IDS,
   LANGUES,
   MAXP,
   MAXT,
@@ -16,7 +15,7 @@ import {
   PIECES_PAR_ETOILE,
 } from '../data/programme.js';
 import {FB_RULES} from '../data/regles-firebase.js';
-import {add, okISO, span, today} from '../core/dates.js';
+import {add, okISO, today} from '../core/dates.js';
 import {okId, rid} from '../core/ids.js';
 import {FAMILLE} from '../core/reglages.js';
 import {AR, G, L} from '../i18n/langue.js';
@@ -38,7 +37,19 @@ import {
   st,
   store,
 } from '../state/store.js';
-import {autoKeys, freshStore, int, jNames, normStore} from '../state/schema.js';
+import {freshStore, int, normStore} from '../state/schema.js';
+import {
+  ajouterTache,
+  changerDates,
+  changerPiecesTache,
+  changerReglage,
+  changerRevision,
+  changerSourate,
+  changerTypeJour,
+  deplacerTache,
+  remettreTache,
+  retirerTache,
+} from '../core/plan-modifs.js';
 import {showAlert} from './alerte.js';
 import {exportText} from '../state/sauvegarde.js';
 import {NB, esc, wj} from '../core/texte.js';
@@ -47,13 +58,12 @@ import {ICONES_RW, ICONE_DE_DEPART, RW0} from '../data/recompenses-defaut.js';
 import {BA0} from '../data/bonnes-actions-defaut.js';
 import {MAL0} from '../data/malus-defaut.js';
 import {traduire} from './traduction.js';
-import {piecesParMission} from '../core/missions.js';
 import {ui} from '../state/interface.js';
 import {day, kidName, retask} from '../state/enfant.js';
 import {dfTitle, dirty, famKid, malName, ranked, standings} from '../regles/famille.js';
 import {PK, learned, mine, plan} from '../core/memorisation.js';
 import {stars} from '../regles/etoiles.js';
-import {afficher, chevauche, creer, renommer, retirer, verifier} from '../core/plans.js';
+import {afficher, creer, renommer, retirer, verifier} from '../core/plans.js';
 import {accorderRecompense, refuserRecompense} from '../core/recompenses.js';
 import {
   accorderConversion,
@@ -166,30 +176,21 @@ function grant(qid) {
 export function setDates() {
   const a = ($('#p-start') || {}).value,
     b = ($('#p-end') || {}).value;
-  if (!okISO(a) || !okISO(b) || b < a) {
-    toast(L('Le dernier jour doit être après le premier.', 'يجب أن يكون اليوم الأخير بعد اليوم الأول.'));
+  const {refus} = changerDates(st, a, b);
+  if (refus) {
+    toast(
+      refus === 'dates'
+        ? L('Le dernier jour doit être après le premier.', 'يجب أن يكون اليوم الأخير بعد اليوم الأول.')
+        : L('Ces dates croisent un autre plan.', 'هذه التواريخ تتقاطع مع خطة أخرى.'),
+    );
     render();
     return;
   }
-  if (chevauche(st, a, b, st.s.pid)) {
-    toast(L('Ces dates croisent un autre plan.', 'هذه التواريخ تتقاطع مع خطة أخرى.'));
-    render();
-    return;
-  }
-  st.s.start = a;
-  st.s.end = span(a, b).length > 62 ? add(a, 61) : b;
   ui.day = today();
   sync();
 }
 function setRev(list) {
-  const r = st.s.rev;
-  r.l = [...new Set(list)].sort((a, b) => b - a);
-  const ks = autoKeys(r.l);
-  if (ks) {
-    r.auto = true;
-    r.j = ks;
-    r.t = jNames(ks, 0);
-  }
+  changerRevision(st.s, list);
   sync();
 }
 const LISTES = {
@@ -260,27 +261,17 @@ function plage(ajouter) {
   setRev([...set]);
 }
 function applyMem(n, a, b) {
-  const m = st.s.mem;
-  if (m.n === n && m.a === a && m.b === b) {
+  if (!changerSourate(st, {n, a, b})) {
     toast(L('Rien à changer', 'لا شيء للتغيير'));
     return;
   }
-  if (st.rec) {
-    st.old.push(st.rec);
-    st.rec = null;
-  }
-  st.s.mem = {n, a, b};
   ui.prev = null;
   ui.hEdit = null;
   sync();
   toast(L(`Programme${NB}: sourate ${SFR[n - 1]}`, `البرنامج: سورة ${SAR[n - 1]}`));
 }
 function moveTask(id, k) {
-  const t = st.s.tasks,
-    i = t.indexOf(id),
-    j = i + k;
-  if (i < 0 || j < 0 || j >= t.length) return;
-  [t[i], t[j]] = [t[j], t[i]];
+  if (!deplacerTache(st.s, id, k)) return;
   retask();
   sync();
 }
@@ -610,50 +601,37 @@ export const ACT = {
     show('aujourdhui');
   },
   type: b => {
-    const d = b.dataset.d,
-      t = b.dataset.t;
-    if (t === 'n') delete st.s.types[d];
-    else st.s.types[d] = t;
+    changerTypeJour(st.s, b.dataset.d, b.dataset.t);
     sync();
   },
   st: b => {
-    const k = b.dataset.k,
-      lim = {per: [1, 6], cdl: [0, 6], goal: [1, 6]}[k];
-    if (!lim) return;
-    st.s[k] = int(st.s[k] + Number(b.dataset.v), lim[0], lim[1], st.s[k]);
+    const k = b.dataset.k;
+    if (!changerReglage(st.s, k, Number(b.dataset.v))) return;
     if (k === 'goal') retask();
     sync();
   },
   'tk-up': b => moveTask(b.dataset.id, -1),
   'tk-down': b => moveTask(b.dataset.id, 1),
   'tk-pc': b => {
-    const id = b.dataset.id;
-    if (!IDS.includes(id) && !st.s.cust[id]) return;
-    const v = int(piecesParMission(st.s, id) + (Number(b.dataset.v) > 0 ? 1 : -1), 0, 10, 1);
-    st.s.pcm ||= {};
-    if (v === 1) delete st.s.pcm[id];
-    else st.s.pcm[id] = v;
-    sync();
+    if (changerPiecesTache(st.s, b.dataset.id, Number(b.dataset.v) > 0 ? 1 : -1)) sync();
   },
   'tk-del': b => {
-    if (st.s.tasks.length < 2) {
+    const id = b.dataset.id,
+      nm = tName(id);
+    if (retirerTache(st.s, id).refus) {
       toast(L('Gardez au moins une tâche.', 'يجب إبقاء مهمة واحدة على الأقل.'));
       return;
     }
-    const id = b.dataset.id,
-      nm = tName(id);
-    st.s.tasks = st.s.tasks.filter(x => x !== id);
     retask();
     sync();
     toast(L(`Tâche retirée${NB}: ${nm}`, `أُزيلت المهمة: ${nm}`));
   },
   'tk-on': b => {
-    if (st.s.tasks.length >= MAXT) {
+    const id = b.dataset.id;
+    if (remettreTache(st.s, id).refus) {
       toast(L(`${MAXT} tâches au plus.`, `${MAXT} مهام كحد أقصى.`));
       return;
     }
-    const id = b.dataset.id;
-    if (!st.s.tasks.includes(id)) st.s.tasks.push(id);
     retask();
     sync();
     toast(L(`Tâche remise${NB}: ${tName(id)}`, `أُعيدت المهمة: ${tName(id)}`));
@@ -679,21 +657,20 @@ export const ACT = {
       if (n) n.focus();
       return;
     }
-    if (st.s.tasks.length >= MAXT) {
-      toast(L(`${MAXT} tâches au plus.`, `${MAXT} مهام كحد أقصى.`));
-      return;
-    }
     const id = 'c' + Date.now().toString(36),
       it = IDEAS.find(x => x[0] === (n.dataset.k || ''));
-    st.s.cust[id] = {
+    const ajout = ajouterTache(st.s, id, {
       t,
       ic: radioVal('tk-ic') || 'star',
       col: radioVal('tk-col') || 'rose',
       note: !!($('#tk-note') || {}).checked,
       lg: LANGUES.includes(radioVal('tk-lg')) ? radioVal('tk-lg') : '',
       k: it && (t === it[1] || t === it[2]) ? it[0] : '',
-    };
-    st.s.tasks.push(id);
+    });
+    if (ajout.refus) {
+      toast(L(`${MAXT} tâches au plus.`, `${MAXT} مهام كحد أقصى.`));
+      return;
+    }
     retask();
     sync();
     if (n) {

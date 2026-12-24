@@ -1,6 +1,7 @@
 /* Forme des données : valeurs par défaut et remise d’aplomb de ce qui est lu. */
 import {SCN} from '../data/sourates.js';
-import {JNAME, JUZ} from '../data/juz.js';
+import {JNAME} from '../data/juz.js';
+import {autoKeys, jNames} from '../core/plan-modifs.js';
 import {CCOL, THEMES} from '../data/themes.js';
 import {ICN} from '../data/icones.js';
 import {
@@ -52,12 +53,6 @@ const champsNom = (defauts, max) => ({
     return d0 && (t === d0[1] || t === d0[2]) ? d0[0] : '';
   },
 });
-export function autoKeys(list) {
-  const inc = JUZ.filter(j => rng(j[3], j[4]).every(n => list.includes(n))),
-    cnt = inc.reduce((a, j) => a + j[4] - j[3] + 1, 0);
-  return inc.length && cnt === list.length ? inc.map(j => j[0]) : null;
-}
-export const jNames = (ks, k) => ks.map(x => JNAME[x][k]).join(k ? ' و' : ' et ');
 function autoName(list, li) {
   const ks = autoKeys(list);
   return ks ? jNames(ks, li === undefined ? (AR() ? 1 : 0) : li) : '';
