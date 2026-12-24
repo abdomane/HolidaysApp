@@ -17,7 +17,7 @@ import {actualiserSuivi, signaler} from './suivi-famille.js';
 /* L'élément ouvert dans la feuille : {gid, genre, x} ; x absent pour un ajout. */
 let ouvert = null;
 
-const AVIS = {
+export const AVIS = {
   reseau: () => ({
     titre: L('Pas de connexion', 'لا يوجد اتصال'),
     texte: L(
@@ -92,7 +92,7 @@ function avertir(avis) {
 }
 
 /* Relit ce qui est en ligne, même si une lecture était déjà en route. */
-async function relire() {
+export async function relire() {
   while (ui.fa?.occupe) await new Promise(ok => setTimeout(ok, 100));
   await actualiserSuivi();
 }

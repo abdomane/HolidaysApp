@@ -33,6 +33,7 @@ export const ui = {
   rlK: null,
   rlErr: '',
   rlOn: false,
+  dates: null, // les dates montrées dans l'aperçu « avant → après », pas encore appliquées
   fa: null, // le téléphone du parent : {email, erreur, occupe, lu, luLe, ou}, ou {page} pour un lien reçu par e-mail
   lien: null, // ce lien : {lien, email, raison}
   join: null,

@@ -2,6 +2,7 @@
    enfants, et gérer ses tablettes. */
 import {VERSION_FORMAT} from '../../core/copie.js';
 import {obj, safely} from '../../core/outils.js';
+import {PLAN} from '../../core/plans-en-ligne.js';
 import {listeDesMotifs} from '../../core/reglages.js';
 import {VERSION_ACCORD} from '../../data/accord.js';
 import {normStore} from '../../state/schema.js';
@@ -37,6 +38,9 @@ export function lireCopie({enfant_gid: gid, contenu, version_format: version, ma
   }, null);
   return lue || {gid, le, erreur: 'illisible'};
 }
+
+/* Un refus de la base, par la raison qu'elle écrit. */
+const REFUS_DE_LA_BASE = {'liste pleine': 'pleine', 'plan croisé': 'croise', 'plan terminé': 'termine'};
 
 /* donne, absent, nouveau (le texte a changé depuis) ou retrait (demandé par un parent). */
 function etatAccord(famille) {
@@ -259,8 +263,26 @@ export function compteParent(projet, outils = {}) {
       return r.ok || r.statut === 400 ? {ok: false, raison: 'traitee'} : echec(r);
     },
 
-    /* Ajouter (version 0), modifier ou supprimer (actif faux) un élément d'une liste. {ok: true}, ou {ok: false,
-       raison} : change (la version en ligne a avancé, rien n'est écrit), pleine, session, reseau, serveur. */
+    /* Créer des plans de vacances, {gid, id, contenu} : d'un seul envoi, la base les prend tous ou aucun.
+       {ok: true}, ou {ok: false, raison} : croise, pleine, session, reseau, serveur. */
+    async creerPlans(plans) {
+      const corps = plans.map(({gid, id, contenu}) => ({
+        famille_id: idFamille,
+        enfant_gid: gid,
+        genre: PLAN,
+        local_id: id,
+        contenu,
+        actif: true,
+      }));
+      const r = await client.rest('reglages', {methode: 'POST', entetes: {Prefer: 'return=minimal'}, corps});
+      if (r.ok) return {ok: true};
+      const raison = REFUS_DE_LA_BASE[r.donnees?.message];
+      return raison ? {ok: false, raison} : echec(r);
+    },
+
+    /* Ajouter (version 0), modifier ou supprimer (actif faux) un élément d'une liste, ou un plan. {ok: true}, ou
+       {ok: false, raison} : change (la version en ligne a avancé, rien n'est écrit), pleine, croise, termine, session,
+       reseau, serveur. */
     async ecrireReglage({gid, genre, id, version, contenu, actif}) {
       const cle = {enfant_gid: gid, genre, local_id: id};
       const filtre = Object.entries({...cle, version}).map(([k, v]) => `${k}=eq.${encodeURIComponent(v)}`);
@@ -277,7 +299,8 @@ export function compteParent(projet, outils = {}) {
           });
       if (r.ok) return !version || r.donnees?.length ? {ok: true} : {ok: false, raison: 'change'};
       if (r.statut === 409) return {ok: false, raison: 'change'};
-      return r.donnees?.message === 'liste pleine' ? {ok: false, raison: 'pleine'} : echec(r);
+      const raison = REFUS_DE_LA_BASE[r.donnees?.message];
+      return raison ? {ok: false, raison} : echec(r);
     },
 
     /* La tablette perd ses droits tout de suite. La base répond « ok » même sans ligne trouvée : on la vérifie. */

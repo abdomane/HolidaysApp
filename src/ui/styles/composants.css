@@ -530,3 +530,31 @@ select.in {
 .t-a {
   --pc: var(--a);
 }
+/* « avant → après » : ce qu'une modification d'un plan ferait perdre */
+.apr {
+  margin: 10px 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.apr li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--pink-2);
+  font: 700 16px/1.4 var(--fd);
+}
+.apr b {
+  text-align: end;
+}
+.apr em {
+  font-style: normal;
+}
+.apr em.moins {
+  color: var(--rasp);
+}
+.apr ~ .btn2 {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+}

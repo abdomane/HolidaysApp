@@ -16,6 +16,8 @@ import {
 } from '../data/programme.js';
 import {FB_RULES} from '../data/regles-firebase.js';
 import {add, okISO, today} from '../core/dates.js';
+import {apercu} from '../core/apercu-plan.js';
+import {feuilleApercu} from './components/apercu.js';
 import {okId, rid} from '../core/ids.js';
 import {FAMILLE} from '../core/reglages.js';
 import {AR, G, L} from '../i18n/langue.js';
@@ -76,6 +78,13 @@ import {
 import {fermerFiche, ouvrirFiche} from './views/fiche.js';
 import {enregistrerJour, ouvrirSaisie} from './views/saisie-habitudes.js';
 import {planSheet, renommerSheet} from './views/parent-plans.js';
+import {
+  avantRetraitDuPlan,
+  enregistrerQuandMeme,
+  nouveauPlan,
+  ouvrirPlan,
+  retirerPlan,
+} from './views/suivi-plans-modifier.js';
 import {HA0} from '../data/habitudes-defaut.js';
 import {cocher, decocher, etat, validerTout} from '../core/habitudes.js';
 import {isFramed} from './plateforme.js';
@@ -174,10 +183,16 @@ function grant(qid) {
   const q = accorderRecompense(st, qid, Date.now());
   if (q) sync(true, {gift: rwName(q)});
 }
+function appliquerDates(a, b) {
+  changerDates(st, a, b);
+  ui.day = today();
+  sync();
+}
+/* Des dates qui feraient perdre quelque chose sont d'abord montrées (« avant → après »). */
 export function setDates() {
   const a = ($('#p-start') || {}).value,
     b = ($('#p-end') || {}).value;
-  const {refus} = changerDates(st, a, b);
+  const {refus} = changerDates(structuredClone(st), a, b);
   if (refus) {
     toast(
       refus === 'dates'
@@ -187,8 +202,11 @@ export function setDates() {
     render();
     return;
   }
-  ui.day = today();
-  sync();
+  const r = apercu(st, st.s.pid, k => changerDates(k, a, b));
+  if (!r.baisse) return appliquerDates(a, b);
+  ui.dates = [a, b];
+  const confirmer = 'data-act="dates-ok"';
+  openSheet(feuilleApercu(st, st.s.pid, r, {confirmer}), {onClose: () => render()});
 }
 function setRev(list) {
   changerRevision(st.s, list);
@@ -481,6 +499,12 @@ export const ACT = {
   fiche: () => ouvrirFiche(),
   'fiche-imp': () => window.print(),
   'fiche-fin': () => fermerFiche(),
+  'dates-ok': () => {
+    const d = ui.dates;
+    ui.dates = null;
+    closeSheet(true);
+    if (d) appliquerDates(...d);
+  },
   'plan-new': () => openSheet(planSheet()),
   'plan-ren': b => openSheet(renommerSheet(b.dataset.id)),
   'plan-ren-ok': b => {
@@ -1193,6 +1217,10 @@ export const ACT = {
   'fa-enfant': b => aller({gid: b.dataset.gid}),
   'fa-rub': b => ouvrirRubrique(b.dataset.v),
   'fa-plan': b => ouvrirPlanLu(b.dataset.pid),
+  'fa-pl-neuf': b => nouveauPlan(b),
+  'fa-pl-nom': b => ouvrirPlan(b),
+  'fa-pl-ok': () => enregistrerQuandMeme(),
+  ...confirmee('fa-pl-suppr', avantRetraitDuPlan, () => retirerPlan()),
   'fa-el': b => ouvrirElement(b),
   'fa-el-c': b => changerValeur(b),
   ...confirmee('fa-el-suppr', avantSuppression, () => supprimerElement()),
