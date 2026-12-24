@@ -42,6 +42,7 @@ export function copieEnfant(kid, {fam, mty}) {
     motifs: mty,
     reponses: TYPES_DE_REPONSE,
     reglages: true, // cette version sait recevoir les listes modifiées sur un téléphone
+    plans: true, // et les plans de vacances
   };
   /* un aller-retour en texte : ce que la base recevra, sans lien avec les données de la tablette */
   return {enfant_gid: kid.gid, version_format: VERSION_FORMAT, contenu: JSON.parse(JSON.stringify(contenu))};

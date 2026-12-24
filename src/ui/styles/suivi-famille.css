@@ -620,3 +620,18 @@ html[dir='rtl'] .sfc .sfq {
   width: 100%;
   margin-inline: 0;
 }
+/* Les plans de vacances : le nom, puis les dates et les états dessous */
+.sfpl span > b,
+.sfpl span > small {
+  display: block;
+}
+/* ici le gras est le nom, pas un prix à droite */
+.sfc .sfpl span > b {
+  max-width: none;
+  font-size: 17px;
+  text-align: start;
+}
+.sfc.mod .sfpl li.lu {
+  min-height: 64px;
+  padding: 9px 0;
+}

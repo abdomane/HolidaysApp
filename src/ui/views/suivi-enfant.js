@@ -13,6 +13,7 @@ import {ill} from '../components/illustrations.js';
 import {ic} from '../icones.js';
 import {carteBilan, malusDe} from './bilan.js';
 import {nomDuPlan} from './parent-plans.js';
+import {comptePlans, listePlans, pagePlan} from './suivi-plans.js';
 import {quand} from './parent-suivi.js';
 import {jourCourt} from './suivi-dates.js';
 import {aRecharger, catalogue, compte, rechargez} from './suivi-listes.js';
@@ -254,13 +255,11 @@ export const RUBRIQUES = {
     genre: 'bonne_action',
   },
   malus: {ic: 'moins', nom: () => L('Malus', 'الخصومات'), types: [], genre: 'motif'},
+  plans: {ic: 'cal', nom: () => L('Plans et programme', 'الخطط والبرنامج'), types: []},
   jour: {ic: 'flower', nom: () => L('Aujourd’hui', 'اليوم')},
   bilan: {ic: 'book', nom: () => L('Bilan', 'الحصيلة')},
 };
-const BIENTOT = [
-  ['cal', () => L('Plans et programme', 'الخطط والبرنامج')],
-  ['trophy', () => L('Donner un malus, défis', 'إعطاء خصم والتحديات')],
-];
+const BIENTOT = [['trophy', () => L('Donner un malus, défis', 'إعطاء خصم والتحديات')]];
 
 /* Le haut du menu d'un enfant : ses chiffres, sa tablette et tout ce qui attend une réponse. */
 export const resumeEnfant = ({e, r}) =>
@@ -289,7 +288,8 @@ export function menuEnfant({e, r}, courante = '') {
   const grise = ([icone, nom]) =>
     `<p><i class="sfi" aria-hidden="true">${ic(icone)}</i><span>${nom()}</span></p>`;
   const jour = L('Missions, habitudes, plan en cours', 'المهام والعادات والخطة الحالية');
-  const listes = ['recompenses', 'habitudes', 'actions', 'malus'].map(liste).join('');
+  const listes =
+    ligne('plans', comptePlans(e)) + ['recompenses', 'habitudes', 'actions', 'malus'].map(liste).join('');
   const fait = L('Ce qui a été fait, à copier', 'ما تم إنجازه، للنسخ');
   return `<nav class="sfnav" aria-label="${L('Rubriques', 'الأقسام')}">
     ${aRecharger(e) ? rechargez() : ''}${groupe(L('Réglages de l’enfant', 'إعدادات الطفل'), listes)}
@@ -298,8 +298,12 @@ export function menuEnfant({e, r}, courante = '') {
     <button class="btn2 danger" data-act="fa-effacer" data-gid="${esc(e.gid)}">${L('Supprimer ses données en ligne', 'حذف بيانات الطفل من الإنترنت')}</button>`;
 }
 
-export function rubrique({e, r}, id) {
+const ouvrirPlanDe = pid => `data-act="fa-plan" data-pid="${esc(pid)}"`;
+/* pid : le plan ouvert dans « Plans et programme » ; un plan qui n'existe plus ramène à la liste. */
+export function rubrique({e, r}, id, pid = '') {
   if (id === 'bilan') return bilanDe(e);
+  if (id === 'plans')
+    return `<div class="sfrub">${(pid && pagePlan(e, pid)) || listePlans(e, ouvrirPlanDe)}</div>`;
   if (id === 'jour')
     return `<article class="card sf jour">${missions(e.kid, r)}${habitudes(r)}${planEnCours(e.kid, r)}</article>`;
   const demandes = aValider(

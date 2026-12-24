@@ -8,11 +8,12 @@ import {autoKeys, jNames} from '../../core/plan-modifs.js';
 import {PLAN, contenuPlan, textePlan} from '../../core/plans-en-ligne.js';
 import {liste, statut} from '../../core/plans.js';
 import {NB, esc} from '../../core/texte.js';
-import {dLow} from '../../i18n/dates.js';
+import {dShort} from '../../i18n/dates.js';
 import {AR, L} from '../../i18n/langue.js';
 import {N} from '../../i18n/nombres.js';
 import {sName, tName} from '../../regles/taches.js';
 import {ui} from '../../state/interface.js';
+import {normStore} from '../../state/schema.js';
 import {ill} from '../components/illustrations.js';
 import {ic} from '../icones.js';
 import {nomDuPlan} from './parent-plans.js';
@@ -22,6 +23,12 @@ const SEMAINE = 7 * 24 * 3600 * 1000;
 
 const lignesDe = gid => (ui.fa.lu.reglages || []).filter(l => l.enfant_gid === gid && l.genre === PLAN);
 const croise = (a, b) => a.start <= b.end && a.end >= b.start;
+
+/* Une ligne remise d'aplomb comme la copie l'a été : sans cela, deux plans identiques sembleraient différer. */
+function commeLue({name, g, theme, pid}, contenu) {
+  const s = {name, g, theme, pid, ...contenu};
+  return contenuPlan(normStore({v: 3, kids: [{id: 'k1', ok: true, s}]}).kids[0].s);
+}
 
 /* Les plans à montrer, du plus ancien au plus récent :
    {pid, s : les réglages, vue : ceux de la tablette (ou rien), ligne (ou rien), attente, modifie}.
@@ -42,7 +49,7 @@ export function plansEnfant({gid, kid}) {
       s: {pid: l.local_id, name, g, theme, ...l.contenu},
       vue,
       ligne: l,
-      attente: !vue || textePlan(contenuPlan(vue.s)) !== textePlan(l.contenu),
+      attente: !vue || textePlan(contenuPlan(vue.s)) !== textePlan(commeLue(vue.s, l.contenu)),
       modifie: recent && Date.now() - new Date(l.modifie_le) < SEMAINE ? l.modifie_le : '',
     };
   });
@@ -75,8 +82,14 @@ const modifie = le => {
   const jour = jourCourt(le);
   return `<em class="sfq bleu">${L(`Modifié sur la tablette, le ${jour}`, `عُدِّل على اللوحة بتاريخ ${jour}`)}</em>`;
 };
-const periode = s => `${esc(dLow(s.start))} → ${esc(dLow(s.end))}`;
+const jourDe = d => esc(dShort(d).toLowerCase());
+const periode = s => `${jourDe(s.start)} ${L('→', '←')} ${jourDe(s.end)}`;
 const nomDe = (p, i) => nomDuPlan({s: p.s}, i);
+export function nomPlan(e, pid) {
+  const {plans} = plansEnfant(e);
+  const i = plans.findIndex(p => p.pid === pid);
+  return i < 0 ? '' : nomDe(plans[i], i);
+}
 
 const avis = (titre, texte) => `<div class="warn sfw"><b>${titre}</b><br>${texte}</div>`;
 function alertes(e, {retraits, croises}) {
@@ -121,7 +134,7 @@ export function listePlans(e, ouvrir) {
   );
   return `${alertes(e, vus)}<section class="card sfc mod">
     <h3 class="sft"><span>${L('Plans de vacances', 'خطط العطلة')}</span><b>${comptePlans(e)}</b></h3>
-    <ul class="sfl">${vus.plans.map(ligne).join('')}</ul><p class="small">${cumul}</p></section>`;
+    <ul class="sfl sfpl">${vus.plans.map(ligne).join('')}</ul><p class="small">${cumul}</p></section>`;
 }
 
 /* « Juz Amma », ou le nom que le parent a donné à sa révision. */
@@ -141,7 +154,8 @@ export function pagePlan(e, pid) {
     fini = etat === 'fini';
   const taches = s.tasks.map(id => tName(id, {s})).join(L(', ', '، '));
   const ligne = (icone, nom, detail, plus = '') =>
-    `<li><i class="sfi" aria-hidden="true">${ic(icone)}</i><span><b>${nom}</b><small>${detail}</small>${plus}</span></li>`;
+    `<li class="lu"><i class="sfi" aria-hidden="true">${ic(icone)}</i>
+      <span><b>${nom}</b><small>${detail}</small>${plus}</span></li>`;
   const sourate = L(
     `${sName(s.mem.n)}, versets ${s.mem.a} à ${s.mem.b}`,
     `${sName(s.mem.n)}، الآيات ${s.mem.a} إلى ${s.mem.b}`,
@@ -177,5 +191,5 @@ export function pagePlan(e, pid) {
   return `${alertes(e, {retraits: 0, croises: 0})}<section class="card sfc mod">
     <h3 class="sft"><span>${esc(nomDe(p, i))}</span></h3>
     <p class="small">${ETAT[etat]()}${p.attente ? ` ${attend()}` : ''}</p>
-    <ul class="sfl">${lignes.join('')}</ul><p class="small">${note}</p></section>`;
+    <ul class="sfl sfpl">${lignes.join('')}</ul><p class="small">${note}</p></section>`;
 }

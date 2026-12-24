@@ -32,6 +32,7 @@ import {
   sansReponse,
 } from './suivi-enfant.js';
 import {jourCourt} from './suivi-dates.js';
+import {nomPlan} from './suivi-plans.js';
 import {oublierCeux, oublierNoms, retenirNom} from './suivi-noms.js';
 
 const RYTHME = 60000;
@@ -143,9 +144,9 @@ function fenetreDuCode(code) {
 
 /* ——— Accueil, menu d'un enfant, rubrique ——— */
 
-/* Où en est le parent : {}, {gid}, {gid, rub} ou {compte: true}. Chaque pas vers l'intérieur s'ajoute à l'historique :
-   le bouton « retour » du téléphone remonte d'un écran au lieu de quitter l'application. */
-const niveau = ({gid, rub, compte: c}) => (c || (gid && !rub) ? 1 : gid ? 2 : 0);
+/* Où en est le parent : {}, {gid}, {gid, rub}, {gid, rub, pid} (un plan) ou {compte: true}. Chaque pas vers
+   l'intérieur s'ajoute à l'historique : le bouton « retour » du téléphone remonte d'un écran au lieu de quitter. */
+const niveau = ({gid, rub, pid, compte: c}) => (c || (gid && !rub) ? 1 : gid ? (pid ? 3 : 2) : 0);
 function placer(ou) {
   ui.fa.ou = ou;
   closeSheet(true);
@@ -161,13 +162,14 @@ export function aller(ou) {
 }
 export function remonter() {
   if (history.state?.pile) return history.back(); // la suite est dans « popstate »
-  const {gid, rub} = ui.fa.ou;
-  aller(rub ? {gid} : {});
+  const {gid, rub, pid} = ui.fa.ou;
+  aller(pid ? {gid, rub} : rub ? {gid} : {});
 }
 addEventListener('popstate', e => {
   if (ui.fa && !ui.fa.page) placer(e.state?.fa || {});
 });
 export const ouvrirRubrique = rub => aller({gid: ici().e.gid, rub});
+export const ouvrirPlanLu = pid => aller({gid: ici().e.gid, rub: 'plans', pid});
 
 /* Sur grand écran, la liste et les rubriques restent à côté du contenu. */
 const grand = matchMedia('(min-width: 900px)');
@@ -266,13 +268,14 @@ function famille() {
     v = ici(vus),
     nom = v && kidName(v.e.kid);
   const titreCompte = L('Tablettes et compte', 'اللوحات والحساب');
+  const titreRubrique = rub => (ou.pid && v && nomPlan(v.e, ou.pid)) || RUBRIQUES[rub].nom();
   if (grand.matches) {
     const rub = ou.rub || 'jour';
     const contenu = ou.compte
       ? pageCompte()
-      : v && (rub === 'jour' ? resumeEnfant(v) : '') + rubrique(v, rub);
+      : v && (rub === 'jour' ? resumeEnfant(v) : '') + rubrique(v, rub, ou.pid);
     return {
-      titre: ou.compte ? titreCompte : v ? `${RUBRIQUES[rub].nom()} · ${nom}` : titre,
+      titre: ou.compte ? titreCompte : v ? `${titreRubrique(rub)} · ${nom}` : titre,
       sous: lecture(),
       corps: `${alerte}<div class="sfdeux"><div>${accueil(vus, v)}${v ? menuEnfant(v, rub) : ''}</div>
         <div>${contenu || ''}</div></div>`,
@@ -281,7 +284,12 @@ function famille() {
   if (ou.compte) return {titre: titreCompte, sous: lecture(), corps: alerte + pageCompte(), retour: true};
   if (!v) return {titre, sous: lecture(), corps: alerte + accueil(vus)};
   if (ou.rub)
-    return {titre: RUBRIQUES[ou.rub].nom(), sous: nom, corps: alerte + rubrique(v, ou.rub), retour: true};
+    return {
+      titre: titreRubrique(ou.rub),
+      sous: nom,
+      corps: alerte + rubrique(v, ou.rub, ou.pid),
+      retour: true,
+    };
   return {titre: nom, sous: lecture(), corps: alerte + resumeEnfant(v) + menuEnfant(v), retour: true};
 }
 

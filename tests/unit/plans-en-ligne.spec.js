@@ -255,3 +255,13 @@ test('tâches libres : quarante au plus en ligne, celles du plan d’abord', asy
   expect(gardees).toContain('c044');
   expect(gardees).not.toContain('c002');
 });
+
+test('la copie dit que la tablette sait recevoir les plans, et le téléphone le lit', async () => {
+  const {copieEnfant} = await import('../../src/core/copie.js');
+  const {lireCopie} = await import('../../src/sync/supabase/compte-parent.js');
+  const kid = enfant('k1', 'Enfant A');
+  const copie = copieEnfant(kid, {fam: {malus: {}, defis: {}}, mty: []});
+  expect(copie.contenu.plans).toBe(true);
+  expect(lireCopie(copie).plans).toBe(true);
+  expect(lireCopie({...copie, contenu: {...copie.contenu, plans: undefined}}).plans).toBe(false);
+});
