@@ -1,11 +1,12 @@
-/* Garder les listes des enfants de cette tablette identiques à celles de la base (core/reglages.js compare).
+/* Garder les listes et les plans des enfants de cette tablette identiques à ceux de la base (core/reglages.js compare).
    Ce que la tablette a vu en ligne est gardé à part des données : une sauvegarde ne l'emporte pas. */
 import {safely} from '../../core/outils.js';
+import {PLAN} from '../../core/plans-en-ligne.js';
 import {GENRES, accepter, fusionner} from '../../core/reglages.js';
 
 export const CLE_REGLAGES = 'mesVacances.reglages';
 export const CLE_AVANT_REGLAGES = 'mesVacances.avantReglages';
-const VIDE = () => ({vus: {}, conflits: [], pleins: []});
+const VIDE = () => ({vus: {}, conflits: [], pleins: [], refuses: []});
 
 /* liaison : {reglages, creerReglages, modifierReglage}. */
 export function reglagesEnLigne(liaison, outils = {}) {
@@ -13,35 +14,53 @@ export function reglagesEnLigne(liaison, outils = {}) {
   const lire = () => safely(() => ({...VIDE(), ...JSON.parse(coffre().getItem(CLE_REGLAGES))}), VIDE());
   const garder = m => safely(() => coffre().setItem(CLE_REGLAGES, JSON.stringify(m)));
 
-  /* Une seule fois, avant la première réception : les listes telles qu'elles étaient. */
+  /* Une seule fois par enfant, avant la première réception : ses listes et les réglages de ses plans tels qu'ils
+     étaient. */
   function mettreDeCote(enfants) {
     safely(() => {
-      if (coffre().getItem(CLE_AVANT_REGLAGES)) return;
-      const listes = enfants.map(k => [
-        k.gid,
-        Object.values(GENRES)
+      const garde = JSON.parse(coffre().getItem(CLE_AVANT_REGLAGES)) || {};
+      let neuf = false;
+      for (const k of enfants) {
+        const champs = Object.values(GENRES)
           .filter(({champ}) => k[champ])
-          .map(({champ}) => [champ, k[champ].list]),
-      ]);
-      const objet = Object.fromEntries(listes.map(([gid, l]) => [gid, Object.fromEntries(l)]));
-      coffre().setItem(CLE_AVANT_REGLAGES, JSON.stringify(objet));
+          .map(({champ}) => [champ, k[champ].list]);
+        if (k.plans) champs.push(['plans', k.plans]);
+        for (const [champ, valeur] of champs) {
+          const siens = (garde[k.gid] ||= {});
+          if (champ in siens) continue;
+          siens[champ] = valeur;
+          neuf = true;
+        }
+      }
+      if (neuf) coffre().setItem(CLE_AVANT_REGLAGES, JSON.stringify(garde));
     });
   }
 
   const ligneDe = ({gid, genre, id, contenu}) => ({enfant_gid: gid, genre, local_id: id, contenu});
+  /* Seules les dates croisées sont dites au parent : il peut y remédier. Un autre refus (base pas encore à jour,
+     par exemple) reste silencieux, comme pour une liste : tout est essayé de nouveau au passage suivant. */
+  const noter = (refuses, {gid, genre, id}, r) => {
+    if (genre === PLAN && r.donnees?.message === 'plan croisé') refuses.push({gid, id});
+  };
   /* Les créations partent ensemble ; si l'une est refusée, chacune est essayée seule. Renvoie celles acceptées. */
-  async function creer(envois) {
+  async function creer(envois, refuses) {
     if (!envois.length) return [];
     const r = await liaison.creerReglages(envois.map(ligneDe));
     if (r.ok) return envois;
+    if (envois.length === 1) noter(refuses, envois[0], r);
     if (!r.statut || r.statut >= 500 || envois.length === 1) return [];
     const reussis = [];
-    for (const e of envois) if ((await liaison.creerReglages([ligneDe(e)])).ok) reussis.push(e);
+    for (const e of envois) {
+      const seul = await liaison.creerReglages([ligneDe(e)]);
+      if (seul.ok) reussis.push(e);
+      else noter(refuses, e, seul);
+    }
     return reussis;
   }
   /* Sans ligne modifiée, la version a avancé entre-temps : la prochaine comparaison tranchera. */
-  async function modifier(e) {
+  async function modifier(e, refuses) {
     const r = await liaison.modifierReglage({...ligneDe(e), version: e.version, actif: e.actif});
+    if (!r.ok) noter(refuses, e, r);
     return r.ok && r.donnees?.length ? [e] : [];
   }
 
@@ -49,10 +68,19 @@ export function reglagesEnLigne(liaison, outils = {}) {
     lire: liaison.reglages,
 
     /* Applique aux enfants ce qui vient d'en ligne. enregistrer : garde les données de la tablette, renvoie si c'est
-       fait. Renvoie {change, envois} : si une liste a changé, et ce qu'il faut envoyer. */
+       fait. Renvoie {change, envois} : si une liste ou un plan a changé, et ce qu'il faut envoyer. */
     comparer(enfants, lignes, enregistrer) {
       const m = lire(),
-        avant = structuredClone(enfants.map(k => ({gid: k.gid, rw: k.rw, ha: k.ha, ba: k.ba, mty: k.mty})));
+        avant = structuredClone(
+          enfants.map(k => ({
+            gid: k.gid,
+            rw: k.rw,
+            ha: k.ha,
+            ba: k.ba,
+            mty: k.mty,
+            plans: k.s && [k, ...(k.pl || [])].map(p => p.s),
+          })),
+        );
       let change = false;
       const envois = [];
       m.pleins = [];
@@ -69,22 +97,32 @@ export function reglagesEnLigne(liaison, outils = {}) {
         if (!enregistrer()) return {change, envois: []}; // rien n'est retenu : tout sera comparé de nouveau
       }
       m.conflits = m.conflits.slice(-20);
+      /* un refus ne vaut que tant que le plan doit encore partir */
+      m.refuses = m.refuses.filter(x => envois.some(e => e.gid === x.gid && e.id === x.id));
       garder(m);
       return {change, envois};
     },
+    /* Renvoie vrai si la liste des plans refusés a changé : l’écran est alors à redessiner. */
     async envoyer(envois) {
       const nouveaux = envois.filter(e => !e.version),
-        autres = envois.filter(e => e.version);
-      const faits = (await Promise.all([creer(nouveaux), ...autres.map(modifier)])).flat();
-      if (!faits.length) return;
-      const m = lire();
+        autres = envois.filter(e => e.version),
+        refuses = [];
+      const faits = (
+        await Promise.all([creer(nouveaux, refuses), ...autres.map(e => modifier(e, refuses))])
+      ).flat();
+      const m = lire(),
+        neuf = JSON.stringify(m.refuses) !== JSON.stringify(refuses);
+      m.refuses = refuses;
       for (const e of faits) if (m.vus[e.gid]?.[e.genre]) accepter(m.vus[e.gid], e);
       garder(m);
+      return neuf;
     },
 
-    /* Pour l'espace parent : les changements remplacés par ceux d'un autre appareil, et ce qui n'a pas de place. */
+    /* Pour l'espace parent : les changements remplacés par ceux d'un autre appareil, ce qui n'a pas de place, et les
+       plans que la base a refusés. */
     conflits: gid => lire().conflits.filter(c => c.gid === gid),
     pleins: gid => lire().pleins.filter(p => p.gid === gid),
+    refuses: gid => lire().refuses.filter(p => p.gid === gid),
     compris(gid) {
       const m = lire();
       garder({...m, conflits: m.conflits.filter(c => c.gid !== gid)});

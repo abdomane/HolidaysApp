@@ -59,7 +59,13 @@ async function monter(rw = liste(['r1', 'Parc', 10], ['r2', 'Glace', 6])) {
   e.surListes(() => t.changees++);
   t.passer = e.maintenant;
   t.noms = () => t.k.rw.list.map(x => `${x.t} ${x.c}`);
-  t.enLigne = () => base.lignes.filter(x => x.actif).map(x => `${x.contenu.t} ${x.contenu.c}`);
+  /* les lignes des listes : les plans, envoyés au même passage, ont leurs propres tests */
+  t.listes = () => base.lignes.filter(x => x.genre !== 'plan');
+  t.enLigne = () =>
+    t
+      .listes()
+      .filter(x => x.actif)
+      .map(x => `${x.contenu.t} ${x.contenu.c}`);
   t.parent = (methode, id, contenu, plus = {}) => {
     const v = base.lignes.find(x => x.local_id === id)?.version;
     base.auteur = 'parent';
@@ -224,7 +230,7 @@ test('les malus : une liste pour la famille, dont la valeur garde son nom sur la
   const t = await monter([]);
   t.store.mty = [{id: 'm1', k: 'priere', t: 'Prière oubliée', v: 2}];
   await t.passer();
-  const [l] = t.base.lignes;
+  const [l] = t.listes();
   expect(l).toMatchObject({
     enfant_gid: 'FAMILLE',
     genre: 'motif',
@@ -237,7 +243,7 @@ test('les malus : une liste pour la famille, dont la valeur garde son nom sur la
   expect(t.changees).toBe(1);
   await t.passer();
   expect(t.changees).toBe(1);
-  expect(t.base.lignes).toHaveLength(1);
+  expect(t.listes()).toHaveLength(1);
 });
 
 test('les malus d’une seconde tablette rejoignent la liste, sans doubler ceux de départ', async () => {
@@ -257,14 +263,14 @@ test('les malus d’une seconde tablette rejoignent la liste, sans doubler ceux 
   ];
   await t.passer();
   expect(t.store.mty.map(m => `${m.t} ${m.v}`)).toEqual(['Prière oubliée 5', 'Retard 3']);
-  expect(t.base.lignes.map(l => l.local_id)).toEqual(['m1', 'mabc']);
+  expect(t.listes().map(l => l.local_id)).toEqual(['m1', 'mabc']);
 });
 
 test('malus reçus mais non enregistrés sur la tablette : tout est repris au passage suivant', async () => {
   const t = await monter([]);
   t.store.mty = [{id: 'm1', k: '', t: 'Retard', v: 3}];
   await t.passer();
-  Object.assign(t.base.lignes[0], {version: 2, contenu: {t: 'Retard', c: 6, o: 0}});
+  Object.assign(t.listes()[0], {version: 2, contenu: {t: 'Retard', c: 6, o: 0}});
   t.garde = false;
   await t.passer();
   t.store.mty = [{id: 'm1', k: '', t: 'Retard', v: 3}]; // la tablette a redémarré

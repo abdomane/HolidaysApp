@@ -8,12 +8,15 @@ const rw = (id, t, c, plus) => ({id, k: '', t, c, ...plus});
 /* Une tablette et une fausse base qui applique les mêmes règles que la vraie : versions et lignes gardées. */
 async function monter(liste = [rw('r1', 'Parc', 10), rw('r2', 'Glace', 6)]) {
   const {fusionner, accepter} = await charger();
+  /* sans ses réglages de plan : ces tests portent sur les listes, les plans ont leurs propres tests */
+  const k = enfant('k1', 'Enfant A', {
+    rw: {list: liste, req: [], got: []},
+    ba: {list: [], req: [], got: [], conv: [], creq: []},
+    ha: {list: []},
+  });
+  delete k.s;
   const t = {
-    k: enfant('k1', 'Enfant A', {
-      rw: {list: liste, req: [], got: []},
-      ba: {list: [], req: [], got: [], conv: [], creq: []},
-      ha: {list: []},
-    }),
+    k,
     vus: {},
     lignes: [],
   };

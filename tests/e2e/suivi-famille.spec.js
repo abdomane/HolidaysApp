@@ -827,6 +827,7 @@ test('le menu d’un enfant : ses rubriques, et le bouton retour du téléphone 
   await connecterEtOuvrir(page);
   const menu = page.locator('nav.sfnav');
   await expect(menu.getByRole('button')).toHaveText([
+    /Plans et programme.*1 sur 12/s,
     /Récompenses.*1 en attente · 2 sur 30/s,
     /Habitudes.*1 en attente · 3 sur 8/s,
     /Bonnes actions.*2 en attente · 1 sur 12/s,
@@ -835,7 +836,7 @@ test('le menu d’un enfant : ses rubriques, et le bouton retour du téléphone 
     /Bilan.*Ce qui a été fait, à copier/s,
   ]);
   // les rubriques à venir se voient, sans pouvoir être touchées
-  await expect(page.locator('.bientot p')).toHaveText([/Plans et programme/, /Donner un malus, défis/]);
+  await expect(page.locator('.bientot p')).toHaveText([/Donner un malus, défis/]);
   await expect(page.locator('.bientot button')).toHaveCount(0);
 
   await ouvrirRubrique(page, 'recompenses');

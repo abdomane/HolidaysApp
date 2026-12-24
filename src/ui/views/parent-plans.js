@@ -12,17 +12,18 @@ import {tName} from '../../regles/taches.js';
 import {etoilesDuPlan} from '../../core/etoiles.js';
 import {plan} from '../../core/memorisation.js';
 import {liste, statut, termine, vide} from '../../core/plans.js';
+import {listesEnLigne} from './listes-en-ligne.js';
 
 const ETAT = {
   cours: () => L('En cours', 'جارية'),
   venir: () => L('À venir', 'قادمة'),
   fini: () => L('Terminé', 'منتهية'),
 };
-/* Le nom d'un plan dans la langue de l'écran, à défaut l'autre version, à défaut « Plan n ». */
-export const nomDuPlan = (v, i) => {
-  const t = v.s.t.trim(),
+/* Le nom d'un plan dans la langue de l'écran, à défaut l'autre version, à défaut « Plan n » (ou sansNom). */
+export const nomDuPlan = (v, i, sansNom = L(`Plan ${i + 1}`, `الخطة ${i + 1}`)) => {
+  const t = (v.s.t || '').trim(),
     a = (v.s.ta || '').trim();
-  return (AR() ? a || t : t || a) || L(`Plan ${i + 1}`, `الخطة ${i + 1}`);
+  return (AR() ? a || t : t || a) || sansNom;
 };
 const boutonRenommer = pid =>
   `<button class="lnk" data-act="plan-ren" data-id="${esc(pid)}">${L('Renommer', 'إعادة تسمية')}</button>`;
@@ -50,7 +51,7 @@ export function plansCard(histoires = '', imprimer = '') {
   const note = termine(st, T)
     ? `<p class="okm">${L('Ce plan est terminé : vous pouvez le relire, plus le modifier.', 'هذه الخطة منتهية: يمكنكم الاطلاع عليها دون تعديلها.')}</p>`
     : '';
-  return `<div class="card wide" id="c-plans"><h2>${L('Plans de vacances', 'خطط العطلة')}</h2><p class="lead2">${L(
+  return `${listesEnLigne()}<div class="card wide" id="c-plans"><h2>${L('Plans de vacances', 'خطط العطلة')}</h2><p class="lead2">${L(
     `Chaque plan a ses dates et ses activités. Les étoiles, les récompenses et les badges de ${esc(who)} se cumulent d’un plan à l’autre.`,
     `لكل خطة تواريخها وأنشطتها. تتراكم النجوم والمكافآت والشارات من خطة إلى أخرى.`,
   )}</p>${note}<ul class="pllist">${rows}</ul>${reglagesDuPlan(

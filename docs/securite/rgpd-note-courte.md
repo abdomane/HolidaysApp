@@ -11,6 +11,10 @@ Les **listes** (récompenses, habitudes, bonnes actions) ont aussi leur propre t
 parents modifient tous les deux. Elle garde le nom, le prix, la date et l'appareil du dernier changement, ainsi que le
 compte qui l'a fait. Un élément supprimé y reste, désactivé, jusqu'à l'effacement de l'enfant ou de la famille.
 
+Les **plans de vacances** sont dans la même table, une ligne par plan : son nom en français et en arabe, ses dates,
+ses tâches (libres comprises), la sourate à mémoriser, les sourates à réviser et le planning. Ni journée faite, ni
+récitation, ni étoile : elles ne sont que dans la copie. Un plan retiré n'y garde que ses dates.
+
 ## Données prévues
 
 | Qui     | Données                                                                                          | Remarque                                  |

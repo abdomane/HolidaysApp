@@ -13,8 +13,8 @@ export const CLE_PARENT = 'mesVacances.parent';
 const REPONSES_D_AVANT = ['habitude', 'action', 'conversion'];
 
 /* Une copie vient d'une tablette qu'on ne contrôle pas : elle est remise d'aplomb comme une sauvegarde.
-   Renvoie {gid, le, kid, malus, defis, motifs, reponses, reglages}, ou {gid, le, erreur} : version (application à mettre à jour) ou
-   illisible. */
+   Renvoie {gid, le, kid, malus, defis, motifs, reponses, reglages, plans}, ou {gid, le, erreur} : version (application
+   à mettre à jour) ou illisible. reglages et plans : ce que la tablette sait recevoir d'un téléphone. */
 export function lireCopie({enfant_gid: gid, contenu, version_format: version, maj_le: le}) {
   if (version > VERSION_FORMAT) return {gid, le, erreur: 'version'};
   const lue = safely(() => {
@@ -27,11 +27,12 @@ export function lireCopie({enfant_gid: gid, contenu, version_format: version, ma
     });
     const reponses = Array.isArray(contenu.reponses) ? contenu.reponses : REPONSES_D_AVANT;
     const kid = kids[0],
-      reglages = contenu.reglages === true;
+      reglages = contenu.reglages === true,
+      plans = contenu.plans === true;
     const motifs = listeDesMotifs(mty);
     const {malus, defis} = fam;
     return kid.gid === gid
-      ? {gid, le, kid, malus: malus[gid] || {}, defis, motifs, reponses, reglages}
+      ? {gid, le, kid, malus: malus[gid] || {}, defis, motifs, reponses, reglages, plans}
       : null;
   }, null);
   return lue || {gid, le, erreur: 'illisible'};
