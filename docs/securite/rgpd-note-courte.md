@@ -7,6 +7,10 @@ pas encore codés. Ce n'est pas un avis juridique.
 et les **textes libres** (titres d'histoires, notes, noms des tâches). Avec Firebase seul, ces textes libres ne
 quittaient pas la tablette.
 
+Les **listes** (récompenses, habitudes, bonnes actions) ont aussi leur propre table, `reglages`, que la tablette et les
+parents modifient tous les deux. Elle garde le nom, le prix, la date et l'appareil du dernier changement, ainsi que le
+compte qui l'a fait. Un élément supprimé y reste, désactivé, jusqu'à l'effacement de la famille.
+
 ## Données prévues
 
 | Qui     | Données                                                                                          | Remarque                                  |

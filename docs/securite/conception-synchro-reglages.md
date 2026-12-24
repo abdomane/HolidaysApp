@@ -1,13 +1,14 @@
 # Conception : synchroniser les réglages entre le mode parent et la tablette
 
-**Statut : validée par le propriétaire le 2026-12-23 (les sept choix de la section 11). Lot 1 codé ; sa migration
-`20261223000006_demandes_recompense.sql` n'est installée ni en test ni en production.**
+**Statut : validée par le propriétaire le 2026-12-23 (les sept choix de la section 11). Lots 1 à 3 codés. La
+migration 6 (réponses aux récompenses) est installée en test seulement ; la 7 (`20261224000007_reglages.sql`, les
+listes) n'est installée ni en test ni en production.**
 
 Demande du propriétaire : les réglages parents restent accessibles **dans les deux modes** (tablette et mode parent), et
 une synchronisation les garde identiques. Ajouter un enfant et les sauvegardes restent sur la tablette.
 
 Ce document complète `conception-supabase.md`. Il y remplace une règle : la partie « Tables de catalogues » prévoyait la
-tablette en **lecture seule** ; ici elle peut aussi modifier. Ces tables ne sont pas encore créées.
+tablette en **lecture seule** ; ici elle peut aussi modifier.
 
 ## 1. En bref
 
@@ -167,6 +168,9 @@ C'est la seule demande d'enfant à laquelle on ne répond pas encore à distance
 
 ## 12. Non vérifié
 
-- Rien n'a été essayé : ni la base, ni les écrans.
+- Les lots 2 et 3 sont essayés sur une base **locale** (`supabase/outils/essai-envoi.mjs`), pas en ligne, ni avec deux
+  vrais appareils.
+- Une ligne supprimée reste en base (`actif` faux), pour que la tablette l'apprenne. Rien ne les efface encore au bout
+  d'un certain temps.
 - La durée des lots n'est pas estimée.
-- Le poids de l'application est annoncé à 310 Ko sur 340 : à mesurer à chaque lot.
+  - Le poids mesuré avec les lots 1 à 3 est de 321 Ko sur 340.
