@@ -190,6 +190,7 @@ test('la page de l’administrateur se lit en arabe, et l’application ne la ga
 }) => {
   await preparer(page, {lignes: [AID]});
   await entrer(page);
+  await expect(page.locator('[data-act="modifier"][data-id="aid"]')).toBeVisible();
   await page.click('#langue');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await page.click('[data-act="modifier"][data-id="aid"]');
