@@ -157,7 +157,8 @@ test('les données abîmées donnent toujours les mêmes données propres', asyn
   expect(sorties.length).toBeGreaterThan(4000);
   // (empreinte changée par l'ajout du catalogue d'habitudes `ha` à chaque enfant ; sans ce champ, elle valait
   // encore 88decedfdde24e10 : rien d'autre n'a bougé)
-  expect(empreinte(sorties)).toBe('f827d634ea609050');
+  // (puis par l'objectif d'histoires `goal` de chaque journée ; sans lui, f827d634ea609050 : de même)
+  expect(empreinte(sorties)).toBe('ebdcd20cb9872f0c');
 });
 
 // Défauts trouvés en écrivant la normalisation commune.

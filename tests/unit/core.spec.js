@@ -63,3 +63,22 @@ test('classement équitable des défis de la grande famille, sans l’applicatio
   expect(defis.length).toBeGreaterThan(0);
   expect(defis.map(df => ({id: df.id, classement: ranked(standings(df, ctx))}))).toEqual(attenduDefis);
 });
+
+test('chaque journée garde son objectif d’histoires, et la copie pour le téléphone l’emporte', async () => {
+  const {plan} = await import('../../src/core/memorisation.js');
+  const {stars} = await import('../../src/core/etoiles.js');
+  const {copieEnfant, VERSION_FORMAT} = await import('../../src/core/copie.js');
+  const jours = {
+    [jour(20)]: {...journee(), goal: 3},
+    [AUJOURDHUI]: {...journee(), goal: 3},
+  };
+  const k = enfant('k1', 'A', {jours});
+  const avant = stars(k, plan(k), 0).earned;
+  k.s.goal = 4;
+  /* le jour passé reste complet ; aujourd'hui suit le réglage et perd la mission et la fleur */
+  expect(stars(k, plan(k), 0).earned).toBe(avant - 3);
+  const copie = copieEnfant(k, {fam: {malus: {}, defis: {}}, mty: []});
+  expect(copie.contenu.enfant.d[jour(20)].goal).toBe(3);
+  expect(copie.version_format).toBe(VERSION_FORMAT);
+  expect(VERSION_FORMAT).toBe(3);
+});

@@ -262,7 +262,8 @@ function normProfil(x, id) {
   delete s.pin;
   delete s.total;
   delete s.on;
-  /* chaque journée garde la liste des tâches de ce jour-là : ajouter une tâche ne retire pas d’étoiles passées */
+  /* chaque journée garde la liste des tâches et l’objectif d’histoires de ce jour-là : les changer ne recalcule
+     pas les jours passés. Une journée d’avant cette règle prend ceux d’aujourd’hui : aucune étoile ne bouge. */
   const dd = obj(x.d) ? x.d : {};
   for (const [k, v] of Object.entries(dd)) {
     if (!okISO(k) || !obj(v)) {
@@ -270,6 +271,7 @@ function normProfil(x, id) {
       continue;
     }
     v.tk = Array.isArray(v.tk) ? v.tk.filter(t => IDS.includes(t) || cust[t]) : [...s.tasks];
+    v.goal = int(v.goal || s.goal, 1, 6, s.goal);
   }
   const rw = obj(x.rw) ? x.rw : f.rw;
   const lst = tableau(recompense, {garde: v => obj(v) && v.id});

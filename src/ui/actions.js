@@ -621,6 +621,7 @@ export const ACT = {
       lim = {per: [1, 6], cdl: [0, 6], goal: [1, 6]}[k];
     if (!lim) return;
     st.s[k] = int(st.s[k] + Number(b.dataset.v), lim[0], lim[1], st.s[k]);
+    if (k === 'goal') retask();
     sync();
   },
   'tk-up': b => moveTask(b.dataset.id, -1),
