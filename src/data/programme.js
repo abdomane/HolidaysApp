@@ -35,3 +35,4 @@ export const PIECES_PAR_ETOILE = 4;
 export const MAX_BA = 12;
 /* Habitudes de chaque jour : au plus 8 au catalogue. */
 export const MAX_HA = 8;
+export const MAX_RW = 30;

@@ -2,7 +2,18 @@
 import {QR} from '../vendor/qr.js';
 import {SAR, SCN, SFR} from '../data/sourates.js';
 import {JUZ} from '../data/juz.js';
-import {IDEAS, IDS, LANGUES, MAXP, MAXT, MAXV, MAX_BA, MAX_HA, PIECES_PAR_ETOILE} from '../data/programme.js';
+import {
+  IDEAS,
+  IDS,
+  LANGUES,
+  MAXP,
+  MAXT,
+  MAXV,
+  MAX_BA,
+  MAX_HA,
+  MAX_RW,
+  PIECES_PAR_ETOILE,
+} from '../data/programme.js';
 import {FB_RULES} from '../data/regles-firebase.js';
 import {add, okISO, span, today} from '../core/dates.js';
 import {okId, rid} from '../core/ids.js';
@@ -68,7 +79,8 @@ import {afterFam, awardPrizes, syncNow, syncSoon} from '../sync/firebase/synchro
 import {famCreate, famJoin, famReset, joinLink} from '../sync/firebase/famille.js';
 import {lireCode} from '../sync/supabase/liaison.js';
 import {choisirPieces} from './components/pieces-a-donner.js';
-import {envois, suivi} from '../sync/supabase/suivi.js';
+import {envois, reglages, suivi} from '../sync/supabase/suivi.js';
+import {CLE_AVANT_REGLAGES} from '../sync/supabase/reglages.js';
 import {avantOubli} from './views/accord.js';
 import {ouvrirLien, quitterLien} from './views/lien-parent.js';
 import {ouvrirMotDePasse} from './views/mot-de-passe.js';
@@ -921,6 +933,7 @@ export const ACT = {
     toast(L('Demande refusée', 'رُفض الطلب'));
   },
   'rw-add': () => {
+    if (st.rw.list.length >= MAX_RW) return;
     const id = 'r' + Date.now().toString(36);
     st.rw.list.push({id, k: '', t: 'Nouvelle récompense', a: 'مكافأة جديدة', c: 10});
     sync();
@@ -931,6 +944,10 @@ export const ACT = {
         el.select();
       }
     }, 60);
+  },
+  'rg-compris': () => {
+    reglages.compris(st.gid);
+    render();
   },
   'pan-go': b => {
     const el = $('#pan-' + CSS.escape(b.dataset.id));
@@ -1460,7 +1477,7 @@ async function toutEffacer(suite) {
   wipe(suite);
 }
 function wipe(suite) {
-  if (LS) [UNDO_KEY, PLANS_KEY, KEY1, ...badKeys()].forEach(k => LS.removeItem(k));
+  if (LS) [UNDO_KEY, PLANS_KEY, KEY1, CLE_AVANT_REGLAGES, ...badKeys()].forEach(k => LS.removeItem(k));
   suivi.delier();
   ui.rlCode = '';
   ui.rlK = null;

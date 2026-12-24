@@ -94,6 +94,8 @@ export function freshKid(id = 'k1') {
     rw: {list: RW0.map(([k, f, , c], i) => ({id: 'r' + (i + 1), k, t: f, c})), req: [], got: []},
   };
 }
+/* Les catalogues acceptent le double de leur limite : ce qui a été ajouté en même temps sur la tablette et sur le
+   téléphone attend une place, sans être effacé (core/reglages.js). Les boutons « Ajouter », eux, s'arrêtent à la limite. */
 /* Bonnes actions et pièces d'or : catalogue, déclarations en attente, pièces gagnées, conversions. */
 const blocsDePieces = v =>
   Math.round(int(v, PIECES_PAR_ETOILE, 4000, PIECES_PAR_ETOILE) / PIECES_PAR_ETOILE) * PIECES_PAR_ETOILE;
@@ -109,7 +111,11 @@ function normBa(b, f) {
   return {
     /* les identifiants du catalogue de départ (b1, b2, b3) sont courts : ils ne passent pas par okId */
     list: Array.isArray(b.list)
-      ? ligneBa('bonne action', {...nom, c: entier(1, 20, 2)}, {max: MAX_BA, garde: idDeCatalogue})(b.list)
+      ? ligneBa(
+          'bonne action',
+          {...nom, c: entier(1, 20, 2)},
+          {max: MAX_BA * 2, garde: idDeCatalogue},
+        )(b.list)
       : f.list,
     req: ligneBa(
       'bonne action déclarée',
@@ -129,7 +135,7 @@ function normBa(b, f) {
 function normHa(h, f) {
   if (!obj(h) || !Array.isArray(h.list)) return f;
   const ligne = shape('habitude', {id: tel, ...champsNom(HA0, 60), c: entier(1, 20, 1), i: texte(8, '⭐')});
-  return {list: tableau(ligne, {garde: idDeCatalogue, max: MAX_HA})(h.list)};
+  return {list: tableau(ligne, {garde: idDeCatalogue, max: MAX_HA * 2})(h.list)};
 }
 const sourate = e => int(e.n, 1, 114, 59);
 const normRec = shape(

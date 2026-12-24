@@ -32,7 +32,7 @@ import {decorer, suivreDecors} from './ui/periode.js';
 import {VIEWS, applyLang, applyTheme} from './ui/theme.js';
 import {necklace} from './ui/components/dessins.js';
 import {ecran, go, show} from './ui/render.js';
-import {awardPrizes, syncNow, syncSoon} from './sync/firebase/synchronisation.js';
+import {awardPrizes, softRender, syncNow, syncSoon} from './sync/firebase/synchronisation.js';
 import {askJoin} from './sync/firebase/famille.js';
 import {ESSAI, OUVERT, compte, envois} from './sync/supabase/suivi.js';
 import {majSuivi} from './ui/views/parent-suivi.js';
@@ -51,6 +51,7 @@ surEnregistrement(() => {
 });
 envois.surEtat(majSuivi);
 envois.surReponses(annoncerReponses);
+envois.surListes(softRender);
 
 function start(data) {
   const v2 = readLS(KEY),
