@@ -10,7 +10,7 @@ export default defineConfig({
   workers: process.env.CI ? 4 : 2,
   timeout: 60_000,
   forbidOnly: !!process.env.CI,
-  reporter: process.env.CI ? 'github' : 'list',
+  reporter: process.env.CI ? 'github' : 'dot',
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     // Chrome, comme sur les tablettes : présent en local et sur les machines GitHub.
