@@ -16,10 +16,10 @@ export const enL = k => {
   return e ? L(e[1], e[2]) : '';
 };
 /* une couleur que les tâches actives n'utilisent pas encore, pour que chaque pétale reste reconnaissable */
-export const freeCol = pref => {
-  const u = new Set(st.s.tasks.map(tColor)),
+export const freeCol = (pref, k = st) => {
+  const u = new Set(k.s.tasks.map(id => tColor(id, k))),
     order = [pref, 'prune', 'turq', 'indigo', 'lime', 'ambre', ...Object.keys(CCOL)];
-  return order.find(k => k && CCOL[k] && !u.has(CCOL[k][0])) || pref || 'rose';
+  return order.find(c => c && CCOL[c] && !u.has(CCOL[c][0])) || pref || 'rose';
 };
 const cName = c => {
   const it = c.k && IDEAS.find(i => i[0] === c.k);
@@ -59,13 +59,13 @@ export const haName = r => nomDouble(r, HA0, L('Habitude', 'عادة'));
 export const nomAction = r => (r.h ? haName(r) : baName(r));
 export const rwName = r => nomDouble(r, RW0, L('Récompense', 'مكافأة'));
 const BCOL = {h: '#E8337F', j: '#8E5CF7', l: '#0F9E7E', e: '#F0612A', a: '#3B86F2'};
-export const tColor = id => BCOL[id] || (CCOL[(st.s.cust[id] || {}).col] || CCOL.rose)[0];
-export const tIcon = id => (IDS.includes(id) ? id : (st.s.cust[id] || {}).ic || 'star');
+/* k : l'enfant dont on lit les tâches libres, par défaut l'enfant affiché. */
+export const tColor = (id, k = st) => BCOL[id] || (CCOL[(k.s.cust[id] || {}).col] || CCOL.rose)[0];
+export const tIcon = (id, k = st) => (IDS.includes(id) ? id : (k.s.cust[id] || {}).ic || 'star');
 export const tStyle = id => {
   const k = CCOL[(st.s.cust[id] || {}).col] || CCOL.rose;
   return `--c:${k[0]};--t:${k[1]};--cd:${k[2]}`;
 };
-/* k : l'enfant dont on lit les tâches libres, par défaut l'enfant affiché. */
 export function tName(id, k = st) {
   if (id === 'h') return L('Mémorisation', 'الحفظ');
   if (id === 'j') return L('Révision', 'المراجعة');
