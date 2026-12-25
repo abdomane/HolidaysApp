@@ -11,7 +11,7 @@ import {dLow, dShort} from '../../i18n/dates.js';
 import {AR, G, L, isoler} from '../../i18n/langue.js';
 import {N, pl} from '../../i18n/nombres.js';
 import {dfTitle, malName, pctTxt, ranked} from '../../regles/famille.js';
-import {rName, xLabel} from '../../regles/libelles.js';
+import {chiffreLibre, rName} from '../../regles/libelles.js';
 import {enL, rwName, tName} from '../../regles/taches.js';
 import {ui} from '../../state/interface.js';
 import {$} from '../dom.js';
@@ -169,9 +169,9 @@ export function carteBilan(k, {malus, classe, attrs = '', sous = ''}) {
     [t.enDays, L(pl(t.enDays, 'jour d’anglais', 'jours d’anglais'), 'أيام الإنجليزية'), a('a')],
     [t.full, L(pl(t.full, 'journée complète', 'journées complètes'), 'الأيام المكتملة'), true],
   ]
-    .concat(libres.map(id => [xDays(k, id), xLabel(id, k), true]))
     .filter(f => f[2])
     .map(([v, l]) => `<div class="pf"><b>${v}</b><span>${l}</span></div>`)
+    .concat(libres.map(id => `<div class="pf libre">${chiffreLibre(id, k)}</div>`))
     .join('');
   const lst = (title, arr, on) =>
     on

@@ -200,6 +200,10 @@
 .card.figs {
   margin-bottom: 22px;
 }
+/* « Sport : 1 jour » : le nom d'abord, puis la valeur, plus petite qu'un nombre seul. */
+.fig.libre b {
+  font-size: clamp(22px, 3vw, 28px);
+}
 .wrap {
   max-width: 1240px;
   margin: 0 auto;
