@@ -12,6 +12,20 @@ bloquent pas une publication.
 
 ## En attente
 
+### Mon objectif (2026-12-25)
+
+| Écran    | Français                                             | Arabe                               | Relu |
+| -------- | ---------------------------------------------------- | ----------------------------------- | ---- |
+| Missions | Mon objectif                                         | هدفي                                | ☐    |
+| Parent   | L’objectif de [prénom]                               | هدف [prénom]                        | ☐    |
+| Parent   | ☆ Choisi ensemble, sans effet sur les étoiles.       | ☆ تختارونه معًا، ولا يؤثر في النجوم. | ☐    |
+| Parent   | Une phrase courte                                    | عبارة قصيرة                         | ☐    |
+| Parent   | Des idées à adapter                                  | أفكار يمكن تعديلها                  | ☐    |
+| Idée     | Je lis chaque soir avec Papa ou Maman.               | أقرأ كل مساء مع بابا أو ماما.       | ☐    |
+| Idée     | J’apprends une sourate pour la réciter à la famille. | أحفظ سورة لأسمّعها للعائلة.          | ☐    |
+| Idée     | J’aide à la maison chaque jour.                      | أساعد في البيت كل يوم.              | ☐    |
+| Parent   | Effacer l’objectif                                   | مسح الهدف                           | ☐    |
+
 ### Missions faites repliées (2026-12-25)
 
 | Écran    | Français | Arabe | Relu |
