@@ -5,6 +5,7 @@ import {SAR, SCN, SFR} from '../../data/sourates.js';
 import {int} from '../../core/outils.js';
 import {NB, esc, wj} from '../../core/texte.js';
 import {L} from '../../i18n/langue.js';
+import {N} from '../../i18n/nombres.js';
 import {$} from '../dom.js';
 
 export const TROP_DE_VERSETS = () =>
@@ -32,10 +33,22 @@ export function sourateChoisie(p) {
    prenom : déjà choisi ; avant et apres : {n, a, b} ; certificat : la récitation en cours est validée. */
 export function feuilleNouvelleSourate({prenom, avant, apres: {n, a, b}, certificat, confirmer}) {
   const who = esc(prenom);
-  const texte = L(
-    `Le collier de ${who} repart à zéro pour la sourate ${esc(wj(SFR[n - 1]))}, versets ${a} à ${b}. Les versets déjà notés pour ${esc(wj(SFR[avant.n - 1]))} restent dans l’historique, les étoiles gagnées sont gardées${certificat ? ' et le certificat est conservé' : ''}.`,
-    `سيبدأ عقد ${who} من الصفر لسورة ${SAR[n - 1]}، الآيات ${a} إلى ${b}. تبقى الآيات المسجّلة لسورة ${SAR[avant.n - 1]} في السجل، وتُحفظ النجوم المكتسبة${certificat ? ' والشهادة' : ''}.`,
+  const neuve = L(
+    `Le collier de ${who} repart à zéro pour la sourate ${esc(wj(SFR[n - 1]))}, versets ${a} à ${b}.`,
+    `سيبدأ عقد ${who} من الصفر لسورة ${SAR[n - 1]}، الآيات ${a} إلى ${b}.`,
   );
+  const ancienne = L(
+    `Les versets déjà notés pour ${esc(wj(SFR[avant.n - 1]))} restent dans l’historique`,
+    `تبقى الآيات المسجّلة لسورة ${SAR[avant.n - 1]} في السجل`,
+  );
+  /* une récitation rangée avec les anciennes vaut 10 étoiles, sans les 2 par jour suivant */
+  const garde = certificat
+    ? L(
+        `les étoiles des missions et le certificat sont gardés. La récitation compte alors comme une ancienne${NB}: ${N(10, 'st')}.`,
+        `وتُحفظ نجوم المهام والشهادة. ويُحسب التسميع عندها كتسميع سابق: ${N(10, 'st')}.`,
+      )
+    : L('les étoiles gagnées sont gardées.', 'وتُحفظ النجوم المكتسبة.');
+  const texte = `${neuve} ${ancienne}${L(', ', '، ')}${garde}`;
   return `<h2 id="sht">${L(`Nouvelle sourate${NB}?`, 'سورة جديدة؟')}</h2><p class="lead">${texte}</p>
     <button class="btn" ${confirmer}>${L('Oui, changer de sourate', 'نعم، غيّر السورة')}</button>
     <button class="lnk" data-act="close">${L('Annuler', 'إلغاء')}</button>`;
