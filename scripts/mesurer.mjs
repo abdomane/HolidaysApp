@@ -6,7 +6,7 @@ import {readFileSync, readdirSync, statSync} from 'node:fs';
 import {join} from 'node:path';
 import {gzipSync} from 'node:zlib';
 
-const BUDGET_NOYAU_KO = 340;
+const BUDGET_NOYAU_KO = 360; // 340 avant les plans réglés depuis le téléphone (D6, conception-plans-telephone.md)
 const BUDGET_IMAGES_KO = 1500;
 const MAX_IMAGE_KO = 30;
 

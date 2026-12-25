@@ -7,6 +7,7 @@ import {add, today} from '../../core/dates.js';
 import {rid} from '../../core/ids.js';
 import {preparerPlan, refusDates} from '../../core/plan-neuf.js';
 import {PLAN, appliquerContenu, contenuPlan, textePlan} from '../../core/plans-en-ligne.js';
+import {learned} from '../../core/memorisation.js';
 import {planDuJour, statut} from '../../core/plans.js';
 import {NB, esc} from '../../core/texte.js';
 import {L} from '../../i18n/langue.js';
@@ -16,6 +17,7 @@ import {tName} from '../../regles/taches.js';
 import {compte} from '../../sync/supabase/suivi.js';
 import {feuilleApercu} from '../components/apercu.js';
 import {closeSheet, openSheet, toast} from '../components/fenetres.js';
+import {TROP_DE_VERSETS, feuilleNouvelleSourate} from '../components/sourate-a-memoriser.js';
 import {REFUS_TACHE} from '../components/tache-libre.js';
 import {$, $$} from '../dom.js';
 import {champsNomPlan} from './parent-plans.js';
@@ -27,7 +29,8 @@ import {FENETRES, GESTES} from './suivi-plans-reglages.js';
 import {modifiable, nomPlan, plansEnfant} from './suivi-plans.js';
 
 /* La fenêtre ouverte : {gid, pid, ligne : la ligne en ligne à son ouverture} ; pid vide pour un nouveau plan.
-   r : le réglage ouvert (FENETRES), avec s, le brouillon de ce plan ; sans r : le nom et les dates.
+   r : le réglage ouvert (FENETRES), avec s, le brouillon de ce plan, et vue, le plan de la tablette ; sans r : le nom
+   et les dates.
    attente : le contenu montré dans l'aperçu, pas encore envoyé. */
 let ouvert = null;
 
@@ -47,6 +50,8 @@ const REFUS = {
   chevauche: () => L('Ces dates croisent un autre plan.', 'هذه التواريخ تتقاطع مع خطة أخرى.'),
   taches: () => L('Choisissez au moins une activité.', 'اختاروا نشاطًا واحدًا على الأقل.'),
 };
+/* « trop » n’y a pas le même sens : trop de tâches, pas trop de plans */
+const REFUS_REGLAGE = {...REFUS_TACHE, versets: TROP_DE_VERSETS};
 const AVIS_PLAN = {
   croise: () => ({titre: L('Dates déjà prises', 'التواريخ محجوزة'), texte: REFUS.chevauche()}),
   pleine: () => ({titre: L('Trop de plans', 'خطط كثيرة جدًا'), texte: REFUS.trop()}),
@@ -148,11 +153,11 @@ async function creerPlan() {
 
 const fini = s => statut(s, today()) === 'fini';
 
-function formulaireReglage({r, s}, avis) {
+function formulaireReglage({r, s, vue}, avis) {
   const {titre, note, vif, reste} = FENETRES[r];
   return `<form id="pln-form" novalidate><h2 id="sht" tabindex="-1" data-focus>${titre()}</h2>
     <div id="pln-avis" role="alert">${avis ? avisDe(avis) : ''}</div>
-    <p class="etn">${note()}</p><div id="pln-vif">${vif(s)}</div>${reste ? reste(s) : ''}
+    <p class="etn">${note(s)}</p><div id="pln-vif">${vif(s, vue)}</div>${reste ? reste(s) : ''}
     ${boutons(L('Enregistrer', 'حفظ'))}</form>`;
 }
 /* Un plan terminé ne change que de nom. */
@@ -166,20 +171,34 @@ function formulairePlan(p, avis) {
     ${fini(s) ? '' : champsDates(s.start, s.end)}
     ${boutons(L('Enregistrer', 'حفظ'))}</form>`;
 }
-const ouvrirSur = ({gid, pid, r}, p) => ({gid, pid, r, ligne: p.ligne, s: structuredClone(p.s)});
+const ouvrirSur = ({gid, pid, r}, p) => ({
+  gid,
+  pid,
+  r,
+  ligne: p.ligne,
+  s: structuredClone(p.s),
+  vue: p.vue,
+});
 export function ouvrirPlan({dataset: {gid, pid, r}}) {
   const vu = trouver({gid, pid});
   if (!vu?.p.ligne) return;
   ouvert = ouvrirSur({gid, pid, r}, vu.p);
   openSheet(formulairePlan(vu.p));
 }
+function redessiner() {
+  const {r, s, vue} = ouvert,
+    {vif, marquer} = FENETRES[r];
+  $('#pln-vif').innerHTML = vif(s, vue);
+  marquer?.(s);
+}
 /* Un bouton d'une fenêtre de réglage : il change le brouillon, puis la partie vive est redessinée. */
-export function reglerBrouillon({dataset: {q, id, v}}) {
-  const {r, s} = ouvert;
-  const {refus} = GESTES[q](s, id, Number(v)) || {};
-  if (refus) return toast(REFUS_TACHE[refus]());
+export function reglerBrouillon(bouton) {
+  const {q, id, v} = bouton.dataset;
+  const {refus} = GESTES[q](ouvert.s, id, v) || {};
+  if (refus) return toast(REFUS_REGLAGE[refus]());
   if (q === 'idee') return;
-  $('#pln-vif').innerHTML = FENETRES[r].vif(s);
+  redessiner();
+  if (bouton.closest('details[open]')) return; // hors de la partie redessinée, et toujours visible
   const memes = $$('#pln-vif [data-q]').filter(b => !b.disabled && b.dataset.id === id);
   const suivant = memes.find(b => b.dataset.q === q && b.dataset.v === v) || memes[0] || $('#sht');
   suivant.focus({preventScroll: true});
@@ -205,25 +224,46 @@ function contenuNomme({e, p}) {
   return {contenu: contenuPlan({...p.s, ...contenu, ...dates, ...(ta ? {} : {ta: ''})})};
 }
 function contenuRegle({r, s}) {
-  const {finir, vif} = FENETRES[r];
-  const {refus} = finir?.(s) || {};
-  if (refus) return {refus: REFUS_TACHE[refus]()};
-  $('#pln-vif').innerHTML = vif(s); // si l'envoi échoue, la fenêtre montre ce qui sera renvoyé
+  const {refus} = FENETRES[r].finir?.(s) || {};
+  if (refus) return {refus: REFUS_REGLAGE[refus]()};
+  redessiner(); // si l'envoi échoue, la fenêtre montre ce qui sera renvoyé
   return {contenu: contenuPlan(s)};
 }
 async function changerPlan() {
   const vu = trouver(ouvert);
   if (!vu) return closeSheet(true);
   const {e, p} = vu,
-    {pid, ligne} = ouvert;
+    {ligne} = ouvert;
   const {refus, contenu} = ouvert.r ? contenuRegle(ouvert) : contenuNomme(vu);
   if (refus) return avertir(`<p class="warn">${refus}</p>`);
   if (textePlan(contenu) === textePlan(ligne.contenu)) return closeSheet(true);
+  ouvert.attente = contenu;
+  /* comme sur la tablette : changer de sourate se confirme quand des versets sont notés ou récités */
+  const {vue} = p,
+    {mem} = contenu;
+  const autre = vue && (mem.n !== vue.s.mem.n || mem.a !== vue.s.mem.a);
+  if (ouvert.r === 'sourate' && autre && (learned(vue) || vue.rec))
+    return openSheet(
+      feuilleNouvelleSourate({
+        prenom: e.kid.s.name.trim() || L('votre enfant', 'طفلك'),
+        avant: vue.s.mem,
+        apres: mem,
+        certificat: !!vue.rec,
+        confirmer: 'data-act="fa-pl-sourate"',
+      }),
+    );
+  await montrerOuEcrire();
+}
+/* Ce qui ferait perdre quelque chose est montré avant de partir. */
+export async function montrerOuEcrire() {
+  const vu = trouver(ouvert);
+  if (!vu) return closeSheet(true);
+  const {e, p} = vu,
+    {pid, attente: contenu} = ouvert;
   /* un plan que la tablette n'a pas encore reçu ne contient rien : rien à montrer */
   if (!fini(p.s) && p.vue) {
     const r = apercu(e.kid, pid, k => appliquerContenu(k, contenu));
     if (r.baisse) {
-      ouvert.attente = contenu;
       const confirmer = 'data-act="fa-pl-ok"';
       return openSheet(feuilleApercu(e.kid, pid, r, {confirmer, envoi: quand(e.le)}));
     }

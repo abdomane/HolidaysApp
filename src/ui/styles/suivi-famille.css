@@ -716,8 +716,29 @@ html[dir='rtl'] .sfic [data-ic='sortir'] svg {
 .tkf button:disabled {
   opacity: 0.4;
 }
-#pln-vif .elc {
+#pln-vif > .elc {
   margin: 8px 0 20px;
+}
+#pln-vif .kv {
+  flex-wrap: nowrap;
+}
+#pln-vif .kv .elc {
+  flex: none;
+  width: 146px;
+  gap: 4px;
+}
+#pln-vif .chips + .small {
+  margin-top: 12px;
+}
+#pln-vif .kv .elc button {
+  width: 48px;
+  height: 48px;
+}
+/* le planning : les jours passés sur fond rose */
+#pln-vif .prow.avant {
+  margin-inline: -8px;
+  padding-inline: 8px;
+  background: color-mix(in srgb, var(--rasp) 8%, #fff);
 }
 /* Les plans de vacances : le nom, puis les dates et les états dessous */
 .sfpl span > b,

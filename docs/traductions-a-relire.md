@@ -115,9 +115,14 @@ Le bilan lui-même reprend les textes déjà utilisés sur la tablette.
 
 Les textes repris tels quels de l’espace parent de la tablette ne sont pas listés.
 
-| Écran     | Français                                                     | Arabe                                           | Relu |
-| --------- | ------------------------------------------------------------ | ----------------------------------------------- | ---- |
-| Tâches    | Tâches du plan                                               | مهام الخطة                                      | ☐    |
-| Tâches    | ☆ Pièces d’or : tâche faite hors de la liste du jour         | ☆ العملات: لمهمة خارج قائمة اليوم               | ☐    |
-| Histoires | ☆ Les jours passés gardent leur objectif.                    | ☆ الأيام الماضية تحتفظ بهدفها.                  | ☐    |
-| Aperçu    | Il compte dès aujourd’hui. Les jours passés ne changent pas. | يُحتسب ابتداءً من اليوم. لا تتغير الأيام الماضية. | ☐    |
+| Écran     | Français                                                     | Arabe                                               | Relu |
+| --------- | ------------------------------------------------------------ | --------------------------------------------------- | ---- |
+| Tâches    | Tâches du plan                                               | مهام الخطة                                          | ☐    |
+| Tâches    | ☆ Pièces d’or : tâche faite hors de la liste du jour         | ☆ العملات: لمهمة خارج قائمة اليوم                   | ☐    |
+| Histoires | ☆ Les jours passés gardent leur objectif.                    | ☆ الأيام الماضية تحتفظ بهدفها.                      | ☐    |
+| Aperçu    | Il compte dès aujourd’hui. Les jours passés ne changent pas. | يُحتسب ابتداءً من اليوم. لا تتغير الأيام الماضية.     | ☐    |
+| Sourate   | ☆ 60 versets au plus                                         | ☆ 60 آية كحد أقصى                                   | ☐    |
+| Planning  | ☆ En rose, les jours passés : étoiles recalculées            | ☆ بالوردي الأيام الماضية: يُعاد حساب نجومها          | ☐    |
+| Planning  | ☆ Le planning se recalcule tout seul.                        | ☆ يُعاد حساب البرنامج تلقائيًا.                       | ☐    |
+| Révision  | ☆ Un juz entier donne son nom à la révision.                 | ☆ الجزء الكامل يعطي اسمه للمراجعة.                  | ☐    |
+| Révision  | Aucune sourate pour l’instant : choisissez-en au moins une.  | لا توجد سورة بعد: يُرجى اختيار سورة واحدة على الأقل. | ☐    |
