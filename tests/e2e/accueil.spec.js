@@ -36,6 +36,8 @@ for (const langue of ['fr', 'ar'])
       await expect(page.locator('html')).toHaveAttribute('dir', langue === 'ar' ? 'rtl' : 'ltr');
       await expect(enfant(page)).toHaveText(t.enfant);
       await expect(parent(page)).toHaveText(t.parent);
+      // la fenêtre monte en s'ouvrant : on mesure une fois arrivée
+      await page.locator('#sheet .sh').evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
       const [h, b] = await Promise.all([enfant(page).boundingBox(), parent(page).boundingBox()]);
       expect(h.width).toBe(390);
       expect(b.width).toBe(390);
