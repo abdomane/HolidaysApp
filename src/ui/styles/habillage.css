@@ -869,6 +869,13 @@ body {
   background: #fff7df;
   box-shadow: 0 0 0 2px #ffd977;
 }
+.objectif > div {
+  flex: 1;
+}
+.objectif .btn2 {
+  flex: none;
+  margin: 0;
+}
 .objectif > span {
   font-size: 30px;
   line-height: 1;

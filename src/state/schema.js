@@ -14,7 +14,9 @@ import {
   MAXV,
   MAX_BA,
   MAX_HA,
+  MAX_MOT,
   MAX_MOTIFS,
+  MAX_MOTS,
   MAX_OBJ,
   PIECES_PAR_ETOILE,
 } from '../data/programme.js';
@@ -214,6 +216,12 @@ const recompense = shape(
   {garder: true, refuse: v => !v.id},
 );
 const prixDeDefi = shape('prix', {id: tel, t: texte(60), v: entier(0, 100, 0), at: nombre});
+/* Les mots écrits avec une étoile bonus. */
+const motsDuBonus = tableau(shape('mot du bonus', {id: tel, t: texte(MAX_MOT), at: nombre, lu: drapeau}), {
+  garde: m => obj(m) && okId(m.id) && m.t,
+  max: MAX_MOTS,
+  derniers: true,
+});
 /* Les valeurs simples d'un enfant ; les plans, les journées et les récompenses sont remis d'aplomb à part. */
 const valeursDeKid = shape('enfant', {
   gid: (v, _, ctx) => (okId(v) && v.length >= 8 ? v : ctx.defaut),
@@ -277,7 +285,8 @@ function normProfil(x, id) {
   const rw = obj(x.rw) ? x.rw : f.rw;
   const lst = tableau(recompense, {garde: v => obj(v) && v.id});
   const prix = tableau(prixDeDefi, {garde: p => obj(p) && okId(p.id)})(x.prix);
-  const simples = valeursDeKid(x, {id, defaut: f.gid});
+  const simples = valeursDeKid(x, {id, defaut: f.gid}),
+    mots = motsDuBonus(x.mots);
   return {
     id,
     gid: simples.gid,
@@ -288,6 +297,7 @@ function normProfil(x, id) {
     rec: normRec(x.rec),
     old: (Array.isArray(x.old) ? x.old : []).map(r => normRec(r)).filter(Boolean),
     bonus: simples.bonus,
+    ...(mots.length ? {mots} : {}),
     ...(simples.obj ? {obj: simples.obj} : {}), // « Mon objectif » : une phrase, à l'enfant et non à un plan
     seen: simples.seen,
     rw: {list: Array.isArray(rw.list) ? lst(rw.list) : f.rw.list, req: lst(rw.req), got: lst(rw.got)},

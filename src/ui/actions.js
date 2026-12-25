@@ -93,6 +93,7 @@ import {applyTheme} from './theme.js';
 import {bounds, hMax} from './views/aujourdhui.js';
 import {bilanText} from './views/parent.js';
 import {afterRestore, restore} from './restauration.js';
+import {ajouterMot, effacerMot, motLu} from './views/mots.js';
 import {ecrireObjectif} from './views/objectif.js';
 import {STAT} from '../i18n/textes-fixes.js';
 import {ic} from './icones.js';
@@ -800,8 +801,13 @@ export const ACT = {
     sync();
   },
   bonus: b => {
-    st.bonus = int((st.bonus || 0) + Number(b.dataset.v), 0, 999, 0);
+    const avant = st.bonus || 0,
+      mot = $('#mot-t')?.value || '';
+    st.bonus = int(avant + Number(b.dataset.v), 0, 999, 0);
+    const donnee = st.bonus > avant;
+    if (donnee) ajouterMot(mot);
     sync();
+    if (!donnee && $('#mot-t')) $('#mot-t').value = mot; // retirer une étoile garde le mot en cours d'écriture
   },
   'rw-ask': b => {
     const r = st.rw.list.find(x => x.id === b.dataset.id);
@@ -974,6 +980,20 @@ export const ACT = {
   'rg-compris': () => {
     for (const gid of [st.gid, FAMILLE]) reglages.compris(gid);
     render();
+  },
+  'mot-lu': b => {
+    motLu(b.dataset.id);
+    save();
+    render();
+    ($('#mot button') || $('#focus button') || $('#dayhead button:not([disabled])'))?.focus({
+      preventScroll: true,
+    });
+  },
+  'mot-del': b => {
+    effacerMot(b.dataset.id);
+    save();
+    render();
+    $('#mot-t').focus({preventScroll: true});
   },
   'obj-idee': b => ecrireObjectif(b.textContent),
   'obj-non': () => ecrireObjectif(''),
