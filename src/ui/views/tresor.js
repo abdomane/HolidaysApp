@@ -17,6 +17,7 @@ import {ic} from '../icones.js';
 import {malName, malusList, mv} from '../../regles/famille.js';
 import {badge} from '../components/badge.js';
 import {renderPieces} from './pieces.js';
+import {derniersMots} from './mots.js';
 import {carteNiveau} from './progression.js';
 import {badges, detail, stars} from '../../regles/etoiles.js';
 
@@ -30,8 +31,8 @@ function colonneEtoiles(P, S) {
       return tName(id) || (c && c.t) || L('Autre tâche', 'مهمة أخرى');
     },
     ids = [...IDS, ...Object.keys(D.taches).filter(id => !IDS.includes(id))].filter(id => D.taches[id]),
-    ligne = (icone, nom, sous, n, col) =>
-      `<li>${icone ? `<span class="di" style="color:${col}">${icone}</span>` : '<span class="di"></span>'}<span><b>${esc(nom)}</b>${sous ? `<small>${esc(sous)}</small>` : ''}</span><b class="gain">${isoler(`+${n}`)}</b></li>`;
+    ligne = (icone, nom, sous, n, col, plus = '') =>
+      `<li>${icone ? `<span class="di" style="color:${col}">${icone}</span>` : '<span class="di"></span>'}<span><b>${esc(nom)}</b>${sous ? `<small>${esc(sous)}</small>` : ''}${plus}</span><b class="gain">${isoler(`+${n}`)}</b></li>`;
   const rows = [
     ...ids.map(id =>
       ligne(
@@ -67,6 +68,7 @@ function colonneEtoiles(P, S) {
           '',
           D.bonus,
           'var(--rasp)',
+          derniersMots(),
         )
       : '',
     D.prix

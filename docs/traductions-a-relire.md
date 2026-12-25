@@ -12,6 +12,16 @@ bloquent pas une publication.
 
 ## En attente
 
+### Le mot du bonus (2026-12-25)
+
+| Écran    | Français                             | Arabe                       | Relu |
+| -------- | ------------------------------------ | --------------------------- | ---- |
+| Missions | Une étoile bonus pour toi            | نجمة إضافية لك              | ☐    |
+| Missions | Merci !                              | شكرًا!                       | ☐    |
+| Parent   | Pourquoi cette étoile ? (facultatif) | لماذا هذه النجمة؟ (اختياري) | ☐    |
+| Parent   | Vos derniers mots                    | آخر رسائلكم                 | ☐    |
+| Parent   | Effacer ce mot                       | مسح هذه الرسالة             | ☐    |
+
 ### Mon objectif (2026-12-25)
 
 | Écran    | Français                                             | Arabe                               | Relu |
