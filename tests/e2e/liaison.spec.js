@@ -285,7 +285,7 @@ test('« Tout effacer » efface aussi la liaison', async ({page}) => {
   await rubrique(page, 'reglages');
   await page.click('[data-act="reset"]');
   await page.click('[data-act="reset-ok"]');
-  await expect(page.locator('#ob-name')).toBeVisible();
+  await expect(page.locator('#accueil')).toBeVisible();
   const restes = await page.evaluate(() => Object.keys(localStorage));
   expect(restes.filter(k => /liaison|supabase/.test(k))).toEqual([]);
 });

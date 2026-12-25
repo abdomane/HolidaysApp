@@ -89,7 +89,16 @@ export async function espaceParent(page, id = 'enfants') {
   if (id) await rubrique(page, id);
 }
 
+/* Au premier lancement, l'écran demande qui tient l'appareil avant de montrer la fiche de l'enfant. */
+export async function choisirEnfant(page) {
+  await expect(page.locator('#accueil, #ob')).toBeVisible();
+  const moitie = page.locator('[data-act="ac-enfant"]');
+  if (await moitie.isVisible()) await moitie.click();
+  await expect(page.locator('#ob')).toBeVisible();
+}
+
 export async function creerProfil(page, {nom = 'Enfant A', code = PIN} = {}) {
+  await choisirEnfant(page);
   await page.fill('#ob-name', nom);
   await page.fill('#ob-pin', code);
   await page.click('#ob button[type=submit]');

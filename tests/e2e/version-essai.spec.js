@@ -38,7 +38,7 @@ test.describe('à son adresse', () => {
 
   test('le bandeau se voit, même au premier lancement, et la page n’est pas indexée', async ({page}) => {
     await visiter(page, ADRESSE_ESSAI);
-    await expect(page.locator('#ob')).toBeVisible();
+    await expect(page.locator('#accueil')).toBeVisible();
     await expect(page.locator('#essai')).toHaveText('Version d’essai : données de test seulement');
     const devant = await page.locator('#essai').evaluate(el => {
       const r = el.getBoundingClientRect();
@@ -79,7 +79,7 @@ test.describe('à son adresse', () => {
 
 test('la version publiée n’a ni bandeau ni blocage de l’indexation', async ({page}) => {
   await page.goto('/index.html');
-  await expect(page.locator('#ob')).toBeVisible();
+  await expect(page.locator('#accueil')).toBeVisible();
   await expect(page.locator('#essai')).toBeHidden();
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
 });
@@ -116,7 +116,7 @@ test('hors connexion, la version d’essai s’ouvre malgré les redirections de
     await context.setOffline(true);
     for (const chemin of ['/', '/index.html', '/inconnue']) {
       await page.goto(adresse + chemin);
-      await expect(page.locator('#ob'), chemin).toBeVisible();
+      await expect(page.locator('#accueil'), chemin).toBeVisible();
     }
   } finally {
     serveur.closeAllConnections();

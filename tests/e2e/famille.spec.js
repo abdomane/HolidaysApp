@@ -146,7 +146,7 @@ test('F-06 : « Tout effacer » retire aussi les enfants de la base', async ({br
   await b.click('[data-act="reset"]');
   await b.click('[data-act="reset-ok"]');
   await expect.poll(prenoms).toEqual(['Enfant A']);
-  await expect(b.locator('#ob')).toBeVisible();
+  await expect(b.locator('#accueil')).toBeVisible();
 });
 
 test('F-06 : base injoignable, « Tout effacer » prévient avant de continuer', async ({browser}) => {
@@ -158,7 +158,7 @@ test('F-06 : base injoignable, « Tout effacer » prévient avant de continuer',
   await expect(b.locator('#shc')).toContainText('resteront visibles');
   expect((await lire(b)).kids[0].s.name).toBe('Enfant B');
   await b.click('[data-act="reset-force"]');
-  await expect(b.locator('#ob')).toBeVisible();
+  await expect(b.locator('#accueil')).toBeVisible();
 });
 
 test('F-09 : sans générateur sûr, aucune famille n’est créée', async ({browser}) => {
