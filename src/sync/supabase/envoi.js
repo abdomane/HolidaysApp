@@ -72,9 +72,11 @@ export function envoi(liaison, lireStore, outils = {}) {
     /* un enfant refusé (effacé en ligne, ou suivi par une autre tablette) l'est aussi pour ses listes */
     const acceptes = enfants.filter(k => !etat.refus.includes(k.gid));
     if (!acceptes.length) return;
-    const famille = {gid: FAMILLE, mty: listeDesMotifs(store.mty)};
+    /* les malus et leur coefficient sont à la famille */
+    const famille = {gid: FAMILLE, mty: listeDesMotifs(store.mty), mco: store.mco};
     const garder = () => {
       store.mty = motifsDe(famille.mty);
+      store.mco = famille.mco;
       return enregistrer();
     };
     const {change, envois} = reglages.comparer([...acceptes, famille], lues.donnees, garder);

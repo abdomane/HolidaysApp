@@ -160,6 +160,47 @@ select throws_ok(
   '42501', null, 'sans enfant en ligne, un parent n''en ajoute pas chez lui');
 set local request.jwt.claims = '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}';
 
+-- Migration 10 : une habitude peut ne rapporter aucune pièce ; le reste garde son minimum.
+select lives_ok(
+  $$select pg_temp.ajouter('enfantA1', 'habitude', 'zero', '{"t":"Lit","c":0}')$$, 'une habitude à 0 pièce');
+select throws_ok(
+  $$select pg_temp.ajouter('enfantA1', 'bonne_action', 'zero', '{"t":"x","c":0}')$$, '23514', null,
+  'pas une bonne action à 0 pièce');
+select throws_ok(
+  $$select pg_temp.ajouter('enfantA1', 'recompense', 'zero', '{"t":"x","c":0}')$$, '23514', null,
+  'ni une récompense gratuite');
+
+-- Migration 10 : le coefficient des malus, une ligne pour toute la famille.
+select lives_ok($$select pg_temp.ajouter('FAMILLE', 'coef', 'coef', '{"c":0.5}')$$, 'le parent règle le coefficient');
+select results_eq(
+  $$update public.reglages set contenu = '{"c":1}' where genre = 'coef' and version = 1 returning version$$,
+  array[2], 'il le change');
+select lives_ok($$update public.reglages set contenu = '{"c":0}' where genre = 'coef'$$, 'et le remet à zéro');
+select throws_ok(
+  format($$update public.reglages set contenu = %L where genre = 'coef'$$, contenu), '23514', null, 'refusé : ' || quoi)
+from (values
+  ('{"c":2}', 'plus de 1'),
+  ('{"c":0.25}', 'un quart'),
+  ('{"c":-1}', 'négatif'),
+  ('{"c":"1"}', 'écrit en texte'),
+  ('{}', 'vide'),
+  ('{"c":1,"t":"x"}', 'un champ de plus')
+) cas (contenu, quoi);
+select throws_ok(
+  $$update public.reglages set actif = false where genre = 'coef'$$, '23514', null, 'il ne se supprime pas');
+select throws_ok(
+  $$select pg_temp.ajouter('FAMILLE', 'coef', 'autre', '{"c":1}')$$, '23514', null, 'une seule ligne par famille');
+select throws_ok(
+  $$select pg_temp.ajouter('enfantA1', 'coef', 'coef', '{"c":1}')$$, '23514', null, 'jamais chez un seul enfant');
+set local request.jwt.claims = '{"sub":"aaaaaaaa-0000-0000-0000-0000000000a2","role":"authenticated"}';
+select results_eq(
+  $$update public.reglages set contenu = '{"c":0.5}' where genre = 'coef' returning modifie_depuis$$,
+  $$values ('tablette')$$, 'une tablette de la famille le lit et le change');
+set local request.jwt.claims = '{"sub":"bbbbbbbb-0000-0000-0000-0000000000b0","role":"authenticated"}';
+select is_empty($$select 1 from public.reglages where genre = 'coef'$$, 'une autre famille ne le lit pas');
+select is_empty($$update public.reglages set contenu = '{"c":1}' returning 1$$, 'et ne le change pas');
+set local request.jwt.claims = '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}';
+
 -- Après une demande de retrait : plus d'écriture, ni par le parent ni par les tablettes.
 select lives_ok($$select public.demander_retrait()$$, 'le parent demande le retrait');
 select throws_ok(

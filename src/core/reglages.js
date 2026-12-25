@@ -2,18 +2,21 @@
    ses parents (docs/securite/conception-synchro-reglages.md, § 4). Trois états sont comparés : la tablette, ce qu'elle a vu en
    ligne la dernière fois, et la base. Sans ce repère, « supprimé ici » et « ajouté là-bas » se confondraient. */
 import {MAXP, MAX_BA, MAX_HA, MAX_MOTIFS, MAX_RW} from '../data/programme.js';
+import {coefMalus} from './malus.js';
 import {PLAN, plansDe, textePlan} from './plans-en-ligne.js';
 
 /* champ : où est la liste dans les données de l'enfant ; dessin : son champ propre ; max : comme dans la base. */
 export const GENRES = {
   recompense: {champ: 'rw', dessin: 'ic', max: MAX_RW, valeurMax: 200},
-  habitude: {champ: 'ha', dessin: 'i', max: MAX_HA, valeurMax: 20},
+  habitude: {champ: 'ha', dessin: 'i', max: MAX_HA, valeurMin: 0, valeurMax: 20},
   bonne_action: {champ: 'ba', dessin: '', max: MAX_BA, valeurMax: 20},
   motif: {champ: 'mty', dessin: '', max: MAX_MOTIFS, valeurMax: 20, nomMax: 50},
 };
 /* Les motifs de malus sont une seule liste pour toute la famille, rangée en ligne sous ce nom. */
 export const FAMILLE = 'FAMILLE';
-export const rangement = (gid, genre) => (genre === 'motif' ? FAMILLE : gid);
+/* Le coefficient des malus : une seule ligne pour la famille, de genre et d'identifiant « coef ». */
+export const COEF = 'coef';
+export const rangement = (gid, genre) => (genre === 'motif' || genre === COEF ? FAMILLE : gid);
 /* Les motifs de la tablette, présentés comme une liste d'enfant (leur valeur s'appelle v), et le retour. */
 export const listeDesMotifs = mty => ({list: mty.map(({v, ...m}) => ({...m, c: v}))});
 export const motifsDe = ({list}) => list.map(({c, ...m}) => ({...m, v: c}));
@@ -49,6 +52,21 @@ const listeDe = (genre, porteur) => ({
   montrer: c => contenuDe(genre, c),
   montrerIci: x => contenuDe(genre, x),
   recevoir: l => recevoir(porteur, l),
+});
+
+/* Le coefficient vu comme une liste d'un seul élément. u : quand il a été réglé ici ; 0, jamais : il ne part pas, et
+   la valeur en ligne fera foi. */
+const coefDe = porteur => ({
+  ici: () => new Map(porteur.mco.u ? [[COEF, porteur.mco]] : []),
+  texte: x => String(x.c),
+  distant: c => String(c.c),
+  contenu: x => ({c: x.c}),
+  montrer: c => ({c: c.c}),
+  montrerIci: x => ({c: x.c}),
+  recevoir(l) {
+    const u = Math.max(Date.parse(l.modifie_le) || 0, porteur.mco.u + 1);
+    porteur.mco = {c: coefMalus(l.contenu.c), u};
+  },
 });
 
 /* a : l'adaptateur de la liste (listeDe) ou des plans (plansDe) ; max : la limite de la base. */
@@ -120,11 +138,16 @@ export function fusionner(k, vus, lignes) {
     comparer(genre, listeDe(genre, k[champ]), max, (vus[genre] ||= {}), duGenre(genre), r);
   }
   if (k.s) comparer(PLAN, plansDe(k), MAXP, (vus[PLAN] ||= {}), duGenre(PLAN), r);
+  if (k.mco) {
+    if (!k.mco.u) delete vus[COEF]; // jamais réglé ici (ou remis à zéro) : rien à défendre
+    comparer(COEF, coefDe(k), 1, (vus[COEF] ||= {}), duGenre(COEF), r);
+  }
   return r;
 }
 
 /* L'envoi a été accepté : c'est maintenant l'état de la base. */
 export function accepter(vus, {genre, id, actif, contenu}) {
-  const texte = genre === PLAN ? textePlan(contenu) : texteDe(genre, contenu);
+  const texte =
+    genre === PLAN ? textePlan(contenu) : genre === COEF ? String(contenu.c) : texteDe(genre, contenu);
   vus[genre][id] = {c: actif ? texte : null};
 }

@@ -4,6 +4,10 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px 24px;
 }
+/* sans les malus, deux colonnes au lieu de trois */
+.trs:has(> [hidden]) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 .trbig {
   display: flex;
   flex-direction: column;
@@ -73,6 +77,9 @@
   .trc {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: start;
+  }
+  .trc:has(> [hidden]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 .ong {

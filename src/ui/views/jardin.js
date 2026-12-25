@@ -8,8 +8,8 @@ import {$} from '../dom.js';
 import {st} from '../../state/store.js';
 import {esc} from '../../core/texte.js';
 import {has} from '../../state/enfant.js';
-import {xLabel} from '../../regles/libelles.js';
-import {TT, dayStat, totals, xDays} from '../../core/memorisation.js';
+import {chiffreLibre} from '../../regles/libelles.js';
+import {TT, dayStat, totals} from '../../core/memorisation.js';
 import {flower} from '../components/dessins.js';
 import {ill} from '../components/illustrations.js';
 
@@ -27,10 +27,12 @@ export function renderJardin(P) {
     [t.stories, L(pl(t.stories, 'histoire lue', 'histoires lues'), 'القصص المقروءة'), has('l')],
     [t.pages, L(pl(t.pages, 'page écrite', 'pages écrites'), 'الصفحات المكتوبة'), has('e')],
     [t.enDays, L(pl(t.enDays, 'jour d’anglais', 'jours d’anglais'), 'أيام الإنجليزية'), has('a')],
-  ].concat(st.s.tasks.filter(id => !IDS.includes(id)).map(id => [xDays(st, id), xLabel(id), 1]));
+  ];
+  const libres = st.s.tasks.filter(id => !IDS.includes(id));
   $('#jfigs').innerHTML = figs
     .filter(f => f[2])
     .map(([v, l]) => `<div class="fig"><b>${v}</b><span>${l}</span></div>`)
+    .concat(libres.map(id => `<div class="fig libre">${chiffreLibre(id)}</div>`))
     .join('');
   $('#garden').innerHTML = P.all
     .map(d => {

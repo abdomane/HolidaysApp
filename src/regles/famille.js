@@ -45,6 +45,8 @@ export const {daysOf, ranked} = defis;
 export const mv = malus.mv;
 export const malusList = g => malus.malusList(store.fam.malus, g);
 export const malusSum = g => malus.malusSum(store.fam.malus, g);
+/* Ce que les malus retirent vraiment à cet enfant, avec le coefficient de la famille. */
+export const malusRetire = g => malus.malusRetire(store.fam.malus, g, store.mco.c);
 export const myDefis = () =>
   Object.values(store.fam.defis)
     .filter(d => !d.x && d.k.includes(st.gid))

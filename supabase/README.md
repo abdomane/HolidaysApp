@@ -1,9 +1,8 @@
 # Base de données du suivi parent
 
 La conception est dans [docs/securite/conception-supabase.md](../docs/securite/conception-supabase.md). Les
-migrations 1 à 5 et la fonction sont appliquées aux deux projets (test et production), la 6 au projet de test ; la 7
-attend. La 9 (plans de vacances) n'est appliquée à aucun projet. Les étapes sont dans
-[docs/MISE-EN-PRODUCTION.md](../docs/MISE-EN-PRODUCTION.md).
+migrations 1 à 5 et la fonction sont appliquées aux deux projets (test et production), les migrations 6 à 10 au
+projet de test seulement. Les étapes sont dans [docs/MISE-EN-PRODUCTION.md](../docs/MISE-EN-PRODUCTION.md).
 
 | Dossier ou fichier | Contenu                                                                                                        |
 | ------------------ | -------------------------------------------------------------------------------------------------------------- |

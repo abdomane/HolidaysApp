@@ -2,6 +2,7 @@
    Liste blanche : seul ce qui est nommé ici part. Jamais le code parent, la clé ou l'adresse Firebase, ni les
    données d'un autre enfant : d'un défi partagé, les autres ne restent que comme identifiants de participants. */
 
+import {coefMalus} from './malus.js';
 import {TYPES_DE_REPONSE} from './reponses.js';
 
 /* Ne l'augmenter que si un téléphone plus ancien ne peut plus lire la copie : il la refuserait. */
@@ -28,8 +29,9 @@ function defiDe(d, gid) {
   return {...prendre(d, DEFI), fin};
 }
 
-/* kid : un enfant de la tablette ; fam et mty : les malus, les défis et les motifs de la famille. */
-export function copieEnfant(kid, {fam, mty}) {
+/* kid : un enfant de la tablette ; fam, mty et mco : les malus, les défis, les motifs et le coefficient des malus de
+   la famille. */
+export function copieEnfant(kid, {fam, mty, mco}) {
   const contenu = {
     enfant: {...prendre(kid, VALEURS), ...planDe(kid), pl: (kid.pl || []).map(planDe)},
     malus: vivants(fam.malus[kid.gid] || {}),
@@ -40,6 +42,7 @@ export function copieEnfant(kid, {fam, mty}) {
       ]),
     ),
     motifs: mty,
+    coefMalus: coefMalus(mco?.c),
     reponses: TYPES_DE_REPONSE,
     reglages: true, // cette version sait recevoir les listes modifiées sur un téléphone
     plans: true, // et les plans de vacances

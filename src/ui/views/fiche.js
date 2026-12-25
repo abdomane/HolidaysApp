@@ -33,6 +33,24 @@ const CASE = etoile(false);
 const FAIT = etoile(true);
 const PIECE =
   '<svg class="fcase" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="6"/></svg>';
+const ROND = '<svg class="fcase" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/></svg>';
+/* La consigne ne parle de pièce d'or que si une habitude en donne. */
+function consigneDe(habitudes) {
+  if (habitudes.every(h => h.c > 0))
+    return L(
+      'Une mission faite : colorie son étoile. Une habitude faite : colorie sa pièce d’or.',
+      'لكل مهمة منجزة نلوّن نجمة، ولكل عادة منجزة نلوّن عملة ذهبية.',
+    );
+  return habitudes.some(h => h.c > 0)
+    ? L(
+        'Une mission faite : colorie son étoile. Une habitude faite : colorie sa pièce d’or ou son rond.',
+        'لكل مهمة منجزة نلوّن نجمة، ولكل عادة منجزة نلوّن عملتها الذهبية أو دائرتها.',
+      )
+    : L(
+        'Une mission faite : colorie son étoile. Une habitude faite : colorie son rond.',
+        'لكل مهمة منجزة نلوّن نجمة، ولكل عادة منجزة نلوّن دائرتها.',
+      );
+}
 /* Une couleur par jour. */
 const JOURS = ['rose', 'orange', 'ambre', 'lime', 'turq', 'bleu', 'vio'].map(c => CCOL[c][0]);
 /* Les missions de départ ont une image ou un émoji ; les tâches libres gardent leur icône. */
@@ -111,15 +129,12 @@ function page(jours, i, toutes, nomPlan) {
       dessin(h),
       haName(h),
       '',
-      jours.map(() => PIECE),
+      jours.map(() => (h.c ? PIECE : ROND)),
     ),
   );
   const [debut, fin] = [jours[0].d, jours[jours.length - 1].d].map(dShort);
   const numero = L(`Semaine ${i + 1} sur ${toutes}`, `الأسبوع ${i + 1} من ${toutes}`);
-  const consigne = L(
-    'Une mission faite : colorie son étoile. Une habitude faite : colorie sa pièce d’or.',
-    'لكل مهمة منجزة نلوّن نجمة، ولكل عادة منجزة نلوّن عملة ذهبية.',
-  );
+  const consigne = consigneDe(habitudes);
   const dense = lignes.length + lignesHabitudes.length > DENSE;
   return `<article class="fp${dense ? ' dense' : ''}" style="${couleursDePeriode(periode)}">
     <header>${ill('owl')}<div><h2>${esc(titreFiche())}</h2>

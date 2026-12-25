@@ -82,6 +82,8 @@ test('un malus donné à distance retire des étoiles, puis seulement la moitié
   const {a, b} = await relier(browser);
   const cible = await gid(b);
   await espaceParent(a, 'defis');
+  // le parent fait compter les malus en entier : le réglage part avec le malus
+  await a.click('#mco label:has([value="1"])');
   await a.click(`[data-act="mk"][data-g="${cible}"]`);
   await a.click('[data-act="mal-add"] >> nth=0');
   const etoiles = async attendu => {

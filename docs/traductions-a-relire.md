@@ -21,6 +21,36 @@ bloquent pas une publication.
 | Choix | Je suis un parent  | أنا من الوالدين | ☐    |
 | Choix | Suivre mes enfants | متابعة أطفالي   | ☐    |
 
+### Habitude à 0 pièce et coefficient des malus (2026-12-25)
+
+| Écran             | Français                                                                                                                                                            | Arabe                                                                                                                       | Relu |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ---- |
+| Valeur            | sans pièce                                                                                                                                                          | بدون عملات                                                                                                                  | ☐    |
+| Enfant, habitudes | Validée                                                                                                                                                             | مؤكَّدة                                                                                                                       | ☐    |
+| Enfant, habitudes | Papa ou Maman valide tes habitudes. Certaines te donnent aussi des pièces d’or.                                                                                     | يؤكّد بابا أو ماما عاداتك. بعضها يمنحك عملات ذهبية أيضًا.                                                                     | ☐    |
+| Enfant, habitudes | Papa ou Maman valide les habitudes que tu as cochées.                                                                                                               | يؤكّد بابا أو ماما العادات التي وضعت عليها علامة.                                                                            | ☐    |
+| Parent            | Habitude validée / Habitudes validées                                                                                                                               | تم تأكيد العادة / تم تأكيد العادات                                                                                          | ☐    |
+| Parent            | C’est noté.                                                                                                                                                         | تم الحفظ.                                                                                                                   | ☐    |
+| Parent            | Mettez 0 pour une habitude sans pièce.                                                                                                                              | ضعوا 0 لعادة بدون عملات.                                                                                                    | ☐    |
+| Feuille imprimée  | Une habitude faite : colorie sa pièce d’or ou son rond.                                                                                                             | ولكل عادة منجزة نلوّن عملتها الذهبية أو دائرتها.                                                                             | ☐    |
+| Feuille imprimée  | Une habitude faite : colorie son rond.                                                                                                                              | ولكل عادة منجزة نلوّن دائرتها.                                                                                               | ☐    |
+| Parent, malus     | Un malus peut retirer des étoiles, selon le coefficient ci-dessous, jamais des points de compétition.                                                               | قد يُنقص الخصم النجوم، حسب المعامل أدناه، ولا يؤثر أبدًا على نقاط المسابقات.                                                  | ☐    |
+| Parent, malus     | Coefficient des malus : étoiles retirées                                                                                                                            | معامل الخصومات: النجوم المخصومة                                                                                             | ☐    |
+| Parent, malus     | Aucune (0) / La moitié (0,5) / Tout (1)                                                                                                                             | لا شيء (0) / النصف (0,5) / الكل (1)                                                                                         | ☐    |
+| Parent, malus     | Ce coefficient vaut pour tous vos enfants et s’applique à tous les malus enregistrés, anciens compris. Les malus restent notés. À 0, vos enfants ne les voient pas. | هذا المعامل يخصّ كل أطفالكم، ويُطبَّق على كل الخصومات المسجَّلة، القديمة منها أيضًا. تبقى الخصومات مسجَّلة. وعند 0 لا يراها أطفالكم. | ☐    |
+| Parent, malus     | Total noté : [n étoiles]. Aucune n’est retirée.                                                                                                                     | مجموع المسجَّل: [n étoiles]. لا يُخصم منها شيء.                                                                                | ☐    |
+| Parent, malus     | Total noté : [n étoiles]. Retirées : [n étoiles] (la moitié).                                                                                                       | مجموع المسجَّل: [n étoiles]. المخصوم منها: [n étoiles] (النصف).                                                               | ☐    |
+| Parent, message   | Malus noté pour [prénom] : [motif]. Aucune étoile retirée (coefficient 0).                                                                                          | سُجّل خصم على [prénom]: [motif]. لم تُخصم أي نجمة (المعامل 0).                                                                 | ☐    |
+| Parent, message   | …, compté pour moitié                                                                                                                                               | …، يُحسب نصفه                                                                                                                | ☐    |
+| Parent, partage   | …les défis, les malus et leur coefficient y sont envoyés.                                                                                                           | …والتحديات والخصومات ومعاملها.                                                                                              | ☐    |
+| Bilan             | Malus : [n], aucune étoile retirée                                                                                                                                  | الخصومات: [n]، لم تُخصم أي نجمة                                                                                              | ☐    |
+| Bilan             | (coefficient 0,5)                                                                                                                                                   | (المعامل 0,5)                                                                                                               | ☐    |
+| Enfant, résultats | Les malus comptent pour moitié : [n étoiles] retirées en tout.                                                                                                      | تُحسب الخصومات بالنصف: مجموع المخصوم [n étoiles].                                                                            | ☐    |
+| Téléphone, malus  | Coefficient 0 : les malus ne retirent aucune étoile.                                                                                                                | المعامل 0: الخصومات لا تُنقص أي نجمة.                                                                                        | ☐    |
+| Téléphone, malus  | Coefficient 0,5 : les malus retirent la moitié des étoiles notées.                                                                                                  | المعامل 0,5: الخصومات تُنقص نصف النجوم المسجَّلة.                                                                              | ☐    |
+| Téléphone, malus  | Coefficient 1 : les malus retirent leurs étoiles en entier.                                                                                                         | المعامل 1: الخصومات تُنقص نجومها كاملة.                                                                                      | ☐    |
+| Téléphone, malus  | Il vaut aussi pour les malus déjà donnés et se règle sur la tablette, à côté de la liste des malus.                                                                 | يشمل الخصومات السابقة أيضًا، ويُضبط على اللوحة بجانب قائمة الخصومات.                                                          | ☐    |
+
 ### Plans de vacances sur le téléphone des parents (2026-12-24)
 
 Les noms et les réglages repris tels quels de la tablette ne sont pas listés.
@@ -67,3 +97,16 @@ Le bilan lui-même reprend les textes déjà utilisés sur la tablette.
 | ----- | --------------------------- | ------------------------ | ---- |
 | Menu  | Ce qui a été fait, à copier | ما تم إنجازه، للنسخ      | ☐    |
 | Bilan | du 19 déc. au 3 janv.       | من 19 ديسمبر إلى 3 يناير | ☐    |
+
+### Corrections de l’audit (2026-12-25)
+
+| Écran     | Français | Arabe        | Relu |
+| --------- | -------- | ------------ | ---- |
+| Téléphone | Envoi…   | جارٍ الإرسال… | ☐    |
+
+### Coefficient des malus sur le téléphone (2026-12-25)
+
+| Écran     | Français                                                                                             | Arabe                                                                                  | Relu |
+| --------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ---- |
+| Téléphone | Enregistré. Les tablettes le recevront bientôt.                                                      | تمّ الحفظ. ستستلمه اللوحات قريبًا.                                                       | ☐    |
+| Tablette  | Le coefficient des malus a changé en ligne. Il a été réglé ailleurs avant vous : [valeur] est gardé. | تغيّر معامل الخصومات عبر الإنترنت. ضُبط من مكان آخر قبلكم: تم الاحتفاظ بالقيمة [valeur]. | ☐    |

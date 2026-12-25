@@ -4,7 +4,7 @@ import {L} from '../../i18n/langue.js';
 import {$} from '../../ui/dom.js';
 import {obj, safely} from '../../core/outils.js';
 import {saveNow, store} from '../../state/store.js';
-import {okUrl} from '../../state/schema.js';
+import {normCoef, okUrl} from '../../state/schema.js';
 import {NB, esc} from '../../core/texte.js';
 import {ui} from '../../state/interface.js';
 import {kidName} from '../../state/enfant.js';
@@ -113,6 +113,8 @@ export async function famJoin(code) {
     return false;
   }
   famReset();
+  /* le coefficient des malus vaut pour toute la famille : celui réglé ici avant de la rejoindre est oublié */
+  store.mco = normCoef(null);
   store.sync = {url: p.url, fam: p.fam, last: 0};
   ui.fbJoin = '';
   saveNow();

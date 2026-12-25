@@ -2,7 +2,7 @@
 import {span, today} from './dates.js';
 import {stars} from './etoiles.js';
 import {etat} from './habitudes.js';
-import {malusSum} from './malus.js';
+import {malusRetire} from './malus.js';
 import {TT, dayStat, learned, plan, totals} from './memorisation.js';
 import {possedees} from './pieces.js';
 import {statut} from './plans.js';
@@ -25,13 +25,14 @@ export function attentes(k) {
   ];
 }
 
-/* k : l'enfant, avec le plan du jour affiché ; malus : les siens. */
-export function resume(k, malus, T = today()) {
+/* k : l'enfant, avec le plan du jour affiché ; malus : les siens ; coef : celui de sa tablette, rien si elle ne le
+   connaît pas encore (elle compte alors les malus en entier). */
+export function resume(k, malus, T = today(), coef = null) {
   const P = plan(k),
     jour = dayStat(k, T, P),
     jours = span(k.s.start, k.s.end);
   return {
-    etoiles: stars(k, P, malusSum({[k.gid]: malus}, k.gid)),
+    etoiles: stars(k, P, malusRetire({[k.gid]: malus}, k.gid, coef ?? 1)),
     pieces: possedees(k),
     statut: statut(k.s, T),
     missions: jour.req.map(id => ({id, fait: jour.done.includes(id)})),

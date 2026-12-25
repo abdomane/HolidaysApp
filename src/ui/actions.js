@@ -74,6 +74,7 @@ import {
   demanderConversion,
   donner,
   valider,
+  validerHabitude,
 } from '../core/pieces.js';
 import {fermerFiche, ouvrirFiche} from './views/fiche.js';
 import {enregistrerJour, ouvrirSaisie} from './views/saisie-habitudes.js';
@@ -306,6 +307,21 @@ const confirmee = (nom, decrire, fait) => ({
     return fait(b);
   },
 });
+/* Ce que le parent lit après avoir donné un malus : avec le coefficient, ce qui est vraiment retiré. */
+function messageDeMalus(enfant, m) {
+  const c = store.mco.c,
+    motif = malName(m);
+  if (!c)
+    return L(
+      `Malus noté pour ${enfant}${NB}: ${motif}. Aucune étoile retirée (coefficient 0).`,
+      `سُجّل خصم على ${enfant}: ${motif}. لم تُخصم أي نجمة (المعامل 0).`,
+    );
+  const part = c === 1 ? '' : L(', compté pour moitié', '، يُحسب نصفه');
+  return L(
+    `Malus pour ${enfant}${NB}: ${motif} (−${m.v}${part})`,
+    `خصم على ${enfant}: ${motif} (−${m.v}${part})`,
+  );
+}
 export const ACT = {
   'pl-tout'() {
     ui.plOuvert = !ui.plOuvert;
@@ -876,9 +892,9 @@ export const ACT = {
   'ha-valid': b => {
     const q = st.ba.req.find(x => x.id === b.dataset.id && x.h);
     if (!q) return;
-    valider(st, q.id, q.c, Date.now());
+    validerHabitude(st, q.id, Date.now());
     sync();
-    toast(L(`+${N(q.c, 'pc')}`, `+${N(q.c, 'pc')}`));
+    toast(q.c ? L(`+${N(q.c, 'pc')}`, `+${N(q.c, 'pc')}`) : L('Habitude validée', 'تم تأكيد العادة'));
   },
   'ha-refuse': b => {
     if (!st.ba.req.some(x => x.id === b.dataset.id && x.h)) return;
@@ -890,7 +906,7 @@ export const ACT = {
     if (!validerTout(st, Date.now())) return;
     const gain = st.ba.got.slice(avant).reduce((t, x) => t + x.n, 0);
     sync();
-    toast(L(`+${N(gain, 'pc')}`, `+${N(gain, 'pc')}`));
+    toast(gain ? L(`+${N(gain, 'pc')}`, `+${N(gain, 'pc')}`) : L('Habitudes validées', 'تم تأكيد العادات'));
   },
   'ha-jour': () => ouvrirSaisie(),
   'ha-jour-ok': () => {
@@ -916,7 +932,7 @@ export const ACT = {
   'ha-c': b => {
     const r = st.ha.list.find(x => x.id === b.dataset.id);
     if (!r) return;
-    r.c = int(r.c + (Number(b.dataset.v) > 0 ? 1 : -1), 1, 20, r.c);
+    r.c = int(r.c + (Number(b.dataset.v) > 0 ? 1 : -1), 0, 20, r.c);
     sync();
   },
   'pc-ask': b => {
@@ -1008,12 +1024,7 @@ export const ACT = {
     dirty(`malus/${g}/${id}`);
     sync();
     buzz(30);
-    toast(
-      L(
-        `Malus pour ${famKid(g).n}${NB}: ${malName(m)} (−${m.v})`,
-        `خصم على ${famKid(g).n}: ${malName(m)} (−${m.v})`,
-      ),
-    );
+    toast(messageDeMalus(famKid(g).n, m));
   },
   'mal-r': b => {
     const e = (store.fam.malus[b.dataset.g] || {})[b.dataset.id];

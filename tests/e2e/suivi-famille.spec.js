@@ -847,10 +847,8 @@ test('le menu d’un enfant : ses rubriques, et le bouton retour du téléphone 
     /Aller à la piscine.*25 étoiles/s,
   ]);
   await expect(page.locator('.sfa li')).toHaveCount(1);
-  // un rechargement garde l'écran ouvert
+  // à la réouverture, on revient à la liste des rubriques de l'enfant
   await page.reload();
-  await expect(page.locator('#sf-h')).toHaveText('Récompenses');
-  await page.goBack();
   await expect(page.locator('#sf-h')).toHaveText('Enfant A');
   await page.goBack();
   await expect(page.locator('#sf-h')).toHaveText('Vos enfants');

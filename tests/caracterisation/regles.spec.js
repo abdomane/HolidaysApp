@@ -6,6 +6,7 @@ import {mesurer, ouvrirRegles} from '../support/regles.js';
 test.beforeEach(({page}) => ouvrirRegles(page));
 
 const etoiles = async (page, jeu) => (await mesurer(page, jeu)).enfants[0].etoiles;
+const TOUT = {c: 1, u: 1}; // coefficient des malus : en entier
 const uneJournee = plus => enfant('k1', 'Enfant', {jours: {[jour(19)]: journee()}, ...plus});
 
 test('une journée complète vaut 5 missions + 2', async ({page}) => {
@@ -45,7 +46,7 @@ test('malus racheté : moitié arrondie vers le bas ; récompenses obtenues et r
     rw: {list: [], req: [{id: 'q1', t: 'A', c: 2}], got: [{id: 'q0', t: 'B', c: 1}]},
   });
   const fam = {malus: {[k.gid]: {mal0000001: malus('mal0000001', 5, 1)}}};
-  expect(await etoiles(page, famille([k], {fam}))).toEqual({
+  expect(await etoiles(page, famille([k], {fam, mco: TOUT}))).toEqual({
     earned: 7,
     spent: 1,
     held: 2,
@@ -58,7 +59,7 @@ test('malus racheté : moitié arrondie vers le bas ; récompenses obtenues et r
 test('l’excédent de malus devient une dette : disponibles à 0, dette de 43 étoiles', async ({page}) => {
   const k = uneJournee();
   const fam = {malus: {[k.gid]: {mal0000001: malus('mal0000001', 50)}}};
-  expect(await etoiles(page, famille([k], {fam}))).toEqual({
+  expect(await etoiles(page, famille([k], {fam, mco: TOUT}))).toEqual({
     earned: 7,
     spent: 0,
     held: 0,
@@ -71,9 +72,13 @@ test('l’excédent de malus devient une dette : disponibles à 0, dette de 43 �
 test('la dette se rembourse avec les étoiles gagnées ensuite, puis disparaît', async ({page}) => {
   const fam = k => ({malus: {[k.gid]: {mal0000001: malus('mal0000001', 50)}}});
   const un = uneJournee({bonus: 10}); // 17 gagnées, dette de 33
-  expect(await etoiles(page, famille([un], {fam: fam(un)}))).toMatchObject({earned: 17, avail: 0, dette: 33});
+  expect(await etoiles(page, famille([un], {fam: fam(un), mco: TOUT}))).toMatchObject({
+    earned: 17,
+    avail: 0,
+    dette: 33,
+  });
   const deux = uneJournee({bonus: 50}); // 57 gagnées : 7 disponibles
-  expect(await etoiles(page, famille([deux], {fam: fam(deux)}))).toMatchObject({
+  expect(await etoiles(page, famille([deux], {fam: fam(deux), mco: TOUT}))).toMatchObject({
     earned: 57,
     avail: 7,
     dette: 0,
@@ -84,7 +89,7 @@ test('la dette tient compte des récompenses déjà obtenues', async ({page}) =>
   const k = uneJournee({rw: {list: [], req: [{id: 'q1', t: 'A', c: 2}], got: [{id: 'q0', t: 'B', c: 1}]}});
   const fam = {malus: {[k.gid]: {mal0000001: malus('mal0000001', 5)}}};
   // 7 gagnées - 1 obtenue - 2 réservées = 4 ; malus de 5 : 0 disponible, dette de 1
-  expect(await etoiles(page, famille([k], {fam}))).toEqual({
+  expect(await etoiles(page, famille([k], {fam, mco: TOUT}))).toEqual({
     earned: 7,
     spent: 1,
     held: 2,
@@ -92,6 +97,12 @@ test('la dette tient compte des récompenses déjà obtenues', async ({page}) =>
     avail: 0,
     dette: 1,
   });
+});
+
+test('sans réglage du parent, le coefficient vaut 0 : aucun malus retiré, aucune dette', async ({page}) => {
+  const k = uneJournee();
+  const fam = {malus: {[k.gid]: {mal0000001: malus('mal0000001', 50)}}};
+  expect(await etoiles(page, famille([k], {fam}))).toMatchObject({earned: 7, mal: 0, avail: 7, dette: 0});
 });
 
 test('il y a 13 badges au plus', async ({page}) => {
