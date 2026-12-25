@@ -117,8 +117,8 @@ function carteTablettes({tablettes}) {
   );
   return `<section class="card sfd" id="c-tab"><h2>${L('Tablettes', 'اللوحات')}</h2>
     ${tablettes.length ? `<ul class="sfl">${tablettes.map(ligneTablette).join('')}</ul>` : ''}
-    <p class="small">${aide}</p>
-    <button class="btn2 main" data-act="fa-code">${L('Relier une tablette', 'ربط لوحة')}</button></section>`;
+    <div class="sfrel"><p class="small">${aide}</p>
+    <button class="btn2 main" data-act="fa-code">${L('Relier une tablette', 'ربط لوحة')}</button></div></section>`;
 }
 
 function fenetreDuCode(code) {
@@ -245,9 +245,12 @@ function accueil(vus, courant) {
       <span>${L('Tablettes et compte', 'اللوحات والحساب')}<small>${L('Relier, retirer, mot de passe', 'ربط وإزالة وكلمة المرور')}</small></span>
       ${ic('right')}</button></div><p class="small">${aide}</p>`;
 }
+/* Un bouton en icône seule : son nom reste pour la lecture vocale et l'info-bulle. */
+const enIcone = (action, icone, nom) =>
+  `<button class="btn2" data-act="${action}" data-ic="${icone}" aria-label="${nom}" title="${nom}">${ic(icone)}</button>`;
 const pageCompte = () => `${carteTablettes(ui.fa.lu)}${carteAccord(ui.fa.lu.accordLe)}
-    <button class="btn2" data-act="fa-mdp">${L('Changer mon mot de passe', 'تغيير كلمة المرور')}</button>
-    <button class="btn2" data-act="fa-quit">${L('Se déconnecter', 'تسجيل الخروج')}</button>`;
+    <div class="sfic">${enIcone('fa-mdp', 'cadenas', L('Changer mon mot de passe', 'تغيير كلمة المرور'))}
+    ${enIcone('fa-quit', 'sortir', L('Se déconnecter', 'تسجيل الخروج'))}</div>`;
 
 /* « il y a 2 minutes », depuis la dernière lecture réussie. */
 function depuis(t) {

@@ -3,6 +3,7 @@ import {expect, test} from '@playwright/test';
 import {enfant} from '../fixtures/jeux.js';
 import {ouvrir} from '../support/app.js';
 import {fauxReglages} from '../support/faux-reglages.js';
+import {NOTE, mesureNote} from '../support/note.js';
 import {connecter, ligne, ouvrirEnfant, ouvrirRubrique, serveurParent} from '../support/serveur-parent.js';
 
 const GID = 'GIDTEST000k1';
@@ -68,7 +69,7 @@ const TEXTES = {
     change: 'Modifié depuis un autre appareil',
     coupe: 'Rien n’a été modifié. Vérifiez Internet puis réessayez.',
     recharger: 'Rechargez la tablette',
-    tablette: 'Modifié sur la tablette, le mer. 23 déc.',
+    tablette: 'Modifié sur la tablette, le 23 déc.',
     pleine: '8 habitudes sur 8',
     attend: 'Pas envoyé : liste pleine',
     vide: 'Aucune bonne action pour l’instant',
@@ -288,3 +289,56 @@ test('la feuille propose la traduction du nom, à relire avant d’enregistrer',
   await page.click('#el-form button[type=submit]');
   await expect.poll(() => base.lignes.at(-1).contenu.a).toBe('مثلجات');
 });
+
+const NOTES = {
+  fr: 'Modifié sur la tablette, le 23 déc.',
+  ar: 'عُدِّل على اللوحة بتاريخ 23 ديسمبر',
+};
+
+for (const [lang, texte] of Object.entries(NOTES))
+  test(`la note « modifié sur la tablette » tient sur une ligne, à 360 px (${lang})`, async ({page}) => {
+    await page.setViewportSize({width: 360, height: 780});
+    const {base, erreurs} = await monter(page, {lang, rub: 'habitudes'});
+    const l = base.lignes.find(x => x.genre === 'habitude');
+    l.version = 2;
+    l.contenu = {...l.contenu, t: 'Faire les exercices de la langue', a: 'القيام بتمارين اللسان'};
+    await page.click('#sf-lire');
+    const note = rangs(page).first().locator('.sfq.bleu');
+    await expect(note).toHaveText(texte);
+    expect(await mesureNote(note)).toEqual(NOTE);
+    expect(await mesure(page)).toBe(true);
+    await photo(page, `note-habitude-${lang}`);
+    expect(erreurs).toEqual([]);
+  });
+
+const PIECES = {
+  fr: {sans: 'sans pièce', un: '1 pièce d’or', deux: '2 pièces d’or', trois: '3 pièces d’or'},
+  ar: {sans: 'بدون عملات', un: 'عملة ذهبية واحدة', deux: 'عملتان ذهبيتان', trois: '3 عملات ذهبية'},
+};
+
+for (const [lang, T] of Object.entries(PIECES))
+  test(`les pièces d’or sont dessinées, avec un chiffre à partir de 2 (${lang})`, async ({page}) => {
+    await page.setViewportSize({width: 360, height: 780});
+    const ha = [0, 1, 3].map((c, i) => ({id: `h${i}`, k: '', t: `H${i}`, a: `ع${i}`, c, i: '⭐'}));
+    const ba = [{id: 'b1', k: '', t: 'Aider un frère', a: 'مساعدة الأخ', c: 2}];
+    const {erreurs} = await monter(page, {lang, rub: 'habitudes', listes: {...ELEMENTS, ha, ba}});
+    const valeurs = rangs(page).locator('b');
+    await expect(valeurs).toHaveText([T.sans, '', '3']);
+    await expect(valeurs.nth(0).locator('img')).toHaveCount(0);
+    for (const [i, nom] of [
+      [1, T.un],
+      [2, T.trois],
+    ]) {
+      await expect(valeurs.nth(i)).toHaveAttribute('aria-label', nom);
+      await expect(valeurs.nth(i).locator('img')).toBeVisible();
+    }
+    expect(await mesure(page)).toBe(true);
+    await photo(page, `pieces-habitudes-${lang}`);
+    await page.click('#sf-ret');
+    await ouvrirRubrique(page, 'actions');
+    await expect(valeurs).toHaveText(['2']);
+    await expect(valeurs).toHaveAttribute('aria-label', T.deux);
+    await expect(valeurs.locator('img')).toBeVisible();
+    await photo(page, `pieces-actions-${lang}`);
+    expect(erreurs).toEqual([]);
+  });

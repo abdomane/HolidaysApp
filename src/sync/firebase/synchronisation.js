@@ -19,8 +19,13 @@ const kidUp = k => ({
   j: daysOf(k, upFrom(k)),
   u: Date.now(),
 });
+/* L'heure sur 24 h, en français comme en arabe. */
 export const hm = t =>
-  new Date(t).toLocaleTimeString(AR() ? 'ar-u-nu-latn' : 'fr-FR', {hour: '2-digit', minute: '2-digit'});
+  new Date(t).toLocaleTimeString(AR() ? 'ar-u-nu-latn' : 'fr-FR', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  });
 /* L'annonce à l'enfant. À 0,5, le nombre d'étoiles d'un seul malus ne dirait pas ce qui est retiré. */
 function nouveauMalus(e) {
   const nom = L(`Nouveau malus${NB}: ${malName(e)}`, `خصم جديد: ${malName(e)}`);

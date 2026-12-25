@@ -17,7 +17,7 @@ import {normStore} from '../../state/schema.js';
 import {ill} from '../components/illustrations.js';
 import {ic} from '../icones.js';
 import {nomDuPlan} from './parent-plans.js';
-import {jourCourt} from './suivi-dates.js';
+import {jourNote} from './suivi-dates.js';
 
 const SEMAINE = 7 * 24 * 3600 * 1000;
 
@@ -81,7 +81,7 @@ const ETAT = {
 };
 const attend = () => `<em class="sfq att">${L('En attente de la tablette', 'بانتظار اللوحة')}</em>`;
 const modifie = le => {
-  const jour = jourCourt(le);
+  const jour = jourNote(le);
   return `<em class="sfq bleu">${L(`Modifié sur la tablette, le ${jour}`, `عُدِّل على اللوحة بتاريخ ${jour}`)}</em>`;
 };
 const jourDe = d => esc(dShort(d).toLowerCase());
@@ -164,9 +164,9 @@ export function pagePlan(e, pid) {
     etat = statut(s, today()),
     fini = etat === 'fini';
   const taches = s.tasks.map(id => tName(id, {s})).join(L(', ', '، '));
-  const ligne = (icone, nom, detail, plus = '') =>
-    `<li class="lu"><i class="sfi" aria-hidden="true">${ic(icone)}</i>
-      <span><b>${nom}</b><small>${detail}</small>${plus}</span></li>`;
+  const ligne = (icone, nom, detail, note = '') =>
+    `<li class="lu${note ? ' sfan' : ''}"><i class="sfi" aria-hidden="true">${ic(icone)}</i>
+      <span><b>${nom}</b><small>${detail}</small></span>${note}</li>`;
   const sourate = L(
     `${sName(s.mem.n)}, versets ${s.mem.a} à ${s.mem.b}`,
     `${sName(s.mem.n)}، الآيات ${s.mem.a} إلى ${s.mem.b}`,
@@ -183,8 +183,9 @@ export function pagePlan(e, pid) {
   const plus = p.modifie ? modifie(p.modifie) : '';
   const dates =
     libre && !fini
-      ? `<li><button ${vise('fa-pl-nom', e, pid)}><i class="sfi" aria-hidden="true">${ic('cal')}</i>
-          <span><b>${titreDates}</b><small>${periode(s)}</small>${plus}</span>${ic('right')}</button></li>`
+      ? `<li><button ${plus ? 'class="sfan" ' : ''}${vise('fa-pl-nom', e, pid)}>
+          <i class="sfi" aria-hidden="true">${ic('cal')}</i>
+          <span><b>${titreDates}</b><small>${periode(s)}</small></span>${ic('right')}${plus}</button></li>`
       : ligne('cal', L('Dates', 'التواريخ'), periode(s), plus);
   const renommer =
     libre && fini

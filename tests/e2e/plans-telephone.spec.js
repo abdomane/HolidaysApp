@@ -6,6 +6,7 @@ import {normStore} from '../../src/state/schema.js';
 import {AUJOURDHUI, enfant, famille, jour, journee} from '../fixtures/jeux.js';
 import {espaceParent, lire, ouvrir} from '../support/app.js';
 import {fauxReglages} from '../support/faux-reglages.js';
+import {NOTE, mesureNote} from '../support/note.js';
 import {connecter, ligne, ouvrirEnfant, ouvrirRubrique, serveurParent} from '../support/serveur-parent.js';
 
 const A = 'GIDTEST000k1';
@@ -276,3 +277,27 @@ for (const [lang, T] of Object.entries(TEXTES)) {
     expect(erreurs).toEqual([]);
   });
 }
+
+const NOTES = {
+  fr: 'Modifié sur la tablette, le 23 déc.',
+  ar: 'عُدِّل على اللوحة بتاريخ 23 ديسمبر',
+};
+
+for (const [lang, texte] of Object.entries(NOTES))
+  test(`dans un plan, la note « modifié sur la tablette » tient sur une ligne (${lang})`, async ({page}) => {
+    await page.setViewportSize({width: 360, height: 780});
+    const {base, erreurs} = await monter(page, {lang});
+    for (const pid of ['planpasse1', 'planfutur1']) ligneDe(base, pid).version = 2;
+    await page.click('#sf-lire');
+    // un plan à venir (la ligne « Nom et dates » est un bouton), puis un plan terminé (elle se lit seulement)
+    for (const pid of ['planfutur1', 'planpasse1']) {
+      await ouvrirPlan(page, pid);
+      const note = page.locator('.sfpl .sfq.bleu');
+      await expect(note).toHaveText(texte);
+      expect(await mesureNote(note)).toEqual(NOTE);
+      expect(await tient(page)).toBe(true);
+      await photo(page, `note-${pid}-${lang}`);
+      await page.click('#sf-ret');
+    }
+    expect(erreurs).toEqual([]);
+  });

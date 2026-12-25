@@ -6,4 +6,5 @@ const up1 = s => s.charAt(0).toUpperCase() + s.slice(1);
 export const dLong = s => up1(fmt(s, {weekday: 'long', day: 'numeric', month: 'long'}));
 export const dLow = s => fmt(s, {weekday: 'long', day: 'numeric', month: 'long'});
 export const dShort = s => up1(fmt(s, {weekday: 'short', day: 'numeric', month: 'short'}));
+export const dDay = s => fmt(s, {day: 'numeric', month: 'short'});
 export const dWeek = s => up1(fmt(s, {weekday: 'short'}));

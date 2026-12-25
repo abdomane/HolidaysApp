@@ -100,7 +100,7 @@ test('une fois reliée, la tablette envoie la copie de l’enfant choisi, puis c
   await espaceParent(page);
   await carte(page).getByRole('checkbox', {name: 'Enfant B'}).uncheck();
   await relier(page);
-  await expect(carte(page)).toContainText(/Dernier envoi\s: jeu. 24 déc., 12:00/);
+  await expect(carte(page)).toContainText(/Dernier envoi\s: jeu.\s24\sdéc.,\s12:00/);
   expect(copies(recues)).toHaveLength(1);
   const [copie] = copies(recues);
   expect(copie).toMatchObject({
