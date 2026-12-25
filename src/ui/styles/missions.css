@@ -182,16 +182,19 @@
 }
 .m-l {
   --c: var(--l);
+  --cf: var(--l-f);
   --t: var(--l-t);
   --cd: var(--l-d);
 }
 .m-e {
   --c: var(--e);
+  --cf: var(--e-f);
   --t: var(--e-t);
   --cd: var(--e-d);
 }
 .m-a {
   --c: var(--a);
+  --cf: var(--a-f);
   --t: var(--a-t);
   --cd: var(--a-d);
 }
@@ -459,8 +462,8 @@
   margin-top: 2px;
 }
 .pgb[aria-pressed='true'] {
-  background: var(--c);
-  border-color: var(--c);
+  background: var(--cf, var(--c));
+  border-color: var(--cf, var(--c));
   color: #fff;
   box-shadow: 0 5px 0 var(--cd);
 }

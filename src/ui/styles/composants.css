@@ -312,8 +312,8 @@ select.in {
 }
 .chip[aria-pressed='true'] {
   /* hors d'un écran coloré (fenêtre des pièces d'or), --c n'existe pas : sans repli le chiffre est blanc sur blanc */
-  background: var(--c, var(--rasp));
-  border-color: var(--c, var(--rasp));
+  background: var(--cf, var(--c, var(--rasp)));
+  border-color: var(--cf, var(--c, var(--rasp)));
   color: #fff;
 }
 .stp {
@@ -350,7 +350,7 @@ select.in {
   padding: 0 18px;
   border: 0;
   border-radius: 16px;
-  background: var(--c, var(--rasp));
+  background: var(--cf, var(--c, var(--rasp)));
   color: #fff;
   font: 800 18px/1 var(--fd);
   box-shadow: 0 4px 0 var(--cd, var(--rasp-d));
