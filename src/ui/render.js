@@ -11,7 +11,7 @@ import {afficher, planDuJour} from '../core/plans.js';
 import {newBadges} from '../regles/etoiles.js';
 import {decorer} from './periode.js';
 import {ONGLETS, VIEWS, applyLang, applyTheme} from './theme.js';
-import {refresh, renderToday} from './views/aujourdhui.js';
+import {deplier, refresh, renderToday, suivreOuvertes} from './views/aujourdhui.js';
 import {renderHashr} from './views/sourate.js';
 import {renderJardin} from './views/jardin.js';
 import {renderTresor} from './views/tresor.js';
@@ -41,7 +41,8 @@ export function render(P = plan(st)) {
     return;
   }
   const ae = document.activeElement,
-    key = ae && ae !== document.body && !$('#sheet').contains(ae) ? focusKey(ae) : null;
+    key = ae && ae !== document.body && !$('#sheet').contains(ae) ? focusKey(ae) : null,
+    pan = key && ae.closest('.pan')?.id;
   if (ui.view === 'aujourdhui') renderToday(P);
   else if (ui.view === 'hashr') renderHashr(P);
   else if (ui.view === 'habitudes') renderHabitudes();
@@ -50,9 +51,20 @@ export function render(P = plan(st)) {
   else if (ui.view === 'defis') renderDefis();
   else renderParent(P);
   if (key && !document.contains(ae)) {
-    const el = $(key);
+    // le bouton a disparu avec la mission repliée ou dépliée : on reste dans cette mission
+    const el = $(key) || (pan && ($(`#${pan} .pmod`) || $(`#${pan} h3`)));
     if (el) safely(() => el.focus({preventScroll: true}));
   }
+}
+/* Replie ou déplie une mission faite, sans la perdre de vue. */
+export function plier(id, ouvrir) {
+  deplier(id, ouvrir);
+  render();
+  const pan = $('#pan-' + CSS.escape(id));
+  if (!pan) return;
+  const cible = pan.querySelector(ouvrir ? 'h3' : '.pmod');
+  if (cible) cible.focus({preventScroll: true});
+  if (!ouvrir) pan.scrollIntoView({block: 'nearest'});
 }
 export const bump = (el, c) => {
   if (!el) return;
@@ -68,12 +80,17 @@ export function sync(full = true, extra = {}) {
     pv = ui.prev && ui.prev.d === d ? ui.prev : null,
     P = plan(st),
     ds = dayStat(st, d, P);
+  if (pv && ui.view === 'aujourdhui') suivreOuvertes(pv.done, ds.done);
   if (full) render(P);
   else refresh(P, ds);
   const cel = {...extra};
   if (ui.view === 'aujourdhui' && pv) {
     const nw = ds.done.filter(id => !pv.done.includes(id));
-    nw.forEach(id => bump($('#pan-' + id), 'just'));
+    nw.forEach(id => {
+      const pan = $('#pan-' + id);
+      bump(pan, 'just');
+      if (pan?.classList.contains('plie')) pan.scrollIntoView({block: 'nearest'});
+    });
     if (nw.length) buzz(18);
     if (!pv.full && ds.full) cel.full = d;
   }
@@ -108,6 +125,7 @@ export function show(adr, replace) {
     }
   }
   ui.view = v;
+  ui.ouv.cle = ''; // au retour, les missions faites sont repliées
   ui.plOuvert = false;
   ui.tr = ONGLETS.includes(o) ? o : '';
   VIEWS.forEach(x => {
