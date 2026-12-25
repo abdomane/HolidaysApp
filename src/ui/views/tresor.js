@@ -37,7 +37,7 @@ function colonneEtoiles(P, S) {
       ligne(
         ic(tIcon(id)),
         autre(id),
-        L(N(D.taches[id], 'm') + ' faites', N(D.taches[id], 'm')),
+        L(`${N(D.taches[id], 'm')} ${pl(D.taches[id], 'faite', 'faites')}`, N(D.taches[id], 'm')),
         D.taches[id],
         tColor(id),
       ),
