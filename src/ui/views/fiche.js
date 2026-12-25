@@ -159,7 +159,7 @@ function page(jours, i, toutes, nomPlan) {
 }
 
 export const boutonFiche = () =>
-  `<button class="btn2" data-act="fiche">${L('Imprimer le programme', 'طباعة البرنامج')}</button>`;
+  `<button class="btn2" data-act="fiche" aria-label="${L('Imprimer le programme', 'طباعة البرنامج')}">${ic('imprimer')}${L('Imprimer', 'طباعة')}</button>`;
 
 let titre = '';
 export function ouvrirFiche() {
@@ -184,6 +184,7 @@ export function ouvrirFiche() {
         'Ajouter les coloriages et le diplôme',
         'إضافة صفحات التلوين وشهادة التقدير',
       )}</label>
+      <label class="chk"><input type="checkbox" id="fi-couleur" checked>${L('Imprimer en couleurs', 'طباعة بالألوان')}</label>
       <button class="btn" data-act="fiche-imp">${L('Imprimer ou enregistrer en PDF', 'طباعة أو حفظ PDF')}</button>
       <button class="lnk" data-act="fiche-fin">${L('Fermer', 'إغلاق')}</button></div>
     ${pages.map((jours, i) => page(jours, i, pages.length, nomPlan) + pageColoriage(jours, i + (periodeLe(pages[0][0].d)?.coloriage || 0))).join('')}
@@ -191,7 +192,7 @@ export function ouvrirFiche() {
   /* hors de l'écran, une image « paresseuse » manquerait sur le papier */
   for (const img of f.querySelectorAll('img')) img.loading = 'eager';
   f.style.setProperty('--zoom', Math.min(1, (innerWidth - 24) / LARGEUR));
-  f.classList.remove('sans-jeux');
+  f.classList.remove('sans-jeux', 'gris');
   f.hidden = false;
   f.scrollTop = 0;
   document.body.classList.add('imprime');
@@ -201,6 +202,7 @@ export function ouvrirFiche() {
   f.querySelector('[data-act="fiche-imp"]').focus({preventScroll: true});
 }
 export const choisirJeux = oui => $('#fiche').classList.toggle('sans-jeux', !oui);
+export const choisirCouleur = oui => $('#fiche').classList.toggle('gris', !oui);
 export function fermerFiche() {
   const f = $('#fiche');
   if (f.hidden) return;
