@@ -26,12 +26,13 @@ const attendu = nom =>
 test('étoiles et badges d’un enfant, calculés sans application', async () => {
   const {plan} = await import('../../src/core/memorisation.js');
   const {stars, badges} = await import('../../src/core/etoiles.js');
-  const {malusSum} = await import('../../src/core/malus.js');
+  const {malusRetire} = await import('../../src/core/malus.js');
   const jeu = enCours();
   jeu.kids.forEach((k, i) => {
     const P = plan(k);
     const attenduK = attendu('enCours').enfants[i];
-    expect(stars(k, P, malusSum(jeu.fam.malus, k.gid))).toEqual(attenduK.etoiles);
+    /* sans réglage du parent, le coefficient des malus vaut 0 */
+    expect(stars(k, P, malusRetire(jeu.fam.malus, k.gid, 0))).toEqual(attenduK.etoiles);
     const origine = badges(k, P).filter(b => !/^(mem|rev|en|fr|ar)\d/.test(b.id));
     expect(origine.map(b => [b.id, b.cur, b.goal, b.ok])).toEqual(attenduK.badges);
   });
@@ -62,4 +63,23 @@ test('classement équitable des défis de la grande famille, sans l’applicatio
   const defis = Object.values(jeu.fam.defis);
   expect(defis.length).toBeGreaterThan(0);
   expect(defis.map(df => ({id: df.id, classement: ranked(standings(df, ctx))}))).toEqual(attenduDefis);
+});
+
+test('chaque journée garde son objectif d’histoires, et la copie pour le téléphone l’emporte', async () => {
+  const {plan} = await import('../../src/core/memorisation.js');
+  const {stars} = await import('../../src/core/etoiles.js');
+  const {copieEnfant, VERSION_FORMAT} = await import('../../src/core/copie.js');
+  const jours = {
+    [jour(20)]: {...journee(), goal: 3},
+    [AUJOURDHUI]: {...journee(), goal: 3},
+  };
+  const k = enfant('k1', 'A', {jours});
+  const avant = stars(k, plan(k), 0).earned;
+  k.s.goal = 4;
+  /* le jour passé reste complet ; aujourd'hui suit le réglage et perd la mission et la fleur */
+  expect(stars(k, plan(k), 0).earned).toBe(avant - 3);
+  const copie = copieEnfant(k, {fam: {malus: {}, defis: {}}, mty: []});
+  expect(copie.contenu.enfant.d[jour(20)].goal).toBe(3);
+  expect(copie.version_format).toBe(VERSION_FORMAT);
+  expect(VERSION_FORMAT).toBe(3);
 });

@@ -1,6 +1,8 @@
 // La réponse d'un parent, donnée sur son téléphone, appliquée par la tablette. Valeurs calculées à la main.
 import {expect, test} from '@playwright/test';
-import {appliquer} from '../../src/core/reponses.js';
+import {TYPES_DE_REPONSE, appliquer} from '../../src/core/reponses.js';
+import {stars} from '../../src/core/etoiles.js';
+import {plan} from '../../src/core/memorisation.js';
 import {possedees} from '../../src/core/pieces.js';
 import {enfant, jour} from '../fixtures/jeux.js';
 
@@ -139,8 +141,52 @@ test('pas assez de pièces au moment d’appliquer : rien ne change', () => {
 test('un type de réponse inconnu ne change rien', () => {
   const k = avecConversion(10);
   const avant = structuredClone(k);
-  expect(appliquer(k, reponse('accepter', {type: 'recompense', cible_id: 'conv1'}), 9).statut).toBe(
+  expect(appliquer(k, reponse('accepter', {type: 'inconnu', cible_id: 'conv1'}), 9).statut).toBe(
     'impossible',
   );
   expect(k).toEqual(avant);
+  expect(TYPES_DE_REPONSE).toEqual(['habitude', 'action', 'conversion', 'recompense']);
+});
+
+/* 20 étoiles de bonus, et une demande de récompense à 6 étoiles. */
+const film = {id: 'recomp1', rid: 'r1', k: '', t: 'Choisir le film', a: 'اختيار الفيلم', c: 6, at: 1};
+const avecRecompense = (bonus = 20) => {
+  const k = enfant('k1', 'Enfant A', {bonus});
+  k.rw = {list: [], req: [{...film}], got: []};
+  return k;
+};
+const pourRecompense = decision => reponse(decision, {type: 'recompense', cible_id: 'recomp1'});
+const disponibles = k => stars(k, plan(k), 0).avail;
+
+test('une récompense accordée passe dans les récompenses obtenues, une seule fois', () => {
+  const k = avecRecompense();
+  expect(disponibles(k)).toBe(14); // les 6 étoiles sont réservées dès la demande
+  expect(appliquer(k, pourRecompense('accepter'), 9)).toEqual({
+    statut: 'appliquee',
+    pieces: 0,
+    etoiles: 0,
+    recompense: film,
+    change: true,
+  });
+  expect([k.rw.req, k.rw.got, disponibles(k)]).toEqual([[], [{...film, at: 9}], 14]);
+  // la réponse au serveur s'est perdue : la même demande revient
+  const encore = appliquer(k, pourRecompense('accepter'), 10);
+  expect(encore).toEqual({statut: 'appliquee', pieces: 0, etoiles: 0, change: false});
+  expect([k.rw.got.length, disponibles(k)]).toEqual([1, 14]);
+  expect(appliquer(k, pourRecompense('refuser'), 11).statut).toBe('impossible');
+});
+
+test('une récompense refusée rend les étoiles réservées', () => {
+  const k = avecRecompense();
+  expect(appliquer(k, pourRecompense('refuser'), 9)).toMatchObject({statut: 'appliquee', change: true});
+  expect([k.rw.req, k.rw.got, disponibles(k)]).toEqual([[], [], 20]);
+  // annulée par l'enfant ou déjà refusée : l'accorder ne change plus rien
+  expect(appliquer(k, pourRecompense('accepter'), 10)).toMatchObject({statut: 'impossible', change: false});
+  expect(k.rw.got).toEqual([]);
+});
+
+test('accorder une récompense ne vérifie rien de plus que sur la tablette', () => {
+  const k = avecRecompense(0); // un malus ou un bonus retiré depuis la demande
+  expect(appliquer(k, pourRecompense('accepter'), 9).statut).toBe('appliquee');
+  expect(k.rw.got).toHaveLength(1);
 });

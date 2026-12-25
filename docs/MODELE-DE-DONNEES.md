@@ -42,6 +42,7 @@ kid = {
 
 journée = {
   tk: [ tâches de ce jour-là ],
+  goal: 1..6,                              // histoires demandées ce jour-là
   h: { n, at, p, r },                      // mémorisation
   j: [ n° de sourates révisées ],
   l: [ { t, at } ],                        // histoires
@@ -68,6 +69,20 @@ familles/<clé>/
 
 En cas de conflit, l'entrée au `u` le plus récent l'emporte. `x: 1` marque une suppression.
 Récits, notes et sourates ne quittent pas la tablette.
+
+## En ligne (Supabase) : les plans de vacances
+
+Table `reglages`, genre `plan`, une ligne par plan d'un enfant ; `local_id` est le `pid` du plan. La tablette et le
+téléphone des parents l'écrivent.
+
+```
+contenu = { t, ta?, start, end, per, cdl, goal, tasks, cust, pcm, types, mem: {n, a, b}, rev: {t, auto, j, l} }
+```
+
+Liste blanche : ni journées, ni récitations, ni prénom, genre ou thème. Plan retiré : `actif` faux et `contenu` réduit
+à `{start, end}`. La base refuse un champ inconnu, deux plans d'un enfant aux mêmes dates, un 13e plan, et pour un
+parent tout autre changement que le nom d'un plan terminé. La copie d'un enfant porte `plans: true` quand sa tablette
+sait recevoir un plan.
 
 ## Partager une sauvegarde
 

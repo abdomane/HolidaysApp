@@ -121,6 +121,69 @@ test('un coloriage différent chaque semaine et un diplôme, que le parent peut 
   expect(await pagesDuPdf(page)).toBe(2);
 });
 
+/* Le plus grand écart entre rouge, vert et bleu sur une page : presque 0 pour du gris. L'image est d'abord réduite 8 fois,
+   pour effacer les franges colorées que Windows ajoute autour des lettres à l'écran. */
+async function teinte(page, zone, dessin) {
+  const image = (await zone.screenshot()).toString('base64');
+  const [z, d] = [await zone.boundingBox(), await (dessin || zone).boundingBox()];
+  const cadre = [d.x - z.x, d.y - z.y, d.width, d.height].map(Math.round);
+  return page.evaluate(
+    async ([b64, cadre]) => {
+      const octets = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+      const bmp = await createImageBitmap(new Blob([octets], {type: 'image/png'}), ...cadre);
+      const [l, h] = [bmp.width >> 3, bmp.height >> 3];
+      const ctx = new OffscreenCanvas(l, h).getContext('2d');
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(bmp, 0, 0, l, h);
+      const {data} = ctx.getImageData(0, 0, l, h);
+      let max = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        const p = [data[i], data[i + 1], data[i + 2]];
+        max = Math.max(max, Math.max(...p) - Math.min(...p));
+      }
+      return max;
+    },
+    [image, cadre],
+  );
+}
+
+for (const lang of ['fr', 'ar'])
+  test(`en noir et blanc, plus aucune couleur sur le papier (${lang})`, async ({page}) => {
+    // une journée faite et un repos, pour voir aussi une étoile pleine et le petit soleil
+    const kid = unEnfant(
+      'Enfant A',
+      {start: jour(24), types: {[jour(26)]: 'r'}},
+      {d: {[jour(24)]: {x: {csport: {k: 1}}}}},
+    );
+    await ouvrirFiche(page, kid, {lang});
+    const feuilles = [
+      pages(page).first(),
+      page.locator('#fiche .fjeu').first(),
+      page.locator('#fiche .fdiplome'),
+    ];
+    await expect(page.locator('#fi-couleur')).toBeChecked();
+    expect(await teinte(page, feuilles[0])).toBeGreaterThan(100);
+    const avant = await pagesDuPdf(page);
+    await page.getByLabel(lang === 'ar' ? 'طباعة بالألوان' : 'Imprimer en couleurs').uncheck();
+    await page.emulateMedia({media: 'print'});
+    for (const f of feuilles) expect(await teinte(page, f)).toBeLessThan(60);
+    expect(await pagesDuPdf(page)).toBe(avant);
+    await page.emulateMedia({media: 'screen'});
+    await page.check('#fi-couleur');
+    expect(await teinte(page, feuilles[0])).toBeGreaterThan(100);
+  });
+
+/* Les dégradés des dessins sont rangés hors de la fiche : masqués avec le reste, ils laissaient le dessin tout blanc. */
+test('les dessins de saison gardent leurs couleurs à l’impression', async ({page}) => {
+  await ouvrirFiche(page);
+  await page.setViewportSize({width: 800, height: 1100}); // la largeur d'une feuille
+  const feuille = pages(page).first();
+  const flocon = feuille.locator('.ffrise svg.ill').first();
+  await expect(flocon.locator('use')).toHaveAttribute('href', '#i-flocon');
+  await page.emulateMedia({media: 'print'});
+  expect(await teinte(page, feuille, flocon)).toBeGreaterThan(60);
+});
+
 test('fermer rend l’espace parent, et une impression ordinaire n’est pas changée', async ({page}) => {
   await ouvrirFiche(page);
   await page.keyboard.press('Escape');
@@ -130,6 +193,25 @@ test('fermer rend l’espace parent, et une impression ordinaire n’est pas cha
   await page.emulateMedia({media: 'print'});
   await expect(page.locator('main')).toBeVisible();
 });
+
+for (const lang of ['fr', 'ar'])
+  test(`« Créer un plan » et « Imprimer » sont sur la même ligne (${lang})`, async ({page}) => {
+    await ouvrir(page, famille([unEnfant()], {lang}));
+    await espaceParent(page, 'plans');
+    for (const width of [390, 360, 1024]) {
+      await page.setViewportSize({width, height: 844});
+      const [carte, creer, imprimer] = await Promise.all(
+        ['#c-plans', '[data-act="plan-new"]', '[data-act="fiche"]'].map(s => page.locator(s).boundingBox()),
+      );
+      expect(imprimer.y).toBeCloseTo(creer.y, 0);
+      expect(imprimer.height).toBeCloseTo(creer.height, 0);
+      expect(imprimer.height).toBeLessThan(56); // chaque texte tient sur une ligne
+      for (const b of [creer, imprimer]) {
+        expect(b.x).toBeGreaterThanOrEqual(carte.x);
+        expect(b.x + b.width).toBeLessThanOrEqual(carte.x + carte.width);
+      }
+    }
+  });
 
 test('plan terminé : rien à imprimer', async ({page}) => {
   await ouvrir(page, famille([unEnfant('Enfant A', {start: jour(1), end: jour(10)})]));

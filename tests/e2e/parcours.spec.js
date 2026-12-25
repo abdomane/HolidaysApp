@@ -64,6 +64,7 @@ test('récitation : validée seulement avec le code parent', async ({page}) => {
 test('récompense : demandée par l’enfant, accordée par le parent', async ({page}) => {
   await ouvrir(page, unEnfant({bonus: 10}));
   await onglet(page, 'tresor');
+  await page.click('#tr-o2');
   await page.click('[data-act="rw-ask"]');
   await expect.poll(async () => (await lire(page)).kids[0].rw.req).toHaveLength(1);
   await expect(page.locator('#tr-n')).toHaveText('4');

@@ -42,13 +42,12 @@ export function declarer(k, {id, t, a, cle, c, note, at}) {
   b.req.push({id, t, ...(a ? {a} : {}), k: cle || '', c, note: note || '', at});
   return {ok: true};
 }
-/* Valide (n pièces) ou refuse (n = 0) une déclaration. */
-export function valider(k, id, n, at) {
+function noter(k, id, n, at, acceptee) {
   const b = ba(k),
     q = b.req.find(x => x.id === id);
   if (!q) return {refus: 'inconnue'};
   b.req = b.req.filter(x => x.id !== id);
-  if (n > 0)
+  if (acceptee)
     b.got.push({
       id: q.id,
       t: q.t,
@@ -60,6 +59,10 @@ export function valider(k, id, n, at) {
     });
   return {ok: true};
 }
+/* Valide (n pièces) ou refuse (n = 0) une déclaration. */
+export const valider = (k, id, n, at) => noter(k, id, n, at, n > 0);
+/* Une habitude vaut ce que dit sa demande, même 0 pièce : validée, elle reste validée. */
+export const validerHabitude = (k, id, at) => noter(k, id, ba(k).req.find(x => x.id === id)?.c, at, true);
 /* Le parent donne des pièces pour une bonne action qu'il a vue. */
 export function donner(k, {id, t, a, cle, n, at}) {
   ba(k).got.push({id, t, ...(a ? {a} : {}), k: cle || '', n, at});

@@ -2,9 +2,9 @@
 import * as calcul from '../core/etoiles.js';
 import {G, L} from '../i18n/langue.js';
 import {N} from '../i18n/nombres.js';
-import {malusSum} from './famille.js';
+import {malusRetire} from './famille.js';
 
-export const stars = (k, P) => calcul.stars(k, P, malusSum(k.gid));
+export const stars = (k, P) => calcul.stars(k, P, malusRetire(k.gid));
 export const detail = calcul.detailEtoiles;
 
 /* identifiant → [titre, description], selon le seuil à atteindre */

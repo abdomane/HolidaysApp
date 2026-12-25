@@ -28,7 +28,7 @@ test('après une première visite, l’application démarre sans connexion', asy
   const {pathname} = new URL(page.url());
   await context.setOffline(true);
   await page.goto(pathname);
-  await expect(page.locator('#ob')).toBeVisible();
+  await expect(page.locator('#accueil')).toBeVisible();
   const manquants = await page.evaluate(async () => {
     const liste = [...(await (await fetch('sw.js')).text()).matchAll(/'\.\/([^']+)'/g)].map(m => m[1]);
     const etats = await Promise.all(liste.map(async f => ((await caches.match(f)) ? null : f)));
@@ -84,6 +84,7 @@ test('une image à la demande, vue une fois, reste affichée sans connexion', as
   const erreurs = await ouvrir(page, unEnfantAvecCadeau());
   await enregistrer(page);
   await onglet(page, 'tresor');
+  await page.click('#tr-o2');
   const image = page.locator('#tr-rw .rwi img');
   await expect(image).toBeVisible();
   await expect.poll(() => image.evaluate(el => el.complete && el.naturalWidth > 0)).toBe(true);
@@ -103,6 +104,7 @@ test('une image à la demande jamais vue et hors connexion est remplacée par so
   await page.route('**/img/**', route => route.abort());
   await ouvrir(page, unEnfantAvecCadeau());
   await onglet(page, 'tresor');
+  await page.click('#tr-o2');
   await expect(page.locator('#tr-rw .rwi svg.repli text')).toHaveText('🎁');
   await expect(page.locator('#tr-rw .rwi img')).toHaveCount(0);
 });

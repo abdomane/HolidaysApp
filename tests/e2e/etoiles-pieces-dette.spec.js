@@ -1,11 +1,12 @@
 // PR D : dette de malus, pièces d'or pour les missions hors liste, récitation sur plusieurs jours.
 import {expect, test} from '@playwright/test';
 import {enfant, famille, jour, journee, malus} from '../fixtures/jeux.js';
-import {espaceParent, lire, onglet, ouvrir} from '../support/app.js';
+import {espaceParent, lire, malgreLApercu, onglet, ouvrir} from '../support/app.js';
 
 const enDette = lang => {
   const k = enfant('k1', 'Enfant A', {jours: {[jour(19)]: journee()}});
-  return {...famille([k], {fam: {malus: {[k.gid]: {mal0000001: malus('mal0000001', 50)}}}}), lang};
+  const fam = {malus: {[k.gid]: {mal0000001: malus('mal0000001', 50)}}};
+  return {...famille([k], {fam, mco: {c: 1, u: 1}}), lang};
 };
 const horsListe = lang => {
   const k = enfant('k1', 'Enfant A', {
@@ -53,10 +54,14 @@ for (const lang of ['fr', 'ar'])
         .locator('output'),
     ).toHaveText('3');
     // revenir à 1 efface le réglage ; 0 est permis
-    for (let i = 0; i < 2; i++)
+    // chaque baisse retire des pièces déjà gagnées : elle est d'abord montrée
+    const baisser = async () => {
       await page.locator('#c-tasks [data-act="tk-pc"][data-id="e"][data-v="-1"]').click();
+      await malgreLApercu(page);
+    };
+    for (let i = 0; i < 2; i++) await baisser();
     await expect.poll(async () => (await lire(page)).kids[0].s.pcm).toEqual({});
-    await page.locator('#c-tasks [data-act="tk-pc"][data-id="e"][data-v="-1"]').click();
+    await baisser();
     await expect.poll(async () => (await lire(page)).kids[0].s.pcm).toEqual({e: 0});
     await onglet(page, 'tresor');
     await expect(page.locator('#tr-c')).toHaveText('1'); // seule l'anglais (1 pièce) reste

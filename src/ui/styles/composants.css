@@ -1,20 +1,52 @@
 /* Éléments partagés : bandeau festonné, boutons bonbon, champs, puces */
-.band {
+/* L'en-tête de tous les écrans, de la même hauteur. Missions et Sourate y gardent le collier ou la médaille
+   et sont donc plus hauts. Les compteurs vont dessous, dans une .scene de la même couleur. */
+.band,
+.scene {
   position: relative;
-  background: var(--rasp);
+  isolation: isolate;
   color: #fff;
-  padding: calc(16px + env(safe-area-inset-top, 0px)) max(var(--gut), env(safe-area-inset-right, 0px)) 12px
-    max(var(--gut), env(safe-area-inset-left, 0px));
-  margin-bottom: 30px;
+  background: linear-gradient(
+    165deg,
+    var(--per-h, var(--rasp-l)) 0%,
+    var(--per-b, var(--rasp)) 55%,
+    color-mix(in srgb, var(--per-b, var(--rasp)) 88%, #000) 100%
+  );
+  box-shadow: 0 12px 28px var(--ombre);
 }
-.band::after {
+.band {
+  min-height: calc(150px + env(safe-area-inset-top, 0px));
+  margin-bottom: 22px;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) max(var(--gut), env(safe-area-inset-right, 0px)) 16px
+    max(var(--gut), env(safe-area-inset-left, 0px));
+  border-radius: 0 0 36px 36px;
+}
+.band::before {
   content: '';
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -13px;
-  height: 14px;
-  background: radial-gradient(circle at 13px 0, var(--rasp) 12.5px, transparent 13px) 0 0/26px 14px repeat-x;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 94% 8%, rgba(255, 255, 255, 0.2) 0 44px, transparent 45px),
+    radial-gradient(circle at 4% 72%, rgba(255, 255, 255, 0.13) 0 60px, transparent 61px),
+    radial-gradient(circle at 76% 58%, rgba(255, 255, 255, 0.09) 0 30px, transparent 31px);
+}
+.band:has(.neck) .mascotte {
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  bottom: auto;
+}
+.band:has(.neck):has(.mascotte) .hrow {
+  min-height: 94px; /* le dessin commence sous l'image */
+}
+.band:has(.mascotte) .hrow {
+  padding-inline-end: 104px;
+}
+.scene {
+  margin-bottom: 22px;
+  padding: 16px;
+  border-radius: 30px;
 }
 .hrow {
   display: flex;
@@ -25,11 +57,10 @@
   margin: 0 auto;
 }
 .hi {
-  font-size: clamp(30px, 7vw, 52px);
-  text-wrap: balance;
+  font-size: clamp(28px, 4.4vw, 44px);
 }
 .date {
-  font: 600 clamp(17px, 2.4vw, 20px)/1.3 var(--fd);
+  font: 600 clamp(16px, 2vw, 19px)/1.25 var(--fd);
   margin-top: 4px;
   text-wrap: balance;
 }
@@ -150,14 +181,12 @@
 }
 .figs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 12px 18px;
-  max-width: 1240px;
-  margin: 18px auto 8px;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 14px 16px;
 }
 .fig b {
   display: block;
-  font: 800 clamp(34px, 6vw, 48px)/1 var(--fd);
+  font: 800 clamp(28px, 4vw, 40px)/1 var(--fd);
 }
 .fig b small {
   font-size: 0.55em;
@@ -165,8 +194,15 @@
 }
 .fig span {
   display: block;
-  font: 600 16px/1.25 var(--fd);
+  font: 600 15px/1.25 var(--fd);
   margin-top: 4px;
+}
+.card.figs {
+  margin-bottom: 22px;
+}
+/* « Sport : 1 jour » : le nom d'abord, puis la valeur, plus petite qu'un nombre seul. */
+.fig.libre b {
+  font-size: clamp(22px, 3vw, 28px);
 }
 .wrap {
   max-width: 1240px;
@@ -276,8 +312,8 @@ select.in {
 }
 .chip[aria-pressed='true'] {
   /* hors d'un écran coloré (fenêtre des pièces d'or), --c n'existe pas : sans repli le chiffre est blanc sur blanc */
-  background: var(--c, var(--rasp));
-  border-color: var(--c, var(--rasp));
+  background: var(--cf, var(--c, var(--rasp)));
+  border-color: var(--cf, var(--c, var(--rasp)));
   color: #fff;
 }
 .stp {
@@ -314,7 +350,7 @@ select.in {
   padding: 0 18px;
   border: 0;
   border-radius: 16px;
-  background: var(--c, var(--rasp));
+  background: var(--cf, var(--c, var(--rasp)));
   color: #fff;
   font: 800 18px/1 var(--fd);
   box-shadow: 0 4px 0 var(--cd, var(--rasp-d));
@@ -391,6 +427,14 @@ select.in {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+}
+.seg2.trois {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.seg2.trois span {
+  padding: 6px;
+  line-height: 1.25;
+  text-align: center;
 }
 .seg2 label {
   position: relative;
@@ -497,4 +541,32 @@ select.in {
 }
 .t-a {
   --pc: var(--a);
+}
+/* « avant → après » : ce qu'une modification d'un plan ferait perdre */
+.apr {
+  margin: 10px 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.apr li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--pink-2);
+  font: 700 16px/1.4 var(--fd);
+}
+.apr b {
+  text-align: end;
+}
+.apr em {
+  font-style: normal;
+}
+.apr em.moins {
+  color: var(--rasp);
+}
+.apr ~ .btn2 {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
 }

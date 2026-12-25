@@ -1,35 +1,47 @@
 /* Écoute du document et de la fenêtre. */
-import {SCN} from '../data/sourates.js';
 import {safely} from '../core/outils.js';
+import {coefMalus} from '../core/malus.js';
 import {THEMES} from '../data/themes.js';
-import {IDEAS, MAXV} from '../data/programme.js';
+import {IDEAS} from '../data/programme.js';
 import {add, okISO, span, today} from '../core/dates.js';
-import {L} from '../i18n/langue.js';
+import {AR, L} from '../i18n/langue.js';
 import {dShort} from '../i18n/dates.js';
 import {$} from './dom.js';
 import {save, saveNow, st, store} from '../state/store.js';
-import {freshKid, int} from '../state/schema.js';
+import {freshKid} from '../state/schema.js';
 import {ui} from '../state/interface.js';
 import {day} from '../state/enfant.js';
 import {plan} from '../core/memorisation.js';
 import {newBadges} from '../regles/etoiles.js';
 import {isFramed} from './plateforme.js';
 import {applyLang, applyTheme} from './theme.js';
-import {dayLine, memNote} from './views/parent.js';
-import {bump, buzz, go, render, setLang, show, switchKid, sync} from './render.js';
+import {dayLine} from './views/bilan.js';
+import {memNote} from './views/parent.js';
+import {adresse, bump, buzz, go, render, setLang, show, switchKid, sync} from './render.js';
 import {isTyping, syncNow} from '../sync/firebase/synchronisation.js';
 import {askJoin} from '../sync/firebase/famille.js';
-import {envois} from '../sync/supabase/suivi.js';
+import {OUVERT, compte, envois} from '../sync/supabase/suivi.js';
 import {dfDraft} from './views/parent-famille.js';
 import {choisirMotDePasse, lienRecu, recevoirLien} from './views/lien-parent.js';
-import {choisirJeux, fermerFiche} from './views/fiche.js';
+import {choisirCouleur, choisirJeux, fermerFiche} from './views/fiche.js';
+import {reglerObjectif} from './views/objectif.js';
 import {afficherJour} from './views/saisie-habitudes.js';
+import {enregistrerElement, reglerCoefficient} from './views/suivi-modifier.js';
 import {changerMotDePasse} from './views/mot-de-passe.js';
-import {actualiserSuivi, connecterParent} from './views/suivi-famille.js';
+import {
+  actualiserSuivi,
+  connecterParent,
+  ouvrirSuivi,
+  quitterSuivi,
+  revenirAuxRubriques,
+} from './views/suivi-famille.js';
 import {closeSheet, toast} from './components/fenetres.js';
-import {obNote, onboard, radioVal} from './components/profils.js';
+import {ficheEnfant, garderBrouillon, obNote, onboard, radioVal} from './components/profils.js';
 import {unlockOk} from './components/porte.js';
 import {ACT, setDates} from './actions.js';
+import {enregistrerPlan} from './views/suivi-plans-modifier.js';
+import {noterSourate} from './views/suivi-plans-programme.js';
+import {sourateChoisie} from './components/sourate-a-memoriser.js';
 import {RW0} from '../data/recompenses-defaut.js';
 import {BA0} from '../data/bonnes-actions-defaut.js';
 import {HA0} from '../data/habitudes-defaut.js';
@@ -46,9 +58,20 @@ document.addEventListener('click', e => {
   const f = ACT[b.dataset.act];
   if (f) f(b, e);
 });
+/* Les flèches passent d'un onglet à l'autre, dans le sens de lecture. */
+function changerOnglet(e) {
+  const l = [...e.target.parentElement.children],
+    pas = {ArrowRight: AR() ? -1 : 1, ArrowLeft: AR() ? 1 : -1}[e.key],
+    i = {Home: 0, End: l.length - 1}[e.key] ?? (pas && (l.indexOf(e.target) + pas + l.length) % l.length);
+  if (i === undefined) return;
+  e.preventDefault();
+  l[i].click();
+  l[i].focus();
+}
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') fermerFiche();
   if (e.key === 'Escape' && !$('#sheet').hidden && !(ui.sheet && ui.sheet.lock)) closeSheet(false);
+  if (e.target.role === 'tab') changerOnglet(e);
   if (e.key === 'Enter' && e.target.id === 'l-in') {
     e.preventDefault();
     ACT['l-add']();
@@ -77,11 +100,13 @@ document.addEventListener('input', e => {
       v = ((x.x ||= {})[t.dataset.xn] ||= {});
     v.n = t.value.slice(0, 200);
     save();
-  } else if (t.id === 'r-t') {
+  } else if (t.id === 'obj-t') reglerObjectif(t.value);
+  else if (t.id === 'r-t') {
     st.s.rev.t = t.value.slice(0, 40);
     st.s.rev.auto = false;
     save();
   } else if (t.id === 'm-a' || t.id === 'm-b') memNote();
+  else if (t.id === 'ps-a' || t.id === 'ps-b') noterSourate();
   else if (t.id === 'tk-name') {
     if (t.dataset.k) {
       const it = IDEAS.find(x => x[0] === t.dataset.k);
@@ -129,34 +154,33 @@ document.addEventListener('change', e => {
   if (t.id === 'p-start' || t.id === 'p-end') setDates();
   else if (t.id === 'hj-d') afficherJour();
   else if (t.id === 'fi-jeux') choisirJeux(t.checked);
+  else if (t.id === 'fi-couleur') choisirCouleur(t.checked);
   else if (t.name === 'p-lang') setLang(t.value);
-  else if (t.name === 'p-deco') {
+  else if (t.name === 'fa-mco') reglerCoefficient(t);
+  else if (t.name === 'mco') {
+    /* toujours après le réglage précédent, même si l'horloge de cette tablette retarde */
+    store.mco = {c: coefMalus(Number(t.value)), u: Math.max(Date.now(), store.mco.u + 1)};
+    sync();
+    $('input[name="mco"]:checked').focus({preventScroll: true});
+  } else if (t.name === 'p-deco') {
     store.deco = t.value;
     save();
     render();
     $('input[name="p-deco"]:checked').focus({preventScroll: true});
   } else if (t.name === 'ob-lang') {
-    ui.obDraft = {
-      name: $('#ob-name').value,
-      g: radioVal('ob-g') || 'f',
-      theme: radioVal('ob-th') || 'rasp',
-      start: $('#ob-start').value,
-      end: $('#ob-end').value,
-      pin: $('#ob-pin').value,
-    };
+    const fiche = !!$('#ob');
+    if (fiche) garderBrouillon();
     store.lang = t.value === 'ar' ? 'ar' : 'fr';
     applyLang();
     render();
-    onboard();
+    if (fiche) ficheEnfant();
+    else onboard();
   } else if (t.id === 'm-s') {
-    const c = SCN[int(t.value, 1, 114, 59) - 1],
-      a = $('#m-a'),
-      b = $('#m-b');
-    a.max = c;
-    b.max = c;
-    a.value = 1;
-    b.value = Math.min(c, MAXV);
+    sourateChoisie('m');
     memNote();
+  } else if (t.id === 'ps-s') {
+    sourateChoisie('ps');
+    noterSourate();
   } else if (t.name === 'df-ty') {
     const D = dfDraft();
     D.ty = t.value === 'e' ? 'e' : 'c';
@@ -196,6 +220,8 @@ document.addEventListener('submit', e => {
   e.preventDefault();
   const f = e.target;
   if (f.id === 'fa-form') connecterParent($('#fa-mail').value.trim(), $('#fa-mdp').value);
+  else if (f.id === 'el-form') enregistrerElement();
+  else if (f.id === 'pln-form') enregistrerPlan();
   else if (f.id === 'mp-form') changerMotDePasse(f);
   else if (f.id === 'lp-form') choisirMotDePasse(f);
   else if (f.id === 'ob') {
@@ -220,12 +246,14 @@ document.addEventListener('submit', e => {
     });
     store.pin = pin;
     st.ok = true;
+    const pas = history.state?.premier;
     applyTheme();
     newBadges(st, plan(st));
     saveNow();
     closeSheet(true);
     ui.day = today();
     show('aujourdhui', true);
+    if (pas) history.back(); // le « retour » du téléphone ne doit pas rester sans effet
     if (ui.join) setTimeout(askJoin, 600);
     safely(() => {
       if (!isFramed() && navigator.storage && navigator.storage.persist)
@@ -289,11 +317,27 @@ document.addEventListener('submit', e => {
     }
   }
 });
+/* Premier lancement : le « retour » du téléphone ramène de la fiche ou de la connexion au choix. */
+addEventListener('popstate', e => {
+  if (!OUVERT || st.ok || ui.lien || compte.connecte()) return;
+  const pas = e.state?.premier,
+    fenetre = !$('#sheet').hidden;
+  if (pas) {
+    if (!fenetre || !$('#accueil')) return;
+    return pas === 'enfant' ? ficheEnfant() : ouvrirSuivi(); // « suivant », après un « retour »
+  }
+  if (fenetre && $('#ob')) garderBrouillon();
+  else if (ui.fa && !ui.fa.page) {
+    quitterSuivi();
+    show('aujourdhui', true);
+  } else return;
+  onboard();
+});
 addEventListener('hashchange', () => {
   const lien = lienRecu();
   if (lien) return recevoirLien(lien);
   const v = location.hash.slice(1);
-  if (v && v !== ui.view) go(v);
+  if (v && v !== adresse()) go(v);
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
@@ -315,6 +359,7 @@ document.addEventListener('visibilitychange', () => {
   }
   if (store.sync) syncNow();
   envois.maintenant();
+  revenirAuxRubriques(); // téléphone du parent
   actualiserSuivi();
 });
 addEventListener('online', () => envois.maintenant());
@@ -325,7 +370,7 @@ addEventListener('claude:export', e => {
       '#garden',
       plan(st).all.map(d => ({
         [L('Jour', 'اليوم')]: dShort(d),
-        [L('Missions', 'المهام')]: dayLine(d) || L('Rien de noté', 'لا شيء'),
+        [L('Missions', 'المهام')]: dayLine(d, st) || L('Rien de noté', 'لا شيء'),
       })),
     ),
   );

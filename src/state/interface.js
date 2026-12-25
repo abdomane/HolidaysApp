@@ -3,6 +3,8 @@ import {today} from '../core/dates.js';
 
 export const ui = {
   view: 'aujourdhui',
+  plOuvert: false, // planning de la sourate déplié
+  tr: '', // onglet de l'écran Résultats
   day: today(),
   lastToday: today(),
   unlocked: false,
@@ -10,6 +12,7 @@ export const ui = {
   hVal: 0,
   anim: null,
   prev: null,
+  ouv: {cle: '', ids: new Set()}, // missions faites laissées dépliées, pour cet enfant et ce jour
   hiddenAt: 0,
   lDraft: '',
   lastStars: null,
@@ -31,7 +34,8 @@ export const ui = {
   rlK: null,
   rlErr: '',
   rlOn: false,
-  fa: null, // le téléphone du parent : {email, erreur, occupe, lu}, ou {page} pour un lien reçu par e-mail
+  apercu: null, // applique la modification montrée dans l'aperçu « avant → après »
+  fa: null, // le téléphone du parent : {email, erreur, occupe, lu, luLe, envois, ou}, ou {page} (lien par e-mail)
   lien: null, // ce lien : {lien, email, raison}
   join: null,
   newPrize: null,

@@ -3,7 +3,7 @@ import {SAR, SCN, SFR} from '../../data/sourates.js';
 import {EN, IDS, MINS} from '../../data/programme.js';
 import {today} from '../../core/dates.js';
 import {possedees} from '../../core/pieces.js';
-import {AR, G, L} from '../../i18n/langue.js';
+import {AR, G, L, isoler} from '../../i18n/langue.js';
 import {N, pl} from '../../i18n/nombres.js';
 import {dLong, dLow, dShort} from '../../i18n/dates.js';
 import {$} from '../dom.js';
@@ -15,12 +15,14 @@ import {ic} from '../icones.js';
 import {ui} from '../../state/interface.js';
 import {has, initial} from '../../state/enfant.js';
 import {NAMEX, mWhat, vv} from '../../regles/libelles.js';
-import {TT, dayStat, isDone, juzCount, learned, mFull, mine} from '../../core/memorisation.js';
+import {TT, dayStat, isDone, juzCount, learned, mFull, mine, objectif} from '../../core/memorisation.js';
 import {termine} from '../../core/plans.js';
 import {stars} from '../../regles/etoiles.js';
 import {flower, necklace} from '../components/dessins.js';
 import {bump} from '../render.js';
 import {carteFocus} from './progression.js';
+import {afficherMot} from './mots.js';
+import {afficherObjectif} from './objectif.js';
 
 const countText = ds =>
   ds.rest
@@ -47,12 +49,29 @@ function starPill(P) {
   if (prev != null && S.avail > prev && ui.view === 'aujourdhui') {
     const f = document.createElement('span');
     f.className = 'plus';
-    f.textContent = '+' + (S.avail - prev);
+    f.textContent = isoler('+' + (S.avail - prev));
     el.parentNode.appendChild(f);
     setTimeout(() => f.remove(), 1200);
     bump(el.parentNode, 'bump');
   }
   ui.lastStars = S.avail;
+}
+/* Une mission faite est repliée sur une ligne, sauf si l'enfant l'a rouverte ou est en train de la remplir. */
+function ouvertes() {
+  const cle = `${st.id} ${ui.day}`;
+  if (ui.ouv.cle !== cle) ui.ouv = {cle, ids: new Set()};
+  return ui.ouv.ids;
+}
+/* Reste-t-il des détails à noter une fois la mission cochée (livre, temps passé, autre histoire…) ? */
+const aDesDetails = id => ['l', 'e', 'a'].includes(id) || !!(st.s.cust[id]?.lg || st.s.cust[id]?.note);
+export function suivreOuvertes(avant, faites) {
+  const ids = ouvertes();
+  faites.filter(id => !avant.includes(id) && aDesDetails(id)).forEach(id => ids.add(id));
+  avant.filter(id => !faites.includes(id)).forEach(id => ids.delete(id));
+}
+export function deplier(id, oui) {
+  if (oui) ouvertes().add(id);
+  else ouvertes().delete(id);
 }
 export function renderToday(P) {
   const d = ui.day,
@@ -96,6 +115,8 @@ export function renderToday(P) {
   $('#dayhead').innerHTML =
     `<div class="dfl" id="dflower">${flower(d, P)}</div><div class="dht"><h2>${isT ? L('Mes missions du jour', 'مهامي اليوم') : esc(dLong(d))}</h2><p id="dcount">${esc(countText(ds))}</p>${isT ? '' : `<button class="back" data-act="go-today">${L('Revenir à aujourd’hui', 'العودة إلى اليوم')}</button>`}</div><div class="dnav"><button class="rb" data-act="prev" aria-label="${L('Jour précédent', 'اليوم السابق')}" ${d <= lo ? 'disabled' : ''}>${ic(rtl ? 'right' : 'left')}</button><button class="rb" data-act="next" aria-label="${L('Jour suivant', 'اليوم التالي')}" ${d >= hi ? 'disabled' : ''}>${ic(rtl ? 'left' : 'right')}</button></div>`;
   const ro = d > T || termine(st);
+  afficherMot();
+  afficherObjectif();
   $('#focus').innerHTML = isT && !ro ? carteFocus(ds, P, T) : '';
   $('#panels').innerHTML = ds.on.map(id => (PAN[id] || pX)(d, P, ro, id)).join('');
   const li = $('#l-in');
@@ -103,9 +124,26 @@ export function renderToday(P) {
   if (!ui.prev || ui.prev.d !== d) ui.prev = {d, done: ds.done, full: ds.full};
 }
 const stLabel = dn => (dn ? L('Fait', 'تمّ') : L('À faire', 'بانتظارك'));
-function wrap(id, sub, body, done, label) {
-  const cu = !IDS.includes(id);
-  return `<article class="pan m-${cu ? 'x' : id}${done ? ' done' : ''}" id="pan-${id}"${cu ? ` style="${tStyle(id)}"` : ''}><header><span class="ico">${ic(tIcon(id))}</span><div class="ptt"><h3>${esc(NAMEX(id))}</h3><p class="sub" id="sub-${id}">${esc(sub)}</p></div><span class="st">${done ? ic('check') : ''}${label || stLabel(done)}</span></header>${body}</article>`;
+/* `modifier` : l'action du bouton « Modifier » d'une mission repliée ; vide, la mission reste dépliée. */
+function wrap(id, sub, body, done, label, modifier = 'pan-ouvre') {
+  const cu = !IDS.includes(id),
+    pliable = done && modifier && ui.day <= today() && !termine(st),
+    nom = esc(NAMEX(id)),
+    plie = pliable && !ouvertes().has(id);
+  const bouton = (act, mot, ouvert) =>
+    `<button class="lnk${ouvert ? '' : ' pmod'}" data-act="${act}" data-id="${esc(id)}" aria-expanded="${ouvert}" aria-describedby="st-${id}" aria-label="${mot}${L(`${NB}: `, ': ')}${nom}">${mot}</button>`;
+  const etat = `<span class="st" id="st-${id}">${done ? ic('check') : ''}${label || stLabel(done)}</span>`,
+    detail = `<span class="sub" id="sub-${id}">${esc(sub)}</span>`,
+    debut =
+      `<article class="pan m-${cu ? 'x' : id}${done ? ' done' : ''}${plie ? ' plie' : ''}" id="pan-${id}"` +
+      `${cu ? ` style="${tStyle(id)}"` : ''}><header><span class="ico">${ic(tIcon(id))}</span>` +
+      `<div class="ptt"><h3 tabindex="-1">${nom}</h3>`;
+  if (plie) {
+    const resume = cu || id === 'a' ? '' : detail; // « Bravo, c'est fait » répéterait « Fait »
+    return `${debut}<p class="pfait">${etat}${resume}</p></div>${bouton(modifier, L('Modifier', 'تعديل'), false)}</header></article>`;
+  }
+  const replier = pliable ? `<div class="ppli">${bouton('pan-ferme', L('Replier', 'طيّ'), true)}</div>` : '';
+  return `${debut}<p class="sub" id="sub-${id}">${esc(sub)}</p></div>${etat}</header>${body}${replier}</article>`;
 }
 export function hMax() {
   const x = st.d[ui.day];
@@ -210,7 +248,10 @@ function pH(d, P, ro) {
     sub = L('Rien de noté ce jour-là', 'لم يُسجَّل شيء في ذلك اليوم');
     body = `<p class="msg">${L('Si tu as appris des versets ce jour-là, note-les ici.', G('إذا حفظتِ آيات في ذلك اليوم، سجّليها هنا.', 'إذا حفظتَ آيات في ذلك اليوم، سجّلها هنا.'))}</p><button class="btn" data-act="h-other">${learnedBtn}</button>`;
   }
-  return wrap('h', sub, body, done, label);
+  // la récitation garde son certificat sous les yeux ; des versets notés se corrigent dans leur propre saisie
+  const modifier =
+    edit || row.kind === 'recit' ? '' : hs && x.n > 0 && row.kind !== 'rev' ? 'h-other' : 'pan-ouvre';
+  return wrap('h', sub, body, done, label, modifier);
 }
 function pJ(d, P, ro) {
   const list = st.s.rev.l;
@@ -251,7 +292,7 @@ function pJ(d, P, ro) {
 }
 function pL(d, P, ro) {
   const list = (st.d[d] || {}).l || [],
-    gl = st.s.goal,
+    gl = objectif(st, d),
     done = list.length >= gl;
   const sub = list.length
     ? L(`${list.length} sur ${N(gl, 'h')}`, `${list.length} من ${N(gl, 'h')}`)

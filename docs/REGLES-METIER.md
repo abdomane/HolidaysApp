@@ -13,6 +13,13 @@ Ces règles sont figées par `tests/caracterisation/`. Ne les change pas sans ac
 
 - Une journée est complète si toutes les missions demandées ce jour-là sont faites (au moins une demandée).
 - Un jour de repos ne demande rien et n'interrompt pas la série.
+- Chaque journée garde sa liste de tâches et son **objectif d'histoires** : les changer ne vaut que pour aujourd'hui
+  et les jours à venir, un jour passé n'est plus recalculé, à la hausse comme à la baisse. Les journées
+  enregistrées avant cette règle ont pris l'objectif en vigueur à la mise à jour, sans changer aucune étoile.
+  Les dates, le type de journée et les pièces par tâche continuent de recalculer le passé.
+- **Aperçu « avant → après »** : une modification du plan (dates, tâches, pièces par tâche, histoires par jour, sourate, planning, révision)
+  qui ferait perdre des étoiles, des pièces, des journées complètes ou un badge est montrée avant d'être enregistrée,
+  sur la tablette comme sur le téléphone. Les règles de calcul ne changent pas.
 
 ## Défis
 

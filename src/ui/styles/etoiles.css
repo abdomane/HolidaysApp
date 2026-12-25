@@ -3,8 +3,10 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px 24px;
-  max-width: 1240px;
-  margin: 16px auto 10px;
+}
+/* sans les malus, deux colonnes au lieu de trois */
+.trs:has(> [hidden]) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .trbig {
   display: flex;
@@ -26,7 +28,7 @@
 }
 .trbig span {
   display: block;
-  font: 700 clamp(13px, 3.4vw, 17px)/1.2 var(--fd);
+  font: 700 clamp(14px, 3.4vw, 17px)/1.2 var(--fd);
 }
 @media (min-width: 700px) {
   .trbig {
@@ -76,9 +78,32 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: start;
   }
+  .trc:has(> [hidden]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
-.trb {
-  margin-top: 30px;
+.ong {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(max-content, 1fr));
+  gap: 4px;
+  max-width: 560px;
+  margin: 0 auto 22px;
+  padding: 5px;
+  border-radius: 99px;
+  background: var(--pink-2);
+}
+.ong button {
+  min-height: 46px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  color: var(--rasp-d);
+  font: 700 16px/1.1 var(--fd);
+}
+.ong [aria-selected='true'] {
+  background: #fff;
+  box-shadow: 0 2px 8px var(--ombre);
 }
 .dtl,
 .dtb {
@@ -346,29 +371,29 @@
 }
 .got .gain {
   margin-inline-start: auto;
-  color: var(--gold);
+  color: var(--gold-text);
 }
 #tr-m {
   direction: ltr;
 }
 /* légende des gains : une ligne, en petit, sous les compteurs */
-.trs + .earn {
+#tr-lvl + .earn {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 4px 16px;
   max-width: 1240px;
-  margin: 6px auto 0;
-  font: 600 13px/1.3 var(--fd);
+  margin: 0 auto 22px;
+  font: 600 14px/1.3 var(--fd);
 }
-.trs + .earn li {
+#tr-lvl + .earn li {
   gap: 6px;
 }
-.trs + .earn b {
+#tr-lvl + .earn b {
   min-width: 34px;
   height: 22px;
   padding: 0 6px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .dette {
   margin: 0 0 12px;

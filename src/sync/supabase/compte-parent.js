@@ -1,29 +1,49 @@
 /* Le compte du parent, sur son téléphone : se connecter, donner l'accord de sa famille, lire les copies de ses
    enfants, et gérer ses tablettes. */
 import {VERSION_FORMAT} from '../../core/copie.js';
+import {coefMalus} from '../../core/malus.js';
 import {obj, safely} from '../../core/outils.js';
+import {PLAN} from '../../core/plans-en-ligne.js';
+import {listeDesMotifs} from '../../core/reglages.js';
 import {VERSION_ACCORD} from '../../data/accord.js';
 import {normStore} from '../../state/schema.js';
 import {connexion} from './client.js';
 
 export const CLE_PARENT = 'mesVacances.parent';
 
+/* Ce qu'une tablette sait appliquer quand sa copie ne le dit pas encore. */
+const REPONSES_D_AVANT = ['habitude', 'action', 'conversion'];
+
 /* Une copie vient d'une tablette qu'on ne contrôle pas : elle est remise d'aplomb comme une sauvegarde.
-   Renvoie {gid, le, kid, malus}, ou {gid, le, erreur} : version (application à mettre à jour) ou illisible. */
+   Renvoie {gid, le, kid, malus, coef, defis, motifs, reponses, reglages, plans}, ou {gid, le, erreur} : version
+   (application à mettre à jour) ou illisible. reglages et plans : ce que la tablette sait recevoir d'un téléphone.
+   coef : le coefficient de ses malus, ou rien si la tablette ne le connaît pas encore. */
 export function lireCopie({enfant_gid: gid, contenu, version_format: version, maj_le: le}) {
   if (version > VERSION_FORMAT) return {gid, le, erreur: 'version'};
   const lue = safely(() => {
     if (!obj(contenu) || !obj(contenu.enfant)) return null;
-    const {kids, fam} = normStore({
+    const {kids, fam, mty} = normStore({
       v: 3,
       kids: [{...contenu.enfant, id: 'k1', ok: true}],
-      fam: {malus: {[gid]: contenu.malus}},
+      fam: {malus: {[gid]: contenu.malus}, defis: contenu.defis},
       mty: contenu.motifs,
     });
-    return kids[0].gid === gid ? {gid, le, kid: kids[0], malus: fam.malus[gid] || {}} : null;
+    const reponses = Array.isArray(contenu.reponses) ? contenu.reponses : REPONSES_D_AVANT;
+    const kid = kids[0],
+      reglages = contenu.reglages === true,
+      plans = contenu.plans === true;
+    const motifs = listeDesMotifs(mty);
+    const {malus, defis} = fam;
+    const coef = contenu.coefMalus === undefined ? null : coefMalus(contenu.coefMalus);
+    return kid.gid === gid
+      ? {gid, le, kid, malus: malus[gid] || {}, coef, defis, motifs, reponses, reglages, plans}
+      : null;
   }, null);
   return lue || {gid, le, erreur: 'illisible'};
 }
+
+/* Un refus de la base, par la raison qu'elle écrit. */
+const REFUS_DE_LA_BASE = {'liste pleine': 'pleine', 'plan croisé': 'croise', 'plan terminé': 'termine'};
 
 /* donne, absent, nouveau (le texte a changé depuis) ou retrait (demandé par un parent). */
 function etatAccord(famille) {
@@ -123,13 +143,21 @@ export function compteParent(projet, outils = {}) {
     donnerAccord: () => operation('donner_accord', {p_version: VERSION_ACCORD}),
     /* L'envoi s'arrête tout de suite ; les données en ligne sont ensuite effacées à la main. */
     demanderRetrait: () => operation('demander_retrait'),
+    /* Pour toujours, et tout de suite : la copie de l'enfant, les réponses et ses listes. Sa tablette garde tout. */
+    async effacerEnfant(gid) {
+      const r = await operation('effacer_enfant', {p_gid: gid});
+      if (r.ok) lues.delete(gid);
+      return r;
+    },
 
-    /* {ok: true, accord, accordLe, enfants, tablettes, demandes, sansCopie}, ou {ok: false, raison} :
+    /* {ok: true, accord, accordLe, enfants, tablettes, demandes, traces, reglages, sansCopie}, ou {ok: false, raison} :
        session (à refaire), reseau, serveur. Sans accord en cours, les données des enfants ne sont pas téléchargées.
-       demandes : les réponses que les tablettes n'ont pas encore appliquées.
+       demandes : les réponses que les tablettes n'ont pas encore appliquées ; traces : celles aux récompenses,
+       appliquées depuis moins de 7 jours.
        sansCopie : le nombre d'enfants reliés dont la tablette n'a encore rien envoyé. */
     async lire() {
-      const [familles, dates, liens, appareils, demandes] = await Promise.all([
+      const semaine = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
+      const [familles, dates, liens, appareils, demandes, traces] = await Promise.all([
         client.rest('familles?select=id,consentement_version,consentement_le,retrait_demande_le'),
         client.rest('copies?select=enfant_gid,maj_le&order=enfant_gid'),
         client.rest('appareil_enfants?select=appareil_id,enfant_gid'),
@@ -137,8 +165,12 @@ export function compteParent(projet, outils = {}) {
         client.rest(
           'demandes?select=id,enfant_gid,type,decision,cible_id,pieces&statut=eq.en_attente&expire_le=gt.now',
         ),
+        client.rest(
+          'demandes?select=id,enfant_gid,decision,cible_id,traitee_le&type=eq.recompense&statut=eq.appliquee' +
+            `&traitee_le=gt.${semaine}&order=traitee_le.desc&limit=20`,
+        ),
       ]);
-      for (const r of [familles, dates, liens, appareils, demandes])
+      for (const r of [familles, dates, liens, appareils, demandes, traces])
         if (!r.ok || !Array.isArray(r.donnees)) return echec(r);
       const famille = familles.donnees[0];
       const accord = etatAccord(famille);
@@ -146,18 +178,34 @@ export function compteParent(projet, outils = {}) {
       const accordLe = famille?.retrait_demande_le || famille?.consentement_le || null;
       if (accord !== 'donne') {
         lues = new Map();
-        return {ok: true, accord, accordLe, enfants: [], tablettes: [], demandes: [], sansCopie: 0};
+        return {
+          ok: true,
+          accord,
+          accordLe,
+          enfants: [],
+          tablettes: [],
+          demandes: [],
+          traces: [],
+          reglages: null,
+          sansCopie: 0,
+        };
       }
       const gids = dates.donnees.map(c => c.enfant_gid);
       const nouvelles = dates.donnees.filter(c => lues.get(c.enfant_gid)?.le !== c.maj_le);
-      if (nouvelles.length) {
-        const liste = nouvelles.map(c => c.enfant_gid).join(',');
-        const r = await client.rest(
-          `copies?select=enfant_gid,contenu,version_format,maj_le&enfant_gid=in.(${liste})`,
-        );
-        if (!r.ok || !Array.isArray(r.donnees)) return echec(r);
-        for (const c of r.donnees) lues.set(c.enfant_gid, lireCopie(c));
-      }
+      const liste = nouvelles.map(c => c.enfant_gid).join(',');
+      const [copies, reglages] = await Promise.all([
+        nouvelles.length
+          ? client.rest(`copies?select=enfant_gid,contenu,version_format,maj_le&enfant_gid=in.(${liste})`)
+          : {ok: true, donnees: []},
+        client.rest(
+          'reglages?select=enfant_gid,genre,local_id,contenu,actif,version,modifie_le,modifie_depuis' +
+            '&order=actif.desc,local_id',
+        ),
+      ]);
+      if (!copies.ok || !Array.isArray(copies.donnees)) return echec(copies);
+      for (const c of copies.donnees) lues.set(c.enfant_gid, lireCopie(c));
+      // une base sans cette table (404) : les listes se lisent dans les copies, sans se modifier
+      if (!reglages.ok && reglages.statut !== 404) return echec(reglages);
       const relies = new Set(liens.donnees.map(l => l.enfant_gid));
       return {
         ok: true,
@@ -171,6 +219,8 @@ export function compteParent(projet, outils = {}) {
           enfants: liens.donnees.filter(l => l.appareil_id === t.id).map(l => l.enfant_gid),
         })),
         demandes: demandes.donnees,
+        traces: traces.donnees,
+        reglages: reglages.ok ? reglages.donnees : null,
         sansCopie: [...relies].filter(g => !gids.includes(g)).length,
       };
     },
@@ -183,7 +233,8 @@ export function compteParent(projet, outils = {}) {
       return /^[A-Z2-9]{12}$/.test(code) ? {ok: true, code} : {ok: false, raison: 'serveur'};
     },
 
-    /* Répondre à ce qui attend (type : habitude, action ou conversion ; pieces : pour une bonne action acceptée).
+    /* Répondre à ce qui attend (type : habitude, action, conversion ou recompense ; pieces : pour une bonne action
+       acceptée).
        La tablette applique la réponse quand elle est ouverte et connectée.
        {ok: true, demandes}, ou {ok: false, raison} : deja (une réponse attend déjà), session, reseau, serveur. */
     async repondre({gid, type, decision, cibles, pieces}) {
@@ -213,6 +264,46 @@ export function compteParent(projet, outils = {}) {
       });
       if (r.ok && r.donnees?.length === 1) return {ok: true};
       return r.ok || r.statut === 400 ? {ok: false, raison: 'traitee'} : echec(r);
+    },
+
+    /* Créer des plans de vacances, {gid, id, contenu} : d'un seul envoi, la base les prend tous ou aucun.
+       {ok: true}, ou {ok: false, raison} : croise, pleine, session, reseau, serveur. */
+    async creerPlans(plans) {
+      const corps = plans.map(({gid, id, contenu}) => ({
+        famille_id: idFamille,
+        enfant_gid: gid,
+        genre: PLAN,
+        local_id: id,
+        contenu,
+        actif: true,
+      }));
+      const r = await client.rest('reglages', {methode: 'POST', entetes: {Prefer: 'return=minimal'}, corps});
+      if (r.ok) return {ok: true};
+      const raison = REFUS_DE_LA_BASE[r.donnees?.message];
+      return raison ? {ok: false, raison} : echec(r);
+    },
+
+    /* Ajouter (version 0), modifier ou supprimer (actif faux) un élément d'une liste, ou un plan. {ok: true}, ou
+       {ok: false, raison} : change (la version en ligne a avancé, rien n'est écrit), pleine, croise, termine, session,
+       reseau, serveur. */
+    async ecrireReglage({gid, genre, id, version, contenu, actif}) {
+      const cle = {enfant_gid: gid, genre, local_id: id};
+      const filtre = Object.entries({...cle, version}).map(([k, v]) => `${k}=eq.${encodeURIComponent(v)}`);
+      const r = version
+        ? await client.rest(`reglages?${filtre.join('&')}&select=version`, {
+            methode: 'PATCH',
+            entetes: {Prefer: 'return=representation'},
+            corps: {contenu, actif},
+          })
+        : await client.rest('reglages', {
+            methode: 'POST',
+            entetes: {Prefer: 'return=minimal'},
+            corps: {famille_id: idFamille, ...cle, contenu, actif},
+          });
+      if (r.ok) return !version || r.donnees?.length ? {ok: true} : {ok: false, raison: 'change'};
+      if (r.statut === 409) return {ok: false, raison: 'change'};
+      const raison = REFUS_DE_LA_BASE[r.donnees?.message];
+      return raison ? {ok: false, raison} : echec(r);
     },
 
     /* La tablette perd ses droits tout de suite. La base répond « ok » même sans ligne trouvée : on la vérifie. */

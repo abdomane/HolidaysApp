@@ -33,6 +33,24 @@ const CASE = etoile(false);
 const FAIT = etoile(true);
 const PIECE =
   '<svg class="fcase" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="6"/></svg>';
+const ROND = '<svg class="fcase" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/></svg>';
+/* La consigne ne parle de pièce d'or que si une habitude en donne. */
+function consigneDe(habitudes) {
+  if (habitudes.every(h => h.c > 0))
+    return L(
+      'Une mission faite : colorie son étoile. Une habitude faite : colorie sa pièce d’or.',
+      'لكل مهمة منجزة نلوّن نجمة، ولكل عادة منجزة نلوّن عملة ذهبية.',
+    );
+  return habitudes.some(h => h.c > 0)
+    ? L(
+        'Une mission faite : colorie son étoile. Une habitude faite : colorie sa pièce d’or ou son rond.',
+        'لكل مهمة منجزة نلوّن نجمة، ولكل عادة منجزة نلوّن عملتها الذهبية أو دائرتها.',
+      )
+    : L(
+        'Une mission faite : colorie son étoile. Une habitude faite : colorie son rond.',
+        'لكل مهمة منجزة نلوّن نجمة، ولكل عادة منجزة نلوّن دائرتها.',
+      );
+}
 /* Une couleur par jour. */
 const JOURS = ['rose', 'orange', 'ambre', 'lime', 'turq', 'bleu', 'vio'].map(c => CCOL[c][0]);
 /* Les missions de départ ont une image ou un émoji ; les tâches libres gardent leur icône. */
@@ -111,15 +129,12 @@ function page(jours, i, toutes, nomPlan) {
       dessin(h),
       haName(h),
       '',
-      jours.map(() => PIECE),
+      jours.map(() => (h.c ? PIECE : ROND)),
     ),
   );
   const [debut, fin] = [jours[0].d, jours[jours.length - 1].d].map(dShort);
   const numero = L(`Semaine ${i + 1} sur ${toutes}`, `الأسبوع ${i + 1} من ${toutes}`);
-  const consigne = L(
-    'Une mission faite : colorie son étoile. Une habitude faite : colorie sa pièce d’or.',
-    'لكل مهمة منجزة نلوّن نجمة، ولكل عادة منجزة نلوّن عملة ذهبية.',
-  );
+  const consigne = consigneDe(habitudes);
   const dense = lignes.length + lignesHabitudes.length > DENSE;
   return `<article class="fp${dense ? ' dense' : ''}" style="${couleursDePeriode(periode)}">
     <header>${ill('owl')}<div><h2>${esc(titreFiche())}</h2>
@@ -144,7 +159,7 @@ function page(jours, i, toutes, nomPlan) {
 }
 
 export const boutonFiche = () =>
-  `<button class="btn2" data-act="fiche">${L('Imprimer le programme', 'طباعة البرنامج')}</button>`;
+  `<button class="btn2" data-act="fiche" aria-label="${L('Imprimer le programme', 'طباعة البرنامج')}">${ic('imprimer')}${L('Imprimer', 'طباعة')}</button>`;
 
 let titre = '';
 export function ouvrirFiche() {
@@ -169,6 +184,7 @@ export function ouvrirFiche() {
         'Ajouter les coloriages et le diplôme',
         'إضافة صفحات التلوين وشهادة التقدير',
       )}</label>
+      <label class="chk"><input type="checkbox" id="fi-couleur" checked>${L('Imprimer en couleurs', 'طباعة بالألوان')}</label>
       <button class="btn" data-act="fiche-imp">${L('Imprimer ou enregistrer en PDF', 'طباعة أو حفظ PDF')}</button>
       <button class="lnk" data-act="fiche-fin">${L('Fermer', 'إغلاق')}</button></div>
     ${pages.map((jours, i) => page(jours, i, pages.length, nomPlan) + pageColoriage(jours, i + (periodeLe(pages[0][0].d)?.coloriage || 0))).join('')}
@@ -176,7 +192,7 @@ export function ouvrirFiche() {
   /* hors de l'écran, une image « paresseuse » manquerait sur le papier */
   for (const img of f.querySelectorAll('img')) img.loading = 'eager';
   f.style.setProperty('--zoom', Math.min(1, (innerWidth - 24) / LARGEUR));
-  f.classList.remove('sans-jeux');
+  f.classList.remove('sans-jeux', 'gris');
   f.hidden = false;
   f.scrollTop = 0;
   document.body.classList.add('imprime');
@@ -186,6 +202,7 @@ export function ouvrirFiche() {
   f.querySelector('[data-act="fiche-imp"]').focus({preventScroll: true});
 }
 export const choisirJeux = oui => $('#fiche').classList.toggle('sans-jeux', !oui);
+export const choisirCouleur = oui => $('#fiche').classList.toggle('gris', !oui);
 export function fermerFiche() {
   const f = $('#fiche');
   if (f.hidden) return;

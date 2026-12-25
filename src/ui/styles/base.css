@@ -8,6 +8,7 @@
   --ink-2: #7a3557;
   --gold: #ffc23d;
   --gold-d: #c98a00;
+  --gold-text: #8a5d00; /* l'or lisible sur fond clair (5,8:1) */
   --h: #e8337f;
   --h-t: #ffe3ee;
   --h-d: #a50f4f;
@@ -23,6 +24,10 @@
   --a: #3b86f2;
   --a-t: #e1edff;
   --a-d: #1c5bb5;
+  /* sous du texte blanc, les couleurs d'histoires, d'écriture et d'anglais sont trop claires (moins de 4,5:1) */
+  --l-f: #0c8369;
+  --e-f: #c55022;
+  --a-f: #3373d0;
   --fd: 'Baloo Bhaijaan 2', 'Baloo 2', system-ui, sans-serif;
   --fb: Andika, 'Baloo Bhaijaan 2', system-ui, sans-serif;
   --gut: max(4vw, 16px);
@@ -58,9 +63,16 @@ ol {
 h1,
 h2,
 h3 {
+  text-wrap: balance;
   font-family: var(--fd);
   font-weight: 800;
   line-height: 1.05;
+}
+a,
+button,
+label,
+summary {
+  touch-action: manipulation; /* un double appui rapide ne zoome pas */
 }
 button,
 input,
@@ -84,6 +96,36 @@ button:disabled {
 }
 [hidden] {
   display: none !important;
+}
+main:focus {
+  outline: 0;
+}
+/* Au clavier seulement : passe devant l'en-tête et va droit au contenu */
+.saut {
+  position: fixed;
+  z-index: 80;
+  top: 8px;
+  inset-inline-start: 8px;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 99px;
+  background: #fff;
+  color: var(--rasp-d);
+  font-weight: 700;
+}
+.saut:not(:focus) {
+  opacity: 0;
+  pointer-events: none;
+}
+/* Un compteur qui change ne fait pas bouger ce qui l'entoure */
+.spill,
+.trbig b,
+.dtl,
+.dtb,
+.pcn b,
+.rp {
+  font-variant-numeric: tabular-nums;
 }
 .ar {
   font-family: var(--fd);

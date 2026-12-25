@@ -2,7 +2,6 @@
 .neck {
   max-width: 1160px;
   margin: 4px auto 0;
-  min-height: 150px;
 }
 .neck svg {
   display: block;
@@ -59,16 +58,19 @@
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 8px 16px;
+  gap: 2px 8px;
   max-width: 1240px;
   margin: 0 auto;
-  padding: 2px 0 6px;
 }
 .capt {
-  font: 600 19px/1.2 var(--fd);
+  font: 600 16px/1.2 var(--fd);
+}
+.cap .pill {
+  padding: 6px 10px;
+  font-size: 14px;
 }
 .capt b {
-  font-size: clamp(30px, 5vw, 40px);
+  font-size: 26px;
   font-weight: 800;
   margin-inline-end: 4px;
 }
@@ -180,16 +182,19 @@
 }
 .m-l {
   --c: var(--l);
+  --cf: var(--l-f);
   --t: var(--l-t);
   --cd: var(--l-d);
 }
 .m-e {
   --c: var(--e);
+  --cf: var(--e-f);
   --t: var(--e-t);
   --cd: var(--e-d);
 }
 .m-a {
   --c: var(--a);
+  --cf: var(--a-f);
   --t: var(--a-t);
   --cd: var(--a-d);
 }
@@ -267,6 +272,65 @@
     transform: rotate(8deg);
   }
 }
+/* Mission faite, repliée sur une ligne : « Fait · Modifier » */
+.pan {
+  scroll-margin-block: 16px 110px;
+}
+.pan.plie {
+  align-self: start;
+  padding: 10px 14px;
+  border-radius: 24px;
+}
+.pan.plie > header {
+  margin: 0;
+}
+.plie .ico {
+  width: 42px;
+  height: 42px;
+}
+.plie .ico svg {
+  width: 23px;
+  height: 23px;
+}
+.plie h3 {
+  font-size: 18px;
+}
+.pfait {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  margin-top: 2px;
+}
+.pan.plie .st {
+  flex-direction: row;
+  gap: 5px;
+  max-width: none;
+}
+.pan.plie .st svg {
+  width: 20px;
+  height: 20px;
+  padding: 4px;
+  box-shadow: none;
+}
+@media (max-width: 759px) {
+  .plie + .plie {
+    margin-top: -10px;
+  }
+}
+.plie .sub {
+  margin: 0;
+  font-size: 15px;
+}
+.pmod {
+  flex: none;
+  justify-content: center;
+  min-width: 44px;
+  margin: 0;
+}
+.pan:not(.done) .ppli {
+  display: none;
+}
 .msg {
   font-size: 17px;
 }
@@ -340,7 +404,7 @@
   font-weight: 700;
 }
 .sc small {
-  font: 600 13px var(--fd);
+  font: 600 14px var(--fd);
 }
 [dir='rtl'] .sc small,
 [dir='rtl'] .sb small {
@@ -453,12 +517,12 @@
   font: 800 32px/1 var(--fd);
 }
 .pgb small {
-  font: 700 13px/1 var(--fd);
+  font: 700 14px/1 var(--fd);
   margin-top: 2px;
 }
 .pgb[aria-pressed='true'] {
-  background: var(--c);
-  border-color: var(--c);
+  background: var(--cf, var(--c));
+  border-color: var(--cf, var(--c));
   color: #fff;
   box-shadow: 0 5px 0 var(--cd);
 }

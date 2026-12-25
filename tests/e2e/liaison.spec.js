@@ -1,7 +1,8 @@
 // Espace parent, « Suivi à distance » : relier la tablette avec un code. Le serveur est toujours simulé ici.
 import {expect, test} from '@playwright/test';
-import {enfant, famille} from '../fixtures/jeux.js';
+import {enfant, famille, malus} from '../fixtures/jeux.js';
 import {espaceParent, ouvrir, rubrique} from '../support/app.js';
+import {fauxReglages} from '../support/faux-reglages.js';
 
 const SERVEUR = 'https://blsocgfhkxlgkjtrpirz.supabase.co/**';
 const CODE = 'ABCDEFGH2345';
@@ -11,7 +12,13 @@ const COMPTE = {email: 'tablette@tablettes.invalid', motDePasse: 'secret', famil
 
 /* Simule Supabase ; renvoie les demandes reçues. `statut` : réponse de la fonction de liaison ; `copie` : réponse
    à l'envoi de la copie d'un enfant ; `demandes` : les réponses des parents, retirées une fois confirmées. */
-async function serveur(page, statut = 200, copie = () => 201, demandes = []) {
+async function serveur(
+  page,
+  statut = 200,
+  copie = () => 201,
+  demandes = [],
+  listes = fauxReglages('tablette'),
+) {
   const recues = [];
   await page.route(SERVEUR, route => {
     const q = route.request();
@@ -23,13 +30,27 @@ async function serveur(page, statut = 200, copie = () => 201, demandes = []) {
       return repondre(statut, statut === 200 ? COMPTE : {erreur: 'code'});
     if (chemin.endsWith('/token'))
       return repondre(200, {access_token: 'acces', refresh_token: 'suite', expires_in: 3600});
-    if (chemin.endsWith('/demandes') && q.method() === 'GET') return repondre(200, demandes);
+    if (chemin.endsWith('/demandes') && q.method() === 'GET') {
+      // comme la vraie base : seuls les types demandés par la tablette lui sont rendus
+      const types = new URL(q.url()).searchParams
+        .get('type')
+        ?.replace(/^in\.\(|\)$/g, '')
+        .split(',');
+      return repondre(
+        200,
+        demandes.filter(d => !types || types.includes(d.type)),
+      );
+    }
     if (chemin.endsWith('/demandes')) {
       const id = new URL(q.url()).searchParams.get('id').replace('eq.', '');
       demandes.splice(
         demandes.findIndex(d => d.id === id),
         1,
       );
+    }
+    if (chemin.endsWith('/reglages')) {
+      const r = listes.repondre(q.method(), q.url(), q.postDataJSON());
+      return repondre(r.statut, r.donnees);
     }
     if (chemin.endsWith('/copies')) return repondre(copie(q.postDataJSON()), {});
     return route.fulfill({status: 204, headers: ENTETES});
@@ -79,7 +100,7 @@ test('une fois reliée, la tablette envoie la copie de l’enfant choisi, puis c
   await espaceParent(page);
   await carte(page).getByRole('checkbox', {name: 'Enfant B'}).uncheck();
   await relier(page);
-  await expect(carte(page)).toContainText(/Dernier envoi\s: jeu. 24 déc., 12:00/);
+  await expect(carte(page)).toContainText(/Dernier envoi\s: jeu.\s24\sdéc.,\s12:00/);
   expect(copies(recues)).toHaveLength(1);
   const [copie] = copies(recues);
   expect(copie).toMatchObject({
@@ -165,7 +186,7 @@ for (const [lang, message] of [
 
 for (const [lang, message] of [
   ['fr', /Papa ou Maman a validé\s: \+5 pièces d’or et \+2 étoiles/],
-  ['ar', 'أكّد بابا أو ماما: +5 عملات ذهبية و+نجمتان'],
+  ['ar', 'أكّد بابا أو ماما: \u2066+5\u2069 عملات ذهبية و+نجمتان'],
 ])
   test(`bonne action et conversion acceptées à distance (${lang})`, async ({page}) => {
     const demandes = [
@@ -189,6 +210,45 @@ for (const [lang, message] of [
     await expect.poll(() => demandes).toEqual([]);
     const {ba} = copies(recues)[0].contenu.enfant;
     expect([ba.req, ba.creq, ba.got.map(g => g.n), ba.conv.map(c => c.p)]).toEqual([[], [], [8, 5], [8]]);
+    expect(erreurs).toEqual([]);
+  });
+
+for (const [lang, message] of [
+  ['fr', /Papa ou Maman a validé\s: \+2 étoiles\. Récompense accordée\s: Choisir le film/],
+  ['ar', 'أكّد بابا أو ماما: +نجمتان. تمّت الموافقة على المكافأة: اختيار الفيلم'],
+])
+  test(`une récompense accordée à distance (${lang})`, async ({page}) => {
+    const demandes = [
+      {id: 'd1', type: 'recompense', decision: 'accepter', cible_id: 'recomp1'},
+      {id: 'd2', type: 'conversion', decision: 'accepter', cible_id: 'conv1'},
+      {id: 'd3', type: 'recompense', decision: 'refuser', cible_id: 'recomp2'},
+    ].map(d => ({...d, enfant_gid: 'GIDTEST000k1', pieces: null}));
+    const recues = await serveur(page, 200, () => 201, demandes);
+    const kid = enfant('k1', 'Enfant A', {
+      bonus: 20,
+      rw: {
+        list: [],
+        req: [
+          {id: 'recomp1', k: '', t: 'Choisir le film', a: 'اختيار الفيلم', c: 6, at: 1},
+          {id: 'recomp2', k: '', t: 'Une glace', a: 'مثلجات', c: 9, at: 1},
+        ],
+        got: [],
+      },
+      ba: {
+        list: [],
+        req: [],
+        got: [{id: 'action0', t: 'Ranger', k: '', n: 8, at: 1}],
+        conv: [],
+        creq: [{id: 'conv1', p: 8, at: 1}],
+      },
+    });
+    const erreurs = await ouvrir(page, famille([kid], {lang}));
+    await espaceParent(page);
+    await relier(page);
+    await expect(page.locator('#toast')).toHaveText(message);
+    await expect.poll(() => demandes).toEqual([]);
+    const {rw} = copies(recues)[0].contenu.enfant;
+    expect([rw.req, rw.got.map(g => [g.id, g.c])]).toEqual([[], [['recomp1', 6]]]);
     expect(erreurs).toEqual([]);
   });
 
@@ -225,7 +285,7 @@ test('« Tout effacer » efface aussi la liaison', async ({page}) => {
   await rubrique(page, 'reglages');
   await page.click('[data-act="reset"]');
   await page.click('[data-act="reset-ok"]');
-  await expect(page.locator('#ob-name')).toBeVisible();
+  await expect(page.locator('#accueil')).toBeVisible();
   const restes = await page.evaluate(() => Object.keys(localStorage));
   expect(restes.filter(k => /liaison|supabase/.test(k))).toEqual([]);
 });
@@ -279,3 +339,142 @@ test.describe('application publiée', () => {
     expect(partis()).not.toMatch(/GIDTEST000k2|Enfant B|1234/);
   });
 });
+
+for (const [lang, remplacee, pleine] of [
+  [
+    'fr',
+    '« Le parc » a changé en ligne. Quelqu’un l’a modifiée avant vous : sa version est gardée (12 étoiles au lieu de ' +
+      '15 étoiles).',
+    '« Neuvième » : pas envoyée, liste pleine (8 habitudes sur 8). Supprimez-en une : l’envoi se fera tout seul.',
+  ],
+  [
+    'ar',
+    '«الحديقة»: تغيّر عبر الإنترنت. عدّله أحدهم قبلكم: تم الاحتفاظ بنسخته (12 نجمة بدل 15 نجمة).',
+    '«التاسعة»: لم يُرسَل، القائمة ممتلئة (8 من 8 في قائمة العادات). احذفوا عنصرًا وسيُرسَل هذا تلقائيًا.',
+  ],
+])
+  test(`listes modifiées sur le téléphone : reçues, et un conflit se dit (${lang})`, async ({page}) => {
+    const gid = 'GIDTEST000k1';
+    const listes = fauxReglages('tablette');
+    await serveur(page, 200, () => 201, [], listes);
+    // neuf habitudes sur la tablette, pour huit places en ligne
+    const habitudes = Array.from({length: 8}, (_, i) => ({
+      id: `h${i}`,
+      k: '',
+      t: `H${i}`,
+      a: `ع${i}`,
+      c: 1,
+      i: '⭐',
+    }));
+    habitudes.push({id: 'h9', k: '', t: 'Neuvième', a: 'التاسعة', c: 1, i: '⭐'});
+    const kid = enfant('k1', 'Enfant A', {
+      rw: {list: [{id: 'r1', k: '', t: 'Le parc', a: 'الحديقة', c: 10}], req: [], got: []},
+      ha: {list: habitudes},
+    });
+    const erreurs = await ouvrir(page, famille([kid], {lang}));
+    await espaceParent(page);
+    await relier(page);
+    await expect.poll(() => listes.lignes.filter(l => l.genre === 'recompense')).toHaveLength(1);
+    await expect.poll(() => listes.lignes.filter(l => l.genre === 'habitude')).toHaveLength(8);
+
+    // le parent change le prix et ajoute un vélo ; au même moment, un parent change le prix sur la tablette
+    const parc = listes.lignes.find(l => l.local_id === 'r1');
+    Object.assign(parc, {version: 2, contenu: {...parc.contenu, c: 12}});
+    const ligne = (genre, local_id, contenu) => ({
+      enfant_gid: gid,
+      genre,
+      local_id,
+      contenu,
+      actif: true,
+      version: 1,
+    });
+    listes.lignes.push(ligne('recompense', 'p1', {t: 'Un vélo', a: 'دراجة', c: 40, o: 1}));
+    await rubrique(page, 'recompenses');
+    await page.click('[data-act="rw-c"][data-id="r1"][data-v="1"]');
+    await page.evaluate(() => dispatchEvent(new Event('online')));
+    const carte = page.locator('#c-listes');
+    await expect(carte).toContainText(remplacee);
+    await expect(page.locator('#c-rw .prw')).toHaveCount(2);
+    await expect(page.locator('#c-rw .prw output').first()).toHaveText('12');
+    await expect(carte).toContainText(pleine);
+    if (process.env.VUE) await carte.screenshot({path: `${process.env.VUE}/tablette-${lang}.png`});
+    await page.click('[data-act="rg-compris"]');
+    await expect(carte).not.toContainText(remplacee);
+    await expect(carte).toContainText(pleine);
+    await expect(page.locator('#c-ha .prw')).toHaveCount(9);
+
+    // une place se libère : elle part toute seule
+    await page.click('[data-act="ha-del"][data-id="h0"]');
+    await expect
+      .poll(async () => {
+        await page.evaluate(() => dispatchEvent(new Event('online')));
+        return listes.lignes.filter(l => l.genre === 'habitude' && l.actif).map(l => l.local_id);
+      })
+      .toContain('h9');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    if (process.env.VUE)
+      await page.locator('#c-listes').screenshot({path: `${process.env.VUE}/tablette-${lang}.png`});
+    expect(erreurs).toEqual([]);
+  });
+
+for (const [lang, ajoute, modifie, partout] of [
+  [
+    'fr',
+    'Retard −3',
+    'Prière oubliée −5',
+    'Cette liste est la même sur toutes les tablettes reliées et sur le téléphone des parents.',
+  ],
+  [
+    'ar',
+    'تأخر \u2066−3\u2069',
+    'صلاة فائتة \u2066−5\u2069',
+    'هذه القائمة واحدة على كل اللوحات المرتبطة وعلى هاتف الوالدين.',
+  ],
+])
+  test(`les malus de la famille : reçus et envoyés, sans toucher aux malus déjà donnés (${lang})`, async ({
+    page,
+  }) => {
+    const listes = fauxReglages('tablette');
+    await serveur(page, 200, () => 201, [], listes);
+    const donne = {GIDTEST000k1: {mal0000001: malus('mal0000001', 2)}};
+    const erreurs = await ouvrir(
+      page,
+      famille([enfant('k1', 'Enfant A')], {lang, fam: {malus: donne, defis: {}, enfants: {}, dirty: {}}}),
+    );
+    await espaceParent(page);
+    await relier(page);
+    const motifs = () => listes.lignes.filter(l => l.genre === 'motif');
+    await expect.poll(motifs).toHaveLength(4);
+    expect(motifs().every(l => l.enfant_gid === 'FAMILLE')).toBe(true);
+
+    // le téléphone change la prière et ajoute « Retard »
+    const priere = motifs().find(l => l.contenu.k === 'priere');
+    Object.assign(priere, {version: 2, contenu: {...priere.contenu, c: 5}});
+    listes.lignes.push({
+      ...priere,
+      local_id: 'p1',
+      version: 1,
+      contenu: {t: 'Retard', a: 'تأخر', c: 3, o: 9},
+    });
+    await rubrique(page, 'defis');
+    await page.evaluate(() => dispatchEvent(new Event('online')));
+    await expect(page.locator('#c-malus .mtb')).toHaveCount(5);
+    await expect(page.locator('#c-malus .mtb').first()).toHaveText(modifie);
+    await expect(page.locator('#c-malus .mtb').last()).toHaveText(ajoute);
+    await expect(page.locator('#c-malus .mh .mv')).toContainText('−2');
+    await page.click('#c-malus summary');
+    await expect(page.locator('#c-malus')).toContainText(partout);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    if (process.env.VUE)
+      await page.locator('#c-malus').screenshot({path: `${process.env.VUE}/malus-tab-${lang}.png`});
+
+    // supprimé sur la tablette : supprimé pour toute la famille
+    await page.click('[data-act="mt-del"][data-id="p1"]');
+    await expect
+      .poll(async () => {
+        await page.evaluate(() => dispatchEvent(new Event('online')));
+        return motifs().find(l => l.local_id === 'p1').actif;
+      })
+      .toBe(false);
+    expect(erreurs).toEqual([]);
+  });

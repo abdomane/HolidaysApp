@@ -8,11 +8,16 @@ import {ui} from './interface.js';
 export const day = d => {
   const x = (st.d[d] ||= {});
   if (!Array.isArray(x.tk) || d >= today()) x.tk = [...st.s.tasks];
+  if (!x.goal || d >= today()) x.goal = st.s.goal;
   return x;
 };
+/* La journée d'aujourd'hui retient la liste des tâches et l'objectif d'histoires en vigueur. */
 export const retask = () => {
   const x = st.d[today()];
-  if (x) x.tk = [...st.s.tasks];
+  if (x) {
+    x.tk = [...st.s.tasks];
+    x.goal = st.s.goal;
+  }
   ui.prev = null;
 };
 export const initial = k => (Array.from((k.s.name || '').trim())[0] || '?').toUpperCase();

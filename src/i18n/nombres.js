@@ -1,4 +1,4 @@
-import {AR} from './langue.js';
+import {AR, L} from './langue.js';
 
 export const pl = (n, a, b) => (n > 1 ? b : a);
 /* nom : [fr singulier, fr pluriel, ar 1, ar 2, ar 2 après verbe ou préposition, ar 3 à 10, ar 11 et plus] */
@@ -32,3 +32,5 @@ export const N = (n, k, obl) => {
   if (n >= 3 && n <= 10) return `${n} ${w[5]}`;
   return `${n} ${n === 0 && k === 'd' ? 'يوم' : w[6]}`;
 };
+/* La valeur d'une habitude, qui peut ne rien rapporter. */
+export const enPieces = n => (n ? N(n, 'pc') : L('sans pièce', 'بدون عملات'));

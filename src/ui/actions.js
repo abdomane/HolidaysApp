@@ -2,10 +2,13 @@
 import {QR} from '../vendor/qr.js';
 import {SAR, SCN, SFR} from '../data/sourates.js';
 import {JUZ} from '../data/juz.js';
-import {IDEAS, IDS, LANGUES, MAXP, MAXT, MAXV, MAX_BA, MAX_HA, PIECES_PAR_ETOILE} from '../data/programme.js';
+import {MAXP, MAX_BA, MAX_HA, MAX_MOTIFS, MAX_RW, PIECES_PAR_ETOILE} from '../data/programme.js';
 import {FB_RULES} from '../data/regles-firebase.js';
-import {add, okISO, span, today} from '../core/dates.js';
+import {add, okISO, today} from '../core/dates.js';
+import {apercu} from '../core/apercu-plan.js';
+import {feuilleApercu} from './components/apercu.js';
 import {okId, rid} from '../core/ids.js';
+import {FAMILLE} from '../core/reglages.js';
 import {AR, G, L} from '../i18n/langue.js';
 import {N} from '../i18n/nombres.js';
 import {$, $$} from './dom.js';
@@ -25,22 +28,35 @@ import {
   st,
   store,
 } from '../state/store.js';
-import {autoKeys, freshStore, int, jNames, normStore} from '../state/schema.js';
+import {freshStore, int, normStore} from '../state/schema.js';
+import {
+  ajouterTache,
+  changerDates,
+  changerPiecesTache,
+  changerReglage,
+  changerRevision,
+  changerSourate,
+  basculerSourates,
+  changerTypeJour,
+  deplacerTache,
+  remettreTache,
+  retirerTache,
+} from '../core/plan-modifs.js';
 import {showAlert} from './alerte.js';
 import {exportText} from '../state/sauvegarde.js';
-import {NB, esc, wj} from '../core/texte.js';
-import {figerNom, freeCol, rwName, tName} from '../regles/taches.js';
+import {NB, esc} from '../core/texte.js';
+import {figerNom, rwName, tName} from '../regles/taches.js';
 import {ICONES_RW, ICONE_DE_DEPART, RW0} from '../data/recompenses-defaut.js';
 import {BA0} from '../data/bonnes-actions-defaut.js';
 import {MAL0} from '../data/malus-defaut.js';
 import {traduire} from './traduction.js';
-import {piecesParMission} from '../core/missions.js';
 import {ui} from '../state/interface.js';
 import {day, kidName, retask} from '../state/enfant.js';
 import {dfTitle, dirty, famKid, malName, ranked, standings} from '../regles/famille.js';
 import {PK, learned, mine, plan} from '../core/memorisation.js';
 import {stars} from '../regles/etoiles.js';
-import {afficher, chevauche, creer, renommer, retirer, verifier} from '../core/plans.js';
+import {afficher, creer, renommer, retirer, verifier} from '../core/plans.js';
+import {accorderRecompense, refuserRecompense} from '../core/recompenses.js';
 import {
   accorderConversion,
   annulerConversion,
@@ -48,10 +64,20 @@ import {
   demanderConversion,
   donner,
   valider,
+  validerHabitude,
 } from '../core/pieces.js';
 import {fermerFiche, ouvrirFiche} from './views/fiche.js';
 import {enregistrerJour, ouvrirSaisie} from './views/saisie-habitudes.js';
 import {planSheet, renommerSheet} from './views/parent-plans.js';
+import {
+  avantRetraitDuPlan,
+  enregistrerQuandMeme,
+  nouveauPlan,
+  ouvrirPlan,
+  montrerOuEcrire,
+  reglerBrouillon,
+  retirerPlan,
+} from './views/suivi-plans-modifier.js';
 import {HA0} from '../data/habitudes-defaut.js';
 import {cocher, decocher, etat, validerTout} from '../core/habitudes.js';
 import {isFramed} from './plateforme.js';
@@ -59,26 +85,39 @@ import {applyTheme} from './theme.js';
 import {bounds, hMax} from './views/aujourdhui.js';
 import {bilanText} from './views/parent.js';
 import {afterRestore, restore} from './restauration.js';
-import {bump, buzz, go, render, setLang, show, switchKid, sync} from './render.js';
+import {ajouterMot, effacerMot, motLu} from './views/mots.js';
+import {ecrireObjectif} from './views/objectif.js';
+import {STAT} from '../i18n/textes-fixes.js';
+import {ic} from './icones.js';
+import {adresse, bump, buzz, dansPlus, go, plier, render, setLang, show, switchKid, sync} from './render.js';
 import {SY, fbReq} from '../sync/firebase/client.js';
 import {afterFam, awardPrizes, syncNow, syncSoon} from '../sync/firebase/synchronisation.js';
 import {famCreate, famJoin, famReset, joinLink} from '../sync/firebase/famille.js';
 import {lireCode} from '../sync/supabase/liaison.js';
 import {choisirPieces} from './components/pieces-a-donner.js';
-import {envois, suivi} from '../sync/supabase/suivi.js';
+import {avantSuppression, changerValeur, ouvrirElement, supprimerElement} from './views/suivi-modifier.js';
+import {envois, reglages, suivi} from '../sync/supabase/suivi.js';
+import {CLE_AVANT_REGLAGES} from '../sync/supabase/reglages.js';
 import {avantOubli} from './views/accord.js';
 import {ouvrirLien, quitterLien} from './views/lien-parent.js';
 import {ouvrirMotDePasse} from './views/mot-de-passe.js';
 import {
   accepterAccord,
   actualiserSuivi,
+  aller,
   annulerReponse,
+  avantEffacement,
   avantRetrait,
+  confirmerRecompense,
   demanderCode,
   demanderRetrait,
+  effacerEnfant,
+  ouvrirRubrique,
+  ouvrirPlanLu,
   ouvrirSuivi,
   quitterSuivi,
   refusVautRetrait,
+  remonter,
   donnerPieces,
   repondre,
   retirerTablette,
@@ -87,9 +126,11 @@ import {dfDraft} from './views/parent-famille.js';
 import {ouvrirModeParent} from './views/mode-parent.js';
 import {enfantsChoisis} from './views/parent-suivi.js';
 import {closeSheet, confirmSheet, copy, openSheet, showText, toast} from './components/fenetres.js';
-import {kidChooser, kidSheet, onboard, radioVal} from './components/profils.js';
+import {ficheEnfant, kidChooser, kidSheet, onboard} from './components/profils.js';
 import {gate, mathGate, unlockOk} from './components/porte.js';
 import {juzSheet} from './components/fetes.js';
+import {TROP_DE_VERSETS, feuilleNouvelleSourate, lireSourate} from './components/sourate-a-memoriser.js';
+import {REFUS_TACHE, lireTacheLibre, proposerIdee, viderTacheLibre} from './components/tache-libre.js';
 
 function setLearned(n) {
   const old = learned(st),
@@ -136,40 +177,46 @@ function convert(id) {
   toast(L(`+${N(q.p / PIECES_PAR_ETOILE, 'st')}`, `+${N(q.p / PIECES_PAR_ETOILE, 'st')}`));
 }
 function grant(qid) {
-  const q = st.rw.req.find(x => x.id === qid);
-  if (!q) return;
-  st.rw.req = st.rw.req.filter(x => x.id !== qid);
-  st.rw.got.push({...q, at: Date.now()});
-  sync(true, {gift: rwName(q)});
+  const q = accorderRecompense(st, qid, Date.now());
+  if (q) sync(true, {gift: rwName(q)});
+}
+const REFUS_PLAN = {
+  ...REFUS_TACHE,
+  dates: () => L('Le dernier jour doit être après le premier.', 'يجب أن يكون اليوم الأخير بعد اليوم الأول.'),
+  chevauche: () => L('Ces dates croisent un autre plan.', 'هذه التواريخ تتقاطع مع خطة أخرى.'),
+};
+/* Modifie le plan affiché. Ce qui ferait perdre quelque chose est d'abord montré (« avant → après »).
+   modifier(k) change le plan affiché de k ; avant : juste avant d'enregistrer ; apres : une fois enregistré ;
+   sinon : rien n'est changé (refusé ou fermé). */
+function reglerPlan(modifier, {avant, apres, sinon} = {}) {
+  const {refus} = modifier(structuredClone(st)) || {};
+  if (refus) {
+    toast(REFUS_PLAN[refus]());
+    return sinon?.();
+  }
+  const appliquer = () => {
+    modifier(st);
+    avant?.();
+    retask();
+    sync();
+    apres?.();
+  };
+  const r = apercu(st, st.s.pid, modifier);
+  if (!r.baisse) return appliquer();
+  ui.apercu = appliquer;
+  const confirmer = 'data-act="apercu-ok"';
+  openSheet(feuilleApercu(st, st.s.pid, r, {confirmer}), {onClose: () => sinon?.()});
 }
 export function setDates() {
   const a = ($('#p-start') || {}).value,
     b = ($('#p-end') || {}).value;
-  if (!okISO(a) || !okISO(b) || b < a) {
-    toast(L('Le dernier jour doit être après le premier.', 'يجب أن يكون اليوم الأخير بعد اليوم الأول.'));
-    render();
-    return;
-  }
-  if (chevauche(st, a, b, st.s.pid)) {
-    toast(L('Ces dates croisent un autre plan.', 'هذه التواريخ تتقاطع مع خطة أخرى.'));
-    render();
-    return;
-  }
-  st.s.start = a;
-  st.s.end = span(a, b).length > 62 ? add(a, 61) : b;
-  ui.day = today();
-  sync();
+  const avant = () => {
+    ui.day = today();
+  };
+  reglerPlan(k => changerDates(k, a, b), {avant, sinon: render});
 }
 function setRev(list) {
-  const r = st.s.rev;
-  r.l = [...new Set(list)].sort((a, b) => b - a);
-  const ks = autoKeys(r.l);
-  if (ks) {
-    r.auto = true;
-    r.j = ks;
-    r.t = jNames(ks, 0);
-  }
-  sync();
+  reglerPlan(k => changerRevision(k.s, list));
 }
 const LISTES = {
   rw: () => [st.rw.list, RW0],
@@ -191,7 +238,8 @@ async function traduireChamps(b) {
   b.disabled = true;
   try {
     const t = await traduire(source, versAr ? 'fr' : 'ar', versAr ? 'ar' : 'fr');
-    (versAr ? fa : ft).value = t.slice(0, 40);
+    const champ = versAr ? fa : ft;
+    champ.value = t.slice(0, champ.maxLength);
     toast(L('Traduction proposée : relisez-la.', 'تمّ اقتراح ترجمة: يُرجى مراجعتها.'));
   } catch {
     toast(L('Traduction impossible pour l’instant (connexion ?).', 'تعذّرت الترجمة حاليًا (الاتصال؟).'));
@@ -233,32 +281,21 @@ function plage(ajouter) {
   if (!SCN[a - 1] || !SCN[b - 1]) return;
   ui.rgA = a;
   ui.rgB = b;
-  const set = new Set(st.s.rev.l);
-  rng(Math.min(a, b), Math.max(a, b)).forEach(n => (ajouter ? set.add(n) : set.delete(n)));
-  setRev([...set]);
+  setRev(basculerSourates(st.s.rev.l, rng(Math.min(a, b), Math.max(a, b)), ajouter));
 }
 function applyMem(n, a, b) {
-  const m = st.s.mem;
-  if (m.n === n && m.a === a && m.b === b) {
+  if (!changerSourate(structuredClone(st), {n, a, b})) {
     toast(L('Rien à changer', 'لا شيء للتغيير'));
     return;
   }
-  if (st.rec) {
-    st.old.push(st.rec);
-    st.rec = null;
-  }
-  st.s.mem = {n, a, b};
-  ui.prev = null;
-  ui.hEdit = null;
-  sync();
-  toast(L(`Programme${NB}: sourate ${SFR[n - 1]}`, `البرنامج: سورة ${SAR[n - 1]}`));
+  const avant = () => {
+    ui.hEdit = null;
+  };
+  const apres = () => toast(L(`Programme${NB}: sourate ${SFR[n - 1]}`, `البرنامج: سورة ${SAR[n - 1]}`));
+  reglerPlan(k => changerSourate(k, {n, a, b}), {avant, apres});
 }
 function moveTask(id, k) {
-  const t = st.s.tasks,
-    i = t.indexOf(id),
-    j = i + k;
-  if (i < 0 || j < 0 || j >= t.length) return;
-  [t[i], t[j]] = [t[j], t[i]];
+  if (!deplacerTache(st.s, id, k)) return;
   retask();
   sync();
 }
@@ -274,8 +311,48 @@ const confirmee = (nom, decrire, fait) => ({
     return fait(b);
   },
 });
+/* Ce que le parent lit après avoir donné un malus : avec le coefficient, ce qui est vraiment retiré. */
+function messageDeMalus(enfant, m) {
+  const c = store.mco.c,
+    motif = malName(m);
+  if (!c)
+    return L(
+      `Malus noté pour ${enfant}${NB}: ${motif}. Aucune étoile retirée (coefficient 0).`,
+      `سُجّل خصم على ${enfant}: ${motif}. لم تُخصم أي نجمة (المعامل 0).`,
+    );
+  const part = c === 1 ? '' : L(', compté pour moitié', '، يُحسب نصفه');
+  return L(
+    `Malus pour ${enfant}${NB}: ${motif} (−${m.v}${part})`,
+    `خصم على ${enfant}: ${motif} (−${m.v}${part})`,
+  );
+}
 export const ACT = {
-  tab: b => go(b.dataset.v),
+  'pl-tout'() {
+    ui.plOuvert = !ui.plOuvert;
+    render();
+  },
+  'tr-o'(b) {
+    ui.tr = b.dataset.v; // sans remonter en haut de l'écran
+    history.replaceState(null, '', '#' + adresse());
+    render();
+  },
+  saut: () => $('#contenu').focus(), // un lien changerait l'adresse, donc l'écran
+  tab(b) {
+    closeSheet(true); // ouvert depuis « Plus »
+    go(b.dataset.v);
+  },
+  plus() {
+    const noms = {hashr: ['n2', 'neck'], defis: ['n6', 'trophy'], parent: ['n5', 'lock']};
+    const tuile = v => {
+      const [nom, icone] = noms[v],
+        [fr, ar] = STAT[nom];
+      return `<button class="kid${v === ui.view ? ' on' : ''}" data-act="tab" data-v="${v}" style="--km:var(--rasp)">
+        <span class="av">${ic(icone)}</span>${L(fr, ar)}</button>`;
+    };
+    openSheet(
+      `<h2 id="sht">${L('Plus', 'المزيد')}</h2><div class="kids">${dansPlus().map(tuile).join('')}</div>`,
+    );
+  },
   close: () => closeSheet(true),
   prev: () => moveDay(-1),
   next: () => moveDay(1),
@@ -442,6 +519,12 @@ export const ACT = {
   fiche: () => ouvrirFiche(),
   'fiche-imp': () => window.print(),
   'fiche-fin': () => fermerFiche(),
+  'apercu-ok': () => {
+    const appliquer = ui.apercu;
+    ui.apercu = null;
+    closeSheet(true);
+    appliquer?.();
+  },
   'plan-new': () => openSheet(planSheet()),
   'plan-ren': b => openSheet(renommerSheet(b.dataset.id)),
   'plan-ren-ok': b => {
@@ -563,114 +646,58 @@ export const ACT = {
     show('aujourdhui');
   },
   type: b => {
-    const d = b.dataset.d,
-      t = b.dataset.t;
-    if (t === 'n') delete st.s.types[d];
-    else st.s.types[d] = t;
-    sync();
+    reglerPlan(k => changerTypeJour(k.s, b.dataset.d, b.dataset.t));
   },
   st: b => {
-    const k = b.dataset.k,
-      lim = {per: [1, 6], cdl: [0, 6], goal: [1, 6]}[k];
-    if (!lim) return;
-    st.s[k] = int(st.s[k] + Number(b.dataset.v), lim[0], lim[1], st.s[k]);
-    sync();
+    reglerPlan(k => changerReglage(k.s, b.dataset.k, Number(b.dataset.v)));
   },
   'tk-up': b => moveTask(b.dataset.id, -1),
   'tk-down': b => moveTask(b.dataset.id, 1),
   'tk-pc': b => {
-    const id = b.dataset.id;
-    if (!IDS.includes(id) && !st.s.cust[id]) return;
-    const v = int(piecesParMission(st.s, id) + (Number(b.dataset.v) > 0 ? 1 : -1), 0, 10, 1);
-    st.s.pcm ||= {};
-    if (v === 1) delete st.s.pcm[id];
-    else st.s.pcm[id] = v;
-    sync();
+    reglerPlan(k => changerPiecesTache(k.s, b.dataset.id, Number(b.dataset.v) > 0 ? 1 : -1));
   },
   'tk-del': b => {
-    if (st.s.tasks.length < 2) {
-      toast(L('Gardez au moins une tâche.', 'يجب إبقاء مهمة واحدة على الأقل.'));
-      return;
-    }
     const id = b.dataset.id,
       nm = tName(id);
-    st.s.tasks = st.s.tasks.filter(x => x !== id);
-    retask();
-    sync();
-    toast(L(`Tâche retirée${NB}: ${nm}`, `أُزيلت المهمة: ${nm}`));
+    const apres = () => toast(L(`Tâche retirée${NB}: ${nm}`, `أُزيلت المهمة: ${nm}`));
+    reglerPlan(k => retirerTache(k.s, id), {apres});
   },
   'tk-on': b => {
-    if (st.s.tasks.length >= MAXT) {
-      toast(L(`${MAXT} tâches au plus.`, `${MAXT} مهام كحد أقصى.`));
-      return;
-    }
-    const id = b.dataset.id;
-    if (!st.s.tasks.includes(id)) st.s.tasks.push(id);
-    retask();
-    sync();
-    toast(L(`Tâche remise${NB}: ${tName(id)}`, `أُعيدت المهمة: ${tName(id)}`));
+    const id = b.dataset.id,
+      nm = tName(id);
+    const apres = () => toast(L(`Tâche remise${NB}: ${nm}`, `أُعيدت المهمة: ${nm}`));
+    reglerPlan(k => remettreTache(k.s, id), {apres});
   },
-  'tk-idea': b => {
-    const it = IDEAS.find(x => x[0] === b.dataset.k);
-    if (!it) return;
-    const n = $('#tk-name');
-    if (n) {
-      n.value = L(it[1], it[2]);
-      n.dataset.k = it[0];
-    }
-    const r1 = document.querySelector(`input[name="tk-ic"][value="${it[3]}"]`),
-      r2 = document.querySelector(`input[name="tk-col"][value="${freeCol(it[4])}"]`);
-    if (r1) r1.checked = true;
-    if (r2) r2.checked = true;
-  },
+  'tk-idea': b => proposerIdee('tk', b.dataset.k),
   'tk-add': () => {
-    const n = $('#tk-name'),
-      t = (n ? n.value : '').trim().slice(0, 40);
-    if (!t) {
-      toast(L('Indiquez un nom de tâche.', 'يُرجى كتابة اسم المهمة.'));
-      if (n) n.focus();
+    const def = lireTacheLibre('tk');
+    if (!def) {
+      toast(REFUS_TACHE.nom());
+      $('#tk-name')?.focus();
       return;
     }
-    if (st.s.tasks.length >= MAXT) {
-      toast(L(`${MAXT} tâches au plus.`, `${MAXT} مهام كحد أقصى.`));
-      return;
-    }
-    const id = 'c' + Date.now().toString(36),
-      it = IDEAS.find(x => x[0] === (n.dataset.k || ''));
-    st.s.cust[id] = {
-      t,
-      ic: radioVal('tk-ic') || 'star',
-      col: radioVal('tk-col') || 'rose',
-      note: !!($('#tk-note') || {}).checked,
-      lg: LANGUES.includes(radioVal('tk-lg')) ? radioVal('tk-lg') : '',
-      k: it && (t === it[1] || t === it[2]) ? it[0] : '',
+    const id = 'c' + Date.now().toString(36);
+    const apres = () => {
+      viderTacheLibre('tk');
+      toast(L(`Tâche ajoutée${NB}: ${def.t}`, `أُضيفت المهمة: ${def.t}`));
     };
-    st.s.tasks.push(id);
-    retask();
-    sync();
-    if (n) {
-      n.value = '';
-      n.dataset.k = '';
-    }
-    toast(L(`Tâche ajoutée${NB}: ${t}`, `أُضيفت المهمة: ${t}`));
+    reglerPlan(k => ajouterTache(k.s, id, {...def}), {apres});
   },
   'mem-ok': () => {
-    const n = int(($('#m-s') || {}).value, 1, 114, 59),
-      c = SCN[n - 1];
-    let a = int(($('#m-a') || {}).value, 1, c, 1),
-      b = int(($('#m-b') || {}).value, 1, c, c);
-    if (b < a) [a, b] = [b, a];
-    if (b - a + 1 > MAXV) {
-      toast(L(`${MAXV} versets au plus par programme.`, `${MAXV} آية كحد أقصى لكل برنامج.`));
-      return;
-    }
+    const {n, a, b, trop} = lireSourate('m');
+    if (trop) return toast(TROP_DE_VERSETS());
     const m = st.s.mem,
       newProg = n !== m.n || a !== m.a;
     if (newProg && (learned(st) > 0 || st.rec)) {
       ui.pend = [n, a, b];
-      const who = esc(st.s.name.trim() || L('votre enfant', 'طفلك'));
       openSheet(
-        `<h2 id="sht">${L(`Nouvelle sourate${NB}?`, 'سورة جديدة؟')}</h2><p class="lead">${L(`Le collier de ${who} repart à zéro pour la sourate ${esc(wj(SFR[n - 1]))}, versets ${a} à ${b}. Les versets déjà notés pour ${esc(wj(SFR[m.n - 1]))} restent dans l’historique, les étoiles gagnées sont gardées${st.rec ? ' et le certificat est conservé' : ''}.`, `سيبدأ عقد ${who} من الصفر لسورة ${SAR[n - 1]}، الآيات ${a} إلى ${b}. تبقى الآيات المسجّلة لسورة ${SAR[m.n - 1]} في السجل، وتُحفظ النجوم المكتسبة${st.rec ? ' والشهادة' : ''}.`)}</p><button class="btn" data-act="mem-yes">${L('Oui, changer de sourate', 'نعم، غيّر السورة')}</button><button class="lnk" data-act="close">${L('Annuler', 'إلغاء')}</button>`,
+        feuilleNouvelleSourate({
+          prenom: st.s.name.trim() || L('votre enfant', 'طفلك'),
+          avant: m,
+          apres: {n, a, b},
+          certificat: !!st.rec,
+          confirmer: 'data-act="mem-yes"',
+        }),
       );
       return;
     }
@@ -684,15 +711,7 @@ export const ACT = {
   },
   juzp: b => {
     const J = JUZ.find(j => String(j[0]) === b.dataset.k);
-    if (!J) return;
-    const set = new Set(st.s.rev.l),
-      r = rng(J[3], J[4]),
-      all = r.every(n => set.has(n));
-    r.forEach(n => {
-      if (all) set.delete(n);
-      else set.add(n);
-    });
-    setRev([...set]);
+    if (J) setRev(basculerSourates(st.s.rev.l, rng(J[3], J[4])));
   },
   /* proposition de traduction du nom d'une récompense, d'une bonne action ou d'un malus */
   trad: b => proposerTraduction(b),
@@ -700,11 +719,7 @@ export const ACT = {
   'rg-add': () => plage(true),
   'rg-del': () => plage(false),
   revt: b => {
-    const n = Number(b.dataset.n),
-      set = new Set(st.s.rev.l);
-    if (set.has(n)) set.delete(n);
-    else set.add(n);
-    setRev([...set]);
+    setRev(basculerSourates(st.s.rev.l, [Number(b.dataset.n)]));
   },
   'pin-save': () => {
     const v = ($('#p-pin') || {}).value || '';
@@ -733,8 +748,13 @@ export const ACT = {
     sync();
   },
   bonus: b => {
-    st.bonus = int((st.bonus || 0) + Number(b.dataset.v), 0, 999, 0);
+    const avant = st.bonus || 0,
+      mot = $('#mot-t')?.value || '';
+    st.bonus = int(avant + Number(b.dataset.v), 0, 999, 0);
+    const donnee = st.bonus > avant;
+    if (donnee) ajouterMot(mot);
     sync();
+    if (!donnee && $('#mot-t')) $('#mot-t').value = mot; // retirer une étoile garde le mot en cours d'écriture
   },
   'rw-ask': b => {
     const r = st.rw.list.find(x => x.id === b.dataset.id);
@@ -752,7 +772,7 @@ export const ACT = {
     toast(L('Demande envoyée à Papa ou Maman', 'أُرسل الطلب إلى بابا أو ماما'));
   },
   'rw-cancel': b => {
-    st.rw.req = st.rw.req.filter(q => q.id !== b.dataset.id);
+    refuserRecompense(st, b.dataset.id);
     sync();
   },
   'rw-ok': b => {
@@ -826,9 +846,9 @@ export const ACT = {
   'ha-valid': b => {
     const q = st.ba.req.find(x => x.id === b.dataset.id && x.h);
     if (!q) return;
-    valider(st, q.id, q.c, Date.now());
+    validerHabitude(st, q.id, Date.now());
     sync();
-    toast(L(`+${N(q.c, 'pc')}`, `+${N(q.c, 'pc')}`));
+    toast(q.c ? L(`+${N(q.c, 'pc')}`, `+${N(q.c, 'pc')}`) : L('Habitude validée', 'تم تأكيد العادة'));
   },
   'ha-refuse': b => {
     if (!st.ba.req.some(x => x.id === b.dataset.id && x.h)) return;
@@ -840,7 +860,7 @@ export const ACT = {
     if (!validerTout(st, Date.now())) return;
     const gain = st.ba.got.slice(avant).reduce((t, x) => t + x.n, 0);
     sync();
-    toast(L(`+${N(gain, 'pc')}`, `+${N(gain, 'pc')}`));
+    toast(gain ? L(`+${N(gain, 'pc')}`, `+${N(gain, 'pc')}`) : L('Habitudes validées', 'تم تأكيد العادات'));
   },
   'ha-jour': () => ouvrirSaisie(),
   'ha-jour-ok': () => {
@@ -866,7 +886,7 @@ export const ACT = {
   'ha-c': b => {
     const r = st.ha.list.find(x => x.id === b.dataset.id);
     if (!r) return;
-    r.c = int(r.c + (Number(b.dataset.v) > 0 ? 1 : -1), 1, 20, r.c);
+    r.c = int(r.c + (Number(b.dataset.v) > 0 ? 1 : -1), 0, 20, r.c);
     sync();
   },
   'pc-ask': b => {
@@ -887,11 +907,12 @@ export const ACT = {
     toast(L('Demande refusée', 'رُفض الطلب'));
   },
   'rw-refuse': b => {
-    st.rw.req = st.rw.req.filter(q => q.id !== b.dataset.id);
+    refuserRecompense(st, b.dataset.id);
     sync();
     toast(L('Demande refusée', 'رُفض الطلب'));
   },
   'rw-add': () => {
+    if (st.rw.list.length >= MAX_RW) return;
     const id = 'r' + Date.now().toString(36);
     st.rw.list.push({id, k: '', t: 'Nouvelle récompense', a: 'مكافأة جديدة', c: 10});
     sync();
@@ -903,6 +924,28 @@ export const ACT = {
       }
     }, 60);
   },
+  'rg-compris': () => {
+    for (const gid of [st.gid, FAMILLE]) reglages.compris(gid);
+    render();
+  },
+  'mot-lu': b => {
+    motLu(b.dataset.id);
+    save();
+    render();
+    ($('#mot button') || $('#focus button') || $('#dayhead button:not([disabled])'))?.focus({
+      preventScroll: true,
+    });
+  },
+  'mot-del': b => {
+    effacerMot(b.dataset.id);
+    save();
+    render();
+    $('#mot-t').focus({preventScroll: true});
+  },
+  'obj-idee': b => ecrireObjectif(b.textContent),
+  'obj-non': () => ecrireObjectif(''),
+  'pan-ouvre': b => plier(b.dataset.id, true),
+  'pan-ferme': b => plier(b.dataset.id, false),
   'pan-go': b => {
     const el = $('#pan-' + CSS.escape(b.dataset.id));
     if (!el) return;
@@ -953,12 +996,7 @@ export const ACT = {
     dirty(`malus/${g}/${id}`);
     sync();
     buzz(30);
-    toast(
-      L(
-        `Malus pour ${famKid(g).n}${NB}: ${malName(m)} (−${m.v})`,
-        `خصم على ${famKid(g).n}: ${malName(m)} (−${m.v})`,
-      ),
-    );
+    toast(messageDeMalus(famKid(g).n, m));
   },
   'mal-r': b => {
     const e = (store.fam.malus[b.dataset.g] || {})[b.dataset.id];
@@ -991,7 +1029,7 @@ export const ACT = {
     render();
   },
   'mt-add': () => {
-    if (store.mty.length >= 12) return;
+    if (store.mty.length >= MAX_MOTIFS) return;
     const id = 'm' + Date.now().toString(36);
     store.mty.push({id, k: '', t: 'Nouveau malus', a: 'خصم جديد', v: 2});
     ui.mtOpen = true;
@@ -1154,10 +1192,34 @@ export const ACT = {
     },
   ),
   /* Téléphone du parent */
-  'fa-ouvrir': () => ouvrirSuivi(),
+  'ac-enfant': () => {
+    history.pushState({premier: 'enfant'}, '');
+    ficheEnfant();
+  },
+  'ac-retour': () => history.back(), // la suite est dans « popstate » (events.js)
+  'fa-ouvrir': () => {
+    history.pushState({premier: 'parent'}, '');
+    ouvrirSuivi();
+  },
   'fa-lire': () => actualiserSuivi(),
   'fa-rep': b => repondre(b),
   'fa-pieces': b => donnerPieces(b),
+  'fa-rec': b => confirmerRecompense(b),
+  'fa-enfant': b => aller({gid: b.dataset.gid}),
+  'fa-rub': b => ouvrirRubrique(b.dataset.v),
+  'fa-plan': b => ouvrirPlanLu(b.dataset.pid),
+  'fa-pl-neuf': b => nouveauPlan(b),
+  'fa-pl-nom': b => ouvrirPlan(b),
+  'fa-pl-regle': b => ouvrirPlan(b),
+  'fa-pl-g': b => reglerBrouillon(b),
+  'fa-pl-sourate': () => montrerOuEcrire(),
+  'fa-pl-ok': () => enregistrerQuandMeme(),
+  ...confirmee('fa-pl-suppr', avantRetraitDuPlan, () => retirerPlan()),
+  'fa-el': b => ouvrirElement(b),
+  'fa-el-c': b => changerValeur(b),
+  ...confirmee('fa-el-suppr', avantSuppression, () => supprimerElement()),
+  'fa-compte': () => aller({compte: true}),
+  'fa-haut': () => remonter(),
   'fa-annul': b => annulerReponse(b),
   'fa-code': b => demanderCode(b),
   'fa-mdp': () => ouvrirMotDePasse(),
@@ -1177,10 +1239,17 @@ export const ACT = {
     b => avantRetrait(b.dataset.id),
     b => retirerTablette(b.dataset.id),
   ),
+  ...confirmee(
+    'fa-effacer',
+    b => avantEffacement(b.dataset.gid),
+    b => effacerEnfant(b.dataset.id),
+  ),
   'fa-retour': () => {
+    const pas = history.state?.premier;
     quitterSuivi();
     show('aujourdhui', true);
     onboard();
+    if (pas) history.back();
   },
   ...confirmee(
     'fa-quit',
@@ -1426,7 +1495,7 @@ async function toutEffacer(suite) {
   wipe(suite);
 }
 function wipe(suite) {
-  if (LS) [UNDO_KEY, PLANS_KEY, KEY1, ...badKeys()].forEach(k => LS.removeItem(k));
+  if (LS) [UNDO_KEY, PLANS_KEY, KEY1, CLE_AVANT_REGLAGES, ...badKeys()].forEach(k => LS.removeItem(k));
   suivi.delier();
   ui.rlCode = '';
   ui.rlK = null;

@@ -32,27 +32,29 @@
 <radialGradient id="gGold" cx="38%" cy="32%" r="72%"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".6" stop-color="#FFC23D"/><stop offset="1" stop-color="#E29700"/></radialGradient>
 </defs></svg>
 
+<button class="saut" data-act="saut" data-t="saut">Aller au contenu</button>
 <p class="essai" id="essai" data-t="essai" hidden></p>
-<main>
+<main id="contenu" tabindex="-1">
 <div class="alerte" id="alerte" role="alert" hidden></div>
 <section id="v-aujourdhui" class="view">
-  <header class="band">
+  <header class="band accueil">
     <div class="hrow">
       <div><h1 class="hi" id="hi">Salam&nbsp;!</h1><p class="date" id="hdate"></p></div>
       <div class="hgrp"><button class="lgb" id="lgb" data-act="lang"></button><button class="avb" id="havb" data-act="who" hidden></button><button class="spill cpill" data-act="tab" data-v="tresor" data-ta="coins"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4" fill="currentColor"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="#fff" stroke-width="1.4" opacity=".75"/><path fill="#fff" d="M12 7.4l1.2 2.5 2.7.4-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.4z"/></svg><b id="hcoins">0</b></button><button class="spill" data-act="tab" data-v="tresor" data-ta="stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6l2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 16.9l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z"/></svg><b id="hstars">0</b></button></div>
     </div>
     <div class="neck" id="neck1"></div>
     <div class="cap"><p class="capt" id="hcap"></p><span class="pill" id="hrecit"></span></div>
-    <div class="mascotte" data-ill="owl" aria-hidden="true"></div>
   </header>
+  <div id="focus"></div>
+  <div class="objectif" id="mot" hidden></div>
+  <div class="objectif" id="objectif" hidden></div>
   <div class="periode" id="periode" hidden></div>
   <div class="dayhead" id="dayhead"></div>
-  <div id="focus"></div>
   <div class="grid" id="panels"></div>
 </section>
 
 <section id="v-habitudes" class="view" hidden>
-  <header class="band bandh">
+  <header class="band">
     <div class="hrow"><div><h1 class="hi" data-t="ht">Mes habitudes</h1><p class="date" id="ha-lead"></p></div></div>
     <div class="mascotte" data-ill="owl-fete" aria-hidden="true"></div>
   </header>
@@ -60,43 +62,51 @@
 </section>
 
 <section id="v-hashr" class="view" hidden>
-  <header class="band bandi">
-    <div class="mascotte haut" data-ill="book" aria-hidden="true"></div>
+  <header class="band">
+    <div class="mascotte" data-ill="book" aria-hidden="true"></div>
     <div class="hrow"><div><p class="ar arh" lang="ar" id="hs-ar">سورة الحشر</p><h1 class="hi" id="hs-t">Ma sourate</h1><p class="date" id="hs-sub"></p></div></div>
     <div class="neck" id="neck2"></div>
-    <div class="figs" id="hs-figs"></div>
   </header>
-  <div class="wrap" id="hs-body"></div>
+  <div class="wrap">
+    <div class="card figs" id="hs-figs"></div>
+    <div id="hs-body"></div>
+  </div>
 </section>
 
 <section id="v-jardin" class="view" hidden>
-  <header class="band bandi">
-    <div class="mascotte haut" data-ill="flower" aria-hidden="true"></div>
+  <header class="band">
+    <div class="mascotte" data-ill="flower" aria-hidden="true"></div>
     <div class="hrow"><div><h1 class="hi" data-t="jt">Mon jardin des vacances</h1><p class="date" data-t="js">Une fleur par jour. Quand toutes les missions sont faites, elle fleurit.</p></div></div>
-    <div class="figs" id="jfigs"></div>
   </header>
-  <div class="wrap"><div class="gard" id="garden"></div></div>
+  <div class="wrap"><div class="card figs" id="jfigs"></div><div class="gard" id="garden"></div></div>
 </section>
 
 <section id="v-tresor" class="view" hidden>
   <header class="band">
     <div class="hrow"><div><h1 class="hi" data-t="et">Mes résultats</h1><p class="date" id="tr-lead"></p></div></div>
-    <div class="trs">
+  </header>
+  <div class="wrap">
+    <div class="scene trs">
       <div class="trbig"><span class="trimg" data-ill="star" aria-hidden="true"></span><div><b id="tr-n">0</b><span id="tr-sub"></span></div></div>
       <div class="trbig tco"><span class="trimg" data-ill="coin" aria-hidden="true"></span><div><b id="tr-c">0</b><span id="tr-csub"></span></div></div>
       <div class="trbig tma"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4" fill="currentColor"/><path fill="#fff" d="M7 10.8h10v2.4H7z"/></svg><div><b id="tr-m">0</b><span id="tr-msub"></span></div></div>
     </div>
-    <ul class="earn" id="tr-earn"></ul>
-  </header>
-  <div class="wrap">
+    <div class="ong" role="tablist" data-ta="et">
+      <button role="tab" id="tr-o1" aria-controls="tr-p1" data-act="tr-o" data-v="" data-t="o1">Résultats</button>
+      <button role="tab" id="tr-o2" aria-controls="tr-p2" data-act="tr-o" data-v="recompenses" data-t="o2">Récompenses</button>
+      <button role="tab" id="tr-o3" aria-controls="tr-p3" data-act="tr-o" data-v="badges" data-t="o3">Badges</button>
+    </div>
+    <div id="tr-p1" role="tabpanel" aria-labelledby="tr-o1">
     <div id="tr-lvl"></div>
+    <ul class="earn" id="tr-earn"></ul>
     <div class="trc">
       <section class="tcol"><h2 class="sec" data-t="cst">Mes étoiles</h2><div id="tr-st"></div></section>
       <section class="tcol"><h2 class="sec" data-t="bat">Mes bonnes actions</h2><div id="tr-pc"></div><div id="tr-ba"></div></section>
       <section class="tcol"><h2 class="sec" data-t="mlt">Mes malus</h2><div id="tr-mal"></div></section>
     </div>
-    <section class="trb"><h2 class="sec" data-t="rwt">Mes récompenses</h2><div class="rws" id="tr-rw"></div><ul class="got" id="tr-got"></ul></section>
-    <section class="trb"><h2 class="sec" data-t="bgt">Mes badges</h2><div class="bgs" id="tr-badges"></div></section>
+    </div>
+    <div id="tr-p2" role="tabpanel" aria-labelledby="tr-o2" hidden><h2 class="sec" data-t="rwt">Mes récompenses</h2><div class="rws" id="tr-rw"></div><ul class="got" id="tr-got"></ul></div>
+    <div id="tr-p3" role="tabpanel" aria-labelledby="tr-o3" hidden><h2 class="sec" data-t="bgt">Mes badges</h2><div class="bgs" id="tr-badges"></div></div>
   </div>
 </section>
 
@@ -109,7 +119,7 @@
 
 <section id="v-parent" class="view" hidden>
   <header class="band">
-    <div class="hrow"><div><h1 class="hi" data-t="pt">Espace parent</h1><p class="date" id="p-sub"></p></div><div class="pact"><button class="pill pbtn" id="plg" data-act="lang"></button><button class="pill pbtn" data-act="lock" data-t="lock">Verrouiller</button></div></div>
+    <div class="hrow"><div><h1 class="hi" data-t="pt">Espace parent</h1><p class="date" id="p-sub"></p></div><div class="pact"><button class="rond" id="plg" data-act="lang"></button><button class="pill pbtn" data-act="lock" data-t="lock">Verrouiller</button></div></div>
   </header>
   <div class="pshell">
     <nav class="pnav" id="pnav" data-ta="pnav"></nav>
@@ -123,7 +133,7 @@
 
 <section id="v-suivi" class="view" hidden>
   <header class="band">
-    <div class="hrow"><div><h1 class="hi" data-t="sft">Suivi des enfants</h1><p class="date" data-t="sfs">Les tablettes envoient leurs changements toutes seules.</p></div><div class="pact"><button class="pill pbtn" id="sf-lang" data-act="lang"></button></div></div>
+    <div class="hrow"><button class="rond" id="sf-ret" data-act="fa-haut" hidden></button><div><h1 class="hi" id="sf-h" tabindex="-1"></h1><p class="date" id="sf-s"></p></div><div class="pact"><button class="rond" id="sf-lire" data-act="fa-lire" hidden></button><button class="rond" id="sf-lang" data-act="lang"></button></div></div>
   </header>
   <div class="wrap" id="sf-body"></div>
 </section>
@@ -132,11 +142,9 @@
 <nav class="tabs" data-ta="nav">
   <button data-act="tab" data-v="aujourdhui" data-ic="flower" aria-current="page"><span data-t="n1">Missions</span></button>
   <button data-act="tab" data-v="habitudes" data-ic="check"><span data-t="n7">Habitudes</span></button>
-  <button data-act="tab" data-v="hashr" data-ic="neck"><span data-t="n2">Sourate</span></button>
   <button data-act="tab" data-v="jardin" data-ic="cal"><span data-t="n3">Jardin</span></button>
-  <button data-act="tab" data-v="tresor" data-ic="star"><span data-t="n4">Étoiles</span></button>
-  <button data-act="tab" data-v="defis" data-ic="trophy" hidden><span data-t="n6">Défis</span></button>
-  <button data-act="tab" data-v="parent" data-ic="lock"><span data-t="n5">Parent</span></button>
+  <button data-act="tab" data-v="tresor" data-ic="star"><span data-t="n4">Résultats</span></button>
+  <button data-act="plus" data-v="plus" data-ic="plus" aria-haspopup="dialog"><span data-t="n8">Plus</span></button>
 </nav>
 <div class="sheet" id="sheet" hidden><div class="sh" role="dialog" aria-modal="true" aria-labelledby="sht"><button class="shx" id="shx" data-act="close" data-ta="close"></button><div id="shc"></div></div></div>
 <div class="fiche" id="fiche" role="dialog" aria-modal="true" aria-labelledby="fi-t" hidden></div>

@@ -56,9 +56,15 @@ export async function fermer(page) {
   }
 }
 
+// La sourate, les défis et l'espace parent sont rangés dans « Plus ».
+export async function versOnglet(page, vue) {
+  if (['hashr', 'defis', 'parent'].includes(vue)) await page.click('.tabs [data-v="plus"]');
+  await page.click(`:is(.tabs, #shc) [data-v="${vue}"]`);
+}
+
 export const onglet = async (page, vue) => {
   await fermer(page);
-  await page.click(`.tabs [data-v="${vue}"]`);
+  await versOnglet(page, vue);
   await expect(page.locator(`#v-${vue}`)).toBeVisible();
 };
 
@@ -75,7 +81,7 @@ export async function composer(page, code = PIN) {
 /* Déverrouille l'espace parent puis ouvre une rubrique (par défaut « enfants »). */
 export async function espaceParent(page, id = 'enfants') {
   await fermer(page);
-  await page.click('.tabs [data-v="parent"]');
+  await versOnglet(page, 'parent');
   const clavier = page.locator('[data-act="kp"]').first();
   await expect(page.locator('[data-act="kp"][data-k="1"]:visible, #v-parent:visible')).toBeVisible();
   if (await clavier.isVisible()) await composer(page);
@@ -83,7 +89,22 @@ export async function espaceParent(page, id = 'enfants') {
   if (id) await rubrique(page, id);
 }
 
+/* Un réglage qui fait perdre quelque chose montre l'aperçu « avant → après » : on l'enregistre quand même. */
+export async function malgreLApercu(page) {
+  await page.click('[data-act="apercu-ok"]');
+  await expect(page.locator('#sheet')).toBeHidden();
+}
+
+/* Au premier lancement, l'écran demande qui tient l'appareil avant de montrer la fiche de l'enfant. */
+export async function choisirEnfant(page) {
+  await expect(page.locator('#accueil, #ob')).toBeVisible();
+  const moitie = page.locator('[data-act="ac-enfant"]');
+  if (await moitie.isVisible()) await moitie.click();
+  await expect(page.locator('#ob')).toBeVisible();
+}
+
 export async function creerProfil(page, {nom = 'Enfant A', code = PIN} = {}) {
+  await choisirEnfant(page);
   await page.fill('#ob-name', nom);
   await page.fill('#ob-pin', code);
   await page.click('#ob button[type=submit]');

@@ -1,6 +1,7 @@
 // Faux Supabase pour le téléphone d'un parent : connexion, puis lecture des copies de ses enfants.
 import {copieEnfant} from '../../src/core/copie.js';
 import {VERSION_ACCORD} from '../../src/data/accord.js';
+import {fauxReglages} from './faux-reglages.js';
 import {INSTANT, enfant, jour, journee} from '../fixtures/jeux.js';
 
 const SERVEUR = 'https://blsocgfhkxlgkjtrpirz.supabase.co/**';
@@ -75,7 +76,8 @@ export const ligne = (kid, plus = {}) => ({
   ...plus,
 });
 
-/* etat : {copies, relies, tablettes, demandes, accord, jetons, parents, refusMdp, refusLien, panne}, modifiable pendant le test. Renvoie les demandes
+/* etat : {copies, relies, tablettes, demandes, accord, jetons, parents, refusMdp, refusLien, panne,
+   reglages}, modifiable pendant le test. Renvoie les demandes
    reçues. Sans `tablettes`, une seule tablette porte tous les enfants reliés. */
 export async function serveurParent(page, etat) {
   const recues = [];
@@ -115,6 +117,15 @@ export async function serveurParent(page, etat) {
     }
     const relies = etat.relies || etat.copies.map(c => c.enfant_gid);
     etat.tablettes ||= relies.length ? [{id: 'ap1', relie_le: ENVOI, vu_le: ENVOI, enfants: relies}] : [];
+    if (table === 'effacer_enfant') {
+      const gid = q.postDataJSON().p_gid;
+      etat.copies = etat.copies.filter(c => c.enfant_gid !== gid);
+      etat.demandes = (etat.demandes || []).filter(d => d.enfant_gid !== gid);
+      etat.tablettes = etat.tablettes
+        .map(t => ({...t, enfants: t.enfants.filter(g => g !== gid)}))
+        .filter(t => t.enfants.length);
+      return route.fulfill({status: 204, headers: ENTETES});
+    }
     if (table === 'appareil_enfants')
       return repondre(
         200,
@@ -131,11 +142,20 @@ export async function serveurParent(page, etat) {
         etat.demandes.push(...lignes.map(l => ({...l, statut: 'en_attente'})));
         return route.fulfill({status: 201, headers: ENTETES});
       }
-      if (q.method() !== 'PATCH') return repondre(200, enAttente);
+      const traces = etat.demandes.filter(d => d.statut === 'appliquee' && d.type === 'recompense');
+      if (q.method() !== 'PATCH')
+        return repondre(200, searchParams.get('statut') === 'eq.appliquee' ? traces : enAttente);
       const visee = etat.demandes.find(d => `eq.${d.id}` === searchParams.get('id'));
       if (visee.statut !== 'en_attente') return repondre(400, {code: '23514'});
       Object.assign(visee, q.postDataJSON());
       return repondre(200, [{id: visee.id}]);
+    }
+    if (table === 'reglages') {
+      etat.reglages ||= fauxReglages('parent');
+      const r = etat.reglages.repondre(q.method(), q.url(), q.postDataJSON());
+      return r.donnees === null
+        ? route.fulfill({status: r.statut, headers: ENTETES})
+        : repondre(r.statut, r.donnees);
     }
     if (table === 'appareils') {
       const vise = searchParams.get('id')?.replace('eq.', '');
@@ -162,3 +182,7 @@ export async function connecter(page) {
   await page.fill('#fa-mdp', PARENT.motDePasse);
   await page.click('#fa-form button[type=submit]');
 }
+/* Ouvrir un enfant depuis l'accueil, une de ses rubriques, ou « Tablettes et compte ». */
+export const ouvrirEnfant = (page, n = 0) => page.locator('#sf-body .sfk').nth(n).click();
+export const ouvrirRubrique = (page, id) => page.click(`#sf-body [data-act="fa-rub"][data-v="${id}"]`);
+export const ouvrirCompte = page => page.click('#sf-body [data-act="fa-compte"]');

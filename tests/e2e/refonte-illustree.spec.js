@@ -83,6 +83,8 @@ test('tous les dessins proposés pour une récompense s’affichent, images comp
 
 test('le premier lancement accueille avec le hibou', async ({page}) => {
   const erreurs = await ouvrir(page);
+  await expect(page.locator('#accueil [data-act="ac-enfant"] img')).toBeVisible();
+  await page.click('[data-act="ac-enfant"]');
   await expect(page.locator('#sheet .obh .oh')).toBeVisible();
   expect(erreurs).toEqual([]);
 });

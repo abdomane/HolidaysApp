@@ -1,4 +1,5 @@
 // Le compte du parent : ce qu'il lit d'une copie, ce qu'il retélécharge, et ce qu'il dit quand ça échoue.
+import {fauxReglages} from '../support/faux-reglages.js';
 import {expect, test} from '@playwright/test';
 import {afficher, planDuJour} from '../../src/core/plans.js';
 import {resume} from '../../src/core/suivi-parent.js';
@@ -31,7 +32,7 @@ async function monter(etat = {}) {
     if (etat.panne) return json(etat.panne, {});
     if (table === 'parents') return json(200, etat.parents || [{famille_id: 'f1'}]);
     if (table === 'familles') return json(200, [etat.accord || accord()]);
-    if (table === 'donner_accord' || table === 'demander_retrait') {
+    if (['donner_accord', 'demander_retrait', 'effacer_enfant'].includes(table)) {
       etat.recu = [table, JSON.parse(options.body)];
       return new Response(null, {status: 204});
     }
@@ -42,6 +43,11 @@ async function monter(etat = {}) {
       if (options.method === 'GET') return json(200, etat.demandes || []);
       etat.recu = [options.method, searchParams.get('id'), JSON.parse(options.body)];
       return etat.refus ? json(etat.refus, {}) : json(200, etat.inconnue ? [] : [{id: 'd1'}]);
+    }
+    if (table === 'reglages') {
+      etat.reglages ||= fauxReglages('parent');
+      const r = etat.reglages.repondre(options.method, url, options.body && JSON.parse(options.body));
+      return r.donnees === null ? new Response(null, {status: r.statut}) : json(r.statut, r.donnees);
     }
     if (table === 'appareils' && options.method === 'PATCH') {
       etat.retrait = searchParams.get('id');
@@ -91,7 +97,7 @@ test('une copie déjà lue n’est pas retéléchargée tant que sa date ne chan
     [A, 'Enfant A', true],
     [B, 'Enfant B', true],
   ]);
-  const contenus = () => m.demandes.filter(d => d.includes('contenu')).length;
+  const contenus = () => m.demandes.filter(d => d.startsWith('copies') && d.includes('contenu')).length;
   expect(contenus()).toBe(1);
   await m.compte.lire();
   expect(contenus()).toBe(1);
@@ -154,6 +160,17 @@ test('donner son accord envoie la version du texte ; le retrait se demande sans 
   expect(await m.compte.demanderRetrait()).toEqual({ok: false, raison: 'reseau'});
 });
 
+test('effacer un enfant en ligne, et un échec n’est pas annoncé comme fait', async () => {
+  const m = await monter();
+  await entrer(m);
+  expect(await m.compte.effacerEnfant(A)).toEqual({ok: true});
+  expect(m.etat.recu).toEqual(['effacer_enfant', {p_gid: A}]);
+  m.etat.panne = 404; // la base n'a pas encore cette opération
+  expect(await m.compte.effacerEnfant(A)).toEqual({ok: false, raison: 'serveur'});
+  m.etat.coupe = true;
+  expect(await m.compte.effacerEnfant(A)).toEqual({ok: false, raison: 'reseau'});
+});
+
 test('les tablettes avec leurs enfants, et le retrait d’une seule', async () => {
   const m = await monter({copies: []});
   await entrer(m);
@@ -171,6 +188,14 @@ test('une copie illisible, étrangère ou trop récente ne fait rien planter', a
   const bonne = ligne(enfants()[0]);
   expect(lireCopie(bonne)).toMatchObject({gid: A, le: ENVOI, kid: {s: {name: 'Enfant A'}}, malus: {}});
   expect(lireCopie({...bonne, version_format: 99}).erreur).toBe('version');
+  // une tablette pas encore rechargée n'annonce pas ce qu'elle sait appliquer
+  expect(lireCopie(bonne).reponses).toContain('recompense');
+  for (const reponses of [undefined, null, 'recompense'])
+    expect(lireCopie({...bonne, contenu: {...bonne.contenu, reponses}}).reponses).toEqual([
+      'habitude',
+      'action',
+      'conversion',
+    ]);
   for (const contenu of [null, 'x', {}, {enfant: null}, {enfant: 3}, {enfant: []}])
     expect(lireCopie({...bonne, contenu}).erreur).toBe('illisible');
   expect(lireCopie({...bonne, enfant_gid: B}).erreur).toBe('illisible');
@@ -330,4 +355,49 @@ test('répondre ou annuler trop tard : la raison le dit', async () => {
   expect(m.etat.recu).toEqual(['PATCH', 'eq.d1', {statut: 'annulee'}]);
   m.etat.inconnue = true;
   expect(await m.compte.annuler('d1')).toEqual({ok: false, raison: 'traitee'});
+});
+
+/* ——— Les listes modifiables ——— */
+
+const GLACE = {gid: A, genre: 'recompense', id: 'glace1', contenu: {t: 'Glace', c: 9, o: 0}, actif: true};
+
+test('un élément s’ajoute, se modifie et se retire ; la lecture suivante le montre', async () => {
+  const m = await monter();
+  await entrer(m);
+  expect((await m.compte.lire()).reglages).toEqual([]);
+  expect(await m.compte.ecrireReglage({...GLACE, version: 0})).toEqual({ok: true});
+  const [l] = (await m.compte.lire()).reglages;
+  expect(l).toMatchObject({local_id: 'glace1', version: 1, actif: true, modifie_depuis: 'parent'});
+  const plusCher = {...GLACE, contenu: {...GLACE.contenu, c: 12}};
+  expect(await m.compte.ecrireReglage({...plusCher, version: 1})).toEqual({ok: true});
+  expect(await m.compte.ecrireReglage({...plusCher, version: 2, actif: false})).toEqual({ok: true});
+  expect((await m.compte.lire()).reglages).toMatchObject([{version: 3, actif: false, contenu: {c: 12}}]);
+});
+
+test('une version dépassée n’écrit rien, et chaque refus a sa raison', async () => {
+  const m = await monter();
+  await entrer(m);
+  await m.compte.lire();
+  await m.compte.ecrireReglage({...GLACE, version: 0});
+  await m.compte.ecrireReglage({...GLACE, version: 1});
+  const change = {ok: false, raison: 'change'};
+  expect(await m.compte.ecrireReglage({...GLACE, contenu: {t: 'Perdu', c: 1}, version: 1})).toEqual(change);
+  expect(await m.compte.ecrireReglage({...GLACE, version: 0})).toEqual(change); // déjà créé
+  expect(m.etat.reglages.lignes[0].contenu.t).toBe('Glace');
+  for (let i = 0; i < 8; i++)
+    await m.compte.ecrireReglage({...GLACE, genre: 'habitude', id: `hab${i}x`, version: 0});
+  const neuvieme = {...GLACE, genre: 'habitude', id: 'hab9x', version: 0};
+  expect(await m.compte.ecrireReglage(neuvieme)).toEqual({ok: false, raison: 'pleine'});
+  m.etat.reglages.panne = 500;
+  expect(await m.compte.ecrireReglage(neuvieme)).toEqual({ok: false, raison: 'serveur'});
+  m.etat.coupe = true;
+  expect(await m.compte.ecrireReglage(neuvieme)).toEqual({ok: false, raison: 'reseau'});
+});
+
+test('une base sans la table des listes n’empêche pas la lecture', async () => {
+  const m = await monter({reglages: Object.assign(fauxReglages('parent'), {panne: 404})});
+  await entrer(m);
+  expect(await m.compte.lire()).toMatchObject({ok: true, reglages: null});
+  m.etat.reglages.panne = 500; // une vraie panne, elle, se dit
+  expect(await m.compte.lire()).toEqual({ok: false, raison: 'serveur'});
 });

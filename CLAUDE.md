@@ -43,10 +43,11 @@ accesseur (`setStore`, `setSt`, `setBadData`).
 Les « tests de caractérisation » du lot L0 existent pour figer ces règles avant tout découpage. Si tu penses qu'une règle est fausse, **signale-le et demande** : ne la corrige pas en silence.
 
 - **Étoiles gagnées** = missions faites (+1 chacune, **sur la liste de tâches du jour** seulement) + 2 par journée complète + récitations + bonus + somme des prix de défis + pièces d'or converties ÷ 4. Récitation en cours : 10 étoiles le premier jour, puis 2 par jour suivant du plan, sans l'étoile de la mission « mémorisation » de ces jours (1 jour = 10, 2 jours = 12, 3 jours = 14) ; chaque ancienne récitation vaut 10.
+- **Objectif d'histoires** : chaque journée garde le sien (`goal`, comme sa liste de tâches `tk`). Le changer ne vaut que pour aujourd'hui et les jours à venir : un jour passé n'est plus recalculé, à la hausse comme à la baisse. Les journées d'avant cette règle ont pris l'objectif en vigueur à la mise à jour. Les dates, le type de journée et les pièces par tâche recalculent toujours le passé.
 - **Pièces d'or** : gagnées par les bonnes actions que le parent valide, et par les missions faites **hors de la liste du jour** (1 pièce par mission par défaut, 0 à 10 réglable par tâche dans `s.pcm` ; calculées, pas enregistrées). Bonnes actions : (1 à 20 pièces chacune, ≤ 12 actions au catalogue, ≤ 5 déclarations par jour, ≤ 10 en attente). Elles sont à l'enfant, pas à un plan. L'enfant demande de convertir des blocs de 4 pièces contre 1 étoile ; les pièces demandées sont réservées jusqu'à la réponse du parent. Jamais plus de pièces converties que de pièces gagnées. Pas de classement, de malus ni de défi sur les pièces. Locales à la tablette (non synchronisées) pour l'instant.
-- **Habitudes du jour** (`src/core/habitudes.js`, catalogue `k.ha`, ≤ 8, 4 au départ : lit, dents, eau, lecture) : l'enfant coche, une fois par jour et seulement aujourd'hui ; le parent valide (une par une ou « tout valider ») ; chaque habitude validée rapporte les pièces d'or de son catalogue (1 à 20, 1 par défaut). Elles passent par `ba` : cochée, elle attend dans `ba.req` avec `h` (habitude) et `jr` (jour), validée elle devient une ligne de `ba.got`. Elles ne comptent pas dans les limites des bonnes actions libres (5 par jour, 10 en attente). Rien n'est gagné avant la validation. `ba.got` garde les 3000 dernières lignes (était 500).
-- **Étoiles disponibles** = max(0, gagnées − dépensées (récompenses obtenues) − réservées (demandes en attente) − malus). **Dette** = ce que les malus retirent au-delà : max(0, malus − max(0, gagnées − dépensées − réservées)). Les malus étant soustraits du cumul des étoiles gagnées, la dette se rembourse toute seule avec les étoiles gagnées ensuite, et s'efface si le parent supprime le malus. Affichée « dette de N étoiles ».
-- **Malus** : valeur `v`, ou `floor(v/2)` si le malus est marqué « racheté ».
+- **Habitudes du jour** (`src/core/habitudes.js`, catalogue `k.ha`, ≤ 8, 4 au départ : lit, dents, eau, lecture) : l'enfant coche, une fois par jour et seulement aujourd'hui ; le parent valide (une par une ou « tout valider ») ; chaque habitude validée rapporte les pièces d'or de son catalogue (0 à 20, 1 par défaut ; à 0, elle se coche et se valide sans rien rapporter, affichée « sans pièce »). Elles passent par `ba` : cochée, elle attend dans `ba.req` avec `h` (habitude) et `jr` (jour), validée elle devient une ligne de `ba.got`. Elles ne comptent pas dans les limites des bonnes actions libres (5 par jour, 10 en attente). Rien n'est gagné avant la validation. `ba.got` garde les 3000 dernières lignes (était 500).
+- **Étoiles disponibles** = max(0, gagnées − dépensées (récompenses obtenues) − réservées (demandes en attente) − malus retirés). **Dette** = ce que les malus retirent au-delà : max(0, malus retirés − max(0, gagnées − dépensées − réservées)). Les malus étant soustraits du cumul des étoiles gagnées, la dette se rembourse toute seule avec les étoiles gagnées ensuite, et s'efface si le parent supprime le malus ou baisse le coefficient. Affichée « dette de N étoiles ».
+- **Malus** : valeur `v`, ou `floor(v/2)` si le malus est marqué « racheté ». **Malus retirés** = `floor(somme de ces valeurs × coefficient)`. Le coefficient vaut pour toute la famille : 0, 0,5 ou 1, **0 par défaut** (`store.mco`). Il s'applique à tous les malus notés, anciens compris, et les données des malus ne sont jamais effacées. Tant qu'il vaut 0, l'enfant ne voit aucun malus ; au-dessus, il les revoit. Le parent le règle à côté de la liste des malus, sur la tablette ou sur le téléphone ; il voyage par Firebase (`coef`), par la copie vers le téléphone (`coefMalus`) et par Supabase (ligne `reglages` de genre `coef`, migration 10).
 - **Classement équitable** : réussi / requis, de d1 à min(d2, aujourd'hui). **Défi d'équipe** réussi si le total de journées complètes atteint `o`, le bonus `b` va aux participants. Les prix sont idempotents (`prix.some(id)`).
 - 13 badges de plan, plus des badges cumulés sur tous les plans : sourates mémorisées (3, 5, 10 sourates entières), sourates révisées (20, 37, 80 distinctes), heures par langue (2, 5, 10, 20 h ; anglais, français, arabe), visibles si l'enfant a l'activité. Étoiles, récompenses, bonus et badges se cumulent d'un plan à l'autre. Limites : 8 enfants, programme ≤ 62 jours, ≤ 10 tâches (`MAXT`), ≤ 60 versets (`MAXV`), défi ≤ 8 participants, malus de 1 à 50. Identifiants : `/^[A-Za-z0-9]{4,40}$/`.
 - Clé de famille : 20 à 40 caractères alphanumériques (24 générés). Adresse de base : seulement `https://…firebaseio.com`, `https://…firebasedatabase.app`, ou `http://127.0.0.1` depuis une page locale (`okUrl`).
@@ -67,33 +68,17 @@ Données locales : `mesVacances.v2`, plus trois copies de secours, `mesVacances.
 1. **L0** Filet de sécurité : vrais tests avec assertions (étoiles, badges, plan, défis sur 3 jeux de données), ESLint + Prettier, CI. Les scripts exploratoires de `tests/legacy/` servent de base, mais n'ont pas d'assertions.
 2. **L1** Correctifs de données F-01 à F-07 et F-09, sur le fichier actuel.
 3. **L2** Découpage en modules (voir l'arborescence de `docs/ORGANISATION-DU-REPO.md`), sans changer le comportement. 4. **L3** Suppression de l'état global `st`. 5. **L4** Factorisation ciblée. 6. **L5** Registre d'événements d'étoiles. 7. **L6** Optimisation légère. 8. **L7** Nettoyage. Faits et publiés : L0 à L4 et L7 ; restent L5 puis L6, reportés après le Ramadan.
-**Où on en est (2026-12-22, main = beecb9d, PR 1 à 22, CI verte).** Publiés sur les tablettes : L0 à L3, le bandeau de mise à jour (F-11, une partie de L6),
-les plans de vacances multiples (données v3), les badges cumulés, les pièces d'or avec les bonnes actions et la
-conversion 4 contre 1 (PR 11), l'espace parent en six rubriques et le compteur de pièces en haut (PR 12), l'écran
-Résultats en trois colonnes, les noms français/arabe avec traduction proposée (PR 13), et la « PR D » (PR 14) : mission
-hors de la liste du jour = pièces d'or (réglable par tâche), récitation 10 puis 2 par jour suivant, dette de malus
-affichée (seule valeur figée changée : enCours, étoiles gagnées 59 → 57).
-Publiés ensuite : PR 15, renommer un plan (nom français et arabe, même plan terminé) et créer le même plan pour
-plusieurs enfants d'un coup (un plan indépendant par enfant) ; PR 16, **L4 terminé** : le lint n'a plus aucun
-avertissement et ses règles sont des erreurs ; `safely(fn, repli)` et `safelyAsync` (`src/core/outils.js`) remplacent
-les `catch` vides ; `confirmee(nom, decrire, fait)` (`src/ui/actions.js`) fabrique les paires « demander / `-ok` » ;
-`shape(nom, {champ: règle})` (`src/core/normaliser.js`) remplace les normalisations écrites à la main de
-`src/state/schema.js` et produit un **rapport d'anomalies** (`avecRapport`) : chaque valeur corrigée à la lecture est
-signalée dans la console au démarrage et comptée dans le message de restauration d'une sauvegarde. Deux défauts
-trouvés et corrigés au passage : le catalogue de bonnes actions de départ (identifiants `b1` à `b3`) disparaissait au
-rechargement, et des enfants illisibles (`kids: [null]`) faisaient planter le démarrage ; PR 17, **L7 terminé**
-(`teamTotal`, icône `link`, classe `.dfe`, exports inutiles supprimés ; les 12 autres classes « sans référence » sont
-fabriquées par le code et restent ; deux couleurs en dur remplacées par leur variable).
-Publiés ensuite (refonte illustrée) : PR 18, refonte visuelle côté enfants ; PR 19, habitudes du jour validées par le
-parent (voir « Règles métier ») ; PR 20, images en pâte à modeler, carte « à faire maintenant », niveau et série ;
-PR 21, images à la demande (cache séparé, repli en émoji), script `scripts/images.mjs` et les deux budgets de poids.
-PR 22 : configuration d’agents (confirmation avant d’écrire sur GitHub, `/point-etat`).
-Restes : monter les actions GitHub (avertissement Node 20, `checkout@v4`, `setup-node@v4`, `upload-pages-artifact@v3`).
-**Prochaine étape : suivi parent sur Supabase, avant le Ramadan** (plan du 2026-12-22) : livraison 1, le parent
-**voit** à distance (go/no-go le 25 janvier 2027) ; livraison 2, il **valide** à distance (go/no-go le 1er février).
-Gel des publications du 8 février à la fin des vacances de février : corrections de bugs seulement. L5 (journal des
-étoiles) est reporté après le Ramadan. Avant d’ouvrir les comptes : `docs/securite/rgpd-note-courte.md`. Les textes
-arabes neufs se relisent dans `docs/traductions-a-relire.md`.
+**Où on en est (2026-12-24).** L0 à L4 et L7 sont publiés ; L5 (journal des étoiles) puis L6 attendent la fin du
+Ramadan. L’historique des PR est dans `docs/HISTORIQUE.md`.
+- **Flux** : une PR vise `dev` (branche par défaut ; sa version d’essai, https://dev.holidaysapp-dev.pages.dev, utilise
+  le projet Supabase de test). Une PR `dev` → `main` publie sur les tablettes (projet de production) : seulement après
+  essai et accord, et avec les migrations déjà installées en production (`docs/MISE-EN-PRODUCTION.md`).
+- **Publié sur les tablettes** (`main`, PR 48) : suivi à distance par les parents (voir, puis valider).
+- **Dans `dev`, pas encore publié** (PR 55) : navigation à cinq onglets, mode parent sur le téléphone (menu par enfant,
+  réponses aux récompenses, listes et malus modifiables, effacement d’un enfant en ligne). Migrations 6 à 8 à installer
+  en production avant publication.
+- **Calendrier** : gel des publications du 8 février 2027 à la fin des vacances de février (corrections seulement).
+- Textes arabes neufs : à relire dans `docs/traductions-a-relire.md` (validés : `docs/traductions-relues.md`).
 - Les phases 1 à 8 de la feuille de route (Supabase, comptes, migration, synchronisation, freemium, communauté, sécurité, bêta) viennent ensuite. Chaque étape doit rester déployable.
 
 ## Façon de travailler
@@ -103,7 +88,7 @@ arabes neufs se relisent dans `docs/traductions-a-relire.md`.
 - Avant de modifier du code existant : lance les tests, et ajoute un test qui échoue pour chaque défaut corrigé.
 - Le nom du cache du service worker est calculé à la construction (`scripts/service-worker.mjs`) : rien à
   incrémenter. Les fichiers copiés tels quels sont dans `public/`, le modèle du service worker dans `src/sw.js`.
-- Pas de framework d'interface. Surveille le poids, en deux budgets contrôlés par `npm run taille` : le **noyau** (fichiers téléchargés à l'installation du service worker, gzip) ≤ 340 Ko, et les **images à la demande** (dossier `img/` de la construction) ≤ 1500 Ko, avec **30 Ko au plus par image WebP**. Les images en pâte à modeler sont dans `src/assets/illustrations/` (noyau, précachées : à réserver à ce qui doit être beau dès le premier lancement) ou `src/assets/a-la-demande/` (chargées à la première vue, gardées dans le cache `mes-vacances-img`, qui survit aux versions car leur nom contient leur empreinte ; sans connexion et jamais vues, un émoji les remplace, voir `repli()`). Pour en ajouter : `node scripts/images.mjs <image ou dossier> [--noyau | --demande] [--taille 288]` (coupe, met au carré, réduit, WebP) ; les originaux de 2000 px ne vont pas dans le dépôt. Les autres illustrations sont des `<symbol>` SVG du sprite `src/ui/components/illustrations.js` ; tout s'affiche avec `ill('nom')`. La carte « à faire maintenant », la série de jours et le niveau (`src/core/progression.js`) sont de l'affichage seulement, sans effet sur les étoiles ni les pièces.
+- Pas de framework d'interface. Surveille le poids, en deux budgets contrôlés par `npm run taille` : le **noyau** (fichiers téléchargés à l'installation du service worker, gzip) ≤ 360 Ko, et les **images à la demande** (dossier `img/` de la construction) ≤ 1500 Ko, avec **30 Ko au plus par image WebP**. Les images en pâte à modeler sont dans `src/assets/illustrations/` (noyau, précachées : à réserver à ce qui doit être beau dès le premier lancement) ou `src/assets/a-la-demande/` (chargées à la première vue, gardées dans le cache `mes-vacances-img`, qui survit aux versions car leur nom contient leur empreinte ; sans connexion et jamais vues, un émoji les remplace, voir `repli()`). Pour en ajouter : `node scripts/images.mjs <image ou dossier> [--noyau | --demande] [--taille 288]` (coupe, met au carré, réduit, WebP) ; les originaux de 2000 px ne vont pas dans le dépôt. Les autres illustrations sont des `<symbol>` SVG du sprite `src/ui/components/illustrations.js` ; tout s'affiche avec `ill('nom')`. La carte « à faire maintenant », la série de jours et le niveau (`src/core/progression.js`) sont de l'affichage seulement, sans effet sur les étoiles ni les pièces.
 - **La majorité des utilisateurs lit l'arabe** : tout écran ou texte nouveau se relit en français ET en arabe (capture à
   390 px de large, de droite à gauche) et reçoit un test en arabe, avant de pousser. Les traductions neuves sont à
   faire relire par un arabophone.
@@ -120,6 +105,20 @@ arabes neufs se relisent dans `docs/traductions-a-relire.md`.
 - Édition de plusieurs fichiers : écris un script Python dans le dossier temporaire de la session avec l'outil
   d'écriture, avec une fonction `edit(chemin, [(ancien, nouveau)])` qui vérifie que chaque texte est unique ; ne passe
   pas par des commandes `heredoc` contenant du code de suppression (le contrôle de sécurité les refuse).
+- **Quels tests lancer** (le filtre porte sur le nom du fichier) :
+
+| Rubrique touchée                    | Commande                                                   |
+| ----------------------------------- | ---------------------------------------------------------- |
+| Habitudes                           | `npx playwright test habitudes`                            |
+| Plans de vacances                   | `npx playwright test plans`                                |
+| Pièces d’or, étoiles, dette         | `npx playwright test pieces`                               |
+| Espace parent (tablette)            | `npx playwright test famille parent-rubriques confirmations` |
+| Mode parent, suivi à distance       | `npx playwright test mode-parent suivi lien-parent`        |
+| Malus, listes, réponses à distance  | `npx playwright test malus suivi-listes reponses`          |
+| Sauvegarde, stockage, mot de passe  | `npx playwright test sauvegarde stockage mot-de-passe`     |
+| Règles (`src/core/`)                | `npx playwright test unit --only-changed=origin/dev`, puis `npx playwright test caracterisation` |
+
+  Ces filtres servent pendant le travail ; la suite complète reste obligatoire avant un commit et en CI.
 - Reste lisible : pas de ligne de plus de 120 caractères dans le code nouveau (quelques gabarits HTML repris de l'ancien fichier les dépassent encore : à reprendre si on les touche).
 
 ## Confidentialité et sécurité (le dépôt sera public)

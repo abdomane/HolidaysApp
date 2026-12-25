@@ -1,9 +1,25 @@
 /* Forme des données : valeurs par défaut et remise d’aplomb de ce qui est lu. */
 import {SCN} from '../data/sourates.js';
-import {JNAME, JUZ} from '../data/juz.js';
+import {JNAME} from '../data/juz.js';
+import {autoKeys, jNames} from '../core/plan-modifs.js';
 import {CCOL, THEMES} from '../data/themes.js';
 import {ICN} from '../data/icones.js';
-import {IDEAS, IDS, LANGUES, MAXP, MAXT, MAXV, MAX_BA, MAX_HA, PIECES_PAR_ETOILE} from '../data/programme.js';
+import {
+  IDEAS,
+  COEFS_MALUS,
+  IDS,
+  LANGUES,
+  MAXP,
+  MAXT,
+  MAXV,
+  MAX_BA,
+  MAX_HA,
+  MAX_MOT,
+  MAX_MOTIFS,
+  MAX_MOTS,
+  MAX_OBJ,
+  PIECES_PAR_ETOILE,
+} from '../data/programme.js';
 import {ICONES_RW, RW0} from '../data/recompenses-defaut.js';
 import {BA0} from '../data/bonnes-actions-defaut.js';
 import {HA0} from '../data/habitudes-defaut.js';
@@ -41,12 +57,6 @@ const champsNom = (defauts, max) => ({
     return d0 && (t === d0[1] || t === d0[2]) ? d0[0] : '';
   },
 });
-export function autoKeys(list) {
-  const inc = JUZ.filter(j => rng(j[3], j[4]).every(n => list.includes(n))),
-    cnt = inc.reduce((a, j) => a + j[4] - j[3] + 1, 0);
-  return inc.length && cnt === list.length ? inc.map(j => j[0]) : null;
-}
-export const jNames = (ks, k) => ks.map(x => JNAME[x][k]).join(k ? ' و' : ' et ');
 function autoName(list, li) {
   const ks = autoKeys(list);
   return ks ? jNames(ks, li === undefined ? (AR() ? 1 : 0) : li) : '';
@@ -94,11 +104,16 @@ export function freshKid(id = 'k1') {
     rw: {list: RW0.map(([k, f, , c], i) => ({id: 'r' + (i + 1), k, t: f, c})), req: [], got: []},
   };
 }
+/* Les catalogues acceptent le double de leur limite : ce qui a été ajouté en même temps sur la tablette et sur le
+   téléphone attend une place, sans être effacé (core/reglages.js). Les boutons « Ajouter », eux, s'arrêtent à la limite. */
 /* Bonnes actions et pièces d'or : catalogue, déclarations en attente, pièces gagnées, conversions. */
 const blocsDePieces = v =>
   Math.round(int(v, PIECES_PAR_ETOILE, 4000, PIECES_PAR_ETOILE) / PIECES_PAR_ETOILE) * PIECES_PAR_ETOILE;
 const idDeCatalogue = x => obj(x) && /^[A-Za-z0-9]{1,40}$/.test(x.id);
-/* Une bonne action qui vient d'une habitude du jour garde le lien (h) et le jour (jr) ; les autres n'ont ni l'un ni l'autre. */
+/* Une bonne action qui vient d'une habitude du jour garde le lien (h) et le jour (jr) ; les autres n'ont ni l'un ni
+   l'autre. Une habitude peut valoir 0 pièce, une bonne action non : h le dit, pour la demande comme pour la ligne
+   validée. */
+const desPieces = df => (v, e) => int(v, e.h ? 0 : 1, 20, df);
 const deHabitude = {h: facultatif(texte(40)), jr: facultatif(v => (okISO(v) ? v : ''))};
 const ligneBa = (nom, champs, options) =>
   tableau(shape(nom, {id: tel, ...champs}), {garde: x => obj(x) && okId(x.id), ...options});
@@ -109,16 +124,20 @@ function normBa(b, f) {
   return {
     /* les identifiants du catalogue de départ (b1, b2, b3) sont courts : ils ne passent pas par okId */
     list: Array.isArray(b.list)
-      ? ligneBa('bonne action', {...nom, c: entier(1, 20, 2)}, {max: MAX_BA, garde: idDeCatalogue})(b.list)
+      ? ligneBa(
+          'bonne action',
+          {...nom, c: entier(1, 20, 2)},
+          {max: MAX_BA * 2, garde: idDeCatalogue},
+        )(b.list)
       : f.list,
     req: ligneBa(
       'bonne action déclarée',
-      {...nom, c: entier(1, 20, 2), note: texte(100), at: nombre, ...deHabitude},
+      {...nom, c: desPieces(2), note: texte(100), at: nombre, ...deHabitude},
       {max: 10 + MAX_HA * 3},
     )(b.req),
     got: ligneBa(
       'bonne action validée',
-      {...nom, n: entier(1, 20, 1), at: nombre, ...deHabitude},
+      {...nom, n: desPieces(1), at: nombre, ...deHabitude},
       {max: 3000, derniers: true},
     )(b.got),
     conv: ligneBa('conversion', {p: blocsDePieces, at: nombre}, {max: 500, derniers: true})(b.conv),
@@ -128,8 +147,8 @@ function normBa(b, f) {
 /* Habitudes du jour : le catalogue de l'enfant (le dessin est un petit texte, un émoji). */
 function normHa(h, f) {
   if (!obj(h) || !Array.isArray(h.list)) return f;
-  const ligne = shape('habitude', {id: tel, ...champsNom(HA0, 60), c: entier(1, 20, 1), i: texte(8, '⭐')});
-  return {list: tableau(ligne, {garde: idDeCatalogue, max: MAX_HA})(h.list)};
+  const ligne = shape('habitude', {id: tel, ...champsNom(HA0, 60), c: entier(0, 20, 1), i: texte(8, '⭐')});
+  return {list: tableau(ligne, {garde: idDeCatalogue, max: MAX_HA * 2})(h.list)};
 }
 const sourate = e => int(e.n, 1, 114, 59);
 const normRec = shape(
@@ -197,11 +216,18 @@ const recompense = shape(
   {garder: true, refuse: v => !v.id},
 );
 const prixDeDefi = shape('prix', {id: tel, t: texte(60), v: entier(0, 100, 0), at: nombre});
+/* Les mots écrits avec une étoile bonus. */
+const motsDuBonus = tableau(shape('mot du bonus', {id: tel, t: texte(MAX_MOT), at: nombre, lu: drapeau}), {
+  garde: m => obj(m) && okId(m.id) && m.t,
+  max: MAX_MOTS,
+  derniers: true,
+});
 /* Les valeurs simples d'un enfant ; les plans, les journées et les récompenses sont remis d'aplomb à part. */
 const valeursDeKid = shape('enfant', {
   gid: (v, _, ctx) => (okId(v) && v.length >= 8 ? v : ctx.defaut),
   ok: booleen,
   bonus: entier(0, 999, 0),
+  obj: facultatif(texte(MAX_OBJ)),
   seen: v => (Array.isArray(v) ? v : null),
 });
 function normProfil(x, id) {
@@ -245,7 +271,8 @@ function normProfil(x, id) {
   delete s.pin;
   delete s.total;
   delete s.on;
-  /* chaque journée garde la liste des tâches de ce jour-là : ajouter une tâche ne retire pas d’étoiles passées */
+  /* chaque journée garde la liste des tâches et l’objectif d’histoires de ce jour-là : les changer ne recalcule
+     pas les jours passés. Une journée d’avant cette règle prend ceux d’aujourd’hui : aucune étoile ne bouge. */
   const dd = obj(x.d) ? x.d : {};
   for (const [k, v] of Object.entries(dd)) {
     if (!okISO(k) || !obj(v)) {
@@ -253,11 +280,13 @@ function normProfil(x, id) {
       continue;
     }
     v.tk = Array.isArray(v.tk) ? v.tk.filter(t => IDS.includes(t) || cust[t]) : [...s.tasks];
+    v.goal = int(v.goal || s.goal, 1, 6, s.goal);
   }
   const rw = obj(x.rw) ? x.rw : f.rw;
   const lst = tableau(recompense, {garde: v => obj(v) && v.id});
   const prix = tableau(prixDeDefi, {garde: p => obj(p) && okId(p.id)})(x.prix);
-  const simples = valeursDeKid(x, {id, defaut: f.gid});
+  const simples = valeursDeKid(x, {id, defaut: f.gid}),
+    mots = motsDuBonus(x.mots);
   return {
     id,
     gid: simples.gid,
@@ -268,6 +297,8 @@ function normProfil(x, id) {
     rec: normRec(x.rec),
     old: (Array.isArray(x.old) ? x.old : []).map(r => normRec(r)).filter(Boolean),
     bonus: simples.bonus,
+    ...(mots.length ? {mots} : {}),
+    ...(simples.obj ? {obj: simples.obj} : {}), // « Mon objectif » : une phrase, à l'enfant et non à un plan
     seen: simples.seen,
     rw: {list: Array.isArray(rw.list) ? lst(rw.list) : f.rw.list, req: lst(rw.req), got: lst(rw.got)},
     ba: normBa(x.ba, f.ba),
@@ -393,9 +424,13 @@ const motif = shape('motif de malus', {
   v: entier(1, 20, 2),
 });
 const normMty = a =>
-  tableau(motif, {garde: m => obj(m) && m.id, max: 12})(
+  tableau(motif, {garde: m => obj(m) && m.id, max: MAX_MOTIFS})(
     Array.isArray(a) ? a : MAL0.map(([k, f, , v], i) => ({id: 'm' + (i + 1), k, t: f, v})),
   );
+/* Le coefficient des malus, réglé par le parent pour toute la famille. u : quand, pour que le dernier réglage gagne
+   entre les tablettes. */
+const coefficient = shape('coefficient des malus', {c: choix(COEFS_MALUS, 0), u: nombre});
+export const normCoef = v => coefficient(v) || {c: 0, u: 0};
 export const freshStore = () => ({
   v: 3,
   lang: 'fr',
@@ -406,6 +441,7 @@ export const freshStore = () => ({
   fam: normFam(null),
   sync: null,
   mty: normMty(null),
+  mco: normCoef(null),
 });
 /* La langue, le décor de la période, le code parent et l'enfant affiché de la tablette. */
 const reglagesDeTablette = shape('tablette', {
@@ -454,6 +490,7 @@ export function normStore(x) {
     fam: normFam(x.fam),
     sync: normSync(x.sync),
     mty: normMty(x.mty),
+    mco: normCoef(x.mco),
   };
 }
 export const migrate = v1 =>

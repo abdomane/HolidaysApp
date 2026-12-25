@@ -10,8 +10,8 @@ import {dayStat, plan} from '../core/memorisation.js';
 import {afficher, planDuJour} from '../core/plans.js';
 import {newBadges} from '../regles/etoiles.js';
 import {decorer} from './periode.js';
-import {VIEWS, applyLang, applyTheme} from './theme.js';
-import {refresh, renderToday} from './views/aujourdhui.js';
+import {ONGLETS, VIEWS, applyLang, applyTheme} from './theme.js';
+import {deplier, refresh, renderToday, suivreOuvertes} from './views/aujourdhui.js';
 import {renderHashr} from './views/sourate.js';
 import {renderJardin} from './views/jardin.js';
 import {renderTresor} from './views/tresor.js';
@@ -31,20 +31,18 @@ function focusKey(el) {
     if (el.dataset[k] != null) s += `[data-${k}="${CSS.escape(el.dataset[k])}"]`;
   return s;
 }
+/* Les écrans rangés dans « Plus » : la sourate et les défis seulement si l'enfant en a. */
+export const dansPlus = () => [has('h') && 'hashr', myDefis().length && 'defis', 'parent'].filter(Boolean);
 export function render(P = plan(st)) {
   if (ui.fa) return renderSuiviFamille();
   decorer();
-  const hb = $('.tabs [data-v="hashr"]'),
-    db = $('.tabs [data-v="defis"]'),
-    nd = !myDefis().length;
-  if (hb) hb.hidden = !has('h');
-  if (db) db.hidden = nd;
-  if ((ui.view === 'hashr' && !has('h')) || (ui.view === 'defis' && nd)) {
+  if (['hashr', 'defis'].includes(ui.view) && !dansPlus().includes(ui.view)) {
     show('aujourdhui', true);
     return;
   }
   const ae = document.activeElement,
-    key = ae && ae !== document.body && !$('#sheet').contains(ae) ? focusKey(ae) : null;
+    key = ae && ae !== document.body && !$('#sheet').contains(ae) ? focusKey(ae) : null,
+    pan = key && ae.closest('.pan')?.id;
   if (ui.view === 'aujourdhui') renderToday(P);
   else if (ui.view === 'hashr') renderHashr(P);
   else if (ui.view === 'habitudes') renderHabitudes();
@@ -53,9 +51,20 @@ export function render(P = plan(st)) {
   else if (ui.view === 'defis') renderDefis();
   else renderParent(P);
   if (key && !document.contains(ae)) {
-    const el = $(key);
+    // le bouton a disparu avec la mission repliée ou dépliée : on reste dans cette mission
+    const el = $(key) || (pan && ($(`#${pan} .pmod`) || $(`#${pan} h3`)));
     if (el) safely(() => el.focus({preventScroll: true}));
   }
+}
+/* Replie ou déplie une mission faite, sans la perdre de vue. */
+export function plier(id, ouvrir) {
+  deplier(id, ouvrir);
+  render();
+  const pan = $('#pan-' + CSS.escape(id));
+  if (!pan) return;
+  const cible = pan.querySelector(ouvrir ? 'h3' : '.pmod');
+  if (cible) cible.focus({preventScroll: true});
+  if (!ouvrir) pan.scrollIntoView({block: 'nearest'});
 }
 export const bump = (el, c) => {
   if (!el) return;
@@ -71,12 +80,17 @@ export function sync(full = true, extra = {}) {
     pv = ui.prev && ui.prev.d === d ? ui.prev : null,
     P = plan(st),
     ds = dayStat(st, d, P);
+  if (pv && ui.view === 'aujourdhui') suivreOuvertes(pv.done, ds.done);
   if (full) render(P);
   else refresh(P, ds);
   const cel = {...extra};
   if (ui.view === 'aujourdhui' && pv) {
     const nw = ds.done.filter(id => !pv.done.includes(id));
-    nw.forEach(id => bump($('#pan-' + id), 'just'));
+    nw.forEach(id => {
+      const pan = $('#pan-' + id);
+      bump(pan, 'just');
+      if (pan?.classList.contains('plie')) pan.scrollIntoView({block: 'nearest'});
+    });
     if (nw.length) buzz(18);
     if (!pv.full && ds.full) cel.full = d;
   }
@@ -86,10 +100,21 @@ export function sync(full = true, extra = {}) {
   if (cel.full || cel.badges || cel.recit || cel.gift || cel.prize) setTimeout(() => celebrate(cel), 380);
   save();
 }
-export function show(v, replace) {
+/* L'adresse de l'écran affiché, avec l'onglet des Résultats s'il n'est pas le premier. */
+export const adresse = () => (ui.view === 'tresor' && ui.tr ? `tresor/${ui.tr}` : ui.view);
+export const ecran = v => v.split('/')[0];
+function ecrireAdresse(replace) {
+  const a = adresse();
+  if (location.hash.slice(1) === a) return;
+  if (replace) location.replace('#' + a);
+  else location.hash = a;
+}
+export function show(adr, replace) {
   if (ui.fa) return; // téléphone du parent : aucun écran d'enfant
+  const [v, o] = adr.split('/');
   if (ui.view === 'parent' && v !== 'parent') {
     ui.unlocked = false;
+    ui.pr = ''; // au retour, la liste des rubriques et non la dernière ouverte
     /* le parent a pu ouvrir un autre plan pour le modifier : l'enfant revoit le plan du jour */
     if (afficher(st, planDuJour(st))) {
       ui.day = today();
@@ -100,25 +125,26 @@ export function show(v, replace) {
     }
   }
   ui.view = v;
+  ui.ouv.cle = ''; // au retour, les missions faites sont repliées
+  ui.plOuvert = false;
+  ui.tr = ONGLETS.includes(o) ? o : '';
   VIEWS.forEach(x => {
     const el = $('#v-' + x);
     if (el) el.hidden = x !== v;
   });
   $$('.tabs button').forEach(b => {
-    if (b.dataset.v === v) b.setAttribute('aria-current', 'page');
+    if (b.dataset.v === (['hashr', 'defis', 'parent'].includes(v) ? 'plus' : v))
+      b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
   });
-  if (location.hash.slice(1) !== v) {
-    if (replace) location.replace('#' + v);
-    else location.hash = v;
-  }
+  ecrireAdresse(replace);
   render();
   window.scrollTo(0, 0);
 }
 export function go(v) {
   if (ui.fa) return;
-  if (!VIEWS.includes(v)) v = 'aujourdhui';
-  if (v === ui.view) {
+  if (!VIEWS.includes(ecran(v))) v = 'aujourdhui';
+  if (v === adresse()) {
     render();
     window.scrollTo({top: 0, behavior: 'smooth'});
     return;

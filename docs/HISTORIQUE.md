@@ -1,0 +1,31 @@
+# Historique
+
+Ancien « Où on en est » de `CLAUDE.md`, déplacé tel quel (état au 2026-12-22, PR 1 à 22). Ce n’est pas l’état actuel.
+
+**Où on en est (2026-12-22, main = beecb9d, PR 1 à 22, CI verte).** Publiés sur les tablettes : L0 à L3, le bandeau de mise à jour (F-11, une partie de L6),
+les plans de vacances multiples (données v3), les badges cumulés, les pièces d'or avec les bonnes actions et la
+conversion 4 contre 1 (PR 11), l'espace parent en six rubriques et le compteur de pièces en haut (PR 12), l'écran
+Résultats en trois colonnes, les noms français/arabe avec traduction proposée (PR 13), et la « PR D » (PR 14) : mission
+hors de la liste du jour = pièces d'or (réglable par tâche), récitation 10 puis 2 par jour suivant, dette de malus
+affichée (seule valeur figée changée : enCours, étoiles gagnées 59 → 57).
+Publiés ensuite : PR 15, renommer un plan (nom français et arabe, même plan terminé) et créer le même plan pour
+plusieurs enfants d'un coup (un plan indépendant par enfant) ; PR 16, **L4 terminé** : le lint n'a plus aucun
+avertissement et ses règles sont des erreurs ; `safely(fn, repli)` et `safelyAsync` (`src/core/outils.js`) remplacent
+les `catch` vides ; `confirmee(nom, decrire, fait)` (`src/ui/actions.js`) fabrique les paires « demander / `-ok` » ;
+`shape(nom, {champ: règle})` (`src/core/normaliser.js`) remplace les normalisations écrites à la main de
+`src/state/schema.js` et produit un **rapport d'anomalies** (`avecRapport`) : chaque valeur corrigée à la lecture est
+signalée dans la console au démarrage et comptée dans le message de restauration d'une sauvegarde. Deux défauts
+trouvés et corrigés au passage : le catalogue de bonnes actions de départ (identifiants `b1` à `b3`) disparaissait au
+rechargement, et des enfants illisibles (`kids: [null]`) faisaient planter le démarrage ; PR 17, **L7 terminé**
+(`teamTotal`, icône `link`, classe `.dfe`, exports inutiles supprimés ; les 12 autres classes « sans référence » sont
+fabriquées par le code et restent ; deux couleurs en dur remplacées par leur variable).
+Publiés ensuite (refonte illustrée) : PR 18, refonte visuelle côté enfants ; PR 19, habitudes du jour validées par le
+parent (voir « Règles métier ») ; PR 20, images en pâte à modeler, carte « à faire maintenant », niveau et série ;
+PR 21, images à la demande (cache séparé, repli en émoji), script `scripts/images.mjs` et les deux budgets de poids.
+PR 22 : configuration d’agents (confirmation avant d’écrire sur GitHub, `/point-etat`).
+Restes : monter les actions GitHub (avertissement Node 20, `checkout@v4`, `setup-node@v4`, `upload-pages-artifact@v3`).
+**Prochaine étape : suivi parent sur Supabase, avant le Ramadan** (plan du 2026-12-22) : livraison 1, le parent
+**voit** à distance (go/no-go le 25 janvier 2027) ; livraison 2, il **valide** à distance (go/no-go le 1er février).
+Gel des publications du 8 février à la fin des vacances de février : corrections de bugs seulement. L5 (journal des
+étoiles) est reporté après le Ramadan. Avant d’ouvrir les comptes : `docs/securite/rgpd-note-courte.md`. Les textes
+arabes neufs se relisent dans `docs/traductions-a-relire.md`.

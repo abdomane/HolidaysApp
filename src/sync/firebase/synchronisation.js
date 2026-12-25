@@ -1,10 +1,10 @@
 /* Envoi et réception des données de la famille. */
 import {okId} from '../../core/ids.js';
-import {AR, L} from '../../i18n/langue.js';
+import {AR, L, isoler} from '../../i18n/langue.js';
 import {$} from '../../ui/dom.js';
 import {obj} from '../../core/outils.js';
 import {saveNow, st, store} from '../../state/store.js';
-import {normDefi, normEnf, normMal} from '../../state/schema.js';
+import {normCoef, normDefi, normEnf, normMal} from '../../state/schema.js';
 import {NB} from '../../core/texte.js';
 import {ui} from '../../state/interface.js';
 import {daysOf, dfTitle, malName, malusList, mv, upFrom} from '../../regles/famille.js';
@@ -13,14 +13,24 @@ import {SY, famUrl, fbReq, mergeU} from './client.js';
 import {toast} from '../../ui/components/fenetres.js';
 import {celebrate} from '../../ui/components/fetes.js';
 
-const famSig = () => JSON.stringify([store.fam.defis, store.fam.malus, store.fam.enfants]);
+const famSig = () => JSON.stringify([store.fam.defis, store.fam.malus, store.fam.enfants, store.mco.c]);
 const kidUp = k => ({
   p: {n: k.s.name.trim(), g: k.s.g, th: k.s.theme},
   j: daysOf(k, upFrom(k)),
   u: Date.now(),
 });
+/* L'heure sur 24 h, en français comme en arabe. */
 export const hm = t =>
-  new Date(t).toLocaleTimeString(AR() ? 'ar-u-nu-latn' : 'fr-FR', {hour: '2-digit', minute: '2-digit'});
+  new Date(t).toLocaleTimeString(AR() ? 'ar-u-nu-latn' : 'fr-FR', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  });
+/* L'annonce à l'enfant. À 0,5, le nombre d'étoiles d'un seul malus ne dirait pas ce qui est retiré. */
+function nouveauMalus(e) {
+  const nom = L(`Nouveau malus${NB}: ${malName(e)}`, `خصم جديد: ${malName(e)}`);
+  return store.mco.c === 1 ? `${nom} (${isoler(`−${mv(e)}`)})` : nom;
+}
 export function awardPrizes() {
   for (const k of store.kids)
     for (const df of Object.values(store.fam.defis)) {
@@ -80,6 +90,9 @@ async function synchroniser() {
       for (const [g, m] of Object.entries(cloud.malus))
         if (okId(g) && store.fam.dirty['malus/' + g] !== 'del')
           mergeU((store.fam.malus[g] ||= {}), m, normMal);
+    /* le coefficient des malus : le dernier réglé gagne ; une tablette qui ne l'a jamais touché n'envoie rien */
+    const coef = normCoef(cloud.coef);
+    if (coef.u > store.mco.u) store.mco = coef;
     const lg = new Set(store.kids.map(k => k.gid)),
       ens = {};
     if (obj(cloud.enfants))
@@ -92,6 +105,7 @@ async function synchroniser() {
     const patch = {},
       sent = {...store.fam.dirty};
     for (const k of store.kids) if (k.ok) patch['enfants/' + k.gid] = kidUp(k);
+    if (store.mco.u > coef.u) patch.coef = store.mco;
     for (const [key, v] of Object.entries(sent)) {
       if (v === 'del') {
         patch[key] = null;
@@ -119,13 +133,7 @@ async function synchroniser() {
   const fresh = malusList(st.gid).filter(e => !known.has(e.id) && Date.now() - e.at < 864e5);
   saveNow();
   if (famSig() !== before || ui.view === 'parent' || ui.view === 'defis') softRender();
-  if (fresh.length)
-    toast(
-      L(
-        `Nouveau malus${NB}: ${malName(fresh[0])} (−${mv(fresh[0])})`,
-        `خصم جديد: ${malName(fresh[0])} (−${mv(fresh[0])})`,
-      ),
-    );
+  if (fresh.length && store.mco.c) toast(nouveauMalus(fresh[0]));
   afterFam();
   if (SY.again) syncSoon();
   else schedule();

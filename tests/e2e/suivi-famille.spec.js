@@ -2,10 +2,27 @@
 import {expect, test} from '@playwright/test';
 import {enfant, famille} from '../fixtures/jeux.js';
 import {creerProfil, espaceParent, ouvrir, rubrique} from '../support/app.js';
-import {ENVOI, PARENT, accord, connecter, enfants, ligne, serveurParent} from '../support/serveur-parent.js';
+import {
+  ENVOI,
+  PARENT,
+  accord,
+  connecter,
+  enfants,
+  ligne,
+  ouvrirCompte,
+  ouvrirEnfant,
+  ouvrirRubrique,
+  serveurParent,
+} from '../support/serveur-parent.js';
 
 const copies = noms => enfants(noms).map(k => ligne(k));
-const cartes = page => page.locator('#sf-body .sf');
+/* L'accueil : une ligne par enfant. La fiche : l'enfant ouvert. */
+const cartes = page => page.locator('#sf-body .sfk, #sf-body .sfx');
+const fiche = page => page.locator('#sf-body .sf').first();
+const connecterEtOuvrir = async page => {
+  await connecter(page);
+  await ouvrirEnfant(page);
+};
 const deborde = page => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
 test('le parent se connecte et voit ses enfants, sans rien écrire', async ({page}) => {
@@ -13,21 +30,36 @@ test('le parent se connecte et voit ses enfants, sans rien écrire', async ({pag
   const erreurs = await ouvrir(page);
   await connecter(page);
   await expect(cartes(page)).toHaveCount(2);
-  const a = cartes(page).first();
-  await expect(a.locator('h2')).toHaveText('Enfant A');
-  await expect(a.locator('.sfe')).toHaveText(/Tablette reliée.*jeu\. 24 déc\., 11:30/);
+  await expect(page.locator('#sf-h')).toHaveText('Vos enfants');
+  await expect(page.locator('#sf-s')).toHaveText('À jour · à l’instant');
+  await expect(cartes(page).first()).toHaveText(
+    /Enfant A.*étoiles.*16 pièces d’or.*Attend votre réponse · 4/s,
+  );
+  await expect(cartes(page).nth(1)).toHaveText(/Enfant B.*Tablette reliée/s);
+  expect(await deborde(page)).toBeLessThanOrEqual(0);
+  await ouvrirEnfant(page);
+  await expect(page.locator('#sf-h')).toHaveText('Enfant A');
+  const a = fiche(page);
+  await expect(a.locator('.sfe')).toHaveText(/Tablette reliée.*jeu\.\s24\sdéc\.,\s11:30/);
   await expect(a.locator('.sfa li')).toHaveText([
     /Habitude.*Faire mon lit.*\+1 pièce d’or/,
     /Bonne action.*Aider à table.*\+3 pièces d’or/,
     /Conversion.*8 pièces d’or.*\+2 étoiles/,
     /Récompense.*Choisir le film.*6 étoiles/,
   ]);
+  expect(await deborde(page)).toBeLessThanOrEqual(0);
+  await ouvrirRubrique(page, 'jour');
+  await expect(page.locator('#sf-h')).toHaveText('Aujourd’hui');
   await expect(a.locator('.sfl').first().locator('li.fait')).toHaveCount(3);
   await expect(a.locator('.sfp')).toContainText('Vacances de Noël');
   await expect(a.locator('.sfp')).toContainText('jour 6 sur 16');
-  await expect(cartes(page).nth(1).locator('.sfa')).toHaveCount(0);
   await expect(page.locator('.tabs')).toBeHidden();
   expect(await deborde(page)).toBeLessThanOrEqual(0);
+  await page.click('#sf-ret');
+  await page.click('#sf-ret');
+  await ouvrirEnfant(page, 1);
+  await expect(page.locator('#sf-h')).toHaveText('Enfant B');
+  await expect(page.locator('#sf-body .sfa')).toHaveCount(0);
 
   // rien d'autre que la connexion n'est envoyé, et les données des enfants ne restent pas sur le téléphone
   expect(recues.filter(r => r.methode !== 'GET').map(r => r.table)).toEqual(['token']);
@@ -41,20 +73,28 @@ test('en arabe : textes, noms et sens de lecture', async ({page}) => {
   await serveurParent(page, {copies: copies(['سلمى', 'يونس'])});
   await ouvrir(page);
   await page.locator('label:has([name="ob-lang"][value="ar"])').click();
-  await expect(page.locator('[data-act="fa-ouvrir"]')).toHaveText('أنا من الوالدين: متابعة أطفالي عن بُعد');
+  await expect(page.locator('[data-act="fa-ouvrir"]')).toContainText('أنا من الوالدين');
   await connecter(page);
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-  await expect(page.locator('#v-suivi h1')).toHaveText('متابعة الأطفال');
-  const a = cartes(page).first();
-  await expect(a.locator('h2')).toHaveText('سلمى');
+  await expect(page.locator('#v-suivi h1')).toHaveText('أطفالكم');
+  await expect(cartes(page).first()).toHaveText(/سلمى.*بانتظار ردّكم · 4/s);
+  await expect(page.locator('#sf-body')).not.toContainText(/[a-zà-ÿ]{3,}/i);
+  await ouvrirEnfant(page);
+  await expect(page.locator('#v-suivi h1')).toHaveText('سلمى');
+  await expect(page.locator('#sf-body')).not.toContainText(/[a-zà-ÿ]{3,}/i);
+  const a = fiche(page);
   await expect(a.locator('.sfa li').first()).toHaveText(/عادة.*ترتيب سريري/);
   await expect(a.locator('.sfa li').nth(1)).toContainText('المساعدة في المائدة');
+  await ouvrirRubrique(page, 'jour');
   await expect(a.locator('.sfp')).toContainText('عطلة الشتاء');
   await expect(a).not.toContainText(/Tablette|Missions|Habitude|Plan/);
   expect(await deborde(page)).toBeLessThanOrEqual(0);
 
-  await page.click('#sf-lang');
-  await expect(page.locator('#v-suivi h1')).toHaveText('Suivi des enfants');
+  await page.click('#sf-ret');
+  await page.click('#sf-ret');
+  await page.getByRole('button', {name: 'Français'}).click();
+  await expect(page.locator('#v-suivi h1')).toHaveText('Vos enfants');
+  await ouvrirEnfant(page);
   await expect(a.locator('.sfe')).toContainText('Tablette reliée');
 });
 
@@ -65,12 +105,13 @@ test('le téléphone reste connecté au rechargement, puis se déconnecte', asyn
   await expect(cartes(page)).toHaveCount(2);
   await page.reload();
   await expect(cartes(page)).toHaveCount(2);
+  await ouvrirCompte(page);
   await page.click('[data-act="fa-quit"]');
   await page.click('[data-act="fa-quit-ok"]');
-  await expect(page.locator('#ob')).toBeVisible();
+  await expect(page.locator('#accueil')).toBeVisible();
   await expect(page.locator('#v-suivi')).toBeHidden();
   await page.reload();
-  await expect(page.locator('#ob')).toBeVisible();
+  await expect(page.locator('#accueil')).toBeVisible();
 });
 
 test('mauvais mot de passe : un message, l’adresse est gardée, et on peut revenir', async ({page}) => {
@@ -81,7 +122,7 @@ test('mauvais mot de passe : un message, l’adresse est gardée, et on peut rev
   await expect(page.locator('#fa-mail')).toHaveValue(PARENT.email);
   await expect(page.locator('#fa-mdp')).toHaveValue('');
   await page.click('[data-act="fa-retour"]');
-  await expect(page.locator('#ob')).toBeVisible();
+  await expect(page.locator('#accueil')).toBeVisible();
   await expect(page.locator('#v-suivi')).toBeHidden();
 });
 
@@ -92,9 +133,14 @@ test('coupure de réseau : les dernières données restent affichées', async ({
   await connecter(page);
   await expect(cartes(page)).toHaveCount(2);
   etat.panne = 'reseau';
-  await page.click('[data-act="fa-lire"]');
+  await page.click('#sf-lire');
   await expect(page.locator('#sf-body [role=alert]')).toContainText('Pas de connexion');
+  await expect(page.locator('#sf-s')).toHaveText('Dernière lecture à l’instant');
   await expect(cartes(page)).toHaveCount(2);
+  etat.panne = null;
+  await page.getByRole('button', {name: 'Réessayer'}).click();
+  await expect(page.locator('#sf-body [role=alert]')).toHaveCount(0);
+  await expect(page.locator('#sf-s')).toHaveText('À jour · à l’instant');
 });
 
 test('envoi ancien, tablette retirée, copie trop récente, aucun enfant', async ({page}) => {
@@ -109,10 +155,11 @@ test('envoi ancien, tablette retirée, copie trop récente, aucun enfant', async
   await serveurParent(page, etat);
   await ouvrir(page);
   await connecter(page);
-  await expect(cartes(page).first().locator('.sfe.vieux')).toContainText('Tablette retirée');
+  await expect(cartes(page).first().locator('.vieux')).toHaveText('Tablette retirée');
+  await expect(cartes(page).first()).not.toContainText('Attend votre réponse');
   await expect(cartes(page).nth(1).locator('.warn')).toContainText('version plus récente');
   Object.assign(etat, {copies: [], relies: [], tablettes: []});
-  await page.click('[data-act="fa-lire"]');
+  await page.click('#sf-lire');
   await expect(page.locator('#sf-body .vide')).toContainText('Aucune tablette');
 });
 
@@ -145,6 +192,7 @@ test('première connexion : rien avant l’accord, et la case n’est jamais coc
   await expect(cartes(page)).toHaveCount(2);
   await expect(texte).toHaveCount(0);
   expect(ecrits(recues)).toEqual(['donner_accord']);
+  await ouvrirCompte(page);
   await expect(page.locator('#c-votre-accord')).toContainText('24 déc.');
   expect(erreurs).toEqual([]);
 });
@@ -154,7 +202,7 @@ test('refuser : le téléphone est déconnecté et rien n’est envoyé', async 
   await ouvrir(page);
   await connecter(page);
   await page.click('[data-act="fa-refus"]');
-  await expect(page.locator('#ob')).toBeVisible();
+  await expect(page.locator('#accueil')).toBeVisible();
   await expect(page.locator('#toast')).toContainText('Rien n’est envoyé');
   // la déconnexion part juste après l'affichage : on l'attend
   await expect.poll(() => ecrits(recues)).toEqual(['logout']);
@@ -168,11 +216,12 @@ test('demander le retrait : une confirmation, puis plus aucune donnée, et on pe
   await ouvrir(page);
   await connecter(page);
   await expect(cartes(page)).toHaveCount(2);
+  await ouvrirCompte(page);
   await page.click('[data-act="fa-oubli"]');
   await expect(page.locator('#shc')).toContainText('s’arrête tout de suite');
   expect(ecrits(recues)).toEqual([]);
   await page.click('[data-act="fa-oubli-ok"]');
-  await expect(page.locator('#c-accord')).toContainText(/demande de retrait.*24 déc\./);
+  await expect(page.locator('#c-accord')).toContainText(/demande de retrait.*24\sdéc\./);
   await expect(cartes(page)).toHaveCount(0);
   await expect(page.locator('#fa-coche')).not.toBeChecked();
   await page.check('#fa-coche');
@@ -209,6 +258,65 @@ test('sans réseau : l’accord et le retrait ne sont pas annoncés comme faits'
   await expect(page.locator('[data-act="fa-accord"]')).toBeEnabled();
 });
 
+for (const [lang, noms, bouton, titre, garde, fait] of [
+  [
+    'fr',
+    ['Enfant A', 'Enfant B'],
+    'Supprimer ses données en ligne',
+    'Supprimer les données en ligne : Enfant A ?',
+    'Sa tablette garde tout',
+    'Données en ligne supprimées',
+  ],
+  [
+    'ar',
+    ['سلمى', 'يونس'],
+    'حذف بيانات الطفل من الإنترنت',
+    'حذف البيانات من الإنترنت: سلمى؟',
+    'تحتفظ اللوحة بكل شيء',
+    'تم حذف البيانات من الإنترنت',
+  ],
+])
+  test(`supprimer les données en ligne d’un seul enfant (${lang})`, async ({page}) => {
+    const etat = {copies: copies(noms)};
+    const recues = await serveurParent(page, etat);
+    const effacements = () => recues.filter(r => r.table === 'effacer_enfant').length;
+    const erreurs = await ouvrir(page);
+    if (lang === 'ar') await page.locator('label:has([name="ob-lang"][value="ar"])').click();
+    await connecterEtOuvrir(page);
+    await page.getByRole('button', {name: bouton}).click();
+    await expect(page.locator('#shc h2')).toHaveText(titre);
+    await expect(page.locator('#shc')).toContainText(garde);
+    if (lang === 'ar') await expect(page.locator('#shc')).not.toContainText(/[a-zÀ-ÿ]{3,}/);
+    expect(await deborde(page)).toBeLessThanOrEqual(0);
+    await page.locator('#shc [data-act="close"]').click();
+    expect(effacements()).toBe(0);
+    // sans réseau : rien n'est annoncé, l'enfant reste
+    etat.panne = 'reseau';
+    await page.click('[data-act="fa-effacer"]');
+    await page.click('[data-act="fa-effacer-ok"]');
+    await expect(page.locator('#sf-h')).toHaveText(noms[0]);
+    await expect(page.locator('#toast')).not.toContainText(fait);
+    etat.panne = '';
+    await page.click('[data-act="fa-effacer"]');
+    await page.click('[data-act="fa-effacer-ok"]');
+    await expect(page.locator('#toast')).toContainText(fait);
+    await expect(cartes(page)).toHaveText([new RegExp(noms[1])]);
+    expect(etat.tablettes[0].enfants).toEqual(['GIDTEST000k2']);
+    await page.reload();
+    await expect(cartes(page)).toHaveText([new RegExp(noms[1])]);
+    expect(erreurs).toEqual([]);
+  });
+
+test('tablette retirée : la suppression prévient qu’il peut ne rien rester', async ({page}) => {
+  await serveurParent(page, {copies: copies(), relies: ['GIDTEST000k2'], tablettes: []});
+  await ouvrir(page);
+  await connecter(page);
+  await cartes(page).filter({hasText: 'Enfant A'}).click();
+  await page.click('[data-act="fa-effacer"]');
+  await expect(page.locator('#shc')).toContainText('il ne restera rien');
+  await expect(page.locator('#shc')).not.toContainText('garde tout');
+});
+
 test('l’accord et le retrait en arabe', async ({page}) => {
   await serveurParent(page, {copies: copies(['سلمى', 'يونس']), accord: accord(SANS_ACCORD)});
   await ouvrir(page);
@@ -221,6 +329,7 @@ test('l’accord et le retrait en arabe', async ({page}) => {
   expect(await deborde(page)).toBeLessThanOrEqual(0);
   await page.check('#fa-coche');
   await page.click('[data-act="fa-accord"]');
+  await ouvrirCompte(page);
   await expect(page.locator('#c-votre-accord')).toContainText('طلب سحب الموافقة');
   await page.click('[data-act="fa-oubli"]');
   await expect(page.locator('#shc')).not.toContainText(/[a-zÀ-ÿ]{3,}/);
@@ -247,11 +356,12 @@ test('relier une tablette : le code, puis la tablette apparaît dans la liste', 
   const [a] = copies();
   etat.tablettes = [{id: 'ap7', relie_le: ENVOI, vu_le: null, enfants: [a.enfant_gid]}];
   await page.locator('#shc [data-act="close"]').click();
+  await ouvrirCompte(page);
   await expect(tablettes(page)).toHaveText([/Premier envoi attendu/]);
   etat.copies = [a];
   etat.tablettes[0].vu_le = ENVOI;
-  await page.click('[data-act="fa-lire"]');
-  await expect(tablettes(page)).toHaveText([/Enfant A.*Dernier envoi.*jeu\. 24 déc\., 11:30/]);
+  await page.click('#sf-lire');
+  await expect(tablettes(page)).toHaveText([/Enfant A.*Dernier envoi.*jeu\.\s24\sdéc\.,\s11:30/]);
   expect(erreurs).toEqual([]);
 });
 
@@ -267,6 +377,7 @@ test('retirer une tablette : une confirmation, puis elle seule disparaît', asyn
   const recues = await serveurParent(page, etat);
   await ouvrir(page);
   await connecter(page);
+  await ouvrirCompte(page);
   await expect(tablettes(page)).toHaveCount(2);
   await tablettes(page).first().locator('[data-act="fa-ret"]').click();
   await expect(page.locator('#shc')).toContainText('Enfant A');
@@ -281,12 +392,13 @@ test('retirer une tablette : une confirmation, puis elle seule disparaît', asyn
     await route.fulfill({headers: {'access-control-allow-origin': '*'}, json: avant});
   };
   await page.route('**/rest/v1/appareils?select*', ancienne);
-  await page.evaluate(() => document.querySelector('[data-act="fa-lire"]').click());
+  await page.evaluate(() => document.querySelector('#sf-lire').click());
   await page.click('[data-act="fa-ret-ok"]');
   await expect(page.locator('#toast')).toContainText('Tablette retirée');
   laisser();
   await expect(tablettes(page)).toHaveText([/Enfant B/]);
-  await expect(cartes(page).first().locator('.sfe')).toContainText('Tablette retirée');
+  await page.click('#sf-ret');
+  await expect(cartes(page).filter({hasText: 'Enfant A'})).toContainText('Tablette retirée');
   expect(etat.tablettes.map(t => t.id)).toEqual(['ap2']);
 });
 
@@ -295,6 +407,7 @@ test('sans réseau : ni code affiché ni tablette retirée, et un message', asyn
   await serveurParent(page, etat);
   await ouvrir(page);
   await connecter(page);
+  await ouvrirCompte(page);
   await expect(tablettes(page)).toHaveCount(1);
   etat.panne = 'reseau';
   await page.click('[data-act="fa-code"]');
@@ -312,6 +425,7 @@ test('le code et les tablettes en arabe', async ({page}) => {
   await ouvrir(page);
   await page.locator('label:has([name="ob-lang"][value="ar"])').click();
   await connecter(page);
+  await ouvrirCompte(page);
   await expect(tablettes(page)).toHaveText([/سلمى، يونس.*آخر إرسال/]);
   await expect(page.locator('#c-tab')).not.toContainText(/Tablette|Relier|Retirer/);
   await page.click('[data-act="fa-code"]');
@@ -331,7 +445,16 @@ test('le contenu d’une copie est toujours affiché comme du texte', async ({pa
   await serveurParent(page, {copies: [ligne(k)]});
   const erreurs = await ouvrir(page);
   await connecter(page);
-  await expect(cartes(page).locator('h2')).toContainText('<img');
+  await expect(cartes(page)).toContainText('<img');
+  await ouvrirEnfant(page);
+  await expect(page.locator('#sf-h')).toContainText('<img');
+  await expect(fiche(page).locator('.sfa')).toContainText('<img');
+  for (const rub of ['recompenses', 'habitudes', 'jour']) {
+    await ouvrirRubrique(page, rub);
+    await expect(page.locator('#sf-body')).toContainText('<img');
+    await expect(page.locator('#sf-body img[src="x"]')).toHaveCount(0);
+    await page.click('#sf-ret');
+  }
   await expect(page.locator('#sf-body img[src="x"]')).toHaveCount(0);
   expect(await page.evaluate(() => window.pirate)).toBeUndefined();
   expect(erreurs).toEqual([]);
@@ -371,7 +494,7 @@ test.describe('application publiée', () => {
   }) => {
     const versSupabase = await publiee(page, baseURL);
     await page.goto('https://abdomane.github.io/index.html');
-    await expect(page.locator('#ob')).toBeVisible();
+    await expect(page.locator('#accueil')).toBeVisible();
     await expect(page.locator('[data-act="fa-ouvrir"]')).toBeVisible();
     await page.waitForTimeout(5000);
     expect(versSupabase).toEqual([]);
@@ -425,7 +548,7 @@ test.describe('application publiée', () => {
 
 /* ——— Répondre aux habitudes ——— */
 
-const habitude = page => cartes(page).first().locator('.sfa li[data-type="habitude"]');
+const habitude = page => fiche(page).locator('.sfa li[data-type="habitude"]');
 const deuxHabitudes = noms => {
   const [a, b] = enfants(noms);
   a.ba.req.push({
@@ -443,11 +566,11 @@ test('valider une habitude : la réponse attend la tablette, puis on peut l’an
   const etat = {copies: copies()};
   const recues = await serveurParent(page, etat);
   const erreurs = await ouvrir(page);
-  await connecter(page);
-  await expect(cartes(page).first().locator('.sfa .sft b')).toHaveText('4');
+  await connecterEtOuvrir(page);
+  await expect(fiche(page).locator('.sfa .sft b')).toHaveText('4');
   await habitude(page).getByRole('button', {name: 'Valider : Faire mon lit'}).click();
   await expect(habitude(page)).toContainText('Validée, en attente de la tablette');
-  await expect(cartes(page).first().locator('.sfa .sft b')).toHaveText('3');
+  await expect(fiche(page).locator('.sfa .sft b')).toHaveText('3');
   expect(etat.demandes).toMatchObject([
     {
       famille_id: 'f1',
@@ -472,13 +595,13 @@ test('valider une habitude : la réponse attend la tablette, puis on peut l’an
   expect(erreurs).toEqual([]);
 });
 
-const demandeDe = (page, type) => cartes(page).first().locator(`.sfa li[data-type="${type}"]`);
+const demandeDe = (page, type) => fiche(page).locator(`.sfa li[data-type="${type}"]`);
 
 test('valider une bonne action en choisissant les pièces, ou la refuser', async ({page}) => {
   const etat = {copies: copies()};
   await serveurParent(page, etat);
   const erreurs = await ouvrir(page);
-  await connecter(page);
+  await connecterEtOuvrir(page);
   const ligneAction = demandeDe(page, 'action');
   await ligneAction.getByRole('button', {name: 'Valider : Aider à table'}).click();
   await expect(page.locator('#shc')).toContainText('Combien de pièces d’or');
@@ -495,9 +618,6 @@ test('valider une bonne action en choisissant les pièces, ou la refuser', async
   await ligneAction.getByRole('button', {name: /Refuser/}).click();
   await expect(ligneAction).toContainText('Refusée, en attente de la tablette');
   await expect(ligneAction).toContainText('+3 pièces d’or');
-  // les récompenses se traitent encore sur la tablette
-  await expect(demandeDe(page, 'recompense').getByRole('button')).toHaveCount(0);
-  await expect(cartes(page).first().locator('.sfa')).toContainText('répondez sur la tablette');
   expect(erreurs).toEqual([]);
 });
 
@@ -505,7 +625,7 @@ test('accorder ou refuser une conversion', async ({page}) => {
   const etat = {copies: copies()};
   await serveurParent(page, etat);
   await ouvrir(page);
-  await connecter(page);
+  await connecterEtOuvrir(page);
   const conversion = demandeDe(page, 'conversion');
   await conversion.getByRole('button', {name: 'Accorder : 8 pièces d’or'}).click();
   await expect(conversion).toContainText('Accordée, en attente de la tablette');
@@ -522,7 +642,7 @@ test('accorder une conversion sans assez de pièces : rien ne part', async ({pag
   const etat = {copies: [ligne(a), ligne(b)]};
   await serveurParent(page, etat);
   await ouvrir(page);
-  await connecter(page);
+  await connecterEtOuvrir(page);
   await demandeDe(page, 'conversion')
     .getByRole('button', {name: /Accorder/})
     .click();
@@ -530,14 +650,83 @@ test('accorder une conversion sans assez de pièces : rien ne part', async ({pag
   expect(etat.demandes || []).toEqual([]);
 });
 
+test('accorder ou refuser une récompense', async ({page}) => {
+  const etat = {copies: copies()};
+  await serveurParent(page, etat);
+  const erreurs = await ouvrir(page);
+  await connecterEtOuvrir(page);
+  const recompense = demandeDe(page, 'recompense');
+  await expect(fiche(page).locator('.sfa')).not.toContainText('sur la tablette');
+  await recompense.getByRole('button', {name: 'Accorder : Choisir le film'}).click();
+  // une confirmation d'abord : rien n'est parti
+  const fenetre = page.locator('#shc');
+  await expect(fenetre).toContainText(/Accorder «\sChoisir le film\s»\s\?.*a déjà réservé 6 étoiles/s);
+  await fenetre.getByRole('button', {name: 'Annuler'}).click();
+  expect(etat.demandes || []).toEqual([]);
+  await recompense.getByRole('button', {name: 'Accorder : Choisir le film'}).click();
+  await fenetre.getByRole('button', {name: 'Accorder'}).click();
+  await expect(page.locator('#sheet')).toBeHidden();
+  await expect(recompense).toContainText('Accordée, en attente de la tablette');
+  expect(etat.demandes).toMatchObject([{type: 'recompense', decision: 'accepter', cible_id: 'recomp1'}]);
+  expect(etat.demandes[0]).not.toHaveProperty('pieces');
+  await recompense.getByRole('button', {name: 'Annuler'}).click();
+  await recompense.getByRole('button', {name: /Refuser/}).click();
+  await expect(recompense).toContainText('Refusée, en attente de la tablette');
+  expect(await deborde(page)).toBeLessThanOrEqual(0);
+  expect(erreurs).toEqual([]);
+});
+
+test('une récompense en arabe', async ({page}) => {
+  await serveurParent(page, {copies: copies(['سلمى', 'يونس'])});
+  await ouvrir(page);
+  await page.locator('label:has([name="ob-lang"][value="ar"])').click();
+  await connecterEtOuvrir(page);
+  const recompense = demandeDe(page, 'recompense');
+  await recompense.getByRole('button', {name: 'قبول: اختيار الفيلم'}).click();
+  await expect(page.locator('#sht')).toHaveText('قبول «اختيار الفيلم»؟');
+  await expect(page.locator('#shc')).toContainText('النجوم المحجوزة لهذا الطلب: 6 نجوم.');
+  await expect(page.locator('#shc')).not.toContainText(/[a-zà-ÿ]{3,}/i);
+  await page.locator('#shc').getByRole('button', {name: 'قبول'}).click();
+  await expect(recompense).toContainText('مقبولة، بانتظار اللوحة');
+  await recompense.getByRole('button', {name: 'إلغاء'}).click();
+  await recompense.getByRole('button', {name: /رفض/}).click();
+  await expect(recompense).toContainText('مرفوضة، بانتظار اللوحة');
+  await expect(fiche(page).locator('.sfa')).not.toContainText(/[a-zà-ÿ]{3,}/i);
+  expect(await deborde(page)).toBeLessThanOrEqual(0);
+});
+
+for (const [lang, note, accorder] of [
+  ['fr', 'rechargez-la pour répondre d’ici', 'Accorder : 8 pièces d’or'],
+  ['ar', 'أعيدوا تحميلها للردّ من هنا', 'قبول: 8 عملات ذهبية'],
+])
+  test(`tablette pas encore rechargée : aucun bouton pour la récompense (${lang})`, async ({page}) => {
+    const anciennes = copies(['سلمى', 'يونس']);
+    for (const c of anciennes) delete c.contenu.reponses;
+    const etat = {copies: anciennes};
+    await serveurParent(page, etat);
+    await ouvrir(page);
+    if (lang === 'ar') await page.locator('label:has([name="ob-lang"][value="ar"])').click();
+    await connecterEtOuvrir(page);
+    await expect(demandeDe(page, 'recompense').getByRole('button')).toHaveCount(0);
+    await expect(fiche(page).locator('.sfa')).toContainText(note);
+    // les autres demandes gardent leurs boutons
+    await expect(demandeDe(page, 'conversion').getByRole('button', {name: accorder})).toBeVisible();
+    expect(await deborde(page)).toBeLessThanOrEqual(0);
+    // une fois rechargée, la tablette l'annonce dans sa copie suivante
+    etat.copies = copies(['سلمى', 'يونس']).map(c => ({...c, maj_le: '2026-12-24T10:31:00+00:00'}));
+    await page.click('#sf-lire');
+    await expect(demandeDe(page, 'recompense').getByRole('button')).toHaveCount(2);
+    await expect(fiche(page).locator('.sfa')).not.toContainText(note);
+  });
+
 test('une conversion en arabe', async ({page}) => {
   await serveurParent(page, {copies: copies(['سلمى', 'يونس'])});
   await ouvrir(page);
   await page.locator('label:has([name="ob-lang"][value="ar"])').click();
-  await connecter(page);
+  await connecterEtOuvrir(page);
   await demandeDe(page, 'conversion').getByRole('button', {name: /قبول/}).click();
   await expect(demandeDe(page, 'conversion')).toContainText('مقبول، بانتظار اللوحة');
-  await expect(cartes(page).first().locator('.sfa')).not.toContainText(/[a-zà-ÿ]{3,}/i);
+  await expect(fiche(page).locator('.sfa')).not.toContainText(/[a-zà-ÿ]{3,}/i);
   expect(await deborde(page)).toBeLessThanOrEqual(0);
 });
 
@@ -545,7 +734,7 @@ test('valider une bonne action en arabe', async ({page}) => {
   await serveurParent(page, {copies: copies(['سلمى', 'يونس'])});
   await ouvrir(page);
   await page.locator('label:has([name="ob-lang"][value="ar"])').click();
-  await connecter(page);
+  await connecterEtOuvrir(page);
   await demandeDe(page, 'action').getByRole('button', {name: /تأكيد/}).click();
   await expect(page.locator('#sht')).toHaveText('المساعدة في المائدة');
   await expect(page.locator('#shc')).not.toContainText(/[a-zà-ÿ]{3,}/i);
@@ -558,7 +747,7 @@ test('valider toutes les habitudes d’un coup, celle d’hier comprise', async 
   const etat = {copies: deuxHabitudes()};
   await serveurParent(page, etat);
   await ouvrir(page);
-  await connecter(page);
+  await connecterEtOuvrir(page);
   await expect(habitude(page).nth(1)).toContainText('Habitude du mer. 23 déc.');
   await page.getByRole('button', {name: 'Valider les 2 habitudes'}).click();
   await expect(habitude(page)).toContainText([/Validée/, /Validée/]);
@@ -570,7 +759,7 @@ test('l’autre parent a déjà répondu, ou la tablette a déjà traité la ré
   const etat = {copies: copies()};
   await serveurParent(page, etat);
   await ouvrir(page);
-  await connecter(page);
+  await connecterEtOuvrir(page);
   await expect(habitude(page)).toBeVisible();
   etat.demandes = [
     {id: 'd1', enfant_gid: 'GIDTEST000k1', type: 'habitude', decision: 'refuser', cible_id: 'habit1'},
@@ -590,7 +779,7 @@ test('sans réseau, ou tablette retirée : aucune réponse n’est annoncée com
   const etat = {copies: copies()};
   await serveurParent(page, etat);
   await ouvrir(page);
-  await connecter(page);
+  await connecterEtOuvrir(page);
   await expect(habitude(page)).toBeVisible();
   etat.panne = 'reseau';
   await habitude(page)
@@ -599,8 +788,8 @@ test('sans réseau, ou tablette retirée : aucune réponse n’est annoncée com
   await expect(page.locator('#toast')).toContainText('Pas de connexion');
   await expect(habitude(page).getByRole('button', {name: /Valider/})).toBeEnabled();
   Object.assign(etat, {panne: null, tablettes: []});
-  await page.click('[data-act="fa-lire"]');
-  await expect(cartes(page).first()).toContainText('Tablette retirée');
+  await page.click('#sf-lire');
+  await expect(fiche(page)).toContainText('Tablette retirée');
   await expect(habitude(page).getByRole('button')).toHaveCount(0);
 });
 
@@ -608,12 +797,263 @@ test('répondre aux habitudes en arabe', async ({page}) => {
   await serveurParent(page, {copies: deuxHabitudes(['سلمى', 'يونس'])});
   await ouvrir(page);
   await page.locator('label:has([name="ob-lang"][value="ar"])').click();
-  await connecter(page);
+  await connecterEtOuvrir(page);
   await expect(page.getByRole('button', {name: 'تأكيد العادات (2)'})).toBeVisible();
   await habitude(page).first().getByRole('button', {name: 'تأكيد: ترتيب سريري'}).click();
   await expect(habitude(page).first()).toContainText('مؤكَّدة، بانتظار اللوحة');
   await habitude(page).nth(1).getByRole('button', {name: /رفض/}).click();
   await expect(habitude(page).nth(1)).toContainText('مرفوضة، بانتظار اللوحة');
-  await expect(cartes(page).first().locator('.sfa')).not.toContainText(/[a-zà-ÿ]{3,}/i);
+  await expect(fiche(page).locator('.sfa')).not.toContainText(/[a-zà-ÿ]{3,}/i);
   expect(await deborde(page)).toBeLessThanOrEqual(0);
 });
+
+/* ——— Aller d'un écran à l'autre ——— */
+
+const listes = noms => {
+  const [a, b] = enfants(noms);
+  a.rw.list = [
+    {id: 'r1', k: 'dessert', t: 'Choisir le dessert du soir', c: 6},
+    {id: 'rnouvelle1', k: '', t: 'Aller à la piscine', a: 'الذهاب إلى المسبح', c: 25, ic: 'rocket'},
+  ];
+  a.ba.list = [{id: 'b1', k: '', t: 'Mettre la table', a: 'تجهيز المائدة', c: 3}];
+  return [ligne(a), ligne(b)];
+};
+
+test('le menu d’un enfant : ses rubriques, et le bouton retour du téléphone remonte d’un écran', async ({
+  page,
+}) => {
+  await serveurParent(page, {copies: listes()});
+  const erreurs = await ouvrir(page);
+  await connecterEtOuvrir(page);
+  const menu = page.locator('nav.sfnav');
+  await expect(menu.getByRole('button')).toHaveText([
+    /Plans et programme.*1 sur 12/s,
+    /Récompenses.*1 en attente · 2 sur 30/s,
+    /Habitudes.*1 en attente · 3 sur 8/s,
+    /Bonnes actions.*2 en attente · 1 sur 12/s,
+    /Malus.*0 sur 12/s,
+    /Aujourd’hui.*Missions, habitudes, plan en cours/s,
+    /Bilan.*Ce qui a été fait, à copier/s,
+  ]);
+  // les rubriques à venir se voient, sans pouvoir être touchées
+  await expect(page.locator('.bientot p')).toHaveText([/Donner un malus, défis/]);
+  await expect(page.locator('.bientot button')).toHaveCount(0);
+
+  await ouvrirRubrique(page, 'recompenses');
+  await expect(page.locator('#sf-h')).toBeFocused();
+  await expect(page.locator('#sf-s')).toHaveText('Enfant A');
+  await expect(page.locator('.sfc li')).toHaveText([
+    /Choisir le dessert du soir.*6 étoiles/s,
+    /Aller à la piscine.*25 étoiles/s,
+  ]);
+  await expect(page.locator('.sfa li')).toHaveCount(1);
+  // à la réouverture, on revient à la liste des rubriques de l'enfant
+  await page.reload();
+  await expect(page.locator('#sf-h')).toHaveText('Enfant A');
+  await page.goBack();
+  await expect(page.locator('#sf-h')).toHaveText('Vos enfants');
+  await expect(page.locator('#sf-ret')).toBeHidden();
+
+  await ouvrirEnfant(page, 1);
+  await ouvrirRubrique(page, 'habitudes');
+  await expect(page.locator('#sf-body .vide')).toContainText('Aucune habitude pour l’instant');
+  expect(erreurs).toEqual([]);
+});
+
+test('chaque zone à toucher fait au moins 48 px, à 390 px de large', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await serveurParent(page, {copies: listes()});
+  await ouvrir(page);
+  await connecter(page);
+  await expect(cartes(page)).toHaveCount(2);
+  const petites = () =>
+    page
+      .locator('#v-suivi button:visible')
+      .evaluateAll(l =>
+        l
+          .map(b => [b.textContent.trim(), b.getBoundingClientRect()])
+          .filter(([, r]) => Math.min(r.width, r.height) < 48),
+      );
+  expect(await petites()).toEqual([]);
+  await ouvrirEnfant(page);
+  expect(await petites()).toEqual([]);
+  await ouvrirRubrique(page, 'recompenses');
+  expect(await petites()).toEqual([]);
+  expect(await deborde(page)).toBeLessThanOrEqual(0);
+});
+
+for (const [lang, accordee, refusee, anonyme] of [
+  [
+    'fr',
+    /Choisir le film · Accordée le jeu\. 24 déc\..*a appliqué votre réponse/s,
+    /Choisir le film · Refusée le/,
+    /Récompense · Refusée le/,
+  ],
+  [
+    'ar',
+    /اختيار الفيلم · مقبولة بتاريخ.*طبّقت اللوحة ردّكم/s,
+    /اختيار الفيلم · مرفوضة بتاريخ/,
+    /مكافأة · مرفوضة بتاريخ/,
+  ],
+])
+  test(`la trace des réponses aux récompenses (${lang})`, async ({page}) => {
+    const etat = {copies: copies(['سلمى', 'يونس'])};
+    await serveurParent(page, etat);
+    await ouvrir(page);
+    if (lang === 'ar') await page.locator('label:has([name="ob-lang"][value="ar"])').click();
+    await connecterEtOuvrir(page);
+    await ouvrirRubrique(page, 'recompenses');
+    const trace = page.locator('.sftr li');
+    await expect(trace).toHaveCount(0);
+    // le parent refuse, la tablette applique : la demande quitte la copie, ce téléphone en garde le nom
+    await demandeDe(page, 'recompense').getByRole('button').nth(1).click();
+    await expect(demandeDe(page, 'recompense').getByRole('button')).toHaveCount(1);
+    const suite = enfants(['سلمى', 'يونس']);
+    suite[0].rw.req = [];
+    etat.copies = suite.map(k => ligne(k, {maj_le: '2026-12-24T10:32:00+00:00'}));
+    Object.assign(etat.demandes[0], {statut: 'appliquee', traitee_le: '2026-12-24T10:32:00+00:00'});
+    await page.click('#sf-lire');
+    await expect(trace).toHaveText([refusee]);
+    // acceptée : le nom vient des données de l'enfant ; refusée par l'autre parent : sans nom
+    const film = {id: 'recomp1', k: '', t: 'Choisir le film', a: 'اختيار الفيلم', c: 6, at: 1};
+    suite[0].rw.got = [film];
+    etat.copies = suite.map(k => ligne(k, {maj_le: '2026-12-24T10:33:00+00:00'}));
+    const autre = {...etat.demandes[0], id: 'autre'};
+    etat.demandes = [{...autre, id: 'oui', decision: 'accepter'}, autre];
+    await page.click('#sf-lire');
+    await expect(trace).toHaveText([accordee, anonyme]);
+    expect(await deborde(page)).toBeLessThanOrEqual(0);
+    // la déconnexion efface les noms retenus
+    expect(await page.evaluate(() => localStorage.getItem('mesVacances.refus'))).toContain('Choisir le film');
+    await page.click('#sf-ret');
+    await page.click('#sf-ret');
+    await ouvrirCompte(page);
+    await page.click('[data-act="fa-quit"]');
+    await page.click('[data-act="fa-quit-ok"]');
+    expect(await page.evaluate(() => localStorage.getItem('mesVacances.refus'))).toBeNull();
+  });
+
+for (const [largeur, colonnes] of [
+  [768, false],
+  [1024, true],
+])
+  test(`à ${largeur} px : ${colonnes ? 'la liste à côté du contenu' : 'les écrans du téléphone'}`, async ({
+    page,
+  }) => {
+    await serveurParent(page, {copies: listes(['سلمى', 'يونس'])});
+    await ouvrir(page);
+    await page.setViewportSize({width: largeur, height: 800});
+    await page.locator('label:has([name="ob-lang"][value="ar"])').click();
+    await connecter(page);
+    await expect(cartes(page)).toHaveCount(2);
+    if (!colonnes) {
+      await expect(page.locator('nav.sfnav')).toHaveCount(0);
+      expect(await deborde(page)).toBeLessThanOrEqual(0);
+      return;
+    }
+    // le premier enfant est déjà ouvert sur « Aujourd'hui »
+    await expect(page.locator('#sf-h')).toHaveText('اليوم · سلمى');
+    await expect(page.locator('#sf-ret')).toBeHidden();
+    await ouvrirRubrique(page, 'recompenses');
+    await expect(page.locator('#sf-h')).toHaveText('المكافآت · سلمى');
+    await expect(page.locator('.sfc li')).toHaveCount(2);
+    const liste = await cartes(page).first().boundingBox();
+    const contenu = await page.locator('.sfc').boundingBox();
+    expect(liste.x).toBeGreaterThan(contenu.x + contenu.width); // de droite à gauche
+    await ouvrirEnfant(page, 1);
+    await expect(page.locator('#sf-h')).toHaveText('اليوم · يونس');
+    await ouvrirCompte(page);
+    await expect(page.locator('#c-tab')).toBeVisible();
+    expect(await deborde(page)).toBeLessThanOrEqual(0);
+    // plus étroit : l'écran du téléphone, sans rien perdre
+    await page.setViewportSize({width: 600, height: 800});
+    await expect(page.locator('#sf-h')).toHaveText('اللوحات والحساب');
+    await expect(page.locator('#sf-ret')).toBeVisible();
+  });
+
+/* ——— La page « Tablettes et compte » à 360 px ——— */
+
+const COMPTE = {
+  fr: {
+    envoi: 'Dernier envoi : mer. 23 déc., 16:09',
+    boutons: ['Changer mon mot de passe', 'Se déconnecter'],
+  },
+  ar: {
+    envoi: 'آخر إرسال: الأربعاء، 23 ديسمبر، 16:09',
+    boutons: ['تغيير كلمة المرور', 'تسجيل الخروج'],
+  },
+};
+/* Vrai si les deux bouts du texte sont écrits sur la même ligne. */
+const memeLigne = (element, debut, fin) =>
+  element.evaluate(
+    (n, [a, b]) => {
+      const texte = n.firstChild;
+      const haut = i => {
+        const r = document.createRange();
+        r.setStart(texte, i);
+        r.setEnd(texte, i + 1);
+        return r.getBoundingClientRect().top;
+      };
+      return Math.abs(haut(texte.textContent.indexOf(a)) - haut(texte.textContent.lastIndexOf(b))) < 4;
+    },
+    [debut, fin],
+  );
+
+async function ouvrirLeCompte(page, lang) {
+  await page.setViewportSize({width: 360, height: 780});
+  const [a] = copies();
+  const vu = '2026-12-23T15:09:00.000Z';
+  const tablettes360 = [{id: 'ap7', relie_le: ENVOI, vu_le: vu, enfants: [a.enfant_gid]}];
+  await serveurParent(page, {copies: [a], tablettes: tablettes360});
+  const erreurs = await ouvrir(page);
+  if (lang === 'ar') await page.locator('label:has([name="ob-lang"][value="ar"])').click();
+  await connecter(page);
+  await ouvrirCompte(page);
+  return erreurs;
+}
+const photo = (page, nom) =>
+  process.env.VUE &&
+  page.screenshot({path: `${process.env.VUE}/${nom}.png`, fullPage: true, animations: 'disabled'});
+
+for (const [lang, T] of Object.entries(COMPTE)) {
+  test(`heure sur 24 h, jamais coupée de la date (${lang})`, async ({page}) => {
+    const erreurs = await ouvrirLeCompte(page, lang);
+    const date = tablettes(page).locator('small');
+    await expect(date).toHaveText(T.envoi);
+    expect(await memeLigne(date, '23', '16:09')).toBe(true);
+    const accordLe = page.locator('#c-votre-accord p');
+    await expect(accordLe).toHaveText(/[,،]\s\d\d:\d\d$/);
+    expect(await memeLigne(accordLe, '24', ':')).toBe(true);
+    expect(await deborde(page)).toBeLessThanOrEqual(0);
+    expect(erreurs).toEqual([]);
+  });
+
+  test(`le compte : relier à côté de la phrase, deux icônes sur une ligne (${lang})`, async ({page}) => {
+    const erreurs = await ouvrirLeCompte(page, lang);
+    const boite = async selecteur => page.locator(selecteur).boundingBox();
+    const phrase = await boite('#c-tab .sfrel p');
+    const relier = await boite('#c-tab [data-act="fa-code"]');
+    // à côté, pas dessous : à gauche en arabe, à droite en français
+    expect(relier.y).toBeLessThan(phrase.y + phrase.height);
+    expect(relier.y + relier.height).toBeGreaterThan(phrase.y);
+    expect(lang === 'ar' ? relier.x + relier.width <= phrase.x : relier.x >= phrase.x + phrase.width).toBe(
+      true,
+    );
+    expect(relier.height).toBeGreaterThanOrEqual(44);
+    const hauts = [];
+    for (const [i, act] of ['fa-mdp', 'fa-quit'].entries()) {
+      const bouton = page.locator(`[data-act="${act}"]`);
+      await expect(bouton).toHaveAttribute('aria-label', T.boutons[i]);
+      await expect(bouton).toHaveAttribute('title', T.boutons[i]);
+      await expect(bouton).toHaveText('');
+      await expect(bouton.locator('svg')).toBeVisible();
+      const b = await bouton.boundingBox();
+      expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(44);
+      hauts.push(b.y);
+    }
+    expect(hauts[0]).toBe(hauts[1]);
+    expect(await deborde(page)).toBeLessThanOrEqual(0);
+    await photo(page, `compte-${lang}`);
+    expect(erreurs).toEqual([]);
+  });
+}

@@ -2,11 +2,13 @@
 import {L} from '../i18n/langue.js';
 import {LS, UNDO_KEY, badKeys, save, saveNow, setStore, store} from '../state/store.js';
 import {migrate, normStore} from '../state/schema.js';
+import {reglages} from '../sync/supabase/suivi.js';
 import {avecRapport} from '../core/normaliser.js';
 import {applyLang} from './theme.js';
 import {render, switchKid} from './render.js';
 
 export function afterRestore() {
+  reglages.oublier(); // les listes en ligne sont plus récentes que celles d'une sauvegarde
   switchKid(store.cur);
   applyLang();
   save();

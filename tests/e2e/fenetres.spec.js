@@ -1,6 +1,6 @@
 // Fenêtres : le curseur placé à l'ouverture ne doit pas gêner une saisie déjà commencée.
 import {expect, test} from '@playwright/test';
-import {ouvrir} from '../support/app.js';
+import {choisirEnfant, ouvrir} from '../support/app.js';
 
 /* Une fenêtre place le curseur un peu après son ouverture (80 ms, plus sur une tablette lente).
    À partir d'ici, ce retard dure jusqu'à placer(), qui dit combien de fenêtres attendaient. */
@@ -15,6 +15,7 @@ const placer = page => page.evaluate(() => window.__placer());
 
 /* Changer de langue rouvre la fenêtre du premier lancement. */
 async function rouvrir(page, langue) {
+  await choisirEnfant(page);
   if (langue === 'fr') await page.check('input[name="ob-lang"][value="ar"]', {force: true});
   await retarder(page);
   await page.check(`input[name="ob-lang"][value="${langue}"]`, {force: true});

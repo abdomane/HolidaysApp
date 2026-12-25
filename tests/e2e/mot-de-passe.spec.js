@@ -1,7 +1,7 @@
 // Le parent change son mot de passe depuis son téléphone. Le serveur est toujours simulé ici.
 import {expect, test} from '@playwright/test';
 import {ouvrir} from '../support/app.js';
-import {PARENT, connecter, enfants, ligne, serveurParent} from '../support/serveur-parent.js';
+import {PARENT, connecter, enfants, ligne, ouvrirCompte, serveurParent} from '../support/serveur-parent.js';
 
 const NOUVEAU = 'un nouveau mot de passe';
 const erreur = page => page.locator('#mp-form [role=alert]');
@@ -12,6 +12,7 @@ async function ouvrirFenetre(page, etat = {}, langue = 'fr') {
   const erreurs = await ouvrir(page);
   if (langue === 'ar') await page.locator('label:has([name="ob-lang"][value="ar"])').click();
   await connecter(page);
+  await ouvrirCompte(page);
   await page.click('[data-act="fa-mdp"]');
   await expect(page.locator('#mp-form')).toBeVisible();
   return {recues, erreurs};
@@ -29,7 +30,7 @@ test('changer son mot de passe : la fenêtre se ferme et le parent reste connect
   await remplir(page, PARENT.motDePasse, NOUVEAU);
   await expect(page.locator('#toast')).toHaveText('Mot de passe changé');
   await expect(page.locator('#sheet')).toBeHidden();
-  await expect(page.locator('#sf-body .sf')).toHaveCount(2);
+  await expect(page.locator('#sf-body #c-tab')).toBeVisible();
   expect(etat.nouveau).toBe(NOUVEAU);
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(NOUVEAU);
   expect(erreurs).toEqual([]);

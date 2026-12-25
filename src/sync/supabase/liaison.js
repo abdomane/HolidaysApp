@@ -1,7 +1,9 @@
 /* Relier cette tablette au compte d'un parent, contre un code à usage unique.
    La liaison est gardée à part des données de l'application : une sauvegarde restaurée ailleurs ne l'emporte pas. */
 import {safely} from '../../core/outils.js';
+import {TYPES_DE_REPONSE} from '../../core/reponses.js';
 import {connexion} from './client.js';
+import {CLE_REGLAGES} from './reglages.js';
 
 export const CLE_LIAISON = 'mesVacances.liaison';
 const CODE = /^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{12}$/;
@@ -16,6 +18,8 @@ export function lireCode(texte) {
 
 const raisonDe = r => (r.statut === 0 ? 'reseau' : r.statut === 403 ? 'code' : 'serveur');
 
+const REGLAGE = 'enfant_gid,genre,local_id,contenu,actif,version';
+
 export function liaison(projet, outils = {}) {
   const {coffre = () => localStorage, maintenant = () => Date.now()} = outils;
   const client = connexion(projet, outils);
@@ -28,6 +32,7 @@ export function liaison(projet, outils = {}) {
 
   async function delier() {
     safely(() => coffre().removeItem(CLE_LIAISON));
+    safely(() => coffre().removeItem(CLE_REGLAGES)); // au prochain compte, la version en ligne fera foi
     await client.deconnecter();
   }
 
@@ -71,8 +76,22 @@ export function liaison(projet, outils = {}) {
        « now » est l'heure du serveur, celle de la tablette peut être fausse. */
     demandes: () =>
       client.rest(
-        'demandes?select=id,enfant_gid,type,decision,cible_id,pieces&statut=eq.en_attente&type=in.(habitude,action,conversion)' +
-          '&expire_le=gt.now&order=cree_le',
+        'demandes?select=id,enfant_gid,type,decision,cible_id,pieces&statut=eq.en_attente' +
+          `&type=in.(${TYPES_DE_REPONSE.join(',')})&expire_le=gt.now&order=cree_le`,
+      ),
+    /* Les listes modifiables des deux côtés (core/reglages.js). Les lignes supprimées viennent en dernier. */
+    reglages: () => client.rest(`reglages?select=${REGLAGE}&order=actif.desc,local_id`),
+    creerReglages: lignes =>
+      client.rest('reglages', {
+        methode: 'POST',
+        entetes: {Prefer: 'return=minimal'},
+        corps: lignes.map(l => ({...l, famille_id: etat()?.famille})),
+      }),
+    /* Ne change rien, et ne renvoie aucune ligne, si la version en ligne a avancé. */
+    modifierReglage: ({enfant_gid: gid, genre, local_id: id, version, contenu, actif}) =>
+      client.rest(
+        `reglages?enfant_gid=eq.${gid}&genre=eq.${genre}&local_id=eq.${id}&version=eq.${version}&select=version`,
+        {methode: 'PATCH', entetes: {Prefer: 'return=representation'}, corps: {contenu, actif}},
       ),
     /* statut : appliquee ou impossible */
     repondre: (id, statut) =>

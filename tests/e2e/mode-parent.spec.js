@@ -1,7 +1,7 @@
 // Passer un appareil d'enfant en téléphone de parent : avertir, sauvegarder, effacer, puis ouvrir la connexion.
 import {expect, test} from '@playwright/test';
 import {enfant, famille} from '../fixtures/jeux.js';
-import {espaceParent, lire, ouvrir} from '../support/app.js';
+import {creerProfil, espaceParent, lire, ouvrir} from '../support/app.js';
 import {serveurParent} from '../support/serveur-parent.js';
 
 const jeu = (plus = {}) => famille([enfant('k1', 'Enfant A', {bonus: 3}), enfant('k2', 'Enfant B')], plus);
@@ -58,9 +58,7 @@ test('la sauvegarde faite dans la fenêtre permet de tout retrouver', async ({pa
   await page.click('[data-act="md-parent-ok"]');
 
   await page.click('[data-act="fa-retour"]');
-  await page.fill('#ob-name', 'Provisoire');
-  await page.fill('#ob-pin', '1234');
-  await page.click('#ob button[type=submit]');
+  await creerProfil(page, {nom: 'Provisoire'});
   await espaceParent(page, 'reglages');
   await page.fill('#bk-in', texte);
   await page.click('[data-act="bk-load"]');

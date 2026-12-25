@@ -121,7 +121,7 @@ test('« Tout effacer » supprime aussi les copies mises de côté', async ({pag
   await espaceParent(page, 'reglages');
   await page.click('[data-act="reset"]');
   await page.click('[data-act="reset-ok"]');
-  await expect(page.locator('#ob')).toBeVisible();
+  await expect(page.locator('#accueil')).toBeVisible();
   const cles = await page.evaluate(() => Object.keys(localStorage));
   expect(cles.filter(c => c !== CLE && c.startsWith('mesVacances'))).toEqual([]);
 });

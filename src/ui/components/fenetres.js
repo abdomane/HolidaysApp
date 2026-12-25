@@ -14,6 +14,8 @@ export function openSheet(html, opts = {}) {
   $('#shc').innerHTML = html;
   $('#shx').hidden = !!opts.lock;
   sh.hidden = false;
+  sh.classList.toggle('choix', !!opts.choix);
+  sh.style.top = '';
   ui.sheet = opts;
   document.body.style.overflow = 'hidden';
   $('.sh').scrollTop = 0;

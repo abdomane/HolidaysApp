@@ -44,7 +44,14 @@ const ERREURS = {
 export const enfantsChoisis = () => store.kids.map(k => k.gid).filter(gid => !ui.rlK || ui.rlK.includes(gid));
 
 /* Une date et une heure courtes : « jeu. 24 déc., 12:00 ». */
-export const quand = t => `${dShort(iso(new Date(t))).toLowerCase()}${L(', ', '، ')}${hm(t)}`;
+/* Le jour et l'heure. Sur une ligne étroite, la coupure se fait après le jour de la semaine, jamais entre la date
+   et l'heure (NB : espace insécable). */
+export const quand = t => {
+  const [semaine, ...reste] = dShort(iso(new Date(t)))
+    .toLowerCase()
+    .split(' ');
+  return `${semaine} ${reste.join(NB)}${L(',', '،')}${NB}${hm(t)}`;
+};
 
 /* Où en est l'envoi : le dernier réussi, ou ce qui l'empêche. */
 function etatEnvoi() {
@@ -70,8 +77,8 @@ function etatEnvoi() {
       ),
     refus: () =>
       L(
-        `Envoi refusé pour ${noms}${NB}: la tablette a été retirée du compte, ou une autre l’a remplacée. Pour reprendre, déliez-la puis reliez-la avec un nouveau code.`,
-        `رُفض الإرسال (${noms}): أُزيلت اللوحة من الحساب أو حلّت محلها لوحة أخرى. للاستئناف، افصلوها ثم اربطوها من جديد برمز جديد.`,
+        `Envoi refusé pour ${noms}${NB}: la tablette a été retirée du compte, une autre l’a remplacée, ou les données en ligne ont été supprimées. Pour reprendre, déliez-la puis reliez-la avec un nouveau code.`,
+        `رُفض الإرسال (${noms}): أُزيلت اللوحة من الحساب، أو حلّت محلها لوحة أخرى، أو حُذفت البيانات من الإنترنت. للاستئناف، افصلوها ثم اربطوها من جديد برمز جديد.`,
       ),
   }[erreur]();
   return `<p class="warn">${texte}${dernier ? `<br><small>${dernier}</small>` : ''}</p>`;

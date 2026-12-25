@@ -24,6 +24,7 @@ import {ui} from './state/interface.js';
 import {daysOf, ranked, standings} from './regles/famille.js';
 import {dayStat, plan, totals} from './core/memorisation.js';
 import {afficher, planDuJour} from './core/plans.js';
+import {today} from './core/dates.js';
 import {badges, newBadges, stars} from './regles/etoiles.js';
 import {isFramed} from './ui/plateforme.js';
 import {annoncerReponses} from './ui/reponses.js';
@@ -31,8 +32,8 @@ import {surveillerMiseAJour, verifierRegulierement} from './ui/mise-a-jour.js';
 import {decorer, suivreDecors} from './ui/periode.js';
 import {VIEWS, applyLang, applyTheme} from './ui/theme.js';
 import {necklace} from './ui/components/dessins.js';
-import {go, show} from './ui/render.js';
-import {awardPrizes, syncNow, syncSoon} from './sync/firebase/synchronisation.js';
+import {ecran, go, show} from './ui/render.js';
+import {awardPrizes, softRender, syncNow, syncSoon} from './sync/firebase/synchronisation.js';
 import {askJoin} from './sync/firebase/famille.js';
 import {ESSAI, OUVERT, compte, envois} from './sync/supabase/suivi.js';
 import {majSuivi} from './ui/views/parent-suivi.js';
@@ -51,6 +52,16 @@ surEnregistrement(() => {
 });
 envois.surEtat(majSuivi);
 envois.surReponses(annoncerReponses);
+/* Une liste ou un plan a changé depuis un autre appareil. Hors de l'espace parent, l'enfant voit le plan du jour. */
+envois.surListes(() => {
+  if (ui.view !== 'parent' && afficher(st, planDuJour(st))) {
+    ui.day = today();
+    ui.hEdit = null;
+    ui.lDraft = '';
+  }
+  ui.prev = null;
+  softRender();
+});
 
 function start(data) {
   const v2 = readLS(KEY),
@@ -88,7 +99,7 @@ function start(data) {
     ui.join = jm[1];
     safely(() => history.replaceState(null, '', location.pathname + location.search));
   }
-  show(VIEWS.includes(v0) && v0 !== 'parent' ? v0 : 'aujourdhui', true);
+  show(VIEWS.includes(ecran(v0)) && ecran(v0) !== 'parent' ? v0 : 'aujourdhui', true);
   if (h === 'parent') go('parent');
   const hasJoin = !!ui.join;
   /* jamais sur la tablette d'un enfant : le téléphone du parent n'a aucun profil */

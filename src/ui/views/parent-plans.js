@@ -12,17 +12,18 @@ import {tName} from '../../regles/taches.js';
 import {etoilesDuPlan} from '../../core/etoiles.js';
 import {plan} from '../../core/memorisation.js';
 import {liste, statut, termine, vide} from '../../core/plans.js';
+import {listesEnLigne} from './listes-en-ligne.js';
 
 const ETAT = {
   cours: () => L('En cours', 'جارية'),
   venir: () => L('À venir', 'قادمة'),
   fini: () => L('Terminé', 'منتهية'),
 };
-/* Le nom d'un plan dans la langue de l'écran, à défaut l'autre version, à défaut « Plan n ». */
-export const nomDuPlan = (v, i) => {
-  const t = v.s.t.trim(),
+/* Le nom d'un plan dans la langue de l'écran, à défaut l'autre version, à défaut « Plan n » (ou sansNom). */
+export const nomDuPlan = (v, i, sansNom = L(`Plan ${i + 1}`, `الخطة ${i + 1}`)) => {
+  const t = (v.s.t || '').trim(),
     a = (v.s.ta || '').trim();
-  return (AR() ? a || t : t || a) || L(`Plan ${i + 1}`, `الخطة ${i + 1}`);
+  return (AR() ? a || t : t || a) || sansNom;
 };
 const boutonRenommer = pid =>
   `<button class="lnk" data-act="plan-ren" data-id="${esc(pid)}">${L('Renommer', 'إعادة تسمية')}</button>`;
@@ -50,7 +51,7 @@ export function plansCard(histoires = '', imprimer = '') {
   const note = termine(st, T)
     ? `<p class="okm">${L('Ce plan est terminé : vous pouvez le relire, plus le modifier.', 'هذه الخطة منتهية: يمكنكم الاطلاع عليها دون تعديلها.')}</p>`
     : '';
-  return `<div class="card wide" id="c-plans"><h2>${L('Plans de vacances', 'خطط العطلة')}</h2><p class="lead2">${L(
+  return `${listesEnLigne()}<div class="card wide" id="c-plans"><h2>${L('Plans de vacances', 'خطط العطلة')}</h2><p class="lead2">${L(
     `Chaque plan a ses dates et ses activités. Les étoiles, les récompenses et les badges de ${esc(who)} se cumulent d’un plan à l’autre.`,
     `لكل خطة تواريخها وأنشطتها. تتراكم النجوم والمكافآت والشارات من خطة إلى أخرى.`,
   )}</p>${note}<ul class="pllist">${rows}</ul>${reglagesDuPlan(
@@ -59,7 +60,7 @@ export function plansCard(histoires = '', imprimer = '') {
       l.findIndex(v => v.s.pid === st.s.pid),
     ),
     histoires,
-  )}<button class="btn2 main" data-act="plan-new" ${l.length >= MAXP ? 'disabled' : ''}>${L('Créer un plan', 'إنشاء خطة')}</button>${termine(st, T) ? '' : imprimer}</div>`;
+  )}<div class="plbts"><button class="btn2 main" data-act="plan-new" ${l.length >= MAXP ? 'disabled' : ''}>${L('Créer un plan', 'إنشاء خطة')}</button>${termine(st, T) ? '' : imprimer}</div></div>`;
 }
 
 /* Les réglages qui appartiennent au plan affiché : ses dates et le nombre d'histoires par jour. */
@@ -72,7 +73,7 @@ const reglagesDuPlan = (nom, histoires) =>
     <div class="two"><div><label class="lab" for="p-start">${L('Premier jour', 'اليوم الأول')}</label><input class="in" type="date" id="p-start" value="${st.s.start}"></div><div><label class="lab" for="p-end">${L('Dernier jour', 'اليوم الأخير')}</label><input class="in" type="date" id="p-end" value="${st.s.end}"></div></div>${histoires}`;
 
 /* Les deux versions du nom d'un plan et le bouton de traduction. */
-const champsNomPlan = (idT, idA, t, a) =>
+export const champsNomPlan = (idT, idA, t, a) =>
   `<label class="lab" for="${idT}">${L('Nom en français (facultatif)', 'الاسم بالفرنسية (اختياري)')}</label><input class="in" id="${idT}" dir="ltr" lang="fr" maxlength="40" autocomplete="off" value="${esc(t)}" placeholder="${L('Par exemple : Vacances de février', 'مثلًا: Vacances de février')}">
     <label class="lab" for="${idA}">${L('Nom en arabe (facultatif)', 'الاسم بالعربية (اختياري)')}</label><input class="in" id="${idA}" dir="rtl" lang="ar" maxlength="40" autocomplete="off" value="${esc(a)}" placeholder="${L('Par exemple : عطلة الشتاء', 'مثلًا: عطلة الشتاء')}">
     <button type="button" class="lnk" data-act="trad" data-w="pl" data-ft="#${idT}" data-fa="#${idA}">${L('Proposer une traduction', 'اقتراح ترجمة')}</button>`;
