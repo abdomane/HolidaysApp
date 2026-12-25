@@ -167,6 +167,15 @@ export function remonter() {
   const {gid, rub, pid} = ui.fa.ou;
   aller(pid ? {gid, rub} : rub ? {gid} : {});
 }
+/* Au retour dans l'application, le parent retrouve la page de l'enfant, qui liste ses rubriques. Une fenêtre
+   ouverte, avec ce qu'il était en train d'écrire, reste en place. */
+export function revenirAuxRubriques() {
+  const {gid, rub, pid} = ui.fa?.ou || {};
+  if (!rub || !$('#sheet').hidden) return;
+  const pas = pid ? 2 : 1;
+  if ((history.state?.pile || 0) >= pas) history.go(-pas);
+  else aller({gid});
+}
 addEventListener('popstate', e => {
   if (ui.fa && !ui.fa.page) placer(e.state?.fa || {});
 });
@@ -532,6 +541,7 @@ export function ouvrirSuivi({email = '', erreur: raison = ''} = {}) {
   ui.fa = {email, erreur: raison, occupe: false, lu: null, luLe: 0, envois: new Map(), ou};
   closeSheet(true);
   renderSuiviFamille();
+  revenirAuxRubriques(); // l'application rouverte
   actualiserSuivi();
 }
 export function quitterSuivi() {

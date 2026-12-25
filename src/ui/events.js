@@ -28,7 +28,7 @@ import {choisirJeux, fermerFiche} from './views/fiche.js';
 import {afficherJour} from './views/saisie-habitudes.js';
 import {enregistrerElement} from './views/suivi-modifier.js';
 import {changerMotDePasse} from './views/mot-de-passe.js';
-import {actualiserSuivi, connecterParent} from './views/suivi-famille.js';
+import {actualiserSuivi, connecterParent, revenirAuxRubriques} from './views/suivi-famille.js';
 import {closeSheet, toast} from './components/fenetres.js';
 import {obNote, onboard, radioVal} from './components/profils.js';
 import {unlockOk} from './components/porte.js';
@@ -337,6 +337,7 @@ document.addEventListener('visibilitychange', () => {
   }
   if (store.sync) syncNow();
   envois.maintenant();
+  revenirAuxRubriques(); // téléphone du parent
   actualiserSuivi();
 });
 addEventListener('online', () => envois.maintenant());
