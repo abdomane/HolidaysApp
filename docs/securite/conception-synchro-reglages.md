@@ -1,8 +1,8 @@
 # Conception : synchroniser les réglages entre le mode parent et la tablette
 
-**Statut : validée par le propriétaire le 2026-12-23 (les sept choix de la section 11). Lots 1 à 3 codés. La
-migration 6 (réponses aux récompenses) est installée en test seulement ; la 7 (`20261224000007_reglages.sql`, les
-listes) n'est installée ni en test ni en production.**
+**Statut : validée par le propriétaire le 2026-12-23 (les sept choix de la section 11). Lots 1 à 3 publiés
+le 2026-12-25 (PR 71). Les migrations 6 (réponses aux récompenses) et 7 (`20261224000007_reglages.sql`, les listes) sont
+installées en test et en production.**
 
 Demande du propriétaire : les réglages parents restent accessibles **dans les deux modes** (tablette et mode parent), et
 une synchronisation les garde identiques. Ajouter un enfant et les sauvegardes restent sur la tablette.

@@ -11,43 +11,31 @@ elle seule. Claude ne demande et ne reçoit jamais un mot de passe.
 |                           | Test (`HolidaysApp-TST`)          | Production (`HolidaysApp-PRD`) |
 | ------------------------- | --------------------------------- | ------------------------------ |
 | Inscription publique      | fermée                            | fermée                         |
-| Tables et règles d'accès  | migrations 1 à 4                  | migrations 1 à 4               |
+| Tables et règles d'accès  | migrations 1 à 10                 | migrations 1 à 10              |
 | Fonction de liaison       | installée                         | installée                      |
 | Compte parent et famille  | un compte d'essai                 | compte du propriétaire         |
 | Écrans dans l'application | visibles sur l'ordinateur de dév. | publiés et visibles            |
 | Essai complet             | 19 contrôles sur 19 (2026-12-23)  | à faire, étapes 5 et 6         |
 
-**Migration 6 (répondre aux récompenses), à installer avant de publier l'écran qui s'en sert**, avec un « oui » pour
-chaque projet :
+**Migrations 6 à 10**, installées sur le projet de test, puis en production le 2026-12-25 avec l'accord du
+propriétaire, avant la fusion de la PR 71 dans `main` :
 
-- [x] 🤖 `20261223000006_demandes_recompense.sql` sur le projet de test, avant la fusion dans `dev`.
-- [ ] 🧑 Essayer : une demande de récompense sur la version d'essai, accordée depuis le téléphone.
-- [ ] 🤖 La même migration en production, avant la fusion dans `main`.
+| Migration                                | Ce qu'elle permet                                             |
+| ---------------------------------------- | ------------------------------------------------------------- |
+| `20261223000006_demandes_recompense.sql` | répondre aux demandes de récompense depuis le téléphone       |
+| `20261224000007_reglages.sql`            | modifier les listes et les malus depuis le téléphone          |
+| `20261224000008_effacer_enfant.sql`      | effacer les données en ligne d'un enfant                      |
+| `20261224000009_plans.sql`               | modifier les plans de vacances depuis le téléphone            |
+| `20261225000010_coefficient.sql`         | habitude à 0 pièce, coefficient des malus depuis le téléphone |
 
-**Migration 7 (listes modifiables à distance)**, après la 6, avec un « oui » pour chaque projet. Sans elle,
-l'application marche comme avant : les listes se lisent sur le téléphone, sans se modifier.
+Contrôle après l'installation : la simulation n'annonce plus rien, et sans compte, `reglages`, `copies`, `demandes` et
+`effacer_enfant` sont refusés. Le propriétaire a jugé l'essai bon sur la version d'essai le même jour.
 
-- [ ] 🤖 `20261224000007_reglages.sql` sur le projet de test.
-- [ ] 🧑 Essayer sur la version d'essai : ajouter, modifier et supprimer une récompense depuis le téléphone, puis en
-      modifier une sur la tablette. Ajouter aussi un malus : il doit arriver sur toutes les tablettes reliées.
-- [ ] 🤖 La même migration en production, avant la fusion dans `main`.
+- [ ] 🧑 Sur les vraies tablettes, après « Recharger » : comparer les étoiles et les pièces, régler le coefficient des
+      malus (0 au départ : les étoiles retirées reviennent), et modifier une récompense depuis le téléphone.
 
-**Migration 8 (supprimer un enfant en ligne)**, après la 7, avec un « oui » pour chaque projet. Sans elle, le bouton
-répond « Le service a un problème » et rien n'est effacé.
-
-- [ ] 🤖 `20261224000008_effacer_enfant.sql` sur le projet de test.
-- [ ] 🧑 Essayer sur la version d'essai avec un enfant inventé : supprimer ses données depuis le téléphone, puis vérifier
-      que la tablette les a toujours.
-- [ ] 🤖 La même migration en production, avant la fusion dans `main`.
-
-**Migration 10 (habitude à 0 pièce, coefficient des malus depuis le téléphone)**, après la 9 (plans de vacances),
-avec un « oui » pour chaque projet. Sans elle, le téléphone répond « Le service a un problème » quand le parent
-choisit 0 pièce ou un coefficient, et les tablettes reliées par Supabase ne partagent pas le coefficient.
-
-- [x] 🤖 `20261225000010_coefficient.sql` sur le projet de test.
-- [ ] 🧑 Essayer sur la version d'essai : régler le coefficient depuis le téléphone, le voir arriver sur la
-      tablette, puis mettre une habitude à 0 pièce.
-- [ ] 🤖 La même migration en production, avant la fusion dans `main`.
+Pour une prochaine migration : le projet de test avant la fusion dans `dev`, la production avant la fusion dans `main`,
+avec un « oui » pour chaque projet.
 
 ## Quand le faire
 

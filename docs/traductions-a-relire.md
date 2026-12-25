@@ -12,6 +12,9 @@ bloquent pas une publication.
 
 ## En attente
 
+92 lignes au 2026-12-25. **Tous ces textes sont déjà publiés sur les tablettes** (PR 71) : relire d'abord ceux que lit
+l'enfant (mot du bonus, « Mon objectif », première page, écran des habitudes, feuille imprimée).
+
 ### Le mot du bonus (2026-12-25)
 
 | Écran    | Français                             | Arabe                       | Relu |
