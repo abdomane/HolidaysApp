@@ -29,3 +29,16 @@ Restes : monter les actions GitHub (avertissement Node 20, `checkout@v4`, `setup
 Gel des publications du 8 février à la fin des vacances de février : corrections de bugs seulement. L5 (journal des
 étoiles) est reporté après le Ramadan. Avant d’ouvrir les comptes : `docs/securite/rgpd-note-courte.md`. Les textes
 arabes neufs se relisent dans `docs/traductions-a-relire.md`.
+
+## Publication du 2026-12-25 (PR 71, version `d00e9ae`)
+
+Tout ce qui était entré dans `dev` depuis la PR 48. Migrations 6 à 10 installées en production juste avant.
+
+- PR 52 à 55 : navigation à cinq onglets, réponses aux récompenses, listes et malus modifiables depuis le téléphone,
+  effacement d’un enfant en ligne.
+- PR 56 : allègement. PR 57 : bilan sur le téléphone. PR 58 : chaque journée garde son objectif d’histoires.
+- PR 59 à 61, 66 et 67 : plans de vacances depuis le téléphone (dates et noms, puis tâches, puis sourate).
+- PR 62 et 64 : coefficient des malus (0 par défaut), habitude à 0 pièce.
+- PR 63 : première page « enfant ou parent ».
+- PR 65, 68 et 69 : missions faites repliées, « Mon objectif », mot du bonus.
+- PR 70 : fiche à imprimer en noir et blanc, « Créer un plan » et « Imprimer » sur la même ligne.

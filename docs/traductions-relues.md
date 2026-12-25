@@ -245,7 +245,7 @@ Aucun texte arabe neuf trouvé.
 | Accord | Cochez la case pour accepter.                                                                                                                                                                                                          | ضعوا علامة في المربع للموافقة.                                                                                                                        | ☑   |
 | Accord | Rien n’est envoyé : l’application marche comme avant.                                                                                                                                                                                  | لا يُرسَل أي شيء: يعمل التطبيق كما كان.                                                                                                                 | ☑   |
 
-## Répondre aux enfants à distance (pas encore publié sur les tablettes)
+## Répondre aux enfants à distance
 
 | Écran                   | Français                                              | Arabe                                     | OK  |
 | ----------------------- | ----------------------------------------------------- | ----------------------------------------- | --- |
@@ -263,7 +263,7 @@ Aucun texte arabe neuf trouvé.
 | Tablette de l’enfant    | Papa ou Maman a validé : +2 pièces d’or               | أكّد بابا أو ماما: +عملتان ذهبيتان         | ☑   |
 | Tablette de l’enfant    | Papa ou Maman a validé : +5 pièces d’or et +2 étoiles | أكّد بابا أو ماما: +5 عملات ذهبية و+نجمتان | ☑   |
 
-## Choisir son mot de passe par un lien reçu (pas encore publié sur les tablettes)
+## Choisir son mot de passe par un lien reçu
 
 | Écran               | Français                                                                                                                                                                                                                | Arabe                                                                                                                                                        | OK  |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --- |
