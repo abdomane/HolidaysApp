@@ -60,7 +60,7 @@ export function plansCard(histoires = '', imprimer = '') {
       l.findIndex(v => v.s.pid === st.s.pid),
     ),
     histoires,
-  )}<button class="btn2 main" data-act="plan-new" ${l.length >= MAXP ? 'disabled' : ''}>${L('Créer un plan', 'إنشاء خطة')}</button>${termine(st, T) ? '' : imprimer}</div>`;
+  )}<div class="plbts"><button class="btn2 main" data-act="plan-new" ${l.length >= MAXP ? 'disabled' : ''}>${L('Créer un plan', 'إنشاء خطة')}</button>${termine(st, T) ? '' : imprimer}</div></div>`;
 }
 
 /* Les réglages qui appartiennent au plan affiché : ses dates et le nombre d'histoires par jour. */

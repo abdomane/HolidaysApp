@@ -29,6 +29,8 @@ export const I = {
     '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2.5"/></g>',
   sortir:
     '<path d="M13 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h7M10 12h11m-3.5-3.5 3.5 3.5-3.5 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  imprimer:
+    '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8.5V3.5h10v5M7 17H5a2 2 0 0 1-2-2v-4.5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2h-2"/><path d="M7 13.5h10v7H7z"/></g>',
   lock: '<rect x="4.5" y="10" width="15" height="11" rx="3.5" fill="currentColor"/><path d="M8 10V7.6a4 4 0 0 1 8 0V10" fill="none" stroke="currentColor" stroke-width="2.2"/>',
   gift: '<rect x="3.5" y="8" width="17" height="4.5" rx="1.3" fill="currentColor"/><rect x="5" y="12.5" width="14" height="8.5" rx="1.6" fill="currentColor"/><path d="M12 8v13" stroke="var(--c)" stroke-width="2"/><path d="M12 8c-1.6-3.6-5.4-4.4-5.9-2.2-.4 1.8 2.6 2.2 5.9 2.2zm0 0c1.6-3.6 5.4-4.4 5.9-2.2.4 1.8-2.6 2.2-5.9 2.2z" fill="none" stroke="currentColor" stroke-width="1.8"/>',
   crown:

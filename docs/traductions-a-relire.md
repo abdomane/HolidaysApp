@@ -51,6 +51,13 @@ bloquent pas une publication.
 | Choix | Je suis un parent  | أنا من الوالدين | ☐    |
 | Choix | Suivre mes enfants | متابعة أطفالي   | ☐    |
 
+### Fiche à imprimer en noir et blanc (2026-12-25)
+
+| Écran            | Français             | Arabe          | Relu |
+| ---------------- | -------------------- | -------------- | ---- |
+| Plans            | Imprimer             | طباعة          | ☐    |
+| Fiche à imprimer | Imprimer en couleurs | طباعة بالألوان | ☐    |
+
 ### Habitude à 0 pièce et coefficient des malus (2026-12-25)
 
 | Écran             | Français                                                                                                                                                            | Arabe                                                                                                                       | Relu |

@@ -254,6 +254,19 @@ html[dir='rtl'] .pback svg {
   border-color: var(--rasp);
   color: #fff;
 }
+.plbts {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.plbts .btn2 {
+  gap: 8px;
+  margin: 0;
+}
+.plbts svg {
+  width: 20px;
+  height: 20px;
+}
 .btn2.danger {
   color: #b00020;
   border-color: #f5c2c9;

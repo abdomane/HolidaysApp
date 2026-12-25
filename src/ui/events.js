@@ -23,7 +23,7 @@ import {askJoin} from '../sync/firebase/famille.js';
 import {OUVERT, compte, envois} from '../sync/supabase/suivi.js';
 import {dfDraft} from './views/parent-famille.js';
 import {choisirMotDePasse, lienRecu, recevoirLien} from './views/lien-parent.js';
-import {choisirJeux, fermerFiche} from './views/fiche.js';
+import {choisirCouleur, choisirJeux, fermerFiche} from './views/fiche.js';
 import {reglerObjectif} from './views/objectif.js';
 import {afficherJour} from './views/saisie-habitudes.js';
 import {enregistrerElement, reglerCoefficient} from './views/suivi-modifier.js';
@@ -154,6 +154,7 @@ document.addEventListener('change', e => {
   if (t.id === 'p-start' || t.id === 'p-end') setDates();
   else if (t.id === 'hj-d') afficherJour();
   else if (t.id === 'fi-jeux') choisirJeux(t.checked);
+  else if (t.id === 'fi-couleur') choisirCouleur(t.checked);
   else if (t.name === 'p-lang') setLang(t.value);
   else if (t.name === 'fa-mco') reglerCoefficient(t);
   else if (t.name === 'mco') {

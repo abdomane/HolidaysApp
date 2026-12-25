@@ -341,13 +341,54 @@ body.imprime {
   border-bottom: 2px solid var(--rasp-d);
   text-align: start;
 }
+/* Noir et blanc : des traits noirs sur fond blanc, des images en gris, et le moins d'encre possible. Les couleurs de
+   chaque ligne et de chaque jour sont écrites dans la page : seul `!important` les remplace. */
+.gris .fp,
+.gris .fp :is(tr, th) {
+  --c: #222 !important;
+  --t: #fff !important;
+  --cd: #222 !important;
+  --rasp: #222;
+  --rasp-d: #222;
+  --gold: #222;
+  background: #fff;
+  color: #222;
+}
+.gris .fp header {
+  border: 2px solid #222;
+  background: #fff;
+  color: #222;
+}
+.gris .fp :is(.ill, .fim, thead small) {
+  filter: grayscale(1);
+}
+/* l'image d'une ligne est déjà passée en gris avec sa case */
+.gris .fp .fim .ill {
+  filter: none;
+}
+.gris .fp :is(th, td) {
+  border: 1px solid #777;
+}
+.gris .fp thead th {
+  border: 2px solid #222;
+}
+.gris .fp :is(thead th:first-child, .fsep th) {
+  border: 0;
+}
+.gris .fic {
+  --c: #fff; /* les détails d'une icône pleine sont dessinés avec la couleur du fond */
+  border: 1.5px solid #222;
+  background: #fff;
+  color: #222;
+}
 @media print {
   body.imprime {
     overflow: visible;
     padding: 0;
     background: #fff;
   }
-  body.imprime > :not(#fiche),
+  /* le sprite des dessins, invisible, reste : sans lui, leurs dégradés s'impriment en blanc */
+  body.imprime > :not(#fiche, svg),
   .fbar {
     display: none !important;
   }
