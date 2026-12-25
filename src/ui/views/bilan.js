@@ -8,7 +8,7 @@ import {malusList, mv} from '../../core/malus.js';
 import {TT, plan, xDays} from '../../core/memorisation.js';
 import {NB, esc, wj} from '../../core/texte.js';
 import {dLow, dShort} from '../../i18n/dates.js';
-import {AR, G, L} from '../../i18n/langue.js';
+import {AR, G, L, isoler} from '../../i18n/langue.js';
 import {N, pl} from '../../i18n/nombres.js';
 import {dfTitle, malName, pctTxt, ranked} from '../../regles/famille.js';
 import {rName, xLabel} from '../../regles/libelles.js';
@@ -209,7 +209,10 @@ export function carteBilan(k, {malus, classe, attrs = '', sous = ''}) {
     ${a('j') ? revision() : ''}
     ${lst(L('Histoires en arabe', 'قصص بالعربية'), stories, a('l'))}${lst(L('Écriture', 'الكتابة'), pages, a('e'))}${lst(L('Anglais', 'الإنجليزية'), eng, a('a'))}${xNotes}${lst(
       L('Malus', 'الخصومات'),
-      malus.map(e => [e.d, `${malName(e)} −${mv(e)}${e.r ? L(' (rattrapé)', ' (تم تداركه)') : ''}`]),
+      malus.map(e => [
+        e.d,
+        `${malName(e)} ${isoler(`−${mv(e)}`)}${e.r ? L(' (rattrapé)', ' (تم تداركه)') : ''}`,
+      ]),
       malus.length > 0,
     )}
     <button class="btn2 main" data-act="bilan-copy">${L('Copier le bilan', 'نسخ الحصيلة')}</button></div>`;

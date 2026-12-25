@@ -1,7 +1,7 @@
 /* Espace parent : malus, défis, famille. */
 import {FB_RULES} from '../../data/regles-firebase.js';
 import {add, span, today} from '../../core/dates.js';
-import {L} from '../../i18n/langue.js';
+import {L, isoler} from '../../i18n/langue.js';
 import {champsNom} from '../components/champs-nom.js';
 import {MAL0} from '../../data/malus-defaut.js';
 import {N} from '../../i18n/nombres.js';
@@ -78,9 +78,9 @@ export function malusCard() {
     ${choixDuCoefficient()}
     ${fk.length > 1 ? `<div class="kidrow">${fk.map(f => `<button class="kch${f.gid === g ? ' on' : ''}" data-act="mk" data-g="${f.gid}" style="--km:${f.c}" aria-pressed="${f.gid === g}"><span class="av">${esc(f.i)}</span>${esc(f.n)}</button>`).join('')}</div>` : ''}
     <p class="lab">${L(`Donner un malus à ${nm}`, `إعطاء خصم إلى ${nm}`)}</p>
-    <div class="mtl">${store.mty.map(m => `<button class="mtb" data-act="mal-add" data-id="${esc(m.id)}">${esc(malName(m))} <b>−${m.v}</b></button>`).join('')}</div>
+    <div class="mtl">${store.mty.map(m => `<button class="mtb" data-act="mal-add" data-id="${esc(m.id)}">${esc(malName(m))} <b>${isoler(`−${m.v}`)}</b></button>`).join('')}</div>
     <h3 class="h3">${L(`Historique de ${nm}`, `سجل ${nm}`)}</h3>
-    ${list.length ? list.map(e => `<div class="mh"><span><b>${esc(malName(e))}</b><small>${esc(dLow(e.d))}${e.r ? L(', rattrapé', '، تم تداركه') : ''}</small></span><b class="mv">−${mv(e)}</b><button class="btn2" data-act="mal-r" data-g="${g}" data-id="${e.id}">${e.r ? L('Annuler le rattrapage', 'إلغاء التدارك') : L('Rattrapé', 'تم تداركه')}</button><button class="x" data-act="mal-del" data-g="${g}" data-id="${e.id}" aria-label="${L('Supprimer ce malus', 'حذف هذا الخصم')}">${ic('x')}</button></div>`).join('') + `<p class="small" style="margin-top:8px">${totalDesMalus(g)}</p>` : `<p class="small">${L('Aucun malus pour l’instant.', 'لا توجد خصومات حاليًا.')}</p>`}
+    ${list.length ? list.map(e => `<div class="mh"><span><b>${esc(malName(e))}</b><small>${esc(dLow(e.d))}${e.r ? L(', rattrapé', '، تم تداركه') : ''}</small></span><b class="mv">${isoler(`−${mv(e)}`)}</b><button class="btn2" data-act="mal-r" data-g="${g}" data-id="${e.id}">${e.r ? L('Annuler le rattrapage', 'إلغاء التدارك') : L('Rattrapé', 'تم تداركه')}</button><button class="x" data-act="mal-del" data-g="${g}" data-id="${e.id}" aria-label="${L('Supprimer ce malus', 'حذف هذا الخصم')}">${ic('x')}</button></div>`).join('') + `<p class="small" style="margin-top:8px">${totalDesMalus(g)}</p>` : `<p class="small">${L('Aucun malus pour l’instant.', 'لا توجد خصومات حاليًا.')}</p>`}
     <details class="pick" id="mt-pick"${ui.mtOpen ? ' open' : ''}><summary>${L('Modifier la liste des malus', 'تعديل قائمة الخصومات')}</summary>${commune}<div class="prws">${store.mty.map(m => `<div class="prw">${champsNom('mt', m, MAL0, 50, `mtt-${esc(m.id)}`)}<div class="stp"><button data-act="mt-v" data-id="${esc(m.id)}" data-v="-1" aria-label="${L('Une étoile de moins', 'نجمة أقل')}" ${m.v <= 1 ? 'disabled' : ''}>−</button><output>${m.v}</output><button data-act="mt-v" data-id="${esc(m.id)}" data-v="1" aria-label="${L('Une étoile de plus', 'نجمة أكثر')}" ${m.v >= 20 ? 'disabled' : ''}>+</button></div><button class="x" data-act="mt-del" data-id="${esc(m.id)}" aria-label="${L('Retirer ce malus de la liste', 'إزالة هذا الخصم من القائمة')}" ${store.mty.length < 2 ? 'disabled' : ''}>${ic('x')}</button></div>`).join('')}</div><button class="btn2" data-act="mt-add">${L('Ajouter un type de malus', 'إضافة نوع خصم')}</button></details></div>`;
 }
 export function dfDraft() {

@@ -1,7 +1,7 @@
 /* Pièces d'or et bonnes actions : écran de l'enfant (Étoiles) et cartes de l'espace parent. */
 import {PIECES_PAR_ETOILE as TAUX, MAX_BA, MAX_HA} from '../../data/programme.js';
 import {iso} from '../../core/dates.js';
-import {G, L} from '../../i18n/langue.js';
+import {G, L, isoler} from '../../i18n/langue.js';
 import {N, enPieces} from '../../i18n/nombres.js';
 import {dLow} from '../../i18n/dates.js';
 import {$} from '../dom.js';
@@ -55,7 +55,7 @@ export function renderPieces() {
     .reverse()
     .map(
       x =>
-        `<li>${ill('coin', 'petit')}<span><b>${esc(nomAction(x))}</b><small>${esc(x.jr ? dLow(x.jr) : quand(x.at))}</small></span><b class="gain">+${x.n}</b></li>`,
+        `<li>${ill('coin', 'petit')}<span><b>${esc(nomAction(x))}</b><small>${esc(x.jr ? dLow(x.jr) : quand(x.at))}</small></span><b class="gain">${isoler(`+${x.n}`)}</b></li>`,
     )
     .join('');
   $('#tr-ba').innerHTML =

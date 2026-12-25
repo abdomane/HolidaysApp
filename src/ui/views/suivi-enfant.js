@@ -4,7 +4,7 @@ import {today} from '../../core/dates.js';
 import {enAttente} from '../../core/habitudes.js';
 import {NB, esc} from '../../core/texte.js';
 import {dShort} from '../../i18n/dates.js';
-import {L} from '../../i18n/langue.js';
+import {L, isoler} from '../../i18n/langue.js';
 import {N, enPieces} from '../../i18n/nombres.js';
 import {baName, haName, rwName, sName, tName} from '../../regles/taches.js';
 import {kidColor} from '../../state/enfant.js';
@@ -56,10 +56,10 @@ const ATTENTES = {
       ? L(`Habitude du ${dShort(q.jr).toLowerCase()}`, `عادة يوم ${dShort(q.jr)}`)
       : L('Habitude', 'عادة'),
     haName(q),
-    q.c ? `+${N(q.c, 'pc')}` : enPieces(0),
+    q.c ? isoler(`+${N(q.c, 'pc')}`) : enPieces(0),
   ],
-  action: q => [L('Bonne action', 'عمل طيب'), baName(q), `+${N(q.c, 'pc')}`],
-  conversion: q => [L('Conversion', 'تحويل'), N(q.p, 'pc'), `+${N(q.p / PIECES_PAR_ETOILE, 'st')}`],
+  action: q => [L('Bonne action', 'عمل طيب'), baName(q), isoler(`+${N(q.c, 'pc')}`)],
+  conversion: q => [L('Conversion', 'تحويل'), N(q.p, 'pc'), isoler(`+${N(q.p / PIECES_PAR_ETOILE, 'st')}`)],
   recompense: q => [L('Récompense', 'مكافأة'), rwName(q), N(q.c, 'st')],
 };
 const reponsesDe = gid => ui.fa.lu.demandes.filter(d => d.enfant_gid === gid);

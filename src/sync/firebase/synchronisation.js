@@ -1,6 +1,6 @@
 /* Envoi et réception des données de la famille. */
 import {okId} from '../../core/ids.js';
-import {AR, L} from '../../i18n/langue.js';
+import {AR, L, isoler} from '../../i18n/langue.js';
 import {$} from '../../ui/dom.js';
 import {obj} from '../../core/outils.js';
 import {saveNow, st, store} from '../../state/store.js';
@@ -24,7 +24,7 @@ export const hm = t =>
 /* L'annonce à l'enfant. À 0,5, le nombre d'étoiles d'un seul malus ne dirait pas ce qui est retiré. */
 function nouveauMalus(e) {
   const nom = L(`Nouveau malus${NB}: ${malName(e)}`, `خصم جديد: ${malName(e)}`);
-  return store.mco.c === 1 ? `${nom} (−${mv(e)})` : nom;
+  return store.mco.c === 1 ? `${nom} (${isoler(`−${mv(e)}`)})` : nom;
 }
 export function awardPrizes() {
   for (const k of store.kids)

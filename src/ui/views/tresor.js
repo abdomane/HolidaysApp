@@ -1,6 +1,6 @@
 /* Écran Étoiles. */
 import {iso} from '../../core/dates.js';
-import {G, L} from '../../i18n/langue.js';
+import {G, L, isoler} from '../../i18n/langue.js';
 import {N, pl} from '../../i18n/nombres.js';
 import {dLow} from '../../i18n/dates.js';
 import {$} from '../dom.js';
@@ -31,7 +31,7 @@ function colonneEtoiles(P, S) {
     },
     ids = [...IDS, ...Object.keys(D.taches).filter(id => !IDS.includes(id))].filter(id => D.taches[id]),
     ligne = (icone, nom, sous, n, col) =>
-      `<li>${icone ? `<span class="di" style="color:${col}">${icone}</span>` : '<span class="di"></span>'}<span><b>${esc(nom)}</b>${sous ? `<small>${esc(sous)}</small>` : ''}</span><b class="gain">+${n}</b></li>`;
+      `<li>${icone ? `<span class="di" style="color:${col}">${icone}</span>` : '<span class="di"></span>'}<span><b>${esc(nom)}</b>${sous ? `<small>${esc(sous)}</small>` : ''}</span><b class="gain">${isoler(`+${n}`)}</b></li>`;
   const rows = [
     ...ids.map(id =>
       ligne(
@@ -86,9 +86,11 @@ function colonneEtoiles(P, S) {
     `<li class="${cls}"><span><b>${nom}</b></span><b class="v">${v}</b></li>`;
   const reste = [
     bilan(L('Gagnées en tout', 'المجموع المكتسب'), S.earned),
-    S.spent ? bilan(L('Dépensées en récompenses', 'صُرفت في المكافآت'), '−' + S.spent) : '',
-    S.held ? bilan(L('Réservées (demandes en attente)', 'محجوزة (طلبات قيد الانتظار)'), '−' + S.held) : '',
-    S.mal ? bilan(L('Retirées par les malus', 'خُصمت بالخصومات'), '−' + S.mal) : '',
+    S.spent ? bilan(L('Dépensées en récompenses', 'صُرفت في المكافآت'), isoler('−' + S.spent)) : '',
+    S.held
+      ? bilan(L('Réservées (demandes en attente)', 'محجوزة (طلبات قيد الانتظار)'), isoler('−' + S.held))
+      : '',
+    S.mal ? bilan(L('Retirées par les malus', 'خُصمت بالخصومات'), isoler('−' + S.mal)) : '',
     S.dette ? bilan(L('Dette à rembourser', 'دَين يجب سداده'), S.dette) : '',
     bilan(L('À dépenser', 'يمكنك صرفها'), S.avail, 'tot'),
   ].join('');
@@ -123,18 +125,21 @@ export function renderTresor(P) {
   $('#tr-c').textContent = pc;
   $('#tr-csub').textContent = L(pl(pc, 'pièce d’or', 'pièces d’or'), N(pc, 'pc').replace(/^\d+ /, ''));
   $('.trbig.tma').hidden = !voit;
-  $('#tr-m').textContent = S.mal ? '−' + S.mal : '0';
+  $('#tr-m').textContent = S.mal ? isoler('−' + S.mal) : '0';
   $('#tr-msub').textContent = ML.length
     ? L(`${pl(S.mal, 'étoile retirée', 'étoiles retirées')} par les malus`, 'نجوم خُصمت بسبب الخصومات')
     : L('aucun malus, bravo', 'لا خصومات، أحسنت');
   $('#tr-lvl').innerHTML = carteNiveau(S.earned);
   $('#tr-st').innerHTML = colonneEtoiles(P, S);
-  $('#tr-earn').innerHTML =
-    `<li><b>+1</b> <span>${L('pour chaque mission faite', 'لكل مهمة منجزة')}</span></li><li><b>+2</b> <span>${L('quand ta fleur du jour fleurit', 'عندما تتفتّح زهرة يومك')}</span></li><li><b>+10</b> <span>${L('pour la récitation de ta sourate', 'لتسميع سورتك')}</span></li><li><b>+?</b> <span>${L('des bonus de Papa ou Maman', 'مكافآت من بابا أو ماما')}</span></li>`;
+  $('#tr-earn').innerHTML = isoler(
+    `<li><b>+1</b> <span>${L('pour chaque mission faite', 'لكل مهمة منجزة')}</span></li><li><b>+2</b> <span>${L('quand ta fleur du jour fleurit', 'عندما تتفتّح زهرة يومك')}</span></li><li><b>+10</b> <span>${L('pour la récitation de ta sourate', 'لتسميع سورتك')}</span></li><li><b>+?</b> <span>${L('des bonus de Papa ou Maman', 'مكافآت من بابا أو ماما')}</span></li>`,
+  );
   if (voit)
     $('#tr-earn').insertAdjacentHTML(
       'beforeend',
-      `<li><b>−?</b> <span>${L('quand Papa ou Maman donne un malus', 'عندما يعطيك بابا أو ماما خصمًا')}</span></li>`,
+      isoler(
+        `<li><b>−?</b> <span>${L('quand Papa ou Maman donne un malus', 'عندما يعطيك بابا أو ماما خصمًا')}</span></li>`,
+      ),
     );
   $('#tr-rw').innerHTML = st.rw.list.length
     ? st.rw.list
@@ -180,7 +185,7 @@ function renderMalus(ML, S, voit) {
     return;
   }
   $('#tr-mal').innerHTML = ML.length
-    ? `<ul class="mals">${ML.map(e => `<li class="${e.r ? 'r' : ''}"><span><b>${esc(malName(e))}</b><small>${esc(dLow(e.d))}${e.r ? L(', rattrapé : la moitié est effacée', '، تم تداركه: مُحي نصفه') : ''}</small></span><b class="v">−${mv(e)}</b></li>`).join('')}</ul><p class="small" style="margin-top:10px">${L('Un malus rattrapé (une prière rattrapée, des excuses…) est divisé par deux : parles-en avec Papa ou Maman.', G('الخصم الذي تم تداركه (قضاء صلاة، اعتذار…) يُقسَم على اثنين: تحدثي مع بابا أو ماما.', 'الخصم الذي تم تداركه (قضاء صلاة، اعتذار…) يُقسَم على اثنين: تحدث مع بابا أو ماما.'))}</p>`
+    ? `<ul class="mals">${ML.map(e => `<li class="${e.r ? 'r' : ''}"><span><b>${esc(malName(e))}</b><small>${esc(dLow(e.d))}${e.r ? L(', rattrapé : la moitié est effacée', '، تم تداركه: مُحي نصفه') : ''}</small></span><b class="v">${isoler(`−${mv(e)}`)}</b></li>`).join('')}</ul><p class="small" style="margin-top:10px">${L('Un malus rattrapé (une prière rattrapée, des excuses…) est divisé par deux : parles-en avec Papa ou Maman.', G('الخصم الذي تم تداركه (قضاء صلاة، اعتذار…) يُقسَم على اثنين: تحدثي مع بابا أو ماما.', 'الخصم الذي تم تداركه (قضاء صلاة، اعتذار…) يُقسَم على اثنين: تحدث مع بابا أو ماما.'))}</p>`
     : `<p class="small">${L('Aucun malus : continue comme ça !', G('لا توجد خصومات: واصلي هكذا!', 'لا توجد خصومات: واصل هكذا!'))}</p>`;
   if (store.mco.c < 1 && ML.length)
     $('#tr-mal').insertAdjacentHTML('afterbegin', `<p class="small">${pourMoitie(S.mal)}</p>`);

@@ -3,7 +3,7 @@ import {SAR, SCN, SFR} from '../../data/sourates.js';
 import {EN, IDS, MINS} from '../../data/programme.js';
 import {today} from '../../core/dates.js';
 import {possedees} from '../../core/pieces.js';
-import {AR, G, L} from '../../i18n/langue.js';
+import {AR, G, L, isoler} from '../../i18n/langue.js';
 import {N, pl} from '../../i18n/nombres.js';
 import {dLong, dLow, dShort} from '../../i18n/dates.js';
 import {$} from '../dom.js';
@@ -47,7 +47,7 @@ function starPill(P) {
   if (prev != null && S.avail > prev && ui.view === 'aujourdhui') {
     const f = document.createElement('span');
     f.className = 'plus';
-    f.textContent = '+' + (S.avail - prev);
+    f.textContent = isoler('+' + (S.avail - prev));
     el.parentNode.appendChild(f);
     setTimeout(() => f.remove(), 1200);
     bump(el.parentNode, 'bump');
