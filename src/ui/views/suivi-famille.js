@@ -72,7 +72,7 @@ function formulaire() {
     'Suivez le programme de vos enfants depuis cet appareil.',
     'تابعوا برنامج أطفالكم من هذا الجهاز.',
   );
-  const retour = L('Revenir : cet appareil est celui d’un enfant', 'رجوع: هذا الجهاز لطفل');
+  const retour = L('Retour', 'رجوع');
   return `<form class="card" id="fa-form"><h2>${L('Se connecter', 'تسجيل الدخول')}</h2>
     <p class="lead2">${aide}</p>
     ${erreur()}
@@ -365,7 +365,10 @@ export async function connecterParent(email, motDePasse) {
   const r = await compte.connecter(email, motDePasse);
   if (ui.fa !== fa) return r.ok && compte.deconnecter(); // revenu en arrière entre-temps
   Object.assign(fa, {occupe: false, erreur: r.ok ? '' : r.raison});
-  if (r.ok) return actualiserSuivi();
+  if (r.ok) {
+    if (history.state?.premier) history.back(); // le pas ajouté par l'écran du choix ne sert plus
+    return actualiserSuivi();
+  }
   renderSuiviFamille();
 }
 /* Un échec : la session est à refaire, ou un message bref et rien ne change à l'écran. */

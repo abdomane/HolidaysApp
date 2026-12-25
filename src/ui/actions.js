@@ -132,7 +132,7 @@ import {dfDraft} from './views/parent-famille.js';
 import {ouvrirModeParent} from './views/mode-parent.js';
 import {enfantsChoisis} from './views/parent-suivi.js';
 import {closeSheet, confirmSheet, copy, openSheet, showText, toast} from './components/fenetres.js';
-import {kidChooser, kidSheet, onboard, radioVal} from './components/profils.js';
+import {ficheEnfant, kidChooser, kidSheet, onboard, radioVal} from './components/profils.js';
 import {gate, mathGate, unlockOk} from './components/porte.js';
 import {juzSheet} from './components/fetes.js';
 
@@ -1220,7 +1220,15 @@ export const ACT = {
     },
   ),
   /* Téléphone du parent */
-  'fa-ouvrir': () => ouvrirSuivi(),
+  'ac-enfant': () => {
+    history.pushState({premier: 'enfant'}, '');
+    ficheEnfant();
+  },
+  'ac-retour': () => history.back(), // la suite est dans « popstate » (events.js)
+  'fa-ouvrir': () => {
+    history.pushState({premier: 'parent'}, '');
+    ouvrirSuivi();
+  },
   'fa-lire': () => actualiserSuivi(),
   'fa-rep': b => repondre(b),
   'fa-pieces': b => donnerPieces(b),
@@ -1262,9 +1270,11 @@ export const ACT = {
     b => effacerEnfant(b.dataset.id),
   ),
   'fa-retour': () => {
+    const pas = history.state?.premier;
     quitterSuivi();
     show('aujourdhui', true);
     onboard();
+    if (pas) history.back();
   },
   ...confirmee(
     'fa-quit',

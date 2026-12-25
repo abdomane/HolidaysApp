@@ -73,7 +73,7 @@ test('en arabe : textes, noms et sens de lecture', async ({page}) => {
   await serveurParent(page, {copies: copies(['سلمى', 'يونس'])});
   await ouvrir(page);
   await page.locator('label:has([name="ob-lang"][value="ar"])').click();
-  await expect(page.locator('[data-act="fa-ouvrir"]')).toHaveText('أنا من الوالدين: متابعة أطفالي عن بُعد');
+  await expect(page.locator('[data-act="fa-ouvrir"]')).toContainText('أنا من الوالدين');
   await connecter(page);
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('#v-suivi h1')).toHaveText('أطفالكم');
@@ -108,10 +108,10 @@ test('le téléphone reste connecté au rechargement, puis se déconnecte', asyn
   await ouvrirCompte(page);
   await page.click('[data-act="fa-quit"]');
   await page.click('[data-act="fa-quit-ok"]');
-  await expect(page.locator('#ob')).toBeVisible();
+  await expect(page.locator('#accueil')).toBeVisible();
   await expect(page.locator('#v-suivi')).toBeHidden();
   await page.reload();
-  await expect(page.locator('#ob')).toBeVisible();
+  await expect(page.locator('#accueil')).toBeVisible();
 });
 
 test('mauvais mot de passe : un message, l’adresse est gardée, et on peut revenir', async ({page}) => {
@@ -122,7 +122,7 @@ test('mauvais mot de passe : un message, l’adresse est gardée, et on peut rev
   await expect(page.locator('#fa-mail')).toHaveValue(PARENT.email);
   await expect(page.locator('#fa-mdp')).toHaveValue('');
   await page.click('[data-act="fa-retour"]');
-  await expect(page.locator('#ob')).toBeVisible();
+  await expect(page.locator('#accueil')).toBeVisible();
   await expect(page.locator('#v-suivi')).toBeHidden();
 });
 
@@ -202,7 +202,7 @@ test('refuser : le téléphone est déconnecté et rien n’est envoyé', async 
   await ouvrir(page);
   await connecter(page);
   await page.click('[data-act="fa-refus"]');
-  await expect(page.locator('#ob')).toBeVisible();
+  await expect(page.locator('#accueil')).toBeVisible();
   await expect(page.locator('#toast')).toContainText('Rien n’est envoyé');
   // la déconnexion part juste après l'affichage : on l'attend
   await expect.poll(() => ecrits(recues)).toEqual(['logout']);
@@ -494,7 +494,7 @@ test.describe('application publiée', () => {
   }) => {
     const versSupabase = await publiee(page, baseURL);
     await page.goto('https://abdomane.github.io/index.html');
-    await expect(page.locator('#ob')).toBeVisible();
+    await expect(page.locator('#accueil')).toBeVisible();
     await expect(page.locator('[data-act="fa-ouvrir"]')).toBeVisible();
     await page.waitForTimeout(5000);
     expect(versSupabase).toEqual([]);

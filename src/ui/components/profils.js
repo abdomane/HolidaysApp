@@ -37,19 +37,62 @@ export const radioVal = name => {
   const r = document.querySelector(`input[name="${name}"]:checked`);
   return r ? r.value : '';
 };
-/* Sur le téléphone d'un parent : pas de profil d'enfant, seulement le suivi à distance. */
-const boutonParent = () => {
-  if (!OUVERT) return '';
-  const nom = L('Je suis parent : suivre mes enfants à distance', 'أنا من الوالدين: متابعة أطفالي عن بُعد');
-  return `<button class="btn2 obp" data-act="fa-ouvrir">${nom}</button>`;
-};
+const langue = (code, nom, choisie) =>
+  `<label><input type="radio" name="ob-lang" value="${code}" ${choisie ? 'checked' : ''}><span>${nom}</span></label>`;
+const choixLangue = () =>
+  `<div class="seg2 lsw" role="radiogroup" aria-label="Langue · اللغة">` +
+  `${langue('fr', 'Français', !AR())}${langue('ar', 'العربية', AR())}</div>`;
+const moitie = (qui, action, image, titre, sous) =>
+  `<button class="choix-b ${qui}" data-act="${action}">${image}<b>${titre}</b><span>${sous}</span></button>`;
+
+/* Premier lancement : qui tient l'appareil ? Sans suivi à distance, il n'y a rien à choisir. */
 export function onboard() {
+  if (!OUVERT) return ficheEnfant();
+  const enfant = moitie(
+    'enfant',
+    'ac-enfant',
+    `<i aria-hidden="true">${ill('owl')}</i>`,
+    L('Je suis un enfant', 'أنا طفل'),
+    L('Touche ici', 'المس هنا'),
+  );
+  const parent = moitie(
+    'parent',
+    'fa-ouvrir',
+    '<i aria-hidden="true">👨‍👩‍👧</i>',
+    L('Je suis un parent', 'أنا من الوالدين'),
+    L('Suivre mes enfants', 'متابعة أطفالي'),
+  );
+  const titre = L('Bienvenue dans Mes vacances', 'مرحبًا بكم في «عطلتي»');
+  openSheet(
+    `${choixLangue()}<h2 id="sht" class="choix-t" tabindex="-1" data-focus>${titre}</h2>
+    <div class="choix-z" id="accueil">${enfant}${parent}</div>`,
+    {lock: true, choix: true},
+  );
+  // la bannière « Version d'essai » reste au-dessus
+  $('#sheet').style.top = `${$('#essai').offsetHeight}px`;
+}
+
+/* Ce qui est déjà écrit dans la fiche, gardé quand elle est redessinée ou quittée. */
+export function garderBrouillon() {
+  ui.obDraft = {
+    name: $('#ob-name').value,
+    g: radioVal('ob-g') || 'f',
+    theme: radioVal('ob-th') || 'rasp',
+    start: $('#ob-start').value,
+    end: $('#ob-end').value,
+    pin: $('#ob-pin').value,
+  };
+}
+
+export function ficheEnfant() {
   const dft = ui.obDraft || {},
     s = {...st.s, ...dft};
+  const retour = OUVERT
+    ? `<button class="lnk choix-r" type="button" data-act="ac-retour">${L('Retour', 'رجوع')}</button>`
+    : '';
   openSheet(
-    `<div class="seg2 lsw" role="radiogroup" aria-label="Langue · اللغة"><label><input type="radio" name="ob-lang" value="fr" ${AR() ? '' : 'checked'}><span>Français</span></label><label><input type="radio" name="ob-lang" value="ar" ${AR() ? 'checked' : ''}><span>العربية</span></label></div>
+    `${retour}${choixLangue()}
     <div class="obh">${ill('owl-fete', 'oh')}</div><h2 id="sht">${L('Bienvenue dans Mes vacances', 'مرحبًا بكم في «عطلتي»')}</h2><p class="lead">${L('Quelques réglages pour Papa ou Maman. Vous pourrez ajouter d’autres enfants ensuite, dans l’Espace parent.', 'بعض الإعدادات لبابا أو ماما. يمكن إضافة أطفال آخرين لاحقًا في ركن الوالدين.')}</p>
-    ${boutonParent()}
     <form id="ob">${kidFields(s, 'ob')}
     <div class="two"><div><label class="lab" for="ob-start">${L('Premier jour', 'اليوم الأول')}</label><input class="in" type="date" id="ob-start" value="${esc(s.start)}"></div><div><label class="lab" for="ob-end">${L('Dernier jour', 'اليوم الأخير')}</label><input class="in" type="date" id="ob-end" value="${esc(s.end)}"></div></div>
     <p class="note" id="ob-note"></p>

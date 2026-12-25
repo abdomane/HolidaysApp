@@ -21,16 +21,22 @@ import {memNote} from './views/parent.js';
 import {adresse, bump, buzz, go, render, setLang, show, switchKid, sync} from './render.js';
 import {isTyping, syncNow} from '../sync/firebase/synchronisation.js';
 import {askJoin} from '../sync/firebase/famille.js';
-import {envois} from '../sync/supabase/suivi.js';
+import {OUVERT, compte, envois} from '../sync/supabase/suivi.js';
 import {dfDraft} from './views/parent-famille.js';
 import {choisirMotDePasse, lienRecu, recevoirLien} from './views/lien-parent.js';
 import {choisirJeux, fermerFiche} from './views/fiche.js';
 import {afficherJour} from './views/saisie-habitudes.js';
 import {enregistrerElement, reglerCoefficient} from './views/suivi-modifier.js';
 import {changerMotDePasse} from './views/mot-de-passe.js';
-import {actualiserSuivi, connecterParent, revenirAuxRubriques} from './views/suivi-famille.js';
+import {
+  actualiserSuivi,
+  connecterParent,
+  ouvrirSuivi,
+  quitterSuivi,
+  revenirAuxRubriques,
+} from './views/suivi-famille.js';
 import {closeSheet, toast} from './components/fenetres.js';
-import {obNote, onboard, radioVal} from './components/profils.js';
+import {ficheEnfant, garderBrouillon, obNote, onboard, radioVal} from './components/profils.js';
 import {unlockOk} from './components/porte.js';
 import {ACT, setDates} from './actions.js';
 import {enregistrerPlan} from './views/suivi-plans-modifier.js';
@@ -157,18 +163,13 @@ document.addEventListener('change', e => {
     render();
     $('input[name="p-deco"]:checked').focus({preventScroll: true});
   } else if (t.name === 'ob-lang') {
-    ui.obDraft = {
-      name: $('#ob-name').value,
-      g: radioVal('ob-g') || 'f',
-      theme: radioVal('ob-th') || 'rasp',
-      start: $('#ob-start').value,
-      end: $('#ob-end').value,
-      pin: $('#ob-pin').value,
-    };
+    const fiche = !!$('#ob');
+    if (fiche) garderBrouillon();
     store.lang = t.value === 'ar' ? 'ar' : 'fr';
     applyLang();
     render();
-    onboard();
+    if (fiche) ficheEnfant();
+    else onboard();
   } else if (t.id === 'm-s') {
     const c = SCN[int(t.value, 1, 114, 59) - 1],
       a = $('#m-a'),
@@ -243,12 +244,14 @@ document.addEventListener('submit', e => {
     });
     store.pin = pin;
     st.ok = true;
+    const pas = history.state?.premier;
     applyTheme();
     newBadges(st, plan(st));
     saveNow();
     closeSheet(true);
     ui.day = today();
     show('aujourdhui', true);
+    if (pas) history.back(); // le « retour » du téléphone ne doit pas rester sans effet
     if (ui.join) setTimeout(askJoin, 600);
     safely(() => {
       if (!isFramed() && navigator.storage && navigator.storage.persist)
@@ -311,6 +314,22 @@ document.addEventListener('submit', e => {
       toast(L('Ce n’est pas le bon résultat.', 'النتيجة غير صحيحة.'));
     }
   }
+});
+/* Premier lancement : le « retour » du téléphone ramène de la fiche ou de la connexion au choix. */
+addEventListener('popstate', e => {
+  if (!OUVERT || st.ok || ui.lien || compte.connecte()) return;
+  const pas = e.state?.premier,
+    fenetre = !$('#sheet').hidden;
+  if (pas) {
+    if (!fenetre || !$('#accueil')) return;
+    return pas === 'enfant' ? ficheEnfant() : ouvrirSuivi(); // « suivant », après un « retour »
+  }
+  if (fenetre && $('#ob')) garderBrouillon();
+  else if (ui.fa && !ui.fa.page) {
+    quitterSuivi();
+    show('aujourdhui', true);
+  } else return;
+  onboard();
 });
 addEventListener('hashchange', () => {
   const lien = lienRecu();

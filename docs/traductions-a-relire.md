@@ -12,6 +12,15 @@ bloquent pas une publication.
 
 ## En attente
 
+### Première page : enfant ou parent (2026-12-25)
+
+| Écran | Français           | Arabe           | Relu |
+| ----- | ------------------ | --------------- | ---- |
+| Choix | Je suis un enfant  | أنا طفل         | ☐    |
+| Choix | Touche ici         | المس هنا        | ☐    |
+| Choix | Je suis un parent  | أنا من الوالدين | ☐    |
+| Choix | Suivre mes enfants | متابعة أطفالي   | ☐    |
+
 ### Habitude à 0 pièce et coefficient des malus (2026-12-25)
 
 | Écran             | Français                                                                                                                                                            | Arabe                                                                                                                       | Relu |
