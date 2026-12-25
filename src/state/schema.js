@@ -6,6 +6,7 @@ import {CCOL, THEMES} from '../data/themes.js';
 import {ICN} from '../data/icones.js';
 import {
   IDEAS,
+  COEFS_MALUS,
   IDS,
   LANGUES,
   MAXP,
@@ -106,7 +107,10 @@ export function freshKid(id = 'k1') {
 const blocsDePieces = v =>
   Math.round(int(v, PIECES_PAR_ETOILE, 4000, PIECES_PAR_ETOILE) / PIECES_PAR_ETOILE) * PIECES_PAR_ETOILE;
 const idDeCatalogue = x => obj(x) && /^[A-Za-z0-9]{1,40}$/.test(x.id);
-/* Une bonne action qui vient d'une habitude du jour garde le lien (h) et le jour (jr) ; les autres n'ont ni l'un ni l'autre. */
+/* Une bonne action qui vient d'une habitude du jour garde le lien (h) et le jour (jr) ; les autres n'ont ni l'un ni
+   l'autre. Une habitude peut valoir 0 pièce, une bonne action non : h le dit, pour la demande comme pour la ligne
+   validée. */
+const desPieces = df => (v, e) => int(v, e.h ? 0 : 1, 20, df);
 const deHabitude = {h: facultatif(texte(40)), jr: facultatif(v => (okISO(v) ? v : ''))};
 const ligneBa = (nom, champs, options) =>
   tableau(shape(nom, {id: tel, ...champs}), {garde: x => obj(x) && okId(x.id), ...options});
@@ -125,12 +129,12 @@ function normBa(b, f) {
       : f.list,
     req: ligneBa(
       'bonne action déclarée',
-      {...nom, c: entier(1, 20, 2), note: texte(100), at: nombre, ...deHabitude},
+      {...nom, c: desPieces(2), note: texte(100), at: nombre, ...deHabitude},
       {max: 10 + MAX_HA * 3},
     )(b.req),
     got: ligneBa(
       'bonne action validée',
-      {...nom, n: entier(1, 20, 1), at: nombre, ...deHabitude},
+      {...nom, n: desPieces(1), at: nombre, ...deHabitude},
       {max: 3000, derniers: true},
     )(b.got),
     conv: ligneBa('conversion', {p: blocsDePieces, at: nombre}, {max: 500, derniers: true})(b.conv),
@@ -140,7 +144,7 @@ function normBa(b, f) {
 /* Habitudes du jour : le catalogue de l'enfant (le dessin est un petit texte, un émoji). */
 function normHa(h, f) {
   if (!obj(h) || !Array.isArray(h.list)) return f;
-  const ligne = shape('habitude', {id: tel, ...champsNom(HA0, 60), c: entier(1, 20, 1), i: texte(8, '⭐')});
+  const ligne = shape('habitude', {id: tel, ...champsNom(HA0, 60), c: entier(0, 20, 1), i: texte(8, '⭐')});
   return {list: tableau(ligne, {garde: idDeCatalogue, max: MAX_HA * 2})(h.list)};
 }
 const sourate = e => int(e.n, 1, 114, 59);
@@ -410,6 +414,10 @@ const normMty = a =>
   tableau(motif, {garde: m => obj(m) && m.id, max: MAX_MOTIFS})(
     Array.isArray(a) ? a : MAL0.map(([k, f, , v], i) => ({id: 'm' + (i + 1), k, t: f, v})),
   );
+/* Le coefficient des malus, réglé par le parent pour toute la famille. u : quand, pour que le dernier réglage gagne
+   entre les tablettes. */
+const coefficient = shape('coefficient des malus', {c: choix(COEFS_MALUS, 0), u: nombre});
+export const normCoef = v => coefficient(v) || {c: 0, u: 0};
 export const freshStore = () => ({
   v: 3,
   lang: 'fr',
@@ -420,6 +428,7 @@ export const freshStore = () => ({
   fam: normFam(null),
   sync: null,
   mty: normMty(null),
+  mco: normCoef(null),
 });
 /* La langue, le décor de la période, le code parent et l'enfant affiché de la tablette. */
 const reglagesDeTablette = shape('tablette', {
@@ -468,6 +477,7 @@ export function normStore(x) {
     fam: normFam(x.fam),
     sync: normSync(x.sync),
     mty: normMty(x.mty),
+    mco: normCoef(x.mco),
   };
 }
 export const migrate = v1 =>

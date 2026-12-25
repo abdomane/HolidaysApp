@@ -1,6 +1,6 @@
 /* Sur la tablette : les réponses d'un parent viennent d'être appliquées. */
 import {NB} from '../core/texte.js';
-import {L} from '../i18n/langue.js';
+import {L, isoler} from '../i18n/langue.js';
 import {N} from '../i18n/nombres.js';
 import {rwName} from '../regles/taches.js';
 import {st} from '../state/store.js';
@@ -17,7 +17,7 @@ export function annoncerReponses(reponses) {
   ]
     .map(([cle, nom]) => [siennes.reduce((t, r) => t + r[cle], 0), nom])
     .filter(([n]) => n)
-    .map(([n, nom]) => `+${N(n, nom)}`)
+    .map(([n, nom]) => isoler(`+${N(n, nom)}`))
     .join(L(' et ', ' و'));
   const messages = gains ? [L(`Papa ou Maman a validé${NB}: ${gains}`, `أكّد بابا أو ماما: ${gains}`)] : [];
   const cadeaux = siennes.filter(r => r.recompense).map(r => rwName(r.recompense));

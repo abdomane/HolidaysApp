@@ -186,7 +186,7 @@ for (const [lang, message] of [
 
 for (const [lang, message] of [
   ['fr', /Papa ou Maman a validé\s: \+5 pièces d’or et \+2 étoiles/],
-  ['ar', 'أكّد بابا أو ماما: +5 عملات ذهبية و+نجمتان'],
+  ['ar', 'أكّد بابا أو ماما: \u2066+5\u2069 عملات ذهبية و+نجمتان'],
 ])
   test(`bonne action et conversion acceptées à distance (${lang})`, async ({page}) => {
     const demandes = [
@@ -424,7 +424,12 @@ for (const [lang, ajoute, modifie, partout] of [
     'Prière oubliée −5',
     'Cette liste est la même sur toutes les tablettes reliées et sur le téléphone des parents.',
   ],
-  ['ar', 'تأخر −3', 'صلاة فائتة −5', 'هذه القائمة واحدة على كل اللوحات المرتبطة وعلى هاتف الوالدين.'],
+  [
+    'ar',
+    'تأخر \u2066−3\u2069',
+    'صلاة فائتة \u2066−5\u2069',
+    'هذه القائمة واحدة على كل اللوحات المرتبطة وعلى هاتف الوالدين.',
+  ],
 ])
   test(`les malus de la famille : reçus et envoyés, sans toucher aux malus déjà donnés (${lang})`, async ({
     page,
@@ -456,7 +461,7 @@ for (const [lang, ajoute, modifie, partout] of [
     await expect(page.locator('#c-malus .mtb')).toHaveCount(5);
     await expect(page.locator('#c-malus .mtb').first()).toHaveText(modifie);
     await expect(page.locator('#c-malus .mtb').last()).toHaveText(ajoute);
-    await expect(page.locator('#c-malus .mh .mv')).toHaveText('−2');
+    await expect(page.locator('#c-malus .mh .mv')).toContainText('−2');
     await page.click('#c-malus summary');
     await expect(page.locator('#c-malus')).toContainText(partout);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

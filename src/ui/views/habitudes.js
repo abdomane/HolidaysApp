@@ -18,20 +18,40 @@ export const dessin = h => {
   const d0 = HA0.find(x => x[0] === h.k);
   return d0 && DESSIN_DE_DEPART[h.k] && h.i === d0[4] ? ill(DESSIN_DE_DEPART[h.k]) : esc(h.i);
 };
+/* Ce que dit une ligne : la valeur à gagner, l'attente, ou ce qui a été gagné. À 0 pièce, aucun « +0 ». */
+function noteDe(h, jour, e) {
+  if (e === 'attente') return L('En attente de Papa ou Maman', 'بانتظار بابا أو ماما');
+  if (!e) return h.c ? L(`+${N(h.c, 'pc')}`, `+${N(h.c, 'pc')}`) : '';
+  const n = st.ba.got.find(x => x.h === h.id && x.jr === jour).n;
+  return n ? L(`Validée : +${N(n, 'pc')}`, `مؤكَّدة: +${N(n, 'pc')}`) : L('Validée', 'مؤكَّدة');
+}
+/* La phrase du bas ne promet des pièces que pour les habitudes qui en donnent. */
+function promesse(liste) {
+  if (liste.every(h => h.c > 0))
+    return L(
+      'Chaque habitude validée par Papa ou Maman te donne des pièces d’or.',
+      'كل عادة يؤكّدها بابا أو ماما تمنحك عملات ذهبية.',
+    );
+  return liste.some(h => h.c > 0)
+    ? L(
+        'Papa ou Maman valide tes habitudes. Certaines te donnent aussi des pièces d’or.',
+        'يؤكّد بابا أو ماما عاداتك. بعضها يمنحك عملات ذهبية أيضًا.',
+      )
+    : L(
+        'Papa ou Maman valide les habitudes que tu as cochées.',
+        'يؤكّد بابا أو ماما العادات التي وضعت عليها علامة.',
+      );
+}
 const ligne = (h, jour) => {
   const e = etat(st, h.id, jour),
     nom = esc(haName(h)),
-    note = {
-      '': L(`+${N(h.c, 'pc')}`, `+${N(h.c, 'pc')}`),
-      attente: L('En attente de Papa ou Maman', 'بانتظار بابا أو ماما'),
-      validee: L(`Validée : +${N(h.c, 'pc')}`, `مؤكَّدة: +${N(h.c, 'pc')}`),
-    }[e],
+    note = noteDe(h, jour, e),
     action = {
       '': L('Cocher', 'وضع علامة'),
       attente: L('Décocher', 'إزالة العلامة'),
       validee: L('Validée', 'مؤكَّدة'),
     }[e];
-  return `<li class="hr ${e}"><span class="hem" aria-hidden="true">${dessin(h)}</span><span class="htx"><b>${nom}</b><small>${note}</small></span><button class="hk" data-act="ha-tick" data-id="${esc(h.id)}" aria-pressed="${e !== ''}" aria-label="${nom} : ${action}" ${e === 'validee' ? 'disabled' : ''}>${ic('check')}</button></li>`;
+  return `<li class="hr ${e}"><span class="hem" aria-hidden="true">${dessin(h)}</span><span class="htx"><b>${nom}</b>${note ? `<small>${note}</small>` : ''}</span><button class="hk" data-act="ha-tick" data-id="${esc(h.id)}" aria-pressed="${e !== ''}" aria-label="${nom} : ${action}" ${e === 'validee' ? 'disabled' : ''}>${ic('check')}</button></li>`;
 };
 
 export function renderHabitudes() {
@@ -50,5 +70,5 @@ export function renderHabitudes() {
       ? `<div class="hbravo">${ill('trophy', 'hb')}<b>${L('Toutes tes habitudes sont faites : bravo !', G('أنجزتِ كل عاداتك: أحسنتِ!', 'أنجزتَ كل عاداتك: أحسنتَ!'))}</b></div>`
       : '';
   $('#ha-body').innerHTML =
-    `${bravo}<div class="hprog"><div class="hpt"><b>${faites}/${total}</b><span>${L('habitudes aujourd’hui', 'عادات اليوم')}</span></div><div class="hbar" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${faites}"><i style="width:${pct}%"></i></div></div><ul class="hl">${st.ha.list.map(h => ligne(h, jour)).join('')}</ul><p class="note">${L('Chaque habitude validée par Papa ou Maman te donne des pièces d’or.', 'كل عادة يؤكّدها بابا أو ماما تمنحك عملات ذهبية.')}</p>`;
+    `${bravo}<div class="hprog"><div class="hpt"><b>${faites}/${total}</b><span>${L('habitudes aujourd’hui', 'عادات اليوم')}</span></div><div class="hbar" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${faites}"><i style="width:${pct}%"></i></div></div><ul class="hl">${st.ha.list.map(h => ligne(h, jour)).join('')}</ul><p class="note">${promesse(st.ha.list)}</p>`;
 }

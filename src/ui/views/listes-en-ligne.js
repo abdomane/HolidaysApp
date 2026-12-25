@@ -1,7 +1,7 @@
 /* Espace parent de la tablette : ce que la synchronisation des listes et des plans n'a pas pu garder ou envoyer. */
 import {liste as plansDe} from '../../core/plans.js';
 import {PLAN} from '../../core/plans-en-ligne.js';
-import {FAMILLE, GENRES, listeDesMotifs} from '../../core/reglages.js';
+import {COEF, FAMILLE, GENRES, listeDesMotifs} from '../../core/reglages.js';
 import {NB, esc} from '../../core/texte.js';
 import {MAXP} from '../../data/programme.js';
 import {L} from '../../i18n/langue.js';
@@ -39,6 +39,13 @@ export const listePleine = genre => {
 };
 
 function conflit({genre, ici, enLigne, revenu}) {
+  if (genre === COEF) {
+    const c = String(enLigne.c).replace('.', ',');
+    return L(
+      `<b>Le coefficient des malus a changé en ligne.</b> Il a été réglé ailleurs avant vous${NB}: ${c} est gardé.`,
+      `<b>تغيّر معامل الخصومات عبر الإنترنت.</b> ضُبط من مكان آخر قبلكم: تم الاحتفاظ بالقيمة ${c}.`,
+    );
+  }
   const nom = guillemets(NOM[genre](enLigne || ici)),
     e = accord(genre);
   if (revenu)

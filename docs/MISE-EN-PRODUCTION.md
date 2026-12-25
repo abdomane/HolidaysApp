@@ -40,6 +40,15 @@ répond « Le service a un problème » et rien n'est effacé.
       que la tablette les a toujours.
 - [ ] 🤖 La même migration en production, avant la fusion dans `main`.
 
+**Migration 10 (habitude à 0 pièce, coefficient des malus depuis le téléphone)**, après la 9 (plans de vacances),
+avec un « oui » pour chaque projet. Sans elle, le téléphone répond « Le service a un problème » quand le parent
+choisit 0 pièce ou un coefficient, et les tablettes reliées par Supabase ne partagent pas le coefficient.
+
+- [x] 🤖 `20261225000010_coefficient.sql` sur le projet de test.
+- [ ] 🧑 Essayer sur la version d'essai : régler le coefficient depuis le téléphone, le voir arriver sur la
+      tablette, puis mettre une habitude à 0 pièce.
+- [ ] 🤖 La même migration en production, avant la fusion dans `main`.
+
 ## Quand le faire
 
 Le contrôle final est la décision du **25 janvier 2027**. Le gel des publications commence le 8 février.

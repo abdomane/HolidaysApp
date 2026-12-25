@@ -24,6 +24,10 @@
   --a: #3b86f2;
   --a-t: #e1edff;
   --a-d: #1c5bb5;
+  /* sous du texte blanc, les couleurs d'histoires, d'écriture et d'anglais sont trop claires (moins de 4,5:1) */
+  --l-f: #0c8369;
+  --e-f: #c55022;
+  --a-f: #3373d0;
   --fd: 'Baloo Bhaijaan 2', 'Baloo 2', system-ui, sans-serif;
   --fb: Andika, 'Baloo Bhaijaan 2', system-ui, sans-serif;
   --gut: max(4vw, 16px);

@@ -39,7 +39,7 @@ genres, et les tâches et les plans pourront y entrer sans nouvelle migration de
 | --------------------------------------------- | ------------------------ | ---------------------------------------------------------------------- |
 | `famille_id`                                  | identifiant              | lien vers `familles` (effacement en cascade)                           |
 | `enfant_gid`                                  | texte                    | quel enfant                                                            |
-| `genre`                                       | texte                    | `recompense`, `habitude` ou `bonne_action`                             |
+| `genre`                                       | texte                    | `recompense`, `habitude`, `bonne_action`, `motif`, `plan` ou `coef`    |
 | `local_id`                                    | texte, 40 au plus        | identifiant utilisé par l'application, jamais réattribué               |
 | `contenu`                                     | JSON, taille limitée     | titres français et arabe, prix ou pièces, dessin, clé d'origine, ordre |
 | `actif`                                       | oui ou non               | non = supprimé (la ligne reste, pour que l'autre appareil le sache)    |
@@ -51,6 +51,10 @@ genres, et les tâches et les plans pourront y entrer sans nouvelle migration de
   change rien et l'appareil relit. (Filtre `version=eq.N` à essayer sur le projet de test.)
 - **Identifiants :** ceux de départ sont courts (`r1`, `ha1`, `b1`), les nouveaux sont fabriqués à partir de l'heure.
   Ils sont gardés tels quels. Pour une habitude, c'est ce qui empêche de la cocher et la payer deux fois.
+- **Coefficient des malus (migration 10) :** une seule ligne par famille (`enfant_gid = FAMILLE`, genre et
+  identifiant `coef`, contenu `{"c": 0, 0.5 ou 1}`), avec les mêmes accès que les malus : les parents et toutes les
+  tablettes de la famille. Comme pour les malus, la base ne distingue pas l'enfant du parent sur une tablette ; seul
+  le code parent de l'application protège le réglage. Une tablette qui ne l'a jamais réglé n'envoie rien.
 
 ## 4. Comment la tablette se synchronise
 

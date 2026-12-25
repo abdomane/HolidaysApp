@@ -273,6 +273,9 @@ html[dir='rtl'] .pback svg {
   font: 600 15px/1.25 var(--fd);
   color: var(--ink-2);
 }
+.pf.libre b {
+  font-size: 24px;
+}
 .bl {
   list-style: none;
   padding: 0;

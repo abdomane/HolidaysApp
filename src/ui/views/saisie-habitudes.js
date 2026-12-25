@@ -31,7 +31,7 @@ export function afficherJour(message = '') {
   const ligne = h => {
     const e = etat(st, h.id, jour);
     return `<label class="chk"><input type="checkbox" name="hj" value="${esc(h.id)}" ${e ? 'checked' : ''}
-      ${e === 'validee' ? 'disabled' : ''}>${esc(h.i)} ${esc(haName(h))} (${N(h.c, 'pc')})</label>`;
+      ${e === 'validee' ? 'disabled' : ''}>${esc(h.i)} ${esc(haName(h))}${h.c ? ` (${N(h.c, 'pc')})` : ''}</label>`;
   };
   $('#hj-l').innerHTML = ok ? st.ha.list.map(ligne).join('') : '';
   $('#hj-r').textContent = ok
@@ -39,15 +39,15 @@ export function afficherJour(message = '') {
     : L('Choisissez une date des 31 derniers jours.', 'اختاروا تاريخًا من آخر 31 يومًا.');
   $('[data-act="ha-jour-ok"]').disabled = !ok;
 }
-/* Rend les pièces d'or données, 0 si rien n'a changé. */
+/* Rend le nombre d'habitudes notées, 0 si rien n'a changé. */
 export function enregistrerJour() {
   const cases = [...document.querySelectorAll('#hj-l [name="hj"]:checked:not(:disabled)')];
   const ids = cases.map(c => c.value);
-  const {pieces = 0} = saisirJour(st, $('#hj-d').value, ids, () => rid(10), Date.now());
-  afficherJour(
-    pieces
-      ? L(`C’est noté : +${N(pieces, 'pc')}`, `تم الحفظ: ${N(pieces, 'pc')}`)
-      : L('Cochez au moins une habitude.', 'ضعوا علامة على عادة واحدة على الأقل.'),
-  );
-  return pieces;
+  const {pieces = 0, refus} = saisirJour(st, $('#hj-d').value, ids, () => rid(10), Date.now());
+  const notees = refus ? 0 : ids.length;
+  const sansPiece = notees
+    ? L('C’est noté.', 'تم الحفظ.')
+    : L('Cochez au moins une habitude.', 'ضعوا علامة على عادة واحدة على الأقل.');
+  afficherJour(pieces ? L(`C’est noté : +${N(pieces, 'pc')}`, `تم الحفظ: ${N(pieces, 'pc')}`) : sansPiece);
+  return notees;
 }

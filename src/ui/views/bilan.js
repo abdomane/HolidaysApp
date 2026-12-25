@@ -8,10 +8,10 @@ import {malusList, mv} from '../../core/malus.js';
 import {TT, plan, xDays} from '../../core/memorisation.js';
 import {NB, esc, wj} from '../../core/texte.js';
 import {dLow, dShort} from '../../i18n/dates.js';
-import {AR, G, L} from '../../i18n/langue.js';
+import {AR, G, L, isoler} from '../../i18n/langue.js';
 import {N, pl} from '../../i18n/nombres.js';
 import {dfTitle, malName, pctTxt, ranked} from '../../regles/famille.js';
-import {rName, xLabel} from '../../regles/libelles.js';
+import {chiffreLibre, rName} from '../../regles/libelles.js';
 import {enL, rwName, tName} from '../../regles/taches.js';
 import {ui} from '../../state/interface.js';
 import {$} from '../dom.js';
@@ -68,8 +68,16 @@ function ligneDefi(df, gid, classement) {
   );
 }
 
-/* malus : ceux de l'enfant, du plus récent au plus ancien ; defis : ceux de la famille. */
-export function texteBilan(k, {malus, defis, classement}) {
+/* Ce que les malus notés ont vraiment retiré. */
+function ligneMalus(malus, coef) {
+  const n = malus.length,
+    retire = Math.floor(malus.reduce((t, e) => t + mv(e), 0) * coef);
+  if (!coef) return L(`Malus : ${n}, aucune étoile retirée`, `الخصومات: ${n}، لم تُخصم أي نجمة`);
+  const part = coef === 1 ? '' : L(' (coefficient 0,5)', ' (المعامل 0,5)');
+  return L(`Malus : ${n}, soit −${retire} étoiles`, `الخصومات: ${n}، أي −${N(retire, 'st')}`) + part;
+}
+/* malus : ceux de l'enfant, du plus récent au plus ancien ; coef : leur coefficient ; defis : ceux de la famille. */
+export function texteBilan(k, {malus, coef = 1, defis, classement}) {
   const P = plan(k),
     b = bilan(k, P),
     s = k.s,
@@ -129,15 +137,7 @@ export function texteBilan(k, {malus, defis, classement}) {
     out.push(
       L('Récompenses obtenues : ', 'مكافآت تم الحصول عليها: ') + k.rw.got.map(rwName).join(L(', ', '، ')),
     );
-  if (malus.length) {
-    const somme = malus.reduce((t, e) => t + mv(e), 0);
-    out.push(
-      L(
-        `Malus : ${malus.length}, soit −${somme} étoiles`,
-        `الخصومات: ${malus.length}، أي −${N(somme, 'st')}`,
-      ),
-    );
-  }
+  if (malus.length) out.push(ligneMalus(malus, coef));
   for (const df of Object.values(defis))
     if (!df.x && df.fin && df.k.includes(k.gid)) {
       const ligne = ligneDefi(df, k.gid, classement);
@@ -169,9 +169,9 @@ export function carteBilan(k, {malus, classe, attrs = '', sous = ''}) {
     [t.enDays, L(pl(t.enDays, 'jour d’anglais', 'jours d’anglais'), 'أيام الإنجليزية'), a('a')],
     [t.full, L(pl(t.full, 'journée complète', 'journées complètes'), 'الأيام المكتملة'), true],
   ]
-    .concat(libres.map(id => [xDays(k, id), xLabel(id, k), true]))
     .filter(f => f[2])
     .map(([v, l]) => `<div class="pf"><b>${v}</b><span>${l}</span></div>`)
+    .concat(libres.map(id => `<div class="pf libre">${chiffreLibre(id, k)}</div>`))
     .join('');
   const lst = (title, arr, on) =>
     on
@@ -209,7 +209,10 @@ export function carteBilan(k, {malus, classe, attrs = '', sous = ''}) {
     ${a('j') ? revision() : ''}
     ${lst(L('Histoires en arabe', 'قصص بالعربية'), stories, a('l'))}${lst(L('Écriture', 'الكتابة'), pages, a('e'))}${lst(L('Anglais', 'الإنجليزية'), eng, a('a'))}${xNotes}${lst(
       L('Malus', 'الخصومات'),
-      malus.map(e => [e.d, `${malName(e)} −${mv(e)}${e.r ? L(' (rattrapé)', ' (تم تداركه)') : ''}`]),
+      malus.map(e => [
+        e.d,
+        `${malName(e)} ${isoler(`−${mv(e)}`)}${e.r ? L(' (rattrapé)', ' (تم تداركه)') : ''}`,
+      ]),
       malus.length > 0,
     )}
     <button class="btn2 main" data-act="bilan-copy">${L('Copier le bilan', 'نسخ الحصيلة')}</button></div>`;
@@ -220,6 +223,6 @@ export function bilanDuTelephone() {
   const gid = $('#sf-body [data-bilan]')?.dataset.bilan;
   const e = ui.fa.lu?.enfants.find(x => x.gid === gid && x.kid);
   if (!e) return '';
-  return texteBilan(e.kid, {malus: malusDe(e), defis: e.defis, classement: false});
+  return texteBilan(e.kid, {malus: malusDe(e), coef: e.coef ?? 1, defis: e.defis, classement: false});
 }
 export const malusDe = e => malusList({[e.gid]: e.malus}, e.gid);

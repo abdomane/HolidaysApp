@@ -97,6 +97,7 @@ export function show(adr, replace) {
   const [v, o] = adr.split('/');
   if (ui.view === 'parent' && v !== 'parent') {
     ui.unlocked = false;
+    ui.pr = ''; // au retour, la liste des rubriques et non la dernière ouverte
     /* le parent a pu ouvrir un autre plan pour le modifier : l'enfant revoit le plan du jour */
     if (afficher(st, planDuJour(st))) {
       ui.day = today();

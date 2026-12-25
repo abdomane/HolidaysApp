@@ -30,6 +30,8 @@ import {
   resumeEnfant,
   rubrique,
   sansReponse,
+  cleEnvoi,
+  EN_ENVOI,
 } from './suivi-enfant.js';
 import {jourCourt} from './suivi-dates.js';
 import {nomPlan} from './suivi-plans.js';
@@ -165,6 +167,15 @@ export function remonter() {
   const {gid, rub, pid} = ui.fa.ou;
   aller(pid ? {gid, rub} : rub ? {gid} : {});
 }
+/* Au retour dans l'application, le parent retrouve la page de l'enfant, qui liste ses rubriques. Une fenêtre
+   ouverte, avec ce qu'il était en train d'écrire, reste en place. */
+export function revenirAuxRubriques() {
+  const {gid, rub, pid} = ui.fa?.ou || {};
+  if (!rub || !$('#sheet').hidden) return;
+  const pas = pid ? 2 : 1;
+  if ((history.state?.pile || 0) >= pas) history.go(-pas);
+  else aller({gid});
+}
 addEventListener('popstate', e => {
   if (ui.fa && !ui.fa.page) placer(e.state?.fa || {});
 });
@@ -181,7 +192,7 @@ function lisibles() {
     .filter(e => e.kid)
     .map(e => {
       afficher(e.kid, planDuJour(e.kid));
-      const r = resume(e.kid, e.malus);
+      const r = resume(e.kid, e.malus, undefined, e.coef);
       return {e, r, n: enAttenteDe(e, r.attentes)};
     });
   return [...vus.filter(v => v.n), ...vus.filter(v => !v.n)];
@@ -479,13 +490,24 @@ export async function repondre(bouton) {
   if (!cibles.length) return;
   if (type === 'conversion' && v === 'accepter' && !assezDePieces(e?.kid, id))
     return toast(L('Pas assez de pièces d’or.', 'لا تكفي العملات الذهبية.'));
-  bouton.disabled = true;
+  /* « tout valider » retient aussi chacune de ses lignes */
+  const cles = [...new Set([id, ...cibles])].map(c => cleEnvoi(gid, type, c));
+  if (cles.some(c => fa.envois.has(c))) return;
+  cles.forEach(c => fa.envois.set(c, v));
+  const dansFenetre = !!bouton.closest('#sheet'); // la fenêtre des pièces ou de la récompense
+  if (dansFenetre) {
+    $$('#sheet [data-act="fa-rep"]').forEach(b => (b.disabled = true));
+    bouton.textContent = EN_ENVOI();
+  }
+  renderSuiviFamille();
   const r = await compte.repondre({gid, type, decision: v, cibles, pieces: Number(n) || undefined});
-  bouton.disabled = false;
-  if (bouton.closest('#sheet')) closeSheet(true); // la fenêtre des pièces ou de la récompense
+  cles.forEach(c => fa.envois.delete(c));
+  if (dansFenetre && bouton.isConnected) closeSheet(true);
   const refusee = type === 'recompense' && v === 'refuser' && e?.kid.rw.req.find(q => q.id === id);
   if (r.ok && refusee) retenirNom(r.demandes[0].id, refusee);
-  return apresReponse(r, fa, demandes => [...demandes, ...r.demandes]);
+  const suite = apresReponse(r, fa, demandes => [...demandes, ...r.demandes]);
+  if (ui.fa === fa) renderSuiviFamille(); // après un échec, rien d'autre ne redessine les boutons
+  return suite;
 }
 /* Accepter une bonne action : le parent choisit d'abord les pièces. */
 export function donnerPieces(bouton) {
@@ -515,9 +537,11 @@ export function afficherPage(page) {
 }
 export function ouvrirSuivi({email = '', erreur: raison = ''} = {}) {
   if (!OUVERT) return;
-  ui.fa = {email, erreur: raison, occupe: false, lu: null, luLe: 0, ou: history.state?.fa || {}};
+  const ou = history.state?.fa || {};
+  ui.fa = {email, erreur: raison, occupe: false, lu: null, luLe: 0, envois: new Map(), ou};
   closeSheet(true);
   renderSuiviFamille();
+  revenirAuxRubriques(); // l'application rouverte
   actualiserSuivi();
 }
 export function quitterSuivi() {

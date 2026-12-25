@@ -14,7 +14,8 @@ const jeu = lang => {
     conv: [],
     creq: [],
   };
-  return {...famille([k], {fam: {malus: {[k.gid]: {mal0000001: malus('mal0000001', 2)}}}}), lang};
+  const fam = {malus: {[k.gid]: {mal0000001: malus('mal0000001', 2)}}};
+  return {...famille([k], {fam, mco: {c: 1, u: 1}}), lang};
 };
 
 for (const lang of ['fr', 'ar'])
@@ -26,7 +27,7 @@ for (const lang of ['fr', 'ar'])
     await expect(page.locator('#tr-n')).not.toHaveText('0');
     // le détail des étoiles : la somme des lignes « gagnées » égale le total gagné
     const lignes = await page.locator('#tr-st .dtl .gain').allTextContents();
-    const somme = lignes.reduce((a, t) => a + Number(t.replace('+', '')), 0);
+    const somme = lignes.reduce((a, t) => a + Number(t.replace(/\D/g, '')), 0);
     const gagnees = Number(await page.locator('#tr-st .dtb li:first-child .v').textContent());
     expect(somme).toBe(gagnees);
     // les trois colonnes sont côte à côte sur grand écran

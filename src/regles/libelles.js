@@ -1,9 +1,9 @@
 /* Textes de la sourate et des tâches de l’enfant affiché. */
 import {SAR} from '../data/sourates.js';
 import {mFull, xDays} from '../core/memorisation.js';
-import {esc} from '../core/texte.js';
+import {NB, esc} from '../core/texte.js';
 import {AR, L} from '../i18n/langue.js';
-import {pl} from '../i18n/nombres.js';
+import {N} from '../i18n/nombres.js';
 import {autoKeys, jNames} from '../core/plan-modifs.js';
 import {st} from '../state/store.js';
 import {sName, tName} from './taches.js';
@@ -29,5 +29,6 @@ export function rName(k = st) {
 export const NAMEX = id => (id === 'h' ? mTitle() : id === 'j' ? rName() : tName(id));
 export const vv = (a, b) =>
   a === b ? L(`Verset ${a}`, `الآية ${a}`) : L(`Versets ${a} à ${b}`, `الآيات ${a} إلى ${b}`);
-export const xLabel = (id, k = st) =>
-  esc(tName(id, k)) + L(` (${pl(xDays(k, id), 'jour', 'jours')})`, ' (أيام)');
+/* Une tâche libre dans les chiffres du Jardin et du Bilan : son nom puis sa valeur, « Sport : 1 jour ». */
+export const chiffreLibre = (id, k = st) =>
+  `<span>${esc(tName(id, k))}${L(`${NB}: `, ': ')}</span><b>${N(xDays(k, id), 'd')}</b>`;
