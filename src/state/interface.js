@@ -12,6 +12,7 @@ export const ui = {
   hVal: 0,
   anim: null,
   prev: null,
+  ouv: {cle: '', ids: new Set()}, // missions faites laissées dépliées, pour cet enfant et ce jour
   hiddenAt: 0,
   lDraft: '',
   lastStars: null,

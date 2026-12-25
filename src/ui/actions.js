@@ -87,7 +87,7 @@ import {bilanText} from './views/parent.js';
 import {afterRestore, restore} from './restauration.js';
 import {STAT} from '../i18n/textes-fixes.js';
 import {ic} from './icones.js';
-import {adresse, bump, buzz, dansPlus, go, render, setLang, show, switchKid, sync} from './render.js';
+import {adresse, bump, buzz, dansPlus, go, plier, render, setLang, show, switchKid, sync} from './render.js';
 import {SY, fbReq} from '../sync/firebase/client.js';
 import {afterFam, awardPrizes, syncNow, syncSoon} from '../sync/firebase/synchronisation.js';
 import {famCreate, famJoin, famReset, joinLink} from '../sync/firebase/famille.js';
@@ -921,6 +921,8 @@ export const ACT = {
     for (const gid of [st.gid, FAMILLE]) reglages.compris(gid);
     render();
   },
+  'pan-ouvre': b => plier(b.dataset.id, true),
+  'pan-ferme': b => plier(b.dataset.id, false),
   'pan-go': b => {
     const el = $('#pan-' + CSS.escape(b.dataset.id));
     if (!el) return;

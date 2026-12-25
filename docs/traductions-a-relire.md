@@ -12,6 +12,12 @@ bloquent pas une publication.
 
 ## En attente
 
+### Missions faites repliées (2026-12-25)
+
+| Écran    | Français | Arabe | Relu |
+| -------- | -------- | ----- | ---- |
+| Missions | Replier  | طيّ    | ☐    |
+
 ### Première page : enfant ou parent (2026-12-25)
 
 | Écran | Français           | Arabe           | Relu |
