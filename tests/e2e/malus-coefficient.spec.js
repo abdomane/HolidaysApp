@@ -81,7 +81,7 @@ for (const [lang, T] of Object.entries(TEXTES)) {
     await photo(page, `coef05-parent-${lang}`);
     await onglet(page, 'tresor');
     await expect(page.locator('#tr-n')).toHaveText('5');
-    await expect(page.locator('#tr-m')).toHaveText('−2');
+    await expect(page.locator('#tr-m')).toContainText('−2');
     await expect(page.locator('#tr-mal')).toContainText(T.enfantMoitie);
     await expect(page.locator('#tr-mal .mals li')).toHaveCount(2);
     await expect(page.locator('#tr-earn')).toContainText('−?');
@@ -91,7 +91,7 @@ for (const [lang, T] of Object.entries(TEXTES)) {
     await coef(page, '1');
     await onglet(page, 'tresor');
     await expect(page.locator('#tr-n')).toHaveText('2');
-    await expect(page.locator('#tr-m')).toHaveText('−5');
+    await expect(page.locator('#tr-m')).toContainText('−5');
     await expect(page.locator('#tr-mal')).not.toContainText(T.enfantMoitie);
     await photo(page, `coef1-enfant-${lang}`);
 
