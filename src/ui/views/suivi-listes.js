@@ -15,7 +15,7 @@ import {choixCoefficient} from '../components/coefficient.js';
 import {ill} from '../components/illustrations.js';
 import {ic} from '../icones.js';
 import {listePleine} from './listes-en-ligne.js';
-import {jourCourt} from './suivi-dates.js';
+import {jourNote} from './suivi-dates.js';
 
 const SEMAINE = 7 * 24 * 3600 * 1000;
 const DESSINS_HA = ['🛏️', '🪥', '💧', '📖', '🧼', '🍎', '🎒', '🧹', '🤲', '🏃', '😴', '⭐'];
@@ -166,12 +166,14 @@ export const rechargez = () =>
     'لم تحصل اللوحة بعد على آخر إصدار. يعود التعديل بمجرد إعادة تحميلها.',
   )}</div>`;
 
-function etiquette(x, pleine) {
-  if (!x.version && pleine)
-    return `<em class="sfq vieux">${L(`Pas envoyé${NB}: liste pleine`, 'لم يُرسَل: القائمة ممتلئة')}</em>`;
-  /* la version 1 est le premier envoi de la tablette, pas une modification */
+const etiquette = (x, pleine) =>
+  !x.version && pleine
+    ? `<em class="sfq vieux">${L(`Pas envoyé${NB}: liste pleine`, 'لم يُرسَل: القائمة ممتلئة')}</em>`
+    : '';
+/* La note sous l'élément. La version 1 est le premier envoi de la tablette, pas une modification. */
+function noteDeLaTablette(x) {
   if (x.depuis !== 'tablette' || x.version < 2 || Date.now() - new Date(x.le) > SEMAINE) return '';
-  const le = jourCourt(x.le);
+  const le = jourNote(x.le);
   return `<em class="sfq bleu">${L(`Modifié sur la tablette, le ${le}`, `عُدِّل على اللوحة بتاريخ ${le}`)}</em>`;
 }
 
@@ -204,6 +206,14 @@ function coefficient(e) {
   return `<section class="card">${choixCoefficient({nom: 'fa-mco', valeur: c, detail, fige})}</section>`;
 }
 
+/* La valeur à droite d'une ligne. En pièces d'or : la pièce dessinée, avec le chiffre à partir de 2 (le texte entier
+   reste pour la lecture vocale) ; une habitude à 0 pièce le dit en mots. */
+function valeurDe(l, c) {
+  if (l.unite === 'pc' && c)
+    return `<b class="sfpc" role="img" aria-label="${N(c, 'pc')}">${c > 1 ? c : ''}${ill('coin', 'petit')}</b>`;
+  return `<b>${l.affiche ? l.affiche(c) : N(c, l.unite)}</b>`;
+}
+
 export function catalogue(e, genre) {
   const l = LISTES[genre],
     {max} = GENRES[genre],
@@ -226,10 +236,11 @@ export function catalogue(e, genre) {
       ${libre ? `<p>${l.aide()}</p>${commune}` : note}${ajouter}</div>`;
   const ligne = x => {
     const contenu = `<i class="sfi" aria-hidden="true">${l.dessin(x)}</i>
-      <span>${esc(l.nom(x))}${libre ? etiquette(x, pleine) : ''}</span><b>${l.affiche ? l.affiche(x.c) : N(x.c, l.unite)}</b>`;
+      <span>${esc(l.nom(x))}${libre ? etiquette(x, pleine) : ''}</span>${valeurDe(l, x.c)}`;
+    const note = libre ? noteDeLaTablette(x) : '';
     return libre
-      ? `<li><button data-act="fa-el" data-gid="${esc(e.gid)}" data-genre="${genre}" data-id="${esc(x.id)}" ${fige}>
-          ${contenu}${ic('right')}</button></li>`
+      ? `<li><button ${note ? 'class="sfan" ' : ''}data-act="fa-el" data-gid="${esc(e.gid)}" data-genre="${genre}"
+          data-id="${esc(x.id)}" ${fige}>${contenu}${ic('right')}${note}</button></li>`
       : `<li>${contenu}</li>`;
   };
   const attend = pleine && liste.some(x => !x.version);

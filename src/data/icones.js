@@ -25,6 +25,10 @@ export const I = {
   trophy:
     '<path fill="currentColor" d="M6.5 3h11v5.2a5.5 5.5 0 0 1-11 0z"/><path d="M6.6 5.2H4.2v1.5a3.8 3.8 0 0 0 3.4 3.8M17.4 5.2h2.4v1.5a3.8 3.8 0 0 1-3.4 3.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path fill="currentColor" d="M10.7 13.2h2.6v3.6h-2.6z"/><rect x="7.4" y="16.6" width="9.2" height="4" rx="1.4" fill="currentColor"/><path fill="var(--c)" d="M12 4.9l.85 1.75 1.92.28-1.39 1.35.33 1.9L12 9.27l-1.71.9.33-1.9-1.39-1.35 1.92-.28z"/>',
   plus: '<g fill="currentColor"><circle cx="5" cy="12" r="2.6"/><circle cx="12" cy="12" r="2.6"/><circle cx="19" cy="12" r="2.6"/></g>',
+  cadenas:
+    '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2.5"/></g>',
+  sortir:
+    '<path d="M13 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h7M10 12h11m-3.5-3.5 3.5 3.5-3.5 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   lock: '<rect x="4.5" y="10" width="15" height="11" rx="3.5" fill="currentColor"/><path d="M8 10V7.6a4 4 0 0 1 8 0V10" fill="none" stroke="currentColor" stroke-width="2.2"/>',
   gift: '<rect x="3.5" y="8" width="17" height="4.5" rx="1.3" fill="currentColor"/><rect x="5" y="12.5" width="14" height="8.5" rx="1.6" fill="currentColor"/><path d="M12 8v13" stroke="var(--c)" stroke-width="2"/><path d="M12 8c-1.6-3.6-5.4-4.4-5.9-2.2-.4 1.8 2.6 2.2 5.9 2.2zm0 0c1.6-3.6 5.4-4.4 5.9-2.2.4 1.8-2.6 2.2-5.9 2.2z" fill="none" stroke="currentColor" stroke-width="1.8"/>',
   crown:
@@ -35,7 +39,7 @@ export const I = {
     '<path d="M5 12.6l4.4 4.4L19 7.4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
   x: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
   relire:
-    '<path d="M19.5 12a7.5 7.5 0 1 1-2.3-5.4M19.6 3.6v4.2h-4.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+    '<path d="M20 11a8 8 0 1 0-2.3 6M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   moins: '<path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>',
   left: '<path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
   right:

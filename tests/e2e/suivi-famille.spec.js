@@ -40,7 +40,7 @@ test('le parent se connecte et voit ses enfants, sans rien écrire', async ({pag
   await ouvrirEnfant(page);
   await expect(page.locator('#sf-h')).toHaveText('Enfant A');
   const a = fiche(page);
-  await expect(a.locator('.sfe')).toHaveText(/Tablette reliée.*jeu\. 24 déc\., 11:30/);
+  await expect(a.locator('.sfe')).toHaveText(/Tablette reliée.*jeu\.\s24\sdéc\.,\s11:30/);
   await expect(a.locator('.sfa li')).toHaveText([
     /Habitude.*Faire mon lit.*\+1 pièce d’or/,
     /Bonne action.*Aider à table.*\+3 pièces d’or/,
@@ -221,7 +221,7 @@ test('demander le retrait : une confirmation, puis plus aucune donnée, et on pe
   await expect(page.locator('#shc')).toContainText('s’arrête tout de suite');
   expect(ecrits(recues)).toEqual([]);
   await page.click('[data-act="fa-oubli-ok"]');
-  await expect(page.locator('#c-accord')).toContainText(/demande de retrait.*24 déc\./);
+  await expect(page.locator('#c-accord')).toContainText(/demande de retrait.*24\sdéc\./);
   await expect(cartes(page)).toHaveCount(0);
   await expect(page.locator('#fa-coche')).not.toBeChecked();
   await page.check('#fa-coche');
@@ -361,7 +361,7 @@ test('relier une tablette : le code, puis la tablette apparaît dans la liste', 
   etat.copies = [a];
   etat.tablettes[0].vu_le = ENVOI;
   await page.click('#sf-lire');
-  await expect(tablettes(page)).toHaveText([/Enfant A.*Dernier envoi.*jeu\. 24 déc\., 11:30/]);
+  await expect(tablettes(page)).toHaveText([/Enfant A.*Dernier envoi.*jeu\.\s24\sdéc\.,\s11:30/]);
   expect(erreurs).toEqual([]);
 });
 
@@ -970,3 +970,90 @@ for (const [largeur, colonnes] of [
     await expect(page.locator('#sf-h')).toHaveText('اللوحات والحساب');
     await expect(page.locator('#sf-ret')).toBeVisible();
   });
+
+/* ——— La page « Tablettes et compte » à 360 px ——— */
+
+const COMPTE = {
+  fr: {
+    envoi: 'Dernier envoi : mer. 23 déc., 16:09',
+    boutons: ['Changer mon mot de passe', 'Se déconnecter'],
+  },
+  ar: {
+    envoi: 'آخر إرسال: الأربعاء، 23 ديسمبر، 16:09',
+    boutons: ['تغيير كلمة المرور', 'تسجيل الخروج'],
+  },
+};
+/* Vrai si les deux bouts du texte sont écrits sur la même ligne. */
+const memeLigne = (element, debut, fin) =>
+  element.evaluate(
+    (n, [a, b]) => {
+      const texte = n.firstChild;
+      const haut = i => {
+        const r = document.createRange();
+        r.setStart(texte, i);
+        r.setEnd(texte, i + 1);
+        return r.getBoundingClientRect().top;
+      };
+      return Math.abs(haut(texte.textContent.indexOf(a)) - haut(texte.textContent.lastIndexOf(b))) < 4;
+    },
+    [debut, fin],
+  );
+
+async function ouvrirLeCompte(page, lang) {
+  await page.setViewportSize({width: 360, height: 780});
+  const [a] = copies();
+  const vu = '2026-12-23T15:09:00.000Z';
+  const tablettes360 = [{id: 'ap7', relie_le: ENVOI, vu_le: vu, enfants: [a.enfant_gid]}];
+  await serveurParent(page, {copies: [a], tablettes: tablettes360});
+  const erreurs = await ouvrir(page);
+  if (lang === 'ar') await page.locator('label:has([name="ob-lang"][value="ar"])').click();
+  await connecter(page);
+  await ouvrirCompte(page);
+  return erreurs;
+}
+const photo = (page, nom) =>
+  process.env.VUE &&
+  page.screenshot({path: `${process.env.VUE}/${nom}.png`, fullPage: true, animations: 'disabled'});
+
+for (const [lang, T] of Object.entries(COMPTE)) {
+  test(`heure sur 24 h, jamais coupée de la date (${lang})`, async ({page}) => {
+    const erreurs = await ouvrirLeCompte(page, lang);
+    const date = tablettes(page).locator('small');
+    await expect(date).toHaveText(T.envoi);
+    expect(await memeLigne(date, '23', '16:09')).toBe(true);
+    const accordLe = page.locator('#c-votre-accord p');
+    await expect(accordLe).toHaveText(/[,،]\s\d\d:\d\d$/);
+    expect(await memeLigne(accordLe, '24', ':')).toBe(true);
+    expect(await deborde(page)).toBeLessThanOrEqual(0);
+    expect(erreurs).toEqual([]);
+  });
+
+  test(`le compte : relier à côté de la phrase, deux icônes sur une ligne (${lang})`, async ({page}) => {
+    const erreurs = await ouvrirLeCompte(page, lang);
+    const boite = async selecteur => page.locator(selecteur).boundingBox();
+    const phrase = await boite('#c-tab .sfrel p');
+    const relier = await boite('#c-tab [data-act="fa-code"]');
+    // à côté, pas dessous : à gauche en arabe, à droite en français
+    expect(relier.y).toBeLessThan(phrase.y + phrase.height);
+    expect(relier.y + relier.height).toBeGreaterThan(phrase.y);
+    expect(lang === 'ar' ? relier.x + relier.width <= phrase.x : relier.x >= phrase.x + phrase.width).toBe(
+      true,
+    );
+    expect(relier.height).toBeGreaterThanOrEqual(44);
+    const hauts = [];
+    for (const [i, act] of ['fa-mdp', 'fa-quit'].entries()) {
+      const bouton = page.locator(`[data-act="${act}"]`);
+      await expect(bouton).toHaveAttribute('aria-label', T.boutons[i]);
+      await expect(bouton).toHaveAttribute('title', T.boutons[i]);
+      await expect(bouton).toHaveText('');
+      await expect(bouton.locator('svg')).toBeVisible();
+      const b = await bouton.boundingBox();
+      expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(44);
+      hauts.push(b.y);
+    }
+    expect(hauts[0]).toBe(hauts[1]);
+    expect(await deborde(page)).toBeLessThanOrEqual(0);
+    await photo(page, `compte-${lang}`);
+    expect(erreurs).toEqual([]);
+  });
+}

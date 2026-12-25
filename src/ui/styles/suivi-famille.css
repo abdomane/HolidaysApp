@@ -202,6 +202,17 @@ html[dir='rtl'] .sfq {
   font-size: 15px;
   text-align: end;
 }
+.sfc .sfl .sfpc {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 18px;
+}
+.sfpc .ill.petit {
+  width: 28px;
+  height: 28px;
+  margin: 0;
+}
 .sfc .sfl .sfi {
   width: 44px;
   height: 44px;
@@ -525,9 +536,61 @@ html[dir='rtl'] .sfc .sfq {
   white-space: normal;
   font-style: normal;
 }
-.sfq.bleu {
-  background: #e3edff;
+/* « Modifié sur la tablette » : une note à étoile ☆ sous l'élément, sur une seule ligne et toute la largeur. */
+.sfc .sfl .sfan {
+  flex-wrap: wrap;
+  align-content: center;
+  row-gap: 4px;
+}
+.sfc .sfl .sfq.bleu {
+  display: block;
+  flex-basis: 100%;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
   color: #1b4fa8;
+  font: 400 13px/1.4 var(--fb);
+  text-align: start;
+  white-space: nowrap;
+}
+.sfq.bleu::before {
+  content: '☆ ';
+}
+/* Tablettes et compte : le bouton de liaison à côté de sa phrase, les gestes du compte en icônes sur une ligne. */
+.sfrel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.sfrel p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.sfrel .btn2 {
+  flex: none;
+  margin: 0;
+}
+.sfic {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 14px;
+}
+.sfic .btn2 {
+  width: 56px;
+  height: 56px;
+  margin: 0;
+  padding: 0;
+}
+.sfic svg {
+  width: 26px;
+  height: 26px;
+}
+html[dir='rtl'] .sfic [data-ic='sortir'] svg {
+  transform: scaleX(-1);
 }
 .sfplus {
   width: 100%;
