@@ -12,6 +12,36 @@ bloquent pas une publication.
 
 ## En attente
 
+### Le mot du bonus (2026-12-25)
+
+| Écran    | Français                             | Arabe                       | Relu |
+| -------- | ------------------------------------ | --------------------------- | ---- |
+| Missions | Une étoile bonus pour toi            | نجمة إضافية لك              | ☐    |
+| Missions | Merci !                              | شكرًا!                       | ☐    |
+| Parent   | Pourquoi cette étoile ? (facultatif) | لماذا هذه النجمة؟ (اختياري) | ☐    |
+| Parent   | Vos derniers mots                    | آخر رسائلكم                 | ☐    |
+| Parent   | Effacer ce mot                       | مسح هذه الرسالة             | ☐    |
+
+### Mon objectif (2026-12-25)
+
+| Écran    | Français                                             | Arabe                               | Relu |
+| -------- | ---------------------------------------------------- | ----------------------------------- | ---- |
+| Missions | Mon objectif                                         | هدفي                                | ☐    |
+| Parent   | L’objectif de [prénom]                               | هدف [prénom]                        | ☐    |
+| Parent   | ☆ Choisi ensemble, sans effet sur les étoiles.       | ☆ تختارونه معًا، ولا يؤثر في النجوم. | ☐    |
+| Parent   | Une phrase courte                                    | عبارة قصيرة                         | ☐    |
+| Parent   | Des idées à adapter                                  | أفكار يمكن تعديلها                  | ☐    |
+| Idée     | Je lis chaque soir avec Papa ou Maman.               | أقرأ كل مساء مع بابا أو ماما.       | ☐    |
+| Idée     | J’apprends une sourate pour la réciter à la famille. | أحفظ سورة لأسمّعها للعائلة.          | ☐    |
+| Idée     | J’aide à la maison chaque jour.                      | أساعد في البيت كل يوم.              | ☐    |
+| Parent   | Effacer l’objectif                                   | مسح الهدف                           | ☐    |
+
+### Missions faites repliées (2026-12-25)
+
+| Écran    | Français | Arabe | Relu |
+| -------- | -------- | ----- | ---- |
+| Missions | Replier  | طيّ    | ☐    |
+
 ### Première page : enfant ou parent (2026-12-25)
 
 | Écran | Français           | Arabe           | Relu |
@@ -117,3 +147,20 @@ Le bilan lui-même reprend les textes déjà utilisés sur la tablette.
 | --------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ---- |
 | Téléphone | Enregistré. Les tablettes le recevront bientôt.                                                      | تمّ الحفظ. ستستلمه اللوحات قريبًا.                                                       | ☐    |
 | Tablette  | Le coefficient des malus a changé en ligne. Il a été réglé ailleurs avant vous : [valeur] est gardé. | تغيّر معامل الخصومات عبر الإنترنت. ضُبط من مكان آخر قبلكم: تم الاحتفاظ بالقيمة [valeur]. | ☐    |
+
+### Réglages d’un plan sur le téléphone (2026-12-25)
+
+Les textes repris tels quels de l’espace parent de la tablette ne sont pas listés.
+
+| Écran              | Français                                                                                                           | Arabe                                                                 | Relu |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- | ---- |
+| Tâches             | Tâches du plan                                                                                                     | مهام الخطة                                                            | ☐    |
+| Tâches             | ☆ Pièces d’or : tâche faite hors de la liste du jour                                                               | ☆ العملات: لمهمة خارج قائمة اليوم                                     | ☐    |
+| Histoires          | ☆ Les jours passés gardent leur objectif.                                                                          | ☆ الأيام الماضية تحتفظ بهدفها.                                        | ☐    |
+| Aperçu             | Il compte dès aujourd’hui. Les jours passés ne changent pas.                                                       | يُحتسب ابتداءً من اليوم. لا تتغير الأيام الماضية.                       | ☐    |
+| Sourate            | ☆ 60 versets au plus                                                                                               | ☆ 60 آية كحد أقصى                                                     | ☐    |
+| Planning           | ☆ En rose, les jours passés : étoiles recalculées                                                                  | ☆ بالوردي الأيام الماضية: يُعاد حساب نجومها                            | ☐    |
+| Planning           | ☆ Le planning se recalcule tout seul.                                                                              | ☆ يُعاد حساب البرنامج تلقائيًا.                                         | ☐    |
+| Révision           | ☆ Un juz entier donne son nom à la révision.                                                                       | ☆ الجزء الكامل يعطي اسمه للمراجعة.                                    | ☐    |
+| Révision           | Aucune sourate pour l’instant : choisissez-en au moins une.                                                        | لا توجد سورة بعد: يُرجى اختيار سورة واحدة على الأقل.                   | ☐    |
+| Nouvelle sourate ? | les étoiles des missions et le certificat sont gardés. La récitation compte alors comme une ancienne : 10 étoiles. | وتُحفظ نجوم المهام والشهادة. ويُحسب التسميع عندها كتسميع سابق: 10 نجوم. | ☐    |

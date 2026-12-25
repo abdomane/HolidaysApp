@@ -32,6 +32,8 @@ import {defisCard, famCard, malusCard} from './parent-famille.js';
 import {envoieEnLigne, suiviCard} from './parent-suivi.js';
 import {listesEnLigne} from './listes-en-ligne.js';
 import {boutonFiche} from './fiche.js';
+import {bonusDuParent} from './mots.js';
+import {carteObjectif} from './objectif.js';
 import {bilanDuTelephone, carteBilan, texteBilan} from './bilan.js';
 import {plansCard} from './parent-plans.js';
 import {carteDecor} from '../periode.js';
@@ -206,6 +208,7 @@ export function renderParent(P) {
         has('l') && !termine(st) ? stp('goal', L('Histoires à lire par jour', 'عدد القصص يوميًا'), 1, 6) : '',
         boutonFiche(),
       ),
+      carteObjectif(who),
       `<div class="card wide" id="c-tasks"><h2>${L('Tâches du programme', 'مهام البرنامج')}</h2><p class="lead2">${L(`Ajoutez, retirez ou changez l’ordre des tâches de ${who}. Chaque tâche est un pétale de la fleur du jour et rapporte une étoile. Faite hors de la liste du jour, elle rapporte des pièces d’or à la place (réglables ci-dessous).`, `يمكن إضافة مهام ${who} أو إزالتها أو تغيير ترتيبها. كل مهمة بتلة من زهرة اليوم وتربح نجمة. وإذا أُنجزت خارج قائمة اليوم فإنها تربح عملات ذهبية بدل النجمة (يمكن ضبطها أدناه).`)}</p><div class="tkl">${tlist}</div>
       ${removed.length ? `<p class="lab">${L('Tâches retirées : touchez pour les remettre', 'مهام مُزالة: اضغط لإرجاعها')}</p><div class="chips">${removed.map(id => `<button class="chip" data-act="tk-on" data-id="${esc(id)}">+ ${esc(tName(id))}</button>`).join('')}</div>` : ''}
       <h3 class="h3">${L('Ajouter une tâche', 'إضافة مهمة')}</h3><label class="lab" for="tk-name">${L('Nom de la tâche', 'اسم المهمة')}</label><input class="in" id="tk-name" dir="auto" maxlength="40" autocomplete="off" placeholder="${L('Par exemple : Lecture en français', 'مثلًا: القراءة بالفرنسية')}">
@@ -255,7 +258,7 @@ export function renderParent(P) {
       catalogueBonnesActions(),
       `<div class="card wide" id="c-rw"><h2>${L('Récompenses et étoiles', 'المكافآت والنجوم')}</h2><div class="pfs"><div class="pf"><b>${S.earned}</b><span>${L('étoiles gagnées', 'النجوم المكتسبة')}</span></div><div class="pf"><b>${S.spent}</b><span>${L('dépensées', 'المصروفة')}</span></div><div class="pf"><b>${S.held}</b><span>${L('en attente', 'قيد الانتظار')}</span></div><div class="pf"><b>${S.avail}</b><span>${L('disponibles', 'المتاحة')}</span></div>${S.mal ? `<div class="pf"><b dir="ltr">−${S.mal}</b><span>${L('retirées par des malus', 'خُصمت بسبب الخصومات')}</span></div>` : ''}${S.dette ? `<div class="pf"><b>${S.dette}</b><span>${L('de dette, remboursée par les prochaines étoiles', 'دَين، تسدّده النجوم القادمة')}</span></div>` : ''}</div>
       <p class="small">${L('1 étoile par mission faite, 2 de plus quand toutes les missions du jour sont faites, 10 pour chaque récitation validée.', 'نجمة لكل مهمة منجزة، ونجمتان إضافيتان عند إنجاز كل مهام اليوم، و10 نجوم لكل تسميع مؤكَّد.')}${store.mco.c ? L(' Les malus retirent des étoiles.', ' الخصومات تنقص النجوم.') : ''}</p>
-      <div class="kv"><span>${L('Étoiles bonus données', 'نجوم إضافية ممنوحة')}</span><div class="stp"><button data-act="bonus" data-v="-1" aria-label="${L('Retirer une étoile bonus', 'سحب نجمة إضافية')}" ${st.bonus ? '' : 'disabled'}>−</button><output>${st.bonus || 0}</output><button data-act="bonus" data-v="1" aria-label="${L('Donner une étoile bonus', 'منح نجمة إضافية')}">+</button></div></div>
+      ${bonusDuParent()}
       <h3 class="h3">${L(`Liste des récompenses de ${who}`, `قائمة مكافآت ${who}`)}</h3><p class="small">${L('Modifiez le nom et le prix en étoiles.', 'يمكن تعديل الاسم والسعر بالنجوم.')}</p><div class="prws">${rwl || `<p class="small">${L('Aucune récompense pour l’instant.', 'لا توجد مكافآت حاليًا.')}</p>`}</div><button class="btn2" data-act="rw-add" ${st.rw.list.length >= MAX_RW ? 'disabled' : ''}>${L('Ajouter une récompense', 'إضافة مكافأة')}</button>
       ${st.rw.got.length ? `<h3 class="h3">${L('Déjà obtenues', 'تم الحصول عليها')}</h3><ul class="bl">${st.rw.got.map(x => `<li><b>${esc(dShort(iso(new Date(x.at))))}</b> ${esc(rwName(x))}${L(', ', '، ')}${N(x.c, 'st')}</li>`).join('')}</ul>` : ''}</div>`,
     ],

@@ -296,6 +296,23 @@ html[dir='rtl'] .pback svg {
   gap: 4px;
   margin: 4px 0;
 }
+.motl li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.motl b,
+.motl .lnk {
+  flex: none;
+  margin: 0;
+}
+.motl span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.bonus-n {
+  font: 800 22px/1 var(--fd);
+}
 .bl li {
   font-size: 16px;
 }

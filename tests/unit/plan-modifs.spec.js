@@ -43,6 +43,15 @@ test('la révision : des juz entiers reprennent leur nom, une liste quelconque g
   expect(s.rev.j).toEqual([30]);
 });
 
+test('ajouter ou retirer des sourates : un juz déjà entier est retiré, un juz incomplet est complété', async () => {
+  const {basculerSourates} = await charger();
+  expect(basculerSourates([1], [113, 114])).toEqual([1, 113, 114]);
+  expect(basculerSourates([1, 113], [113, 114])).toEqual([1, 113, 114]);
+  expect(basculerSourates([1, 113, 114], [113, 114])).toEqual([1]);
+  expect(basculerSourates([1, 113], [113, 114], false)).toEqual([1]);
+  expect(basculerSourates([113, 114], [113, 114], true)).toEqual([113, 114]);
+});
+
 test('types de journée et réglages chiffrés, dans leurs bornes', async () => {
   const {changerTypeJour, changerReglage} = await charger();
   const s = {types: {}, per: 6, cdl: 0, goal: 3};

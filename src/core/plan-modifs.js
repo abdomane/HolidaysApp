@@ -49,6 +49,12 @@ export function changerRevision(s, list) {
     r.t = jNames(ks, 0);
   }
 }
+/* La liste avec les sourates ns en plus (oui) ou en moins ; par défaut, retirées si elles y sont déjà toutes. */
+export function basculerSourates(list, ns, oui = !ns.every(n => list.includes(n))) {
+  const set = new Set(list);
+  ns.forEach(n => (oui ? set.add(n) : set.delete(n)));
+  return [...set];
+}
 /* Le type d'une journée : « n » (normal) est l'absence de type. */
 export function changerTypeJour(s, d, t) {
   if (t === 'n') delete s.types[d];

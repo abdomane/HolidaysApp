@@ -272,6 +272,65 @@
     transform: rotate(8deg);
   }
 }
+/* Mission faite, repliée sur une ligne : « Fait · Modifier » */
+.pan {
+  scroll-margin-block: 16px 110px;
+}
+.pan.plie {
+  align-self: start;
+  padding: 10px 14px;
+  border-radius: 24px;
+}
+.pan.plie > header {
+  margin: 0;
+}
+.plie .ico {
+  width: 42px;
+  height: 42px;
+}
+.plie .ico svg {
+  width: 23px;
+  height: 23px;
+}
+.plie h3 {
+  font-size: 18px;
+}
+.pfait {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  margin-top: 2px;
+}
+.pan.plie .st {
+  flex-direction: row;
+  gap: 5px;
+  max-width: none;
+}
+.pan.plie .st svg {
+  width: 20px;
+  height: 20px;
+  padding: 4px;
+  box-shadow: none;
+}
+@media (max-width: 759px) {
+  .plie + .plie {
+    margin-top: -10px;
+  }
+}
+.plie .sub {
+  margin: 0;
+  font-size: 15px;
+}
+.pmod {
+  flex: none;
+  justify-content: center;
+  min-width: 44px;
+  margin: 0;
+}
+.pan:not(.done) .ppli {
+  display: none;
+}
 .msg {
   font-size: 17px;
 }

@@ -89,6 +89,12 @@ export async function espaceParent(page, id = 'enfants') {
   if (id) await rubrique(page, id);
 }
 
+/* Un réglage qui fait perdre quelque chose montre l'aperçu « avant → après » : on l'enregistre quand même. */
+export async function malgreLApercu(page) {
+  await page.click('[data-act="apercu-ok"]');
+  await expect(page.locator('#sheet')).toBeHidden();
+}
+
 /* Au premier lancement, l'écran demande qui tient l'appareil avant de montrer la fiche de l'enfant. */
 export async function choisirEnfant(page) {
   await expect(page.locator('#accueil, #ob')).toBeVisible();

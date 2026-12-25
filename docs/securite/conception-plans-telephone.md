@@ -1,9 +1,9 @@
 # Conception : les plans de vacances depuis le mode parent (téléphone)
 
-**Statut : validée par le propriétaire le 2026-12-24 (les sept recommandations de la section 14). Les lots 0, 1,
-2 et 2 bis sont codés (2026-12-24, à sa demande, sans attendre la fin du Ramadan) ; restent les lots 3 et 4.** La
-migration 9 (`20261224000009_plans.sql`) n'est installée sur aucun projet en ligne. Écart avec les maquettes : « Nouveau
-plan » et « Nom et dates » sont des fenêtres, pas des pages, car l'écran du téléphone est redessiné toutes les minutes.
+**Statut : validée par le propriétaire le 2026-12-24 (les sept recommandations de la section 14). Les lots 0 à 2 bis
+sont dans `dev`, les lots 3 et 4 sont codés (2026-12-25).** La migration 9 (`20261224000009_plans.sql`) est
+installée sur le projet de test, pas en production. Écart avec les maquettes : tous les réglages d'un plan s'ouvrent dans
+des fenêtres, pas des pages, car l'écran du téléphone est redessiné toutes les minutes.
 
 Elle complète `conception-synchro-reglages.md`, dont elle reprend les règles : le premier arrivé en ligne gagne et
 l'autre est prévenu, une ligne par élément, suppression masquée, résultats écrits par la tablette seule. Elle réunit
@@ -231,7 +231,7 @@ train de saisir.
 L'aperçu arrive aussi sur la tablette, avec les lots 2 et 3 (D3). Un lot, une PR vers `dev`, avec ses tests. Une
 publication est possible après le lot 2.
 
-**Poids** : le noyau mesure 322,6 Ko sur 340 (`origin/dev`, 2026-12-24). Les quatre lots risquent de dépasser : à
+**Poids** : le noyau mesurait 322,6 Ko sur 340 le 2026-12-24. Au lot 4 il en mesure 340,3 : le budget passe à 360 (D6), à
 mesurer à chaque lot (voir D6).
 
 ## 12. Défis : ce qu'il faudra d'abord

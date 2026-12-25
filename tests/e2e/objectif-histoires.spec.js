@@ -1,7 +1,7 @@
 // Chaque journée garde son objectif d'histoires : le changer ne recalcule pas les jours passés.
 import {expect, test} from '@playwright/test';
 import {enfant, famille, jour, journee} from '../fixtures/jeux.js';
-import {CLE, espaceParent, fermer, lire, onglet, ouvrir} from '../support/app.js';
+import {CLE, espaceParent, fermer, lire, malgreLApercu, onglet, ouvrir} from '../support/app.js';
 
 /* Des données d'avant la mise à jour : aucune journée ne porte d'objectif.
    Le 19 n'a que 2 histoires sur 3 (4 étoiles) ; du 20 au 24, journées complètes (7 étoiles chacune). */
@@ -39,6 +39,7 @@ test('la mise à jour ne change aucune étoile et range l’objectif du moment d
 test('augmenter l’objectif ne retire rien aux jours passés ; aujourd’hui suit le réglage', async ({page}) => {
   const erreurs = await ouvrir(page, ancien());
   await changerObjectif(page, 1);
+  await malgreLApercu(page); // la journée d'aujourd'hui n'est plus complète
   await expect(async () => expect(await objectifs(page)).toEqual({...passes(3), 24: 4})).toPass();
   await onglet(page, 'aujourdhui');
   await fermer(page);
@@ -75,6 +76,7 @@ test('baisser l’objectif n’ajoute rien aux jours passés, même après un re
 test('corriger un jour passé garde son objectif', async ({page}) => {
   const erreurs = await ouvrir(page, ancien());
   await changerObjectif(page, 1);
+  await malgreLApercu(page);
   await onglet(page, 'aujourdhui');
   await fermer(page);
   for (let i = 0; i < 5; i++) await page.click('[data-act="prev"]');
@@ -93,6 +95,7 @@ test('la sauvegarde emporte l’objectif de chaque journée et la restauration l
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await ouvrir(page, ancien());
   await changerObjectif(page, 1);
+  await malgreLApercu(page);
   await espaceParent(page, 'reglages');
   await page.click('[data-act="bk-copy"]');
   await expect(page.locator('#toast')).toContainText('Sauvegarde copiée');
@@ -110,6 +113,7 @@ test('la sauvegarde emporte l’objectif de chaque journée et la restauration l
 test('en arabe, un jour passé affiche son propre objectif', async ({page}) => {
   const erreurs = await ouvrir(page, ancien({lang: 'ar'}));
   await changerObjectif(page, 1);
+  await malgreLApercu(page);
   await onglet(page, 'aujourdhui');
   await fermer(page);
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
@@ -130,6 +134,7 @@ test('à la mise à jour, chaque plan prend son propre objectif', async ({page})
   const erreurs = await ouvrir(page, donnees);
   await expect(etoiles(page)).toContainText(String(ETOILES + 7));
   await changerObjectif(page, 1);
+  await malgreLApercu(page);
   await expect(async () => expect((await lire(page)).kids[0].pl[0].d[jour(2)].goal).toBe(2)).toPass();
   await onglet(page, 'aujourdhui');
   await fermer(page);

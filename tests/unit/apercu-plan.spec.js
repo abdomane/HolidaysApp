@@ -51,6 +51,28 @@ test('changer le nom ne change rien', async () => {
   expect(vu.apres).toEqual(vu.avant);
 });
 
+test('dire si les jours passés sont recalculés : pièces par tâche oui, tâches et histoires non', async () => {
+  const {retirerTache} = await import('../../src/core/plan-modifs.js');
+  expect((await voir(k => (k.s.pcm = {e: 0}))).passe).toBe(true);
+  expect((await voir(k => (k.s.types[jour(20)] = 'r'))).passe).toBe(true);
+  expect((await voir(k => (k.s.goal = 6))).passe).toBe(false);
+  expect((await voir(k => retirerTache(k.s, 'a'))).passe).toBe(false);
+});
+
+test('les tâches, les pièces et les histoires : l’aperçu du téléphone égale la tablette', async () => {
+  const {apercu} = await import('../../src/core/apercu-plan.js');
+  const {appliquerContenu, contenuPlan, plansDe} = await import('../../src/core/plans-en-ligne.js');
+  const {normStore} = await import('../../src/state/schema.js');
+  const kid = normStore(enCours()).kids[0],
+    {pid} = kid.s;
+  const contenu = contenuPlan({...kid.s, goal: 5, pcm: {e: 0}, tasks: ['l', 'h', 'csport']});
+  const vu = apercu(kid, pid, k => appliquerContenu(k, contenu));
+  expect(vu.baisse).toBe(true);
+  const tablette = structuredClone(kid);
+  plansDe(tablette).recevoir({local_id: pid, actif: true, contenu}, {pid});
+  expect(apercu(tablette, pid, () => {}).avant).toEqual(vu.apres);
+});
+
 test('l’aperçu égale ce que la tablette obtient en recevant la ligne', async () => {
   const {apercu} = await import('../../src/core/apercu-plan.js');
   const {appliquerContenu, contenuPlan, plansDe} = await import('../../src/core/plans-en-ligne.js');

@@ -154,7 +154,8 @@ const nomRevision = r => {
   return ks?.length ? jNames(ks, AR() ? 1 : 0) : r.t || L('Révision', 'المراجعة');
 };
 
-/* Un plan : ce qu'il contient. Le téléphone change son nom et ses dates, ou le retire tant qu'il est vide. */
+/* Un plan : ce qu'il contient. Chaque ligne que le téléphone sait changer ouvre une fenêtre
+   (suivi-plans-reglages.js) ; le plan se retire tant qu'il est vide. */
 export function pagePlan(e, pid) {
   const {plans} = plansEnfant(e);
   const i = plans.findIndex(p => p.pid === pid);
@@ -179,6 +180,13 @@ export function pagePlan(e, pid) {
   const etoiles = fini && p.vue ? etoilesDuPlan(p.vue, plan(p.vue)) : null;
   /* un plan que la tablette n'a pas encore envoyé n'a pas de ligne : il se lit seulement */
   const libre = modifiable(e) && !!p.ligne;
+  /* une ligne qui ouvre la fenêtre r ; sans la tâche concernée, elle se lit seulement */
+  const regle = (r, icone, nom, detail, utile = true) =>
+    libre && !fini && utile
+      ? `<li><button ${vise('fa-pl-regle', e, pid)} data-r="${r}">
+          <i class="sfi" aria-hidden="true">${ic(icone)}</i>
+          <span><b>${nom}</b><small>${detail}</small></span>${ic('right')}</button></li>`
+      : ligne(icone, nom, detail);
   const titreDates = L('Nom et dates', 'الاسم والتواريخ');
   const plus = p.modifie ? modifie(p.modifie) : '';
   const dates =
@@ -198,15 +206,22 @@ export function pagePlan(e, pid) {
     : '';
   const lignes = [
     dates,
-    ligne(
+    regle(
+      'taches',
       'check',
       L(`Tâches${NB}: ${s.tasks.length} sur ${MAXT}`, `المهام: ${s.tasks.length} من ${MAXT}`),
       esc(taches),
     ),
-    ligne('book', L('Histoires par jour', 'القصص في اليوم'), String(s.goal)),
-    ligne('flower', L('Sourate à mémoriser', 'سورة الحفظ'), esc(sourate)),
-    ligne('cal', L('Planning des journées', 'برنامج الأيام'), rythme),
-    ligne('heart', L('Sourates à réviser', 'سور المراجعة'), revision),
+    regle(
+      'histoires',
+      'book',
+      L('Histoires par jour', 'القصص في اليوم'),
+      String(s.goal),
+      s.tasks.includes('l'),
+    ),
+    regle('sourate', 'flower', L('Sourate à mémoriser', 'سورة الحفظ'), esc(sourate), s.tasks.includes('h')),
+    regle('planning', 'cal', L('Planning des journées', 'برنامج الأيام'), rythme, s.tasks.includes('h')),
+    regle('revision', 'heart', L('Sourates à réviser', 'سور المراجعة'), revision, s.tasks.includes('j')),
     etoiles === null ? '' : ligne('gift', L('Étoiles de ce plan', 'نجوم هذه الخطة'), String(etoiles)),
   ];
   const note = fini

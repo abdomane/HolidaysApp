@@ -2,18 +2,7 @@
 import {QR} from '../vendor/qr.js';
 import {SAR, SCN, SFR} from '../data/sourates.js';
 import {JUZ} from '../data/juz.js';
-import {
-  IDEAS,
-  LANGUES,
-  MAXP,
-  MAXT,
-  MAXV,
-  MAX_BA,
-  MAX_HA,
-  MAX_MOTIFS,
-  MAX_RW,
-  PIECES_PAR_ETOILE,
-} from '../data/programme.js';
+import {MAXP, MAX_BA, MAX_HA, MAX_MOTIFS, MAX_RW, PIECES_PAR_ETOILE} from '../data/programme.js';
 import {FB_RULES} from '../data/regles-firebase.js';
 import {add, okISO, today} from '../core/dates.js';
 import {apercu} from '../core/apercu-plan.js';
@@ -47,6 +36,7 @@ import {
   changerReglage,
   changerRevision,
   changerSourate,
+  basculerSourates,
   changerTypeJour,
   deplacerTache,
   remettreTache,
@@ -54,8 +44,8 @@ import {
 } from '../core/plan-modifs.js';
 import {showAlert} from './alerte.js';
 import {exportText} from '../state/sauvegarde.js';
-import {NB, esc, wj} from '../core/texte.js';
-import {figerNom, freeCol, rwName, tName} from '../regles/taches.js';
+import {NB, esc} from '../core/texte.js';
+import {figerNom, rwName, tName} from '../regles/taches.js';
 import {ICONES_RW, ICONE_DE_DEPART, RW0} from '../data/recompenses-defaut.js';
 import {BA0} from '../data/bonnes-actions-defaut.js';
 import {MAL0} from '../data/malus-defaut.js';
@@ -84,6 +74,8 @@ import {
   enregistrerQuandMeme,
   nouveauPlan,
   ouvrirPlan,
+  montrerOuEcrire,
+  reglerBrouillon,
   retirerPlan,
 } from './views/suivi-plans-modifier.js';
 import {HA0} from '../data/habitudes-defaut.js';
@@ -93,9 +85,11 @@ import {applyTheme} from './theme.js';
 import {bounds, hMax} from './views/aujourdhui.js';
 import {bilanText} from './views/parent.js';
 import {afterRestore, restore} from './restauration.js';
+import {ajouterMot, effacerMot, motLu} from './views/mots.js';
+import {ecrireObjectif} from './views/objectif.js';
 import {STAT} from '../i18n/textes-fixes.js';
 import {ic} from './icones.js';
-import {adresse, bump, buzz, dansPlus, go, render, setLang, show, switchKid, sync} from './render.js';
+import {adresse, bump, buzz, dansPlus, go, plier, render, setLang, show, switchKid, sync} from './render.js';
 import {SY, fbReq} from '../sync/firebase/client.js';
 import {afterFam, awardPrizes, syncNow, syncSoon} from '../sync/firebase/synchronisation.js';
 import {famCreate, famJoin, famReset, joinLink} from '../sync/firebase/famille.js';
@@ -132,9 +126,11 @@ import {dfDraft} from './views/parent-famille.js';
 import {ouvrirModeParent} from './views/mode-parent.js';
 import {enfantsChoisis} from './views/parent-suivi.js';
 import {closeSheet, confirmSheet, copy, openSheet, showText, toast} from './components/fenetres.js';
-import {ficheEnfant, kidChooser, kidSheet, onboard, radioVal} from './components/profils.js';
+import {ficheEnfant, kidChooser, kidSheet, onboard} from './components/profils.js';
 import {gate, mathGate, unlockOk} from './components/porte.js';
 import {juzSheet} from './components/fetes.js';
+import {TROP_DE_VERSETS, feuilleNouvelleSourate, lireSourate} from './components/sourate-a-memoriser.js';
+import {REFUS_TACHE, lireTacheLibre, proposerIdee, viderTacheLibre} from './components/tache-libre.js';
 
 function setLearned(n) {
   const old = learned(st),
@@ -184,34 +180,43 @@ function grant(qid) {
   const q = accorderRecompense(st, qid, Date.now());
   if (q) sync(true, {gift: rwName(q)});
 }
-function appliquerDates(a, b) {
-  changerDates(st, a, b);
-  ui.day = today();
-  sync();
+const REFUS_PLAN = {
+  ...REFUS_TACHE,
+  dates: () => L('Le dernier jour doit être après le premier.', 'يجب أن يكون اليوم الأخير بعد اليوم الأول.'),
+  chevauche: () => L('Ces dates croisent un autre plan.', 'هذه التواريخ تتقاطع مع خطة أخرى.'),
+};
+/* Modifie le plan affiché. Ce qui ferait perdre quelque chose est d'abord montré (« avant → après »).
+   modifier(k) change le plan affiché de k ; avant : juste avant d'enregistrer ; apres : une fois enregistré ;
+   sinon : rien n'est changé (refusé ou fermé). */
+function reglerPlan(modifier, {avant, apres, sinon} = {}) {
+  const {refus} = modifier(structuredClone(st)) || {};
+  if (refus) {
+    toast(REFUS_PLAN[refus]());
+    return sinon?.();
+  }
+  const appliquer = () => {
+    modifier(st);
+    avant?.();
+    retask();
+    sync();
+    apres?.();
+  };
+  const r = apercu(st, st.s.pid, modifier);
+  if (!r.baisse) return appliquer();
+  ui.apercu = appliquer;
+  const confirmer = 'data-act="apercu-ok"';
+  openSheet(feuilleApercu(st, st.s.pid, r, {confirmer}), {onClose: () => sinon?.()});
 }
-/* Des dates qui feraient perdre quelque chose sont d'abord montrées (« avant → après »). */
 export function setDates() {
   const a = ($('#p-start') || {}).value,
     b = ($('#p-end') || {}).value;
-  const {refus} = changerDates(structuredClone(st), a, b);
-  if (refus) {
-    toast(
-      refus === 'dates'
-        ? L('Le dernier jour doit être après le premier.', 'يجب أن يكون اليوم الأخير بعد اليوم الأول.')
-        : L('Ces dates croisent un autre plan.', 'هذه التواريخ تتقاطع مع خطة أخرى.'),
-    );
-    render();
-    return;
-  }
-  const r = apercu(st, st.s.pid, k => changerDates(k, a, b));
-  if (!r.baisse) return appliquerDates(a, b);
-  ui.dates = [a, b];
-  const confirmer = 'data-act="dates-ok"';
-  openSheet(feuilleApercu(st, st.s.pid, r, {confirmer}), {onClose: () => render()});
+  const avant = () => {
+    ui.day = today();
+  };
+  reglerPlan(k => changerDates(k, a, b), {avant, sinon: render});
 }
 function setRev(list) {
-  changerRevision(st.s, list);
-  sync();
+  reglerPlan(k => changerRevision(k.s, list));
 }
 const LISTES = {
   rw: () => [st.rw.list, RW0],
@@ -276,19 +281,18 @@ function plage(ajouter) {
   if (!SCN[a - 1] || !SCN[b - 1]) return;
   ui.rgA = a;
   ui.rgB = b;
-  const set = new Set(st.s.rev.l);
-  rng(Math.min(a, b), Math.max(a, b)).forEach(n => (ajouter ? set.add(n) : set.delete(n)));
-  setRev([...set]);
+  setRev(basculerSourates(st.s.rev.l, rng(Math.min(a, b), Math.max(a, b)), ajouter));
 }
 function applyMem(n, a, b) {
-  if (!changerSourate(st, {n, a, b})) {
+  if (!changerSourate(structuredClone(st), {n, a, b})) {
     toast(L('Rien à changer', 'لا شيء للتغيير'));
     return;
   }
-  ui.prev = null;
-  ui.hEdit = null;
-  sync();
-  toast(L(`Programme${NB}: sourate ${SFR[n - 1]}`, `البرنامج: سورة ${SAR[n - 1]}`));
+  const avant = () => {
+    ui.hEdit = null;
+  };
+  const apres = () => toast(L(`Programme${NB}: sourate ${SFR[n - 1]}`, `البرنامج: سورة ${SAR[n - 1]}`));
+  reglerPlan(k => changerSourate(k, {n, a, b}), {avant, apres});
 }
 function moveTask(id, k) {
   if (!deplacerTache(st.s, id, k)) return;
@@ -515,11 +519,11 @@ export const ACT = {
   fiche: () => ouvrirFiche(),
   'fiche-imp': () => window.print(),
   'fiche-fin': () => fermerFiche(),
-  'dates-ok': () => {
-    const d = ui.dates;
-    ui.dates = null;
+  'apercu-ok': () => {
+    const appliquer = ui.apercu;
+    ui.apercu = null;
     closeSheet(true);
-    if (d) appliquerDates(...d);
+    appliquer?.();
   },
   'plan-new': () => openSheet(planSheet()),
   'plan-ren': b => openSheet(renommerSheet(b.dataset.id)),
@@ -642,101 +646,58 @@ export const ACT = {
     show('aujourdhui');
   },
   type: b => {
-    changerTypeJour(st.s, b.dataset.d, b.dataset.t);
-    sync();
+    reglerPlan(k => changerTypeJour(k.s, b.dataset.d, b.dataset.t));
   },
   st: b => {
-    const k = b.dataset.k;
-    if (!changerReglage(st.s, k, Number(b.dataset.v))) return;
-    if (k === 'goal') retask();
-    sync();
+    reglerPlan(k => changerReglage(k.s, b.dataset.k, Number(b.dataset.v)));
   },
   'tk-up': b => moveTask(b.dataset.id, -1),
   'tk-down': b => moveTask(b.dataset.id, 1),
   'tk-pc': b => {
-    if (changerPiecesTache(st.s, b.dataset.id, Number(b.dataset.v) > 0 ? 1 : -1)) sync();
+    reglerPlan(k => changerPiecesTache(k.s, b.dataset.id, Number(b.dataset.v) > 0 ? 1 : -1));
   },
   'tk-del': b => {
     const id = b.dataset.id,
       nm = tName(id);
-    if (retirerTache(st.s, id).refus) {
-      toast(L('Gardez au moins une tâche.', 'يجب إبقاء مهمة واحدة على الأقل.'));
-      return;
-    }
-    retask();
-    sync();
-    toast(L(`Tâche retirée${NB}: ${nm}`, `أُزيلت المهمة: ${nm}`));
+    const apres = () => toast(L(`Tâche retirée${NB}: ${nm}`, `أُزيلت المهمة: ${nm}`));
+    reglerPlan(k => retirerTache(k.s, id), {apres});
   },
   'tk-on': b => {
-    const id = b.dataset.id;
-    if (remettreTache(st.s, id).refus) {
-      toast(L(`${MAXT} tâches au plus.`, `${MAXT} مهام كحد أقصى.`));
-      return;
-    }
-    retask();
-    sync();
-    toast(L(`Tâche remise${NB}: ${tName(id)}`, `أُعيدت المهمة: ${tName(id)}`));
+    const id = b.dataset.id,
+      nm = tName(id);
+    const apres = () => toast(L(`Tâche remise${NB}: ${nm}`, `أُعيدت المهمة: ${nm}`));
+    reglerPlan(k => remettreTache(k.s, id), {apres});
   },
-  'tk-idea': b => {
-    const it = IDEAS.find(x => x[0] === b.dataset.k);
-    if (!it) return;
-    const n = $('#tk-name');
-    if (n) {
-      n.value = L(it[1], it[2]);
-      n.dataset.k = it[0];
-    }
-    const r1 = document.querySelector(`input[name="tk-ic"][value="${it[3]}"]`),
-      r2 = document.querySelector(`input[name="tk-col"][value="${freeCol(it[4])}"]`);
-    if (r1) r1.checked = true;
-    if (r2) r2.checked = true;
-  },
+  'tk-idea': b => proposerIdee('tk', b.dataset.k),
   'tk-add': () => {
-    const n = $('#tk-name'),
-      t = (n ? n.value : '').trim().slice(0, 40);
-    if (!t) {
-      toast(L('Indiquez un nom de tâche.', 'يُرجى كتابة اسم المهمة.'));
-      if (n) n.focus();
+    const def = lireTacheLibre('tk');
+    if (!def) {
+      toast(REFUS_TACHE.nom());
+      $('#tk-name')?.focus();
       return;
     }
-    const id = 'c' + Date.now().toString(36),
-      it = IDEAS.find(x => x[0] === (n.dataset.k || ''));
-    const ajout = ajouterTache(st.s, id, {
-      t,
-      ic: radioVal('tk-ic') || 'star',
-      col: radioVal('tk-col') || 'rose',
-      note: !!($('#tk-note') || {}).checked,
-      lg: LANGUES.includes(radioVal('tk-lg')) ? radioVal('tk-lg') : '',
-      k: it && (t === it[1] || t === it[2]) ? it[0] : '',
-    });
-    if (ajout.refus) {
-      toast(L(`${MAXT} tâches au plus.`, `${MAXT} مهام كحد أقصى.`));
-      return;
-    }
-    retask();
-    sync();
-    if (n) {
-      n.value = '';
-      n.dataset.k = '';
-    }
-    toast(L(`Tâche ajoutée${NB}: ${t}`, `أُضيفت المهمة: ${t}`));
+    const id = 'c' + Date.now().toString(36);
+    const apres = () => {
+      viderTacheLibre('tk');
+      toast(L(`Tâche ajoutée${NB}: ${def.t}`, `أُضيفت المهمة: ${def.t}`));
+    };
+    reglerPlan(k => ajouterTache(k.s, id, {...def}), {apres});
   },
   'mem-ok': () => {
-    const n = int(($('#m-s') || {}).value, 1, 114, 59),
-      c = SCN[n - 1];
-    let a = int(($('#m-a') || {}).value, 1, c, 1),
-      b = int(($('#m-b') || {}).value, 1, c, c);
-    if (b < a) [a, b] = [b, a];
-    if (b - a + 1 > MAXV) {
-      toast(L(`${MAXV} versets au plus par programme.`, `${MAXV} آية كحد أقصى لكل برنامج.`));
-      return;
-    }
+    const {n, a, b, trop} = lireSourate('m');
+    if (trop) return toast(TROP_DE_VERSETS());
     const m = st.s.mem,
       newProg = n !== m.n || a !== m.a;
     if (newProg && (learned(st) > 0 || st.rec)) {
       ui.pend = [n, a, b];
-      const who = esc(st.s.name.trim() || L('votre enfant', 'طفلك'));
       openSheet(
-        `<h2 id="sht">${L(`Nouvelle sourate${NB}?`, 'سورة جديدة؟')}</h2><p class="lead">${L(`Le collier de ${who} repart à zéro pour la sourate ${esc(wj(SFR[n - 1]))}, versets ${a} à ${b}. Les versets déjà notés pour ${esc(wj(SFR[m.n - 1]))} restent dans l’historique, les étoiles gagnées sont gardées${st.rec ? ' et le certificat est conservé' : ''}.`, `سيبدأ عقد ${who} من الصفر لسورة ${SAR[n - 1]}، الآيات ${a} إلى ${b}. تبقى الآيات المسجّلة لسورة ${SAR[m.n - 1]} في السجل، وتُحفظ النجوم المكتسبة${st.rec ? ' والشهادة' : ''}.`)}</p><button class="btn" data-act="mem-yes">${L('Oui, changer de sourate', 'نعم، غيّر السورة')}</button><button class="lnk" data-act="close">${L('Annuler', 'إلغاء')}</button>`,
+        feuilleNouvelleSourate({
+          prenom: st.s.name.trim() || L('votre enfant', 'طفلك'),
+          avant: m,
+          apres: {n, a, b},
+          certificat: !!st.rec,
+          confirmer: 'data-act="mem-yes"',
+        }),
       );
       return;
     }
@@ -750,15 +711,7 @@ export const ACT = {
   },
   juzp: b => {
     const J = JUZ.find(j => String(j[0]) === b.dataset.k);
-    if (!J) return;
-    const set = new Set(st.s.rev.l),
-      r = rng(J[3], J[4]),
-      all = r.every(n => set.has(n));
-    r.forEach(n => {
-      if (all) set.delete(n);
-      else set.add(n);
-    });
-    setRev([...set]);
+    if (J) setRev(basculerSourates(st.s.rev.l, rng(J[3], J[4])));
   },
   /* proposition de traduction du nom d'une récompense, d'une bonne action ou d'un malus */
   trad: b => proposerTraduction(b),
@@ -766,11 +719,7 @@ export const ACT = {
   'rg-add': () => plage(true),
   'rg-del': () => plage(false),
   revt: b => {
-    const n = Number(b.dataset.n),
-      set = new Set(st.s.rev.l);
-    if (set.has(n)) set.delete(n);
-    else set.add(n);
-    setRev([...set]);
+    setRev(basculerSourates(st.s.rev.l, [Number(b.dataset.n)]));
   },
   'pin-save': () => {
     const v = ($('#p-pin') || {}).value || '';
@@ -799,8 +748,13 @@ export const ACT = {
     sync();
   },
   bonus: b => {
-    st.bonus = int((st.bonus || 0) + Number(b.dataset.v), 0, 999, 0);
+    const avant = st.bonus || 0,
+      mot = $('#mot-t')?.value || '';
+    st.bonus = int(avant + Number(b.dataset.v), 0, 999, 0);
+    const donnee = st.bonus > avant;
+    if (donnee) ajouterMot(mot);
     sync();
+    if (!donnee && $('#mot-t')) $('#mot-t').value = mot; // retirer une étoile garde le mot en cours d'écriture
   },
   'rw-ask': b => {
     const r = st.rw.list.find(x => x.id === b.dataset.id);
@@ -974,6 +928,24 @@ export const ACT = {
     for (const gid of [st.gid, FAMILLE]) reglages.compris(gid);
     render();
   },
+  'mot-lu': b => {
+    motLu(b.dataset.id);
+    save();
+    render();
+    ($('#mot button') || $('#focus button') || $('#dayhead button:not([disabled])'))?.focus({
+      preventScroll: true,
+    });
+  },
+  'mot-del': b => {
+    effacerMot(b.dataset.id);
+    save();
+    render();
+    $('#mot-t').focus({preventScroll: true});
+  },
+  'obj-idee': b => ecrireObjectif(b.textContent),
+  'obj-non': () => ecrireObjectif(''),
+  'pan-ouvre': b => plier(b.dataset.id, true),
+  'pan-ferme': b => plier(b.dataset.id, false),
   'pan-go': b => {
     const el = $('#pan-' + CSS.escape(b.dataset.id));
     if (!el) return;
@@ -1238,6 +1210,9 @@ export const ACT = {
   'fa-plan': b => ouvrirPlanLu(b.dataset.pid),
   'fa-pl-neuf': b => nouveauPlan(b),
   'fa-pl-nom': b => ouvrirPlan(b),
+  'fa-pl-regle': b => ouvrirPlan(b),
+  'fa-pl-g': b => reglerBrouillon(b),
+  'fa-pl-sourate': () => montrerOuEcrire(),
   'fa-pl-ok': () => enregistrerQuandMeme(),
   ...confirmee('fa-pl-suppr', avantRetraitDuPlan, () => retirerPlan()),
   'fa-el': b => ouvrirElement(b),

@@ -1,15 +1,14 @@
 /* Écoute du document et de la fenêtre. */
-import {SCN} from '../data/sourates.js';
 import {safely} from '../core/outils.js';
 import {coefMalus} from '../core/malus.js';
 import {THEMES} from '../data/themes.js';
-import {IDEAS, MAXV} from '../data/programme.js';
+import {IDEAS} from '../data/programme.js';
 import {add, okISO, span, today} from '../core/dates.js';
 import {AR, L} from '../i18n/langue.js';
 import {dShort} from '../i18n/dates.js';
 import {$} from './dom.js';
 import {save, saveNow, st, store} from '../state/store.js';
-import {freshKid, int} from '../state/schema.js';
+import {freshKid} from '../state/schema.js';
 import {ui} from '../state/interface.js';
 import {day} from '../state/enfant.js';
 import {plan} from '../core/memorisation.js';
@@ -25,6 +24,7 @@ import {OUVERT, compte, envois} from '../sync/supabase/suivi.js';
 import {dfDraft} from './views/parent-famille.js';
 import {choisirMotDePasse, lienRecu, recevoirLien} from './views/lien-parent.js';
 import {choisirCouleur, choisirJeux, fermerFiche} from './views/fiche.js';
+import {reglerObjectif} from './views/objectif.js';
 import {afficherJour} from './views/saisie-habitudes.js';
 import {enregistrerElement, reglerCoefficient} from './views/suivi-modifier.js';
 import {changerMotDePasse} from './views/mot-de-passe.js';
@@ -40,6 +40,8 @@ import {ficheEnfant, garderBrouillon, obNote, onboard, radioVal} from './compone
 import {unlockOk} from './components/porte.js';
 import {ACT, setDates} from './actions.js';
 import {enregistrerPlan} from './views/suivi-plans-modifier.js';
+import {noterSourate} from './views/suivi-plans-programme.js';
+import {sourateChoisie} from './components/sourate-a-memoriser.js';
 import {RW0} from '../data/recompenses-defaut.js';
 import {BA0} from '../data/bonnes-actions-defaut.js';
 import {HA0} from '../data/habitudes-defaut.js';
@@ -98,11 +100,13 @@ document.addEventListener('input', e => {
       v = ((x.x ||= {})[t.dataset.xn] ||= {});
     v.n = t.value.slice(0, 200);
     save();
-  } else if (t.id === 'r-t') {
+  } else if (t.id === 'obj-t') reglerObjectif(t.value);
+  else if (t.id === 'r-t') {
     st.s.rev.t = t.value.slice(0, 40);
     st.s.rev.auto = false;
     save();
   } else if (t.id === 'm-a' || t.id === 'm-b') memNote();
+  else if (t.id === 'ps-a' || t.id === 'ps-b') noterSourate();
   else if (t.id === 'tk-name') {
     if (t.dataset.k) {
       const it = IDEAS.find(x => x[0] === t.dataset.k);
@@ -172,14 +176,11 @@ document.addEventListener('change', e => {
     if (fiche) ficheEnfant();
     else onboard();
   } else if (t.id === 'm-s') {
-    const c = SCN[int(t.value, 1, 114, 59) - 1],
-      a = $('#m-a'),
-      b = $('#m-b');
-    a.max = c;
-    b.max = c;
-    a.value = 1;
-    b.value = Math.min(c, MAXV);
+    sourateChoisie('m');
     memNote();
+  } else if (t.id === 'ps-s') {
+    sourateChoisie('ps');
+    noterSourate();
   } else if (t.name === 'df-ty') {
     const D = dfDraft();
     D.ty = t.value === 'e' ? 'e' : 'c';

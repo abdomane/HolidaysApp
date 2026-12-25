@@ -679,6 +679,67 @@ html[dir='rtl'] .sfic [data-ic='sortir'] svg {
   width: 100%;
   margin-inline: 0;
 }
+/* Les fenêtres d'un plan : une note à étoile ☆ sur une ligne ; chaque tâche a ses pièces d'or et ses boutons */
+.etn {
+  margin: 4px 0 12px;
+  color: #1b4fa8;
+  font: 400 13px/1.4 var(--fb);
+  white-space: nowrap;
+}
+.etn::before {
+  content: '☆ ';
+}
+.tkf {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.tkf > b {
+  grid-column: 2 / -1;
+}
+.tkf .tkc {
+  grid-column: 1 / 3;
+  flex-wrap: nowrap;
+  margin: 0;
+}
+.tkf .tkc output {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 52px;
+}
+.tkf .tkc .ill {
+  margin: 0;
+}
+.tkf .tka {
+  grid-column: 3;
+}
+.tkf button:disabled {
+  opacity: 0.4;
+}
+#pln-vif > .elc {
+  margin: 8px 0 20px;
+}
+#pln-vif .kv {
+  flex-wrap: nowrap;
+}
+#pln-vif .kv .elc {
+  flex: none;
+  width: 146px;
+  gap: 4px;
+}
+#pln-vif .chips + .small {
+  margin-top: 12px;
+}
+#pln-vif .kv .elc button {
+  width: 48px;
+  height: 48px;
+}
+/* le planning : les jours passés sur fond rose */
+#pln-vif .prow.avant {
+  margin-inline: -8px;
+  padding-inline: 8px;
+  background: color-mix(in srgb, var(--rasp) 8%, #fff);
+}
 /* Les plans de vacances : le nom, puis les dates et les états dessous */
 .sfpl span > b,
 .sfpl span > small {
