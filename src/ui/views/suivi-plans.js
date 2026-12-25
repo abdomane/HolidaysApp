@@ -219,9 +219,9 @@ export function pagePlan(e, pid) {
       String(s.goal),
       s.tasks.includes('l'),
     ),
-    ligne('flower', L('Sourate à mémoriser', 'سورة الحفظ'), esc(sourate)),
-    ligne('cal', L('Planning des journées', 'برنامج الأيام'), rythme),
-    ligne('heart', L('Sourates à réviser', 'سور المراجعة'), revision),
+    regle('sourate', 'flower', L('Sourate à mémoriser', 'سورة الحفظ'), esc(sourate), s.tasks.includes('h')),
+    regle('planning', 'cal', L('Planning des journées', 'برنامج الأيام'), rythme, s.tasks.includes('h')),
+    regle('revision', 'heart', L('Sourates à réviser', 'سور المراجعة'), revision, s.tasks.includes('j')),
     etoiles === null ? '' : ligne('gift', L('Étoiles de ce plan', 'نجوم هذه الخطة'), String(etoiles)),
   ];
   const note = fini

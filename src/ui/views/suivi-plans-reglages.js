@@ -20,10 +20,8 @@ import {ill} from '../components/illustrations.js';
 import {REFUS_TACHE, lireTacheLibre, proposerIdee, viderTacheLibre} from '../components/tache-libre.js';
 import {$} from '../dom.js';
 import {ic} from '../icones.js';
-
-const geste = (q, id = '', v = '') =>
-  `type="button" data-act="fa-pl-g" data-q="${q}" data-id="${esc(id)}" data-v="${v}"`;
-const inactif = oui => (oui ? 'disabled' : '');
+import {geste, inactif, pasAPas} from './suivi-plans-gestes.js';
+import {FENETRES_PROGRAMME, GESTES_PROGRAMME} from './suivi-plans-programme.js';
 
 /* ——— Les tâches et leurs pièces d'or ——— */
 
@@ -102,16 +100,13 @@ function ajouter(s) {
   return r;
 }
 
-/* ——— Les histoires par jour ——— */
+/* ——— Toutes les fenêtres ——— */
 
-const pasAPas = (cle, valeur, lo, hi) => `<div class="elc" role="group" aria-labelledby="sht">
-  <button ${geste('regler', cle, -1)} aria-label="${L('Moins', 'أقل')}" ${inactif(valeur <= lo)}>−</button>
-  <output>${valeur}</output>
-  <button ${geste('regler', cle, 1)} aria-label="${L('Plus', 'أكثر')}" ${inactif(valeur >= hi)}>+</button></div>`;
-
-/* titre et note de la fenêtre ; vif : ce qui est redessiné à chaque geste ; reste : ce qui garde sa saisie ;
+/* titre et note(s) de la fenêtre ; vif(s, vue) : ce qui est redessiné à chaque geste ; reste(s) : ce qui garde sa
+   saisie, remis à jour sur place par marquer(s) ;
    finir : ce qui est écrit mais pas encore ajouté au brouillon quand le parent enregistre. */
 export const FENETRES = {
+  ...FENETRES_PROGRAMME,
   taches: {
     titre: () => L('Tâches du plan', 'مهام الخطة'),
     note: () =>
@@ -128,12 +123,13 @@ export const FENETRES = {
 };
 /* Les boutons des fenêtres : (brouillon, data-id, data-v). Un refus est rendu par sa raison (REFUS_TACHE). */
 export const GESTES = {
+  ...GESTES_PROGRAMME,
   monter: (s, id) => deplacerTache(s, id, -1),
   descendre: (s, id) => deplacerTache(s, id, 1),
   retirer: retirerTache,
   remettre: remettreTache,
-  pieces: changerPiecesTache,
-  regler: changerReglage,
+  pieces: (s, id, v) => changerPiecesTache(s, id, Number(v)),
+  regler: (s, cle, v) => changerReglage(s, cle, Number(v)),
   idee: (s, cle) => proposerIdee('pt', cle, {s}),
   ajouter,
 };
