@@ -26,7 +26,7 @@ import {dfDraft} from './views/parent-famille.js';
 import {choisirMotDePasse, lienRecu, recevoirLien} from './views/lien-parent.js';
 import {choisirJeux, fermerFiche} from './views/fiche.js';
 import {afficherJour} from './views/saisie-habitudes.js';
-import {enregistrerElement} from './views/suivi-modifier.js';
+import {enregistrerElement, reglerCoefficient} from './views/suivi-modifier.js';
 import {changerMotDePasse} from './views/mot-de-passe.js';
 import {actualiserSuivi, connecterParent, revenirAuxRubriques} from './views/suivi-famille.js';
 import {closeSheet, toast} from './components/fenetres.js';
@@ -145,6 +145,7 @@ document.addEventListener('change', e => {
   else if (t.id === 'hj-d') afficherJour();
   else if (t.id === 'fi-jeux') choisirJeux(t.checked);
   else if (t.name === 'p-lang') setLang(t.value);
+  else if (t.name === 'fa-mco') reglerCoefficient(t);
   else if (t.name === 'mco') {
     /* toujours après le réglage précédent, même si l'horloge de cette tablette retarde */
     store.mco = {c: coefMalus(Number(t.value)), u: Math.max(Date.now(), store.mco.u + 1)};

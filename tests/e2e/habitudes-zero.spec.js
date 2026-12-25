@@ -141,3 +141,24 @@ for (const lang of ['fr', 'ar'])
       .toEqual([['habitude', 'habit001', undefined]]);
     expect(erreurs).toEqual([]);
   });
+
+test('le téléphone descend une habitude à 0 pièce', async ({page}) => {
+  const k = enfant('k1', 'Enfant A', {ha: {list: HABITUDES}, ba: {list: [], req: [], got: []}});
+  const etat = {copies: [ligne(k)]};
+  await serveurParent(page, etat);
+  const erreurs = await ouvrir(page);
+  await connecter(page);
+  await ouvrirEnfant(page);
+  await ouvrirRubrique(page, 'habitudes');
+  await page.locator('#sf-body [data-act="fa-el"]').nth(1).click();
+  const moins = page.locator('[data-act="fa-el-c"][data-v="-1"]');
+  await moins.click();
+  await moins.click();
+  await expect(page.locator('#el-c')).toHaveAttribute('data-c', '0');
+  await expect(page.locator('#el-c')).toHaveText('sans pièce');
+  await moins.click();
+  await expect(page.locator('#el-c')).toHaveAttribute('data-c', '0');
+  await page.click('#el-form button[type=submit]');
+  await expect.poll(() => etat.reglages.lignes.map(l => [l.local_id, l.contenu.c])).toEqual([['ha2', 0]]);
+  expect(erreurs).toEqual([]);
+});

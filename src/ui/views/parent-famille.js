@@ -3,6 +3,7 @@ import {FB_RULES} from '../../data/regles-firebase.js';
 import {add, span, today} from '../../core/dates.js';
 import {L, isoler} from '../../i18n/langue.js';
 import {champsNom} from '../components/champs-nom.js';
+import {choixCoefficient} from '../components/coefficient.js';
 import {MAL0} from '../../data/malus-defaut.js';
 import {N} from '../../i18n/nombres.js';
 import {dLow, dShort} from '../../i18n/dates.js';
@@ -20,31 +21,12 @@ import {
   malusSum,
   mv,
 } from '../../regles/famille.js';
-import {COEFS_MALUS} from '../../data/programme.js';
 import {SY} from '../../sync/firebase/client.js';
 import {hm} from '../../sync/firebase/synchronisation.js';
 import {OUVERT, suivi} from '../../sync/supabase/suivi.js';
 
 const stpX = (act, label, val, lo, hi) =>
   `<div class="kv"><span>${label}</span><div class="stp"><button data-act="${act}" data-v="-1" aria-label="${L('Moins', 'أقل')}" ${val <= lo ? 'disabled' : ''}>−</button><output>${val}</output><button data-act="${act}" data-v="1" aria-label="${L('Plus', 'أكثر')}" ${val >= hi ? 'disabled' : ''}>+</button></div></div>`;
-/* Le coefficient vaut pour toute la famille : il est à côté de la liste des malus. */
-function choixDuCoefficient() {
-  const noms = [
-    L('Aucune (0)', 'لا شيء (0)'),
-    L('La moitié (0,5)', 'النصف (0,5)'),
-    L('Tout (1)', 'الكل (1)'),
-  ];
-  const coche = c => (c === store.mco.c ? 'checked' : '');
-  const option = (c, i) =>
-    `<label><input type="radio" name="mco" value="${c}" ${coche(c)}><span>${noms[i]}</span></label>`;
-  const titre = L('Coefficient des malus : étoiles retirées', 'معامل الخصومات: النجوم المخصومة');
-  return `<p class="lab" id="mco-l">${titre}</p>
-    <div class="seg2 trois" id="mco" role="radiogroup" aria-labelledby="mco-l">${COEFS_MALUS.map(option).join('')}</div>
-    <p class="small">${L(
-      'Ce coefficient vaut pour tous vos enfants et s’applique à tous les malus enregistrés, anciens compris. Les malus restent notés. À 0, vos enfants ne les voient pas.',
-      'هذا المعامل يخصّ كل أطفالكم، ويُطبَّق على كل الخصومات المسجَّلة، القديمة منها أيضًا. تبقى الخصومات مسجَّلة. وعند 0 لا يراها أطفالكم.',
-    )}</p>`;
-}
 /* Sous l'historique : ce qui est noté, et ce qui est vraiment retiré. */
 function totalDesMalus(g) {
   const tot = malusSum(g),
@@ -75,7 +57,7 @@ export function malusCard() {
   const commune = OUVERT && suivi.etat() ? `<p class="small">${partout}</p>` : '';
   return `<div class="card wide" id="c-malus"><h2>${L('Malus', 'الخصومات')}</h2>
     <p class="lead2">${L('Un malus peut retirer des étoiles, selon le coefficient ci-dessous, jamais des points de compétition. Une fois rattrapé (prière rattrapée, excuses…), il est divisé par deux.', 'قد يُنقص الخصم النجوم، حسب المعامل أدناه، ولا يؤثر أبدًا على نقاط المسابقات. إذا تم تداركه (قضاء الصلاة، الاعتذار…) يُقسَم على اثنين.')}</p>
-    ${choixDuCoefficient()}
+    ${choixCoefficient({nom: 'mco', valeur: store.mco.c})}
     ${fk.length > 1 ? `<div class="kidrow">${fk.map(f => `<button class="kch${f.gid === g ? ' on' : ''}" data-act="mk" data-g="${f.gid}" style="--km:${f.c}" aria-pressed="${f.gid === g}"><span class="av">${esc(f.i)}</span>${esc(f.n)}</button>`).join('')}</div>` : ''}
     <p class="lab">${L(`Donner un malus à ${nm}`, `إعطاء خصم إلى ${nm}`)}</p>
     <div class="mtl">${store.mty.map(m => `<button class="mtb" data-act="mal-add" data-id="${esc(m.id)}">${esc(malName(m))} <b>${isoler(`−${m.v}`)}</b></button>`).join('')}</div>

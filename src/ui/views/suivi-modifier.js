@@ -1,17 +1,27 @@
 /* Le téléphone du parent : enregistrer ou supprimer une récompense, une habitude, une bonne action ou un malus. Il faut
    Internet : en cas d'échec, la feuille reste ouverte avec sa saisie, et rien ne change. */
 import {rid} from '../../core/ids.js';
-import {rangement} from '../../core/reglages.js';
+import {coefMalus} from '../../core/malus.js';
+import {COEF, FAMILLE, rangement} from '../../core/reglages.js';
 import {NB, esc} from '../../core/texte.js';
 import {L} from '../../i18n/langue.js';
-import {N} from '../../i18n/nombres.js';
 import {nomEn} from '../../regles/taches.js';
 import {ui} from '../../state/interface.js';
 import {compte} from '../../sync/supabase/suivi.js';
 import {closeSheet, openSheet, toast} from '../components/fenetres.js';
 import {$} from '../dom.js';
 import {listePleine} from './listes-en-ligne.js';
-import {LISTES, avisDe, elements, feminin, feuille, ordreSuivant, pasSuivant} from './suivi-listes.js';
+import {
+  LISTES,
+  avisDe,
+  elements,
+  enValeur,
+  feminin,
+  feuille,
+  ligneDuCoefficient,
+  ordreSuivant,
+  pasSuivant,
+} from './suivi-listes.js';
 import {actualiserSuivi, signaler} from './suivi-famille.js';
 
 /* L'élément ouvert dans la feuille : {gid, genre, x} ; x absent pour un ajout. */
@@ -66,7 +76,7 @@ export function changerValeur({dataset}) {
   const o = $('#el-c');
   const c = pasSuivant(ouvert.genre, Number(o.dataset.c), Number(dataset.v));
   o.dataset.c = c;
-  o.textContent = N(c, o.dataset.u);
+  o.textContent = enValeur(c, o.dataset.u);
 }
 
 const DESSIN = {recompense: 'ic', habitude: 'i'};
@@ -167,6 +177,31 @@ export async function enregistrerElement() {
   bouton.disabled = false;
   bouton.textContent = L('Enregistrer', 'حفظ');
   if (fait) toast(L('Enregistré. La tablette le recevra bientôt.', 'تمّ الحفظ. ستستلمه اللوحة قريبًا.'));
+}
+/* Le coefficient des malus, pour toute la famille. En cas d'échec, le choix revient à ce qu'il était. */
+export async function reglerCoefficient(choisi) {
+  const fa = ui.fa,
+    boutons = [...document.getElementsByName(choisi.name)],
+    avant = boutons.find(b => b.defaultChecked);
+  boutons.forEach(b => (b.disabled = true));
+  const r = await compte.ecrireReglage({
+    gid: FAMILLE,
+    genre: COEF,
+    id: COEF,
+    version: ligneDuCoefficient()?.version || 0,
+    contenu: {c: coefMalus(Number(choisi.value))},
+    actif: true,
+  });
+  if (ui.fa !== fa) return; // déconnecté entre-temps
+  if (r.ok) toast(L('Enregistré. Les tablettes le recevront bientôt.', 'تمّ الحفظ. ستستلمه اللوحات قريبًا.'));
+  else {
+    boutons.forEach(b => (b.disabled = false));
+    if (avant) avant.checked = true;
+    if (r.raison === 'session') return signaler(r.raison);
+    toast((AVIS[r.raison] || AVIS.serveur)().titre);
+  }
+  await relire();
+  $(`input[name="${choisi.name}"]:checked`)?.focus({preventScroll: true});
 }
 /* Ce que dit la confirmation avant de supprimer. */
 export function avantSuppression() {

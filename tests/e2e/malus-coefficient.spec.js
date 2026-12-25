@@ -230,3 +230,54 @@ for (const [lang, T] of Object.entries(TEXTES))
     await photo(page, `coef05-telephone-${lang}`);
     expect(erreurs).toEqual([]);
   });
+
+/* Le téléphone d'un parent, avec la copie d'une tablette au coefficient c. */
+async function telephoneDuParent(page, lang, c) {
+  const k = uneJournee();
+  const etat = {copies: [{...ligne(k), contenu: {...ligne(k).contenu, malus: MALUS, coefMalus: c}}]};
+  await serveurParent(page, etat);
+  const erreurs = await ouvrir(page);
+  if (lang === 'ar') await page.locator('label:has([name="ob-lang"][value="ar"])').click();
+  await connecter(page);
+  await ouvrirEnfant(page);
+  await ouvrirRubrique(page, 'malus');
+  return {etat, erreurs};
+}
+const coefEnLigne = etat =>
+  (etat.reglages?.lignes || []).filter(l => l.genre === 'coef').map(l => [l.contenu.c, l.version]);
+const choisir = (page, v) => page.locator(`#fa-mco label:has([value="${v}"])`).click();
+const coche = page => page.locator('#fa-mco input:checked');
+
+const REGLAGE = {
+  fr: {tous: 'Ce coefficient vaut pour tous vos enfants', panne: 'Le service a un problème'},
+  ar: {tous: 'هذا المعامل يخصّ كل أطفالكم', panne: 'هناك مشكلة في الخدمة'},
+};
+
+for (const [lang, T] of Object.entries(TEXTES))
+  test(`le téléphone règle le coefficient pour toute la famille (${lang})`, async ({page}) => {
+    const {etat, erreurs} = await telephoneDuParent(page, lang, 0);
+    await expect(coche(page)).toHaveValue('0');
+    await expect(page.locator('#sf-body')).toContainText(REGLAGE[lang].tous);
+    await choisir(page, '0.5');
+    await expect.poll(() => coefEnLigne(etat)).toEqual([[0.5, 1]]);
+    expect(etat.reglages.lignes.find(l => l.genre === 'coef')).toMatchObject({
+      enfant_gid: 'FAMILLE',
+      local_id: 'coef',
+    });
+    await expect(coche(page)).toHaveValue('0.5');
+    await expect(page.locator('#sf-body')).toContainText(T.telephone['0.5']);
+    expect(await mesure(page)).toBe(true);
+    await photo(page, `coef-reglage-telephone-${lang}`);
+    await choisir(page, '1');
+    await expect.poll(() => coefEnLigne(etat)).toEqual([[1, 2]]);
+    /* la phrase ne change qu'une fois le réglage relu : la panne ne doit pas tomber avant */
+    await expect(page.locator('#sf-body')).toContainText(T.telephone['1']);
+    await expect(coche(page)).toHaveValue('1');
+
+    /* en cas d'échec, rien ne change et le parent le sait */
+    etat.reglages.panne = 503;
+    await choisir(page, '0');
+    await expect(page.locator('#toast')).toContainText(REGLAGE[lang].panne);
+    await expect(coche(page)).toHaveValue('1');
+    expect(erreurs).toEqual([]);
+  });

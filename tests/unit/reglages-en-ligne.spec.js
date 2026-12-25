@@ -278,3 +278,61 @@ test('malus reçus mais non enregistrés sur la tablette : tout est repris au pa
   await t.passer();
   expect(t.store.mty[0].v).toBe(6);
 });
+
+/* Le coefficient des malus : une ligne pour la famille, rangée avec les motifs. u : quand il a été réglé ici. */
+const lignesCoef = t => t.base.lignes.filter(l => l.genre === 'coef');
+const coefEnLigne = (c, version = 1) => ({
+  enfant_gid: 'FAMILLE',
+  genre: 'coef',
+  local_id: 'coef',
+  contenu: {c},
+  actif: true,
+  version,
+  modifie_le: '2026-12-24T11:00:00.000Z',
+});
+
+test('le coefficient réglé sur la tablette part en ligne ; celui du téléphone arrive ensuite', async () => {
+  const t = await monter();
+  t.store.mco = {c: 0.5, u: 100};
+  await t.passer();
+  expect(lignesCoef(t)).toMatchObject([
+    {enfant_gid: 'FAMILLE', local_id: 'coef', contenu: {c: 0.5}, version: 1},
+  ]);
+  expect(t.changees).toBe(0);
+  Object.assign(lignesCoef(t)[0], coefEnLigne(1, 2));
+  await t.passer();
+  expect(t.store.mco.c).toBe(1);
+  expect(t.store.mco.u).toBeGreaterThan(100);
+  expect(t.changees).toBe(1);
+  expect(t.copies.at(-1).contenu.coefMalus).toBe(1);
+  expect(t.r.conflits('FAMILLE')).toEqual([]);
+  const ecrits = t.base.ecrits.length;
+  await t.passer();
+  expect(t.base.ecrits).toHaveLength(ecrits);
+});
+
+test('un coefficient jamais réglé ici ne part pas : celui de la famille arrive', async () => {
+  const t = await monter();
+  t.store.mco = {c: 0, u: 0};
+  await t.passer();
+  expect(lignesCoef(t)).toEqual([]);
+  t.base.lignes.push(coefEnLigne(0.5));
+  await t.passer();
+  expect(t.store.mco.c).toBe(0.5);
+  /* rejoindre une autre famille remet le coefficient à « jamais réglé » : rien n'est écrasé en ligne */
+  t.store.mco = {c: 0, u: 0};
+  await t.passer();
+  expect(t.store.mco.c).toBe(0.5);
+  expect(lignesCoef(t)[0].contenu).toEqual({c: 0.5});
+});
+
+test('coefficient changé des deux côtés : la version en ligne gagne, avec un message', async () => {
+  const t = await monter();
+  t.store.mco = {c: 0.5, u: 100};
+  await t.passer();
+  Object.assign(lignesCoef(t)[0], coefEnLigne(0, 2));
+  t.store.mco = {c: 1, u: 200};
+  await t.passer();
+  expect(t.store.mco.c).toBe(0);
+  expect(t.r.conflits('FAMILLE')).toMatchObject([{genre: 'coef', ici: {c: 1}, enLigne: {c: 0}}]);
+});
