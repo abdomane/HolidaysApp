@@ -2,18 +2,7 @@
 import {QR} from '../vendor/qr.js';
 import {SAR, SCN, SFR} from '../data/sourates.js';
 import {JUZ} from '../data/juz.js';
-import {
-  IDEAS,
-  LANGUES,
-  MAXP,
-  MAXT,
-  MAXV,
-  MAX_BA,
-  MAX_HA,
-  MAX_MOTIFS,
-  MAX_RW,
-  PIECES_PAR_ETOILE,
-} from '../data/programme.js';
+import {MAXP, MAXV, MAX_BA, MAX_HA, MAX_MOTIFS, MAX_RW, PIECES_PAR_ETOILE} from '../data/programme.js';
 import {FB_RULES} from '../data/regles-firebase.js';
 import {add, okISO, today} from '../core/dates.js';
 import {apercu} from '../core/apercu-plan.js';
@@ -55,7 +44,7 @@ import {
 import {showAlert} from './alerte.js';
 import {exportText} from '../state/sauvegarde.js';
 import {NB, esc, wj} from '../core/texte.js';
-import {figerNom, freeCol, rwName, tName} from '../regles/taches.js';
+import {figerNom, rwName, tName} from '../regles/taches.js';
 import {ICONES_RW, ICONE_DE_DEPART, RW0} from '../data/recompenses-defaut.js';
 import {BA0} from '../data/bonnes-actions-defaut.js';
 import {MAL0} from '../data/malus-defaut.js';
@@ -84,6 +73,7 @@ import {
   enregistrerQuandMeme,
   nouveauPlan,
   ouvrirPlan,
+  reglerBrouillon,
   retirerPlan,
 } from './views/suivi-plans-modifier.js';
 import {HA0} from '../data/habitudes-defaut.js';
@@ -132,9 +122,10 @@ import {dfDraft} from './views/parent-famille.js';
 import {ouvrirModeParent} from './views/mode-parent.js';
 import {enfantsChoisis} from './views/parent-suivi.js';
 import {closeSheet, confirmSheet, copy, openSheet, showText, toast} from './components/fenetres.js';
-import {ficheEnfant, kidChooser, kidSheet, onboard, radioVal} from './components/profils.js';
+import {ficheEnfant, kidChooser, kidSheet, onboard} from './components/profils.js';
 import {gate, mathGate, unlockOk} from './components/porte.js';
 import {juzSheet} from './components/fetes.js';
+import {REFUS_TACHE, lireTacheLibre, proposerIdee, viderTacheLibre} from './components/tache-libre.js';
 
 function setLearned(n) {
   const old = learned(st),
@@ -184,30 +175,40 @@ function grant(qid) {
   const q = accorderRecompense(st, qid, Date.now());
   if (q) sync(true, {gift: rwName(q)});
 }
-function appliquerDates(a, b) {
-  changerDates(st, a, b);
-  ui.day = today();
-  sync();
+const REFUS_PLAN = {
+  ...REFUS_TACHE,
+  dates: () => L('Le dernier jour doit être après le premier.', 'يجب أن يكون اليوم الأخير بعد اليوم الأول.'),
+  chevauche: () => L('Ces dates croisent un autre plan.', 'هذه التواريخ تتقاطع مع خطة أخرى.'),
+};
+/* Modifie le plan affiché. Ce qui ferait perdre quelque chose est d'abord montré (« avant → après »).
+   modifier(k) change le plan affiché de k ; avant : juste avant d'enregistrer ; apres : une fois enregistré ;
+   sinon : rien n'est changé (refusé ou fermé). */
+function reglerPlan(modifier, {avant, apres, sinon} = {}) {
+  const {refus} = modifier(structuredClone(st)) || {};
+  if (refus) {
+    toast(REFUS_PLAN[refus]());
+    return sinon?.();
+  }
+  const appliquer = () => {
+    modifier(st);
+    avant?.();
+    retask();
+    sync();
+    apres?.();
+  };
+  const r = apercu(st, st.s.pid, modifier);
+  if (!r.baisse) return appliquer();
+  ui.apercu = appliquer;
+  const confirmer = 'data-act="apercu-ok"';
+  openSheet(feuilleApercu(st, st.s.pid, r, {confirmer}), {onClose: () => sinon?.()});
 }
-/* Des dates qui feraient perdre quelque chose sont d'abord montrées (« avant → après »). */
 export function setDates() {
   const a = ($('#p-start') || {}).value,
     b = ($('#p-end') || {}).value;
-  const {refus} = changerDates(structuredClone(st), a, b);
-  if (refus) {
-    toast(
-      refus === 'dates'
-        ? L('Le dernier jour doit être après le premier.', 'يجب أن يكون اليوم الأخير بعد اليوم الأول.')
-        : L('Ces dates croisent un autre plan.', 'هذه التواريخ تتقاطع مع خطة أخرى.'),
-    );
-    render();
-    return;
-  }
-  const r = apercu(st, st.s.pid, k => changerDates(k, a, b));
-  if (!r.baisse) return appliquerDates(a, b);
-  ui.dates = [a, b];
-  const confirmer = 'data-act="dates-ok"';
-  openSheet(feuilleApercu(st, st.s.pid, r, {confirmer}), {onClose: () => render()});
+  const avant = () => {
+    ui.day = today();
+  };
+  reglerPlan(k => changerDates(k, a, b), {avant, sinon: render});
 }
 function setRev(list) {
   changerRevision(st.s, list);
@@ -515,11 +516,11 @@ export const ACT = {
   fiche: () => ouvrirFiche(),
   'fiche-imp': () => window.print(),
   'fiche-fin': () => fermerFiche(),
-  'dates-ok': () => {
-    const d = ui.dates;
-    ui.dates = null;
+  'apercu-ok': () => {
+    const appliquer = ui.apercu;
+    ui.apercu = null;
     closeSheet(true);
-    if (d) appliquerDates(...d);
+    appliquer?.();
   },
   'plan-new': () => openSheet(planSheet()),
   'plan-ren': b => openSheet(renommerSheet(b.dataset.id)),
@@ -646,79 +647,39 @@ export const ACT = {
     sync();
   },
   st: b => {
-    const k = b.dataset.k;
-    if (!changerReglage(st.s, k, Number(b.dataset.v))) return;
-    if (k === 'goal') retask();
-    sync();
+    reglerPlan(k => changerReglage(k.s, b.dataset.k, Number(b.dataset.v)));
   },
   'tk-up': b => moveTask(b.dataset.id, -1),
   'tk-down': b => moveTask(b.dataset.id, 1),
   'tk-pc': b => {
-    if (changerPiecesTache(st.s, b.dataset.id, Number(b.dataset.v) > 0 ? 1 : -1)) sync();
+    reglerPlan(k => changerPiecesTache(k.s, b.dataset.id, Number(b.dataset.v) > 0 ? 1 : -1));
   },
   'tk-del': b => {
     const id = b.dataset.id,
       nm = tName(id);
-    if (retirerTache(st.s, id).refus) {
-      toast(L('Gardez au moins une tâche.', 'يجب إبقاء مهمة واحدة على الأقل.'));
-      return;
-    }
-    retask();
-    sync();
-    toast(L(`Tâche retirée${NB}: ${nm}`, `أُزيلت المهمة: ${nm}`));
+    const apres = () => toast(L(`Tâche retirée${NB}: ${nm}`, `أُزيلت المهمة: ${nm}`));
+    reglerPlan(k => retirerTache(k.s, id), {apres});
   },
   'tk-on': b => {
-    const id = b.dataset.id;
-    if (remettreTache(st.s, id).refus) {
-      toast(L(`${MAXT} tâches au plus.`, `${MAXT} مهام كحد أقصى.`));
-      return;
-    }
-    retask();
-    sync();
-    toast(L(`Tâche remise${NB}: ${tName(id)}`, `أُعيدت المهمة: ${tName(id)}`));
+    const id = b.dataset.id,
+      nm = tName(id);
+    const apres = () => toast(L(`Tâche remise${NB}: ${nm}`, `أُعيدت المهمة: ${nm}`));
+    reglerPlan(k => remettreTache(k.s, id), {apres});
   },
-  'tk-idea': b => {
-    const it = IDEAS.find(x => x[0] === b.dataset.k);
-    if (!it) return;
-    const n = $('#tk-name');
-    if (n) {
-      n.value = L(it[1], it[2]);
-      n.dataset.k = it[0];
-    }
-    const r1 = document.querySelector(`input[name="tk-ic"][value="${it[3]}"]`),
-      r2 = document.querySelector(`input[name="tk-col"][value="${freeCol(it[4])}"]`);
-    if (r1) r1.checked = true;
-    if (r2) r2.checked = true;
-  },
+  'tk-idea': b => proposerIdee('tk', b.dataset.k),
   'tk-add': () => {
-    const n = $('#tk-name'),
-      t = (n ? n.value : '').trim().slice(0, 40);
-    if (!t) {
-      toast(L('Indiquez un nom de tâche.', 'يُرجى كتابة اسم المهمة.'));
-      if (n) n.focus();
+    const def = lireTacheLibre('tk');
+    if (!def) {
+      toast(REFUS_TACHE.nom());
+      $('#tk-name')?.focus();
       return;
     }
-    const id = 'c' + Date.now().toString(36),
-      it = IDEAS.find(x => x[0] === (n.dataset.k || ''));
-    const ajout = ajouterTache(st.s, id, {
-      t,
-      ic: radioVal('tk-ic') || 'star',
-      col: radioVal('tk-col') || 'rose',
-      note: !!($('#tk-note') || {}).checked,
-      lg: LANGUES.includes(radioVal('tk-lg')) ? radioVal('tk-lg') : '',
-      k: it && (t === it[1] || t === it[2]) ? it[0] : '',
-    });
-    if (ajout.refus) {
-      toast(L(`${MAXT} tâches au plus.`, `${MAXT} مهام كحد أقصى.`));
-      return;
-    }
-    retask();
-    sync();
-    if (n) {
-      n.value = '';
-      n.dataset.k = '';
-    }
-    toast(L(`Tâche ajoutée${NB}: ${t}`, `أُضيفت المهمة: ${t}`));
+    const id = 'c' + Date.now().toString(36);
+    const apres = () => {
+      viderTacheLibre('tk');
+      toast(L(`Tâche ajoutée${NB}: ${def.t}`, `أُضيفت المهمة: ${def.t}`));
+    };
+    reglerPlan(k => ajouterTache(k.s, id, {...def}), {apres});
   },
   'mem-ok': () => {
     const n = int(($('#m-s') || {}).value, 1, 114, 59),
@@ -1238,6 +1199,8 @@ export const ACT = {
   'fa-plan': b => ouvrirPlanLu(b.dataset.pid),
   'fa-pl-neuf': b => nouveauPlan(b),
   'fa-pl-nom': b => ouvrirPlan(b),
+  'fa-pl-regle': b => ouvrirPlan(b),
+  'fa-pl-g': b => reglerBrouillon(b),
   'fa-pl-ok': () => enregistrerQuandMeme(),
   ...confirmee('fa-pl-suppr', avantRetraitDuPlan, () => retirerPlan()),
   'fa-el': b => ouvrirElement(b),

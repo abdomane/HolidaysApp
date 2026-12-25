@@ -110,3 +110,14 @@ Le bilan lui-même reprend les textes déjà utilisés sur la tablette.
 | --------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ---- |
 | Téléphone | Enregistré. Les tablettes le recevront bientôt.                                                      | تمّ الحفظ. ستستلمه اللوحات قريبًا.                                                       | ☐    |
 | Tablette  | Le coefficient des malus a changé en ligne. Il a été réglé ailleurs avant vous : [valeur] est gardé. | تغيّر معامل الخصومات عبر الإنترنت. ضُبط من مكان آخر قبلكم: تم الاحتفاظ بالقيمة [valeur]. | ☐    |
+
+### Réglages d’un plan sur le téléphone (2026-12-25)
+
+Les textes repris tels quels de l’espace parent de la tablette ne sont pas listés.
+
+| Écran     | Français                                                     | Arabe                                           | Relu |
+| --------- | ------------------------------------------------------------ | ----------------------------------------------- | ---- |
+| Tâches    | Tâches du plan                                               | مهام الخطة                                      | ☐    |
+| Tâches    | ☆ Pièces d’or : tâche faite hors de la liste du jour         | ☆ العملات: لمهمة خارج قائمة اليوم               | ☐    |
+| Histoires | ☆ Les jours passés gardent leur objectif.                    | ☆ الأيام الماضية تحتفظ بهدفها.                  | ☐    |
+| Aperçu    | Il compte dès aujourd’hui. Les jours passés ne changent pas. | يُحتسب ابتداءً من اليوم. لا تتغير الأيام الماضية. | ☐    |

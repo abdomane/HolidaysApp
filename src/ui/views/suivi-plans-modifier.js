@@ -1,4 +1,4 @@
-/* Le téléphone du parent : créer un plan, le renommer, changer ses dates ou le retirer. Il faut Internet : en cas
+/* Le téléphone du parent : créer un plan, le renommer, le régler ou le retirer. Il faut Internet : en cas
    d'échec, la fenêtre reste ouverte avec sa saisie. Ce qui ferait perdre quelque chose est d'abord montré
    (docs/securite/conception-plans-telephone.md, § 2 et 3). */
 import {IDS, MAXP} from '../../data/programme.js';
@@ -16,15 +16,18 @@ import {tName} from '../../regles/taches.js';
 import {compte} from '../../sync/supabase/suivi.js';
 import {feuilleApercu} from '../components/apercu.js';
 import {closeSheet, openSheet, toast} from '../components/fenetres.js';
+import {REFUS_TACHE} from '../components/tache-libre.js';
 import {$, $$} from '../dom.js';
 import {champsNomPlan} from './parent-plans.js';
 import {quand} from './parent-suivi.js';
 import {remonter, signaler} from './suivi-famille.js';
 import {avisDe} from './suivi-listes.js';
 import {AVIS, relire} from './suivi-modifier.js';
+import {FENETRES, GESTES} from './suivi-plans-reglages.js';
 import {modifiable, nomPlan, plansEnfant} from './suivi-plans.js';
 
 /* La fenêtre ouverte : {gid, pid, ligne : la ligne en ligne à son ouverture} ; pid vide pour un nouveau plan.
+   r : le réglage ouvert (FENETRES), avec s, le brouillon de ce plan ; sans r : le nom et les dates.
    attente : le contenu montré dans l'aperçu, pas encore envoyé. */
 let ouvert = null;
 
@@ -141,12 +144,20 @@ async function creerPlan() {
   await envoyer(() => compte.creerPlans(lignes), message);
 }
 
-/* ——— Nom et dates ——— */
+/* ——— Modifier ——— */
 
 const fini = s => statut(s, today()) === 'fini';
 
+function formulaireReglage({r, s}, avis) {
+  const {titre, note, vif, reste} = FENETRES[r];
+  return `<form id="pln-form" novalidate><h2 id="sht" tabindex="-1" data-focus>${titre()}</h2>
+    <div id="pln-avis" role="alert">${avis ? avisDe(avis) : ''}</div>
+    <p class="etn">${note()}</p><div id="pln-vif">${vif(s)}</div>${reste ? reste(s) : ''}
+    ${boutons(L('Enregistrer', 'حفظ'))}</form>`;
+}
 /* Un plan terminé ne change que de nom. */
 function formulairePlan(p, avis) {
+  if (ouvert.r) return formulaireReglage(ouvert, avis);
   const {s} = p;
   const titre = fini(s) ? L('Renommer le plan', 'إعادة تسمية الخطة') : L('Nom et dates', 'الاسم والتواريخ');
   return `<form id="pln-form" novalidate><h2 id="sht" tabindex="-1" data-focus>${titre}</h2>
@@ -155,11 +166,23 @@ function formulairePlan(p, avis) {
     ${fini(s) ? '' : champsDates(s.start, s.end)}
     ${boutons(L('Enregistrer', 'حفظ'))}</form>`;
 }
-export function ouvrirPlan({dataset: {gid, pid}}) {
+const ouvrirSur = ({gid, pid, r}, p) => ({gid, pid, r, ligne: p.ligne, s: structuredClone(p.s)});
+export function ouvrirPlan({dataset: {gid, pid, r}}) {
   const vu = trouver({gid, pid});
   if (!vu?.p.ligne) return;
-  ouvert = {gid, pid, ligne: vu.p.ligne};
+  ouvert = ouvrirSur({gid, pid, r}, vu.p);
   openSheet(formulairePlan(vu.p));
+}
+/* Un bouton d'une fenêtre de réglage : il change le brouillon, puis la partie vive est redessinée. */
+export function reglerBrouillon({dataset: {q, id, v}}) {
+  const {r, s} = ouvert;
+  const {refus} = GESTES[q](s, id, Number(v)) || {};
+  if (refus) return toast(REFUS_TACHE[refus]());
+  if (q === 'idee') return;
+  $('#pln-vif').innerHTML = FENETRES[r].vif(s);
+  const memes = $$('#pln-vif [data-q]').filter(b => !b.disabled && b.dataset.id === id);
+  const suivant = memes.find(b => b.dataset.q === q && b.dataset.v === v) || memes[0] || $('#sht');
+  suivant.focus({preventScroll: true});
 }
 const ENREGISTRE = () => L('Enregistré. La tablette le recevra bientôt.', 'تمّ الحفظ. ستستلمه اللوحة قريبًا.');
 const ecrire = (contenu, actif, message) => {
@@ -167,22 +190,34 @@ const ecrire = (contenu, actif, message) => {
   const demande = {gid, genre: PLAN, id: pid, version: ligne.version, contenu, actif};
   return envoyer(() => compte.ecrireReglage(demande), message);
 };
+/* Ce qu'une fenêtre demande : {contenu}, prêt pour la base, ou {refus}, son texte. */
+function contenuNomme({e, p}) {
+  const {pid, ligne} = ouvert;
+  const t = nom('#pln-t'),
+    ta = nom('#pln-a');
+  const contenu = {...ligne.contenu, t, ta};
+  if (!ta) delete contenu.ta;
+  if (fini(p.s)) return {contenu};
+  const dates = {start: val('#pln-start'), end: val('#pln-end')};
+  const autres = plansEnfant(e).plans.map(x => x.s);
+  const refus = refusDates(autres, {...dates, pid});
+  if (refus) return {refus: REFUS[refus]()};
+  return {contenu: contenuPlan({...p.s, ...contenu, ...dates, ...(ta ? {} : {ta: ''})})};
+}
+function contenuRegle({r, s}) {
+  const {finir, vif} = FENETRES[r];
+  const {refus} = finir?.(s) || {};
+  if (refus) return {refus: REFUS_TACHE[refus]()};
+  $('#pln-vif').innerHTML = vif(s); // si l'envoi échoue, la fenêtre montre ce qui sera renvoyé
+  return {contenu: contenuPlan(s)};
+}
 async function changerPlan() {
   const vu = trouver(ouvert);
   if (!vu) return closeSheet(true);
   const {e, p} = vu,
     {pid, ligne} = ouvert;
-  const t = nom('#pln-t'),
-    ta = nom('#pln-a');
-  let contenu = {...ligne.contenu, t, ta};
-  if (!ta) delete contenu.ta;
-  if (!fini(p.s)) {
-    const dates = {start: val('#pln-start'), end: val('#pln-end')};
-    const autres = plansEnfant(e).plans.map(x => x.s);
-    const refus = refusDates(autres, {...dates, pid});
-    if (refus) return avertir(`<p class="warn">${REFUS[refus]()}</p>`);
-    contenu = contenuPlan({...p.s, ...contenu, ...dates, ...(ta ? {} : {ta: ''})});
-  }
+  const {refus, contenu} = ouvert.r ? contenuRegle(ouvert) : contenuNomme(vu);
+  if (refus) return avertir(`<p class="warn">${refus}</p>`);
   if (textePlan(contenu) === textePlan(ligne.contenu)) return closeSheet(true);
   /* un plan que la tablette n'a pas encore reçu ne contient rien : rien à montrer */
   if (!fini(p.s) && p.vue) {
@@ -234,7 +269,7 @@ async function montrerActuelle(avant, fa) {
     closeSheet(true);
     return toast(L('Déjà supprimé depuis un autre appareil.', 'حُذف بالفعل من جهاز آخر.'));
   }
-  ouvert = {gid: avant.gid, pid: avant.pid, ligne: p.ligne};
+  ouvert = ouvrirSur(avant, p);
   openSheet(formulairePlan(p, AVIS.change()));
 }
 /* Renvoie vrai si c'est fait. */

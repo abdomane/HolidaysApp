@@ -1,69 +1,13 @@
 // Les plans de vacances depuis le téléphone du parent : les lire, en créer, les renommer, changer leurs dates, les
 // retirer ; et l'aperçu « avant → après », sur le téléphone comme sur la tablette.
 import {expect, test} from '@playwright/test';
-import {contenuPlan} from '../../src/core/plans-en-ligne.js';
-import {normStore} from '../../src/state/schema.js';
 import {AUJOURDHUI, enfant, famille, jour, journee} from '../fixtures/jeux.js';
 import {espaceParent, lire, ouvrir} from '../support/app.js';
-import {fauxReglages} from '../support/faux-reglages.js';
 import {NOTE, mesureNote} from '../support/note.js';
-import {connecter, ligne, ouvrirEnfant, ouvrirRubrique, serveurParent} from '../support/serveur-parent.js';
+import {JOURS, ligneDe, monter, ouvrirPlan, photo, rangs, tient} from '../support/plans-telephone.js';
 
 const A = 'GIDTEST000k1';
 const B = 'GIDTEST000k2';
-const JOURS = Object.fromEntries([19, 20, 21, 22, 23].map(n => [jour(n), journee()]));
-
-const autrePlan = (kid, pid, t, ta, start, end) => ({
-  s: {...structuredClone(kid.s), pid, t, ta, start, end},
-  d: {},
-  rec: null,
-  old: [],
-});
-/* Le premier enfant : un plan passé, le plan en cours avec cinq journées, un plan à venir. Le second : le même plan
-   en cours, sans journée. */
-function enfants() {
-  const reglages = {pid: 'planhiver1', t: 'Vacances d’hiver', ta: 'عطلة الشتاء'};
-  const a = enfant('k1', 'Enfant A', {reglages, jours: JOURS});
-  a.pl = [
-    autrePlan(a, 'planpasse1', 'Vacances d’automne', 'عطلة الخريف', '2026-10-17', '2026-11-01'),
-    autrePlan(a, 'planfutur1', 'Vacances de février', 'عطلة فبراير', '2027-02-13', '2027-02-28'),
-  ];
-  const b = enfant('k2', 'Enfant B', {reglages: {...reglages, pid: 'planhiver2', g: 'm'}});
-  return [a, b];
-}
-/* Les lignes qu'une vraie tablette aurait envoyées : ses données sont déjà remises d'aplomb. */
-const deLaTablette = kid => normStore({v: 3, kids: [structuredClone(kid)]}).kids[0];
-const lignesDe = kid =>
-  [deLaTablette(kid), ...deLaTablette(kid).pl].map(v => ({
-    enfant_gid: kid.gid,
-    genre: 'plan',
-    local_id: v.s.pid,
-    contenu: contenuPlan(v.s),
-    actif: true,
-    version: 1,
-    modifie_le: '2026-12-23T09:00:00.000Z',
-    modifie_depuis: 'tablette',
-  }));
-
-/* Ouvre « Plans et programme » du premier enfant. */
-async function monter(page, {lang = 'fr', copie = c => c} = {}) {
-  const kids = enfants();
-  const base = fauxReglages('parent', kids.flatMap(lignesDe));
-  const etat = {copies: kids.map(k => copie(ligne(k))), reglages: base};
-  await serveurParent(page, etat);
-  const erreurs = await ouvrir(page);
-  if (lang === 'ar') await page.locator('label:has([name="ob-lang"][value="ar"])').click();
-  await connecter(page);
-  await ouvrirEnfant(page);
-  await ouvrirRubrique(page, 'plans');
-  return {base, etat, erreurs};
-}
-const rangs = page => page.locator('.sfrub .sfl li');
-const ouvrirPlan = (page, pid) => page.click(`[data-act="fa-plan"][data-pid="${pid}"]`);
-const ligneDe = (base, pid) => base.lignes.find(l => l.local_id === pid);
-const tient = page => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
-const photo = (page, nom) =>
-  process.env.VUE && page.screenshot({path: `${process.env.VUE}/${nom}.png`, animations: 'disabled'});
 
 const TEXTES = {
   fr: {
@@ -270,7 +214,7 @@ for (const [lang, T] of Object.entries(TEXTES)) {
     await expect(fin).toHaveValue('2027-01-03');
     expect((await lire(page)).kids[0].s.end).toBe('2027-01-03');
     await avancer();
-    await page.click('[data-act="dates-ok"]');
+    await page.click('[data-act="apercu-ok"]');
     await expect(page.locator('#sheet')).toBeHidden();
     await expect(fin).toHaveValue(jour(21));
     await expect.poll(async () => (await lire(page)).kids[0].s.end).toBe(jour(21));
