@@ -40,3 +40,4 @@ export const MAX_RW = 30;
 export const COEFS_MALUS = [0, 0.5, 1];
 /* Motifs de malus : au plus 12, pour toute la famille. */
 export const MAX_MOTIFS = 12;
+export const MAX_OBJ = 120; // longueur de « Mon objectif »

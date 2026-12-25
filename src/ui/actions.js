@@ -85,6 +85,7 @@ import {applyTheme} from './theme.js';
 import {bounds, hMax} from './views/aujourdhui.js';
 import {bilanText} from './views/parent.js';
 import {afterRestore, restore} from './restauration.js';
+import {ecrireObjectif} from './views/objectif.js';
 import {STAT} from '../i18n/textes-fixes.js';
 import {ic} from './icones.js';
 import {adresse, bump, buzz, dansPlus, go, plier, render, setLang, show, switchKid, sync} from './render.js';
@@ -921,6 +922,8 @@ export const ACT = {
     for (const gid of [st.gid, FAMILLE]) reglages.compris(gid);
     render();
   },
+  'obj-idee': b => ecrireObjectif(b.textContent),
+  'obj-non': () => ecrireObjectif(''),
   'pan-ouvre': b => plier(b.dataset.id, true),
   'pan-ferme': b => plier(b.dataset.id, false),
   'pan-go': b => {

@@ -15,6 +15,7 @@ import {
   MAX_BA,
   MAX_HA,
   MAX_MOTIFS,
+  MAX_OBJ,
   PIECES_PAR_ETOILE,
 } from '../data/programme.js';
 import {ICONES_RW, RW0} from '../data/recompenses-defaut.js';
@@ -218,6 +219,7 @@ const valeursDeKid = shape('enfant', {
   gid: (v, _, ctx) => (okId(v) && v.length >= 8 ? v : ctx.defaut),
   ok: booleen,
   bonus: entier(0, 999, 0),
+  obj: facultatif(texte(MAX_OBJ)),
   seen: v => (Array.isArray(v) ? v : null),
 });
 function normProfil(x, id) {
@@ -286,6 +288,7 @@ function normProfil(x, id) {
     rec: normRec(x.rec),
     old: (Array.isArray(x.old) ? x.old : []).map(r => normRec(r)).filter(Boolean),
     bonus: simples.bonus,
+    ...(simples.obj ? {obj: simples.obj} : {}), // « Mon objectif » : une phrase, à l'enfant et non à un plan
     seen: simples.seen,
     rw: {list: Array.isArray(rw.list) ? lst(rw.list) : f.rw.list, req: lst(rw.req), got: lst(rw.got)},
     ba: normBa(x.ba, f.ba),

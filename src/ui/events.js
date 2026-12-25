@@ -24,6 +24,7 @@ import {OUVERT, compte, envois} from '../sync/supabase/suivi.js';
 import {dfDraft} from './views/parent-famille.js';
 import {choisirMotDePasse, lienRecu, recevoirLien} from './views/lien-parent.js';
 import {choisirJeux, fermerFiche} from './views/fiche.js';
+import {reglerObjectif} from './views/objectif.js';
 import {afficherJour} from './views/saisie-habitudes.js';
 import {enregistrerElement, reglerCoefficient} from './views/suivi-modifier.js';
 import {changerMotDePasse} from './views/mot-de-passe.js';
@@ -99,7 +100,8 @@ document.addEventListener('input', e => {
       v = ((x.x ||= {})[t.dataset.xn] ||= {});
     v.n = t.value.slice(0, 200);
     save();
-  } else if (t.id === 'r-t') {
+  } else if (t.id === 'obj-t') reglerObjectif(t.value);
+  else if (t.id === 'r-t') {
     st.s.rev.t = t.value.slice(0, 40);
     st.s.rev.auto = false;
     save();
