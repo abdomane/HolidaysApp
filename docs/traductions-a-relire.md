@@ -94,3 +94,10 @@ Le bilan lui-même reprend les textes déjà utilisés sur la tablette.
 | Écran     | Français | Arabe        | Relu |
 | --------- | -------- | ------------ | ---- |
 | Téléphone | Envoi…   | جارٍ الإرسال… | ☐    |
+
+### Coefficient des malus sur le téléphone (2026-12-25)
+
+| Écran     | Français                                                                                             | Arabe                                                                                  | Relu |
+| --------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ---- |
+| Téléphone | Enregistré. Les tablettes le recevront bientôt.                                                      | تمّ الحفظ. ستستلمه اللوحات قريبًا.                                                       | ☐    |
+| Tablette  | Le coefficient des malus a changé en ligne. Il a été réglé ailleurs avant vous : [valeur] est gardé. | تغيّر معامل الخصومات عبر الإنترنت. ضُبط من مكان آخر قبلكم: تم الاحتفاظ بالقيمة [valeur]. | ☐    |
