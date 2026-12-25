@@ -74,13 +74,20 @@ export function enAttenteDe(e, liste) {
   const repondues = reponsesDe(e.gid).map(d => d.cible_id);
   return liste.filter(x => !repondues.includes(x.cible)).length;
 }
+/* Le temps d'un envoi, la demande est retenue avec la décision choisie : l'écran peut se redessiner entre-temps.
+   `cible` vide : « tout valider ». */
+export const cleEnvoi = (gid, type, cible) => `${gid} ${type} ${cible}`;
+export const EN_ENVOI = () => L('Envoi…', 'جارٍ الإرسال…');
 /* Les attributs du bouton qui envoie une réponse. */
 export const reponse = (gid, type, cible, decision) =>
   `data-act="fa-rep" data-gid="${esc(gid)}" data-type="${type}" data-id="${esc(cible)}" data-v="${decision}"`;
 function boutonsReponse(gid, type, cible, nom) {
-  const bouton = (attributs, texte, classe) =>
-    `<button class="btn2${classe}" ${attributs}
+  const envoi = ui.fa.envois.get(cleEnvoi(gid, type, cible));
+  const bouton = (attributs, mot, decision, classe) => {
+    const texte = envoi === decision ? EN_ENVOI() : mot;
+    return `<button class="btn2${classe}" ${attributs}${envoi ? ' disabled' : ''}
       aria-label="${esc(L(`${texte}${NB}: ${nom}`, `${texte}: ${nom}`))}">${texte}</button>`;
+  };
   /* une bonne action demande d'abord combien de pièces, une récompense une confirmation */
   const avant = {action: 'fa-pieces', recompense: 'fa-rec'}[type];
   const accepter = avant
@@ -88,8 +95,8 @@ function boutonsReponse(gid, type, cible, nom) {
     : reponse(gid, type, cible, 'accepter');
   const accorde = type === 'conversion' || type === 'recompense';
   const oui = accorde ? L('Accorder', 'قبول') : L('Valider', 'تأكيد');
-  return `<div class="sfr">${bouton(accepter, oui, ' main')}
-    ${bouton(reponse(gid, type, cible, 'refuser'), L('Refuser', 'رفض'), '')}</div>`;
+  return `<div class="sfr">${bouton(accepter, oui, 'accepter', ' main')}
+    ${bouton(reponse(gid, type, cible, 'refuser'), L('Refuser', 'رفض'), 'refuser', '')}</div>`;
 }
 /* « عادة » et « مكافأة » sont féminins en arabe, « عمل » et « تحويل » masculins. */
 const ENVOYEE = {
@@ -135,13 +142,14 @@ function aValider(e, liste) {
   const attendues = enAttenteDe({...e, relie: true}, liste);
   const libres = liste.some(x => x.type === 'habitude') ? sansReponse(e).length : 0;
   const nom = attendues ? L('Attend votre réponse', 'بانتظار ردّكم') : L('Réponses envoyées', 'ردود مُرسَلة');
-  const toutes = L(`Valider les ${libres} habitudes`, `تأكيد العادات (${libres})`);
+  const tout = ui.fa.envois.has(cleEnvoi(e.gid, 'habitude', ''));
+  const toutes = tout ? EN_ENVOI() : L(`Valider les ${libres} habitudes`, `تأكيد العادات (${libres})`);
   const note = L(
     `Récompenses${NB}: répondez sur la tablette, ou rechargez-la pour répondre d’ici.`,
     'المكافآت: يكون الردّ على اللوحة، أو أعيدوا تحميلها للردّ من هنا.',
   );
   return `<section class="sfa"><h3 class="sft"><span>${nom}</span>${attendues ? `<b>${attendues}</b>` : ''}</h3>
-    ${e.relie && libres > 1 ? `<button class="btn2 main" ${reponse(e.gid, 'habitude', '', 'accepter')}>${toutes}</button>` : ''}
+    ${e.relie && libres > 1 ? `<button class="btn2 main" ${reponse(e.gid, 'habitude', '', 'accepter')}${tout ? ' disabled' : ''}>${toutes}</button>` : ''}
     <ul>${montrees.map(x => ligneAttente(e, x)).join('')}</ul>
     ${n > 0 ? `<p class="small">${L(`Et ${n} de plus.`, `و${n} غيرها.`)}</p>` : ''}
     ${e.relie && surTablette.length ? `<p class="small">${note}</p>` : ''}</section>`;

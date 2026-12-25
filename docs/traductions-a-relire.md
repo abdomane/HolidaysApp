@@ -88,3 +88,9 @@ Le bilan lui-même reprend les textes déjà utilisés sur la tablette.
 | ----- | --------------------------- | ------------------------ | ---- |
 | Menu  | Ce qui a été fait, à copier | ما تم إنجازه، للنسخ      | ☐    |
 | Bilan | du 19 déc. au 3 janv.       | من 19 ديسمبر إلى 3 يناير | ☐    |
+
+### Corrections de l’audit (2026-12-25)
+
+| Écran     | Français | Arabe        | Relu |
+| --------- | -------- | ------------ | ---- |
+| Téléphone | Envoi…   | جارٍ الإرسال… | ☐    |

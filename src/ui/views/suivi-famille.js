@@ -30,6 +30,8 @@ import {
   resumeEnfant,
   rubrique,
   sansReponse,
+  cleEnvoi,
+  EN_ENVOI,
 } from './suivi-enfant.js';
 import {jourCourt} from './suivi-dates.js';
 import {nomPlan} from './suivi-plans.js';
@@ -479,13 +481,24 @@ export async function repondre(bouton) {
   if (!cibles.length) return;
   if (type === 'conversion' && v === 'accepter' && !assezDePieces(e?.kid, id))
     return toast(L('Pas assez de pièces d’or.', 'لا تكفي العملات الذهبية.'));
-  bouton.disabled = true;
+  /* « tout valider » retient aussi chacune de ses lignes */
+  const cles = [...new Set([id, ...cibles])].map(c => cleEnvoi(gid, type, c));
+  if (cles.some(c => fa.envois.has(c))) return;
+  cles.forEach(c => fa.envois.set(c, v));
+  const dansFenetre = !!bouton.closest('#sheet'); // la fenêtre des pièces ou de la récompense
+  if (dansFenetre) {
+    $$('#sheet [data-act="fa-rep"]').forEach(b => (b.disabled = true));
+    bouton.textContent = EN_ENVOI();
+  }
+  renderSuiviFamille();
   const r = await compte.repondre({gid, type, decision: v, cibles, pieces: Number(n) || undefined});
-  bouton.disabled = false;
-  if (bouton.closest('#sheet')) closeSheet(true); // la fenêtre des pièces ou de la récompense
+  cles.forEach(c => fa.envois.delete(c));
+  if (dansFenetre && bouton.isConnected) closeSheet(true);
   const refusee = type === 'recompense' && v === 'refuser' && e?.kid.rw.req.find(q => q.id === id);
   if (r.ok && refusee) retenirNom(r.demandes[0].id, refusee);
-  return apresReponse(r, fa, demandes => [...demandes, ...r.demandes]);
+  const suite = apresReponse(r, fa, demandes => [...demandes, ...r.demandes]);
+  if (ui.fa === fa) renderSuiviFamille(); // après un échec, rien d'autre ne redessine les boutons
+  return suite;
 }
 /* Accepter une bonne action : le parent choisit d'abord les pièces. */
 export function donnerPieces(bouton) {
@@ -515,7 +528,8 @@ export function afficherPage(page) {
 }
 export function ouvrirSuivi({email = '', erreur: raison = ''} = {}) {
   if (!OUVERT) return;
-  ui.fa = {email, erreur: raison, occupe: false, lu: null, luLe: 0, ou: history.state?.fa || {}};
+  const ou = history.state?.fa || {};
+  ui.fa = {email, erreur: raison, occupe: false, lu: null, luLe: 0, envois: new Map(), ou};
   closeSheet(true);
   renderSuiviFamille();
   actualiserSuivi();

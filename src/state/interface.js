@@ -34,7 +34,7 @@ export const ui = {
   rlErr: '',
   rlOn: false,
   dates: null, // les dates montrées dans l'aperçu « avant → après », pas encore appliquées
-  fa: null, // le téléphone du parent : {email, erreur, occupe, lu, luLe, ou}, ou {page} pour un lien reçu par e-mail
+  fa: null, // le téléphone du parent : {email, erreur, occupe, lu, luLe, envois, ou}, ou {page} (lien par e-mail)
   lien: null, // ce lien : {lien, email, raison}
   join: null,
   newPrize: null,
