@@ -26,12 +26,13 @@ const attendu = nom =>
 test('étoiles et badges d’un enfant, calculés sans application', async () => {
   const {plan} = await import('../../src/core/memorisation.js');
   const {stars, badges} = await import('../../src/core/etoiles.js');
-  const {malusSum} = await import('../../src/core/malus.js');
+  const {malusRetire} = await import('../../src/core/malus.js');
   const jeu = enCours();
   jeu.kids.forEach((k, i) => {
     const P = plan(k);
     const attenduK = attendu('enCours').enfants[i];
-    expect(stars(k, P, malusSum(jeu.fam.malus, k.gid))).toEqual(attenduK.etoiles);
+    /* sans réglage du parent, le coefficient des malus vaut 0 */
+    expect(stars(k, P, malusRetire(jeu.fam.malus, k.gid, 0))).toEqual(attenduK.etoiles);
     const origine = badges(k, P).filter(b => !/^(mem|rev|en|fr|ar)\d/.test(b.id));
     expect(origine.map(b => [b.id, b.cur, b.goal, b.ok])).toEqual(attenduK.badges);
   });

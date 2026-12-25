@@ -14,7 +14,8 @@ const jeu = lang => {
     conv: [],
     creq: [],
   };
-  return {...famille([k], {fam: {malus: {[k.gid]: {mal0000001: malus('mal0000001', 2)}}}}), lang};
+  const fam = {malus: {[k.gid]: {mal0000001: malus('mal0000001', 2)}}};
+  return {...famille([k], {fam, mco: {c: 1, u: 1}}), lang};
 };
 
 for (const lang of ['fr', 'ar'])

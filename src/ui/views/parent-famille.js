@@ -10,20 +10,63 @@ import {st, store} from '../../state/store.js';
 import {NB, esc} from '../../core/texte.js';
 import {ic} from '../icones.js';
 import {ui} from '../../state/interface.js';
-import {dfTitle, famKid, famKids, malName, malusList, malusSum, mv} from '../../regles/famille.js';
+import {
+  dfTitle,
+  famKid,
+  famKids,
+  malName,
+  malusList,
+  malusRetire,
+  malusSum,
+  mv,
+} from '../../regles/famille.js';
+import {COEFS_MALUS} from '../../data/programme.js';
 import {SY} from '../../sync/firebase/client.js';
 import {hm} from '../../sync/firebase/synchronisation.js';
 import {OUVERT, suivi} from '../../sync/supabase/suivi.js';
 
 const stpX = (act, label, val, lo, hi) =>
   `<div class="kv"><span>${label}</span><div class="stp"><button data-act="${act}" data-v="-1" aria-label="${L('Moins', 'أقل')}" ${val <= lo ? 'disabled' : ''}>−</button><output>${val}</output><button data-act="${act}" data-v="1" aria-label="${L('Plus', 'أكثر')}" ${val >= hi ? 'disabled' : ''}>+</button></div></div>`;
+/* Le coefficient vaut pour toute la famille : il est à côté de la liste des malus. */
+function choixDuCoefficient() {
+  const noms = [
+    L('Aucune (0)', 'لا شيء (0)'),
+    L('La moitié (0,5)', 'النصف (0,5)'),
+    L('Tout (1)', 'الكل (1)'),
+  ];
+  const coche = c => (c === store.mco.c ? 'checked' : '');
+  const option = (c, i) =>
+    `<label><input type="radio" name="mco" value="${c}" ${coche(c)}><span>${noms[i]}</span></label>`;
+  const titre = L('Coefficient des malus : étoiles retirées', 'معامل الخصومات: النجوم المخصومة');
+  return `<p class="lab" id="mco-l">${titre}</p>
+    <div class="seg2 trois" id="mco" role="radiogroup" aria-labelledby="mco-l">${COEFS_MALUS.map(option).join('')}</div>
+    <p class="small">${L(
+      'Ce coefficient vaut pour tous vos enfants et s’applique à tous les malus enregistrés, anciens compris. Les malus restent notés. À 0, vos enfants ne les voient pas.',
+      'هذا المعامل يخصّ كل أطفالكم، ويُطبَّق على كل الخصومات المسجَّلة، القديمة منها أيضًا. تبقى الخصومات مسجَّلة. وعند 0 لا يراها أطفالكم.',
+    )}</p>`;
+}
+/* Sous l'historique : ce qui est noté, et ce qui est vraiment retiré. */
+function totalDesMalus(g) {
+  const tot = malusSum(g),
+    retire = malusRetire(g),
+    c = store.mco.c;
+  if (c === 1) return L(`Total${NB}: −${N(tot, 'st')}`, `المجموع: −${N(tot, 'st')}`);
+  if (!c)
+    return L(
+      `Total noté${NB}: ${N(tot, 'st')}. Aucune n’est retirée.`,
+      `مجموع المسجَّل: ${N(tot, 'st')}. لا يُخصم منها شيء.`,
+    );
+  return L(
+    `Total noté${NB}: ${N(tot, 'st')}. Retirées${NB}: ${N(retire, 'st')} (la moitié).`,
+    `مجموع المسجَّل: ${N(tot, 'st')}. المخصوم منها: ${N(retire, 'st')} (النصف).`,
+  );
+}
 export function malusCard() {
   const fk = famKids();
   if (!fk.some(f => f.gid === ui.mk)) ui.mk = st.gid;
   const g = ui.mk,
     sel = famKid(g),
     list = malusList(g),
-    tot = malusSum(g),
     nm = esc(sel.n);
   const partout = L(
     'Cette liste est la même sur toutes les tablettes reliées et sur le téléphone des parents.',
@@ -31,12 +74,13 @@ export function malusCard() {
   );
   const commune = OUVERT && suivi.etat() ? `<p class="small">${partout}</p>` : '';
   return `<div class="card wide" id="c-malus"><h2>${L('Malus', 'الخصومات')}</h2>
-    <p class="lead2">${L('Un malus retire des étoiles, jamais des points de compétition. Une fois rattrapé (prière rattrapée, excuses…), il est divisé par deux.', 'الخصم ينقص النجوم فقط ولا يؤثر على نقاط المسابقات. إذا تم تداركه (قضاء الصلاة، الاعتذار…) يُقسَم على اثنين.')}</p>
+    <p class="lead2">${L('Un malus peut retirer des étoiles, selon le coefficient ci-dessous, jamais des points de compétition. Une fois rattrapé (prière rattrapée, excuses…), il est divisé par deux.', 'قد يُنقص الخصم النجوم، حسب المعامل أدناه، ولا يؤثر أبدًا على نقاط المسابقات. إذا تم تداركه (قضاء الصلاة، الاعتذار…) يُقسَم على اثنين.')}</p>
+    ${choixDuCoefficient()}
     ${fk.length > 1 ? `<div class="kidrow">${fk.map(f => `<button class="kch${f.gid === g ? ' on' : ''}" data-act="mk" data-g="${f.gid}" style="--km:${f.c}" aria-pressed="${f.gid === g}"><span class="av">${esc(f.i)}</span>${esc(f.n)}</button>`).join('')}</div>` : ''}
     <p class="lab">${L(`Donner un malus à ${nm}`, `إعطاء خصم إلى ${nm}`)}</p>
     <div class="mtl">${store.mty.map(m => `<button class="mtb" data-act="mal-add" data-id="${esc(m.id)}">${esc(malName(m))} <b>−${m.v}</b></button>`).join('')}</div>
     <h3 class="h3">${L(`Historique de ${nm}`, `سجل ${nm}`)}</h3>
-    ${list.length ? list.map(e => `<div class="mh"><span><b>${esc(malName(e))}</b><small>${esc(dLow(e.d))}${e.r ? L(', rattrapé', '، تم تداركه') : ''}</small></span><b class="mv">−${mv(e)}</b><button class="btn2" data-act="mal-r" data-g="${g}" data-id="${e.id}">${e.r ? L('Annuler le rattrapage', 'إلغاء التدارك') : L('Rattrapé', 'تم تداركه')}</button><button class="x" data-act="mal-del" data-g="${g}" data-id="${e.id}" aria-label="${L('Supprimer ce malus', 'حذف هذا الخصم')}">${ic('x')}</button></div>`).join('') + `<p class="small" style="margin-top:8px">${L(`Total${NB}: −${N(tot, 'st')}`, `المجموع: −${N(tot, 'st')}`)}</p>` : `<p class="small">${L('Aucun malus pour l’instant.', 'لا توجد خصومات حاليًا.')}</p>`}
+    ${list.length ? list.map(e => `<div class="mh"><span><b>${esc(malName(e))}</b><small>${esc(dLow(e.d))}${e.r ? L(', rattrapé', '، تم تداركه') : ''}</small></span><b class="mv">−${mv(e)}</b><button class="btn2" data-act="mal-r" data-g="${g}" data-id="${e.id}">${e.r ? L('Annuler le rattrapage', 'إلغاء التدارك') : L('Rattrapé', 'تم تداركه')}</button><button class="x" data-act="mal-del" data-g="${g}" data-id="${e.id}" aria-label="${L('Supprimer ce malus', 'حذف هذا الخصم')}">${ic('x')}</button></div>`).join('') + `<p class="small" style="margin-top:8px">${totalDesMalus(g)}</p>` : `<p class="small">${L('Aucun malus pour l’instant.', 'لا توجد خصومات حاليًا.')}</p>`}
     <details class="pick" id="mt-pick"${ui.mtOpen ? ' open' : ''}><summary>${L('Modifier la liste des malus', 'تعديل قائمة الخصومات')}</summary>${commune}<div class="prws">${store.mty.map(m => `<div class="prw">${champsNom('mt', m, MAL0, 50, `mtt-${esc(m.id)}`)}<div class="stp"><button data-act="mt-v" data-id="${esc(m.id)}" data-v="-1" aria-label="${L('Une étoile de moins', 'نجمة أقل')}" ${m.v <= 1 ? 'disabled' : ''}>−</button><output>${m.v}</output><button data-act="mt-v" data-id="${esc(m.id)}" data-v="1" aria-label="${L('Une étoile de plus', 'نجمة أكثر')}" ${m.v >= 20 ? 'disabled' : ''}>+</button></div><button class="x" data-act="mt-del" data-id="${esc(m.id)}" aria-label="${L('Retirer ce malus de la liste', 'إزالة هذا الخصم من القائمة')}" ${store.mty.length < 2 ? 'disabled' : ''}>${ic('x')}</button></div>`).join('')}</div><button class="btn2" data-act="mt-add">${L('Ajouter un type de malus', 'إضافة نوع خصم')}</button></details></div>`;
 }
 export function dfDraft() {
@@ -92,7 +136,7 @@ export function famCard() {
     h2 = `<h2>${L('Famille connectée', 'العائلة المتصلة')}</h2>`;
   if (!S)
     return `<div class="card wide" id="c-fam">${h2}
-    <p class="lead2">${L('Pour un défi entre enfants qui ont chacun leur tablette, reliez les tablettes à une base en ligne gratuite (Firebase, de Google), que vous créez une seule fois. Seuls les prénoms, les scores du jour, les défis et les malus y sont envoyés.', 'لتحدٍّ بين أطفال لكل منهم لوحته، تُربط اللوحات بقاعدة مجانية على الإنترنت (Firebase من Google) تُنشأ مرة واحدة. لا يُرسَل إليها إلا الأسماء ونتائج الأيام والتحديات والخصومات.')}</p>
+    <p class="lead2">${L('Pour un défi entre enfants qui ont chacun leur tablette, reliez les tablettes à une base en ligne gratuite (Firebase, de Google), que vous créez une seule fois. Seuls les prénoms, les scores du jour, les défis, les malus et leur coefficient y sont envoyés.', 'لتحدٍّ بين أطفال لكل منهم لوحته، تُربط اللوحات بقاعدة مجانية على الإنترنت (Firebase من Google) تُنشأ مرة واحدة. لا يُرسَل إليها إلا الأسماء ونتائج الأيام والتحديات والخصومات ومعاملها.')}</p>
     <details class="pick"><summary>${L('Créer la base Firebase (10 minutes, sur un ordinateur)', 'إنشاء قاعدة Firebase (10 دقائق، على حاسوب)')}</summary>
       ${L('<ol class="steps"><li>Sur un ordinateur, ouvrez console.firebase.google.com et connectez-vous avec votre compte Google.</li><li>« Créer un projet », nommez-le (par exemple mes-vacances). Google Analytics n’est pas nécessaire.</li><li>Dans le menu : Créer, Realtime Database, Créer une base de données. Emplacement : Belgique (europe-west1), puis « Démarrer en mode verrouillé ».</li><li>Onglet Règles : remplacez tout le texte par celui ci-dessous, puis Publier.</li><li>Onglet Données : copiez l’adresse affichée en haut (elle finit par firebasedatabase.app) et collez-la ci-dessous.</li></ol>', '<ol class="steps"><li>على حاسوب، افتح console.firebase.google.com وسجّل الدخول بحساب Google.</li><li>«إنشاء مشروع» وسمّه (مثلًا mes-vacances). لا حاجة إلى Google Analytics.</li><li>من القائمة: Build ثم Realtime Database ثم إنشاء قاعدة بيانات. الموقع: بلجيكا (europe-west1)، ثم «البدء في الوضع المقفل».</li><li>في تبويب القواعد (Rules): استبدل النص كله بالنص أدناه، ثم انشر (Publish).</li><li>في تبويب البيانات (Data): انسخ العنوان الظاهر في الأعلى (ينتهي بـ firebasedatabase.app) والصقه أدناه.</li></ol>')}
       <textarea class="in ta code" rows="9" readonly aria-label="${L('Règles Firebase', 'قواعد Firebase')}">${esc(FB_RULES)}</textarea><button class="btn2" data-act="fb-rules">${L('Copier les règles', 'نسخ القواعد')}</button></details>

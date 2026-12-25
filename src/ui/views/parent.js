@@ -40,7 +40,8 @@ import {liste, termine} from '../../core/plans.js';
 
 export function bilanText() {
   if (ui.fa) return bilanDuTelephone();
-  return texteBilan(st, {malus: malusList(st.gid), defis: store.fam.defis, classement: true});
+  const famille = {malus: malusList(st.gid), coef: store.mco.c, defis: store.fam.defis};
+  return texteBilan(st, {...famille, classement: true});
 }
 function revSummary() {
   const Ls = st.s.rev.l;
@@ -253,7 +254,7 @@ export function renderParent(P) {
       catalogueHabitudes(),
       catalogueBonnesActions(),
       `<div class="card wide" id="c-rw"><h2>${L('Récompenses et étoiles', 'المكافآت والنجوم')}</h2><div class="pfs"><div class="pf"><b>${S.earned}</b><span>${L('étoiles gagnées', 'النجوم المكتسبة')}</span></div><div class="pf"><b>${S.spent}</b><span>${L('dépensées', 'المصروفة')}</span></div><div class="pf"><b>${S.held}</b><span>${L('en attente', 'قيد الانتظار')}</span></div><div class="pf"><b>${S.avail}</b><span>${L('disponibles', 'المتاحة')}</span></div>${S.mal ? `<div class="pf"><b dir="ltr">−${S.mal}</b><span>${L('retirées par des malus', 'خُصمت بسبب الخصومات')}</span></div>` : ''}${S.dette ? `<div class="pf"><b>${S.dette}</b><span>${L('de dette, remboursée par les prochaines étoiles', 'دَين، تسدّده النجوم القادمة')}</span></div>` : ''}</div>
-      <p class="small">${L('1 étoile par mission faite, 2 de plus quand toutes les missions du jour sont faites, 10 pour chaque récitation validée. Les malus retirent des étoiles.', 'نجمة لكل مهمة منجزة، ونجمتان إضافيتان عند إنجاز كل مهام اليوم، و10 نجوم لكل تسميع مؤكَّد. الخصومات تنقص النجوم.')}</p>
+      <p class="small">${L('1 étoile par mission faite, 2 de plus quand toutes les missions du jour sont faites, 10 pour chaque récitation validée.', 'نجمة لكل مهمة منجزة، ونجمتان إضافيتان عند إنجاز كل مهام اليوم، و10 نجوم لكل تسميع مؤكَّد.')}${store.mco.c ? L(' Les malus retirent des étoiles.', ' الخصومات تنقص النجوم.') : ''}</p>
       <div class="kv"><span>${L('Étoiles bonus données', 'نجوم إضافية ممنوحة')}</span><div class="stp"><button data-act="bonus" data-v="-1" aria-label="${L('Retirer une étoile bonus', 'سحب نجمة إضافية')}" ${st.bonus ? '' : 'disabled'}>−</button><output>${st.bonus || 0}</output><button data-act="bonus" data-v="1" aria-label="${L('Donner une étoile bonus', 'منح نجمة إضافية')}">+</button></div></div>
       <h3 class="h3">${L(`Liste des récompenses de ${who}`, `قائمة مكافآت ${who}`)}</h3><p class="small">${L('Modifiez le nom et le prix en étoiles.', 'يمكن تعديل الاسم والسعر بالنجوم.')}</p><div class="prws">${rwl || `<p class="small">${L('Aucune récompense pour l’instant.', 'لا توجد مكافآت حاليًا.')}</p>`}</div><button class="btn2" data-act="rw-add" ${st.rw.list.length >= MAX_RW ? 'disabled' : ''}>${L('Ajouter une récompense', 'إضافة مكافأة')}</button>
       ${st.rw.got.length ? `<h3 class="h3">${L('Déjà obtenues', 'تم الحصول عليها')}</h3><ul class="bl">${st.rw.got.map(x => `<li><b>${esc(dShort(iso(new Date(x.at))))}</b> ${esc(rwName(x))}${L(', ', '، ')}${N(x.c, 'st')}</li>`).join('')}</ul>` : ''}</div>`,

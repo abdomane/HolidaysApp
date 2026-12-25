@@ -48,7 +48,8 @@ async function ouvrirBilan(page, {kid, fam}) {
   return erreurs;
 }
 const ligneAvec = (kid, fam) => ligne(kid, {contenu: copieContenu(kid, fam)});
-const copieContenu = (kid, fam) => copieEnfant(kid, {fam, mty: []}).contenu;
+const MCO = {c: 1, u: 1}; // les malus comptent en entier
+const copieContenu = (kid, fam) => copieEnfant(kid, {fam, mty: [], mco: MCO}).contenu;
 
 test('le bilan du téléphone reprend celui de la tablette, et se copie', async ({page, context, browser}) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -70,7 +71,7 @@ test('le bilan du téléphone reprend celui de la tablette, et se copie', async 
 
   const autre = await browser.newContext({permissions: ['clipboard-read', 'clipboard-write']});
   const tablette = await autre.newPage();
-  await ouvrir(tablette, famille([donnees.kid], {fam: donnees.fam}));
+  await ouvrir(tablette, famille([donnees.kid], {fam: donnees.fam, mco: MCO}));
   await espaceParent(tablette, 'bilan');
   expect(await tablette.locator('#c-bil .pf').allInnerTexts()).toEqual(figures);
   await tablette.click('[data-act="bilan-copy"]');

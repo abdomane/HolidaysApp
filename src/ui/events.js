@@ -1,6 +1,7 @@
 /* Écoute du document et de la fenêtre. */
 import {SCN} from '../data/sourates.js';
 import {safely} from '../core/outils.js';
+import {coefMalus} from '../core/malus.js';
 import {THEMES} from '../data/themes.js';
 import {IDEAS, MAXV} from '../data/programme.js';
 import {add, okISO, span, today} from '../core/dates.js';
@@ -144,7 +145,12 @@ document.addEventListener('change', e => {
   else if (t.id === 'hj-d') afficherJour();
   else if (t.id === 'fi-jeux') choisirJeux(t.checked);
   else if (t.name === 'p-lang') setLang(t.value);
-  else if (t.name === 'p-deco') {
+  else if (t.name === 'mco') {
+    /* toujours après le réglage précédent, même si l'horloge de cette tablette retarde */
+    store.mco = {c: coefMalus(Number(t.value)), u: Math.max(Date.now(), store.mco.u + 1)};
+    sync();
+    $('input[name="mco"]:checked').focus({preventScroll: true});
+  } else if (t.name === 'p-deco') {
     store.deco = t.value;
     save();
     render();

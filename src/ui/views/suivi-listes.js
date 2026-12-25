@@ -7,7 +7,7 @@ import {MAL0} from '../../data/malus-defaut.js';
 import {GENRES, rangement} from '../../core/reglages.js';
 import {NB, esc} from '../../core/texte.js';
 import {AR, L} from '../../i18n/langue.js';
-import {N} from '../../i18n/nombres.js';
+import {N, enPieces} from '../../i18n/nombres.js';
 import {malName} from '../../regles/famille.js';
 import {baName, haName, nomEn, rwName} from '../../regles/taches.js';
 import {ui} from '../../state/interface.js';
@@ -50,6 +50,7 @@ export const LISTES = {
     defauts: HA0,
     nom: haName,
     unite: 'pc',
+    affiche: enPieces,
     dessin: h => esc(h.i || '⭐'),
     dessins: DESSINS_HA,
     choisi: h => h.i || '⭐',
@@ -173,6 +174,26 @@ function etiquette(x, pleine) {
   return `<em class="sfq bleu">${L(`Modifié sur la tablette, le ${le}`, `عُدِّل على اللوحة بتاريخ ${le}`)}</em>`;
 }
 
+/* Le coefficient des malus de la tablette de cet enfant ; il se règle là-bas. */
+function coefficient(c) {
+  const effet = {
+    0: L('Coefficient 0 : les malus ne retirent aucune étoile.', 'المعامل 0: الخصومات لا تُنقص أي نجمة.'),
+    0.5: L(
+      'Coefficient 0,5 : les malus retirent la moitié des étoiles notées.',
+      'المعامل 0,5: الخصومات تُنقص نصف النجوم المسجَّلة.',
+    ),
+    1: L(
+      'Coefficient 1 : les malus retirent leurs étoiles en entier.',
+      'المعامل 1: الخصومات تُنقص نجومها كاملة.',
+    ),
+  }[c];
+  const ou = L(
+    'Il vaut aussi pour les malus déjà donnés et se règle sur la tablette, à côté de la liste des malus.',
+    'يشمل الخصومات السابقة أيضًا، ويُضبط على اللوحة بجانب قائمة الخصومات.',
+  );
+  return `<p class="warn sfw"><b>${effet}</b><br>${ou}</p>`;
+}
+
 export function catalogue(e, genre) {
   const l = LISTES[genre],
     {max} = GENRES[genre],
@@ -188,7 +209,8 @@ export function catalogue(e, genre) {
   const commune = l.commune ? `<p class="small">${l.commune()}</p>` : '';
   const note = commune + (libre || aRecharger(e) ? '' : `<p class="small">${surTablette}</p>`);
   const un = `un${feminin(genre)}`;
-  const recharger = aRecharger(e) ? rechargez() : '';
+  const reglage = genre === 'motif' && e.coef !== null ? coefficient(e.coef) : '';
+  const recharger = (aRecharger(e) ? rechargez() : '') + reglage;
   if (!liste.length)
     return `${recharger}<div class="card vide">${ill('owl', 'vh')}<p><b>${l.vide()}</b></p>
       ${libre ? `<p>${l.aide()}</p>${commune}` : note}${ajouter}</div>`;
@@ -265,5 +287,6 @@ export const avisDe = ({titre, texte}) => `<p class="warn"><b>${titre}</b><br>${
 /* Le pas de l'espace parent de la tablette : de 5 en 5 au-delà de 10 étoiles. */
 export function pasSuivant(genre, c, sens) {
   const pas = genre === 'recompense' && (sens > 0 ? c >= 10 : c > 10) ? 5 : 1;
-  return Math.max(1, Math.min(GENRES[genre].valeurMax, c + sens * pas));
+  /* une habitude à 0 pièce, réglée sur la tablette, ne remonte pas à 1 en appuyant sur « − » */
+  return Math.max(Math.min(c, 1), Math.min(GENRES[genre].valeurMax, c + sens * pas));
 }

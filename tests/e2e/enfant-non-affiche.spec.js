@@ -7,7 +7,7 @@ test('badges, étoiles et malus restent propres à chaque enfant', async ({page}
   const lecteur = enfant('k1', 'Enfant A', {jours: {[jour(19)]: journee()}});
   const ecrivain = enfant('k2', 'Enfant B', {jours: {[jour(19)]: {e: {p: 10}, tk: ['e']}}});
   const fam = {malus: {[ecrivain.gid]: {mal0000001: malus('mal0000001', 2)}}};
-  await ouvrir(page, famille([lecteur, ecrivain], {fam}));
+  await ouvrir(page, famille([lecteur, ecrivain], {fam, mco: {c: 1, u: 1}}));
   await page.locator('.kid').nth(0).click();
 
   await expect(async () => {

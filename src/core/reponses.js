@@ -2,7 +2,7 @@
    (docs/securite/conception-supabase.md, § 5). Le résultat se lit dans les données de l'enfant : la même demande
    reçue deux fois ne donne jamais deux fois les pièces ni les étoiles. */
 import {PIECES_PAR_ETOILE} from '../data/programme.js';
-import {accorderConversion, annulerConversion, valider} from './pieces.js';
+import {accorderConversion, annulerConversion, valider, validerHabitude} from './pieces.js';
 import {accorderRecompense, refuserRecompense} from './recompenses.js';
 
 const piecesPermises = n => Number.isInteger(n) && n >= 1 && n <= 20;
@@ -15,7 +15,8 @@ const declaration = (garde, valeur) => ({
   acceptees: k => k.ba.got.filter(garde),
   accepter(k, q, at, choisies) {
     const pieces = valeur(q, choisies);
-    valider(k, q.id, pieces, at);
+    if (q.h) validerHabitude(k, q.id, at);
+    else valider(k, q.id, pieces, at);
     return {...RIEN, pieces};
   },
   refuser: (k, q, at) => valider(k, q.id, 0, at),

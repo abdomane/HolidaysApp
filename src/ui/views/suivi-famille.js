@@ -181,7 +181,7 @@ function lisibles() {
     .filter(e => e.kid)
     .map(e => {
       afficher(e.kid, planDuJour(e.kid));
-      const r = resume(e.kid, e.malus);
+      const r = resume(e.kid, e.malus, undefined, e.coef);
       return {e, r, n: enAttenteDe(e, r.attentes)};
     });
   return [...vus.filter(v => v.n), ...vus.filter(v => !v.n)];

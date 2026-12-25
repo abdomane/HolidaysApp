@@ -5,7 +5,8 @@ import {espaceParent, lire, onglet, ouvrir} from '../support/app.js';
 
 const enDette = lang => {
   const k = enfant('k1', 'Enfant A', {jours: {[jour(19)]: journee()}});
-  return {...famille([k], {fam: {malus: {[k.gid]: {mal0000001: malus('mal0000001', 50)}}}}), lang};
+  const fam = {malus: {[k.gid]: {mal0000001: malus('mal0000001', 50)}}};
+  return {...famille([k], {fam, mco: {c: 1, u: 1}}), lang};
 };
 const horsListe = lang => {
   const k = enfant('k1', 'Enfant A', {

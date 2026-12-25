@@ -5,7 +5,7 @@ import {enAttente} from '../../core/habitudes.js';
 import {NB, esc} from '../../core/texte.js';
 import {dShort} from '../../i18n/dates.js';
 import {L} from '../../i18n/langue.js';
-import {N} from '../../i18n/nombres.js';
+import {N, enPieces} from '../../i18n/nombres.js';
 import {baName, haName, rwName, sName, tName} from '../../regles/taches.js';
 import {kidColor} from '../../state/enfant.js';
 import {ui} from '../../state/interface.js';
@@ -56,7 +56,7 @@ const ATTENTES = {
       ? L(`Habitude du ${dShort(q.jr).toLowerCase()}`, `عادة يوم ${dShort(q.jr)}`)
       : L('Habitude', 'عادة'),
     haName(q),
-    `+${N(q.c, 'pc')}`,
+    q.c ? `+${N(q.c, 'pc')}` : enPieces(0),
   ],
   action: q => [L('Bonne action', 'عمل طيب'), baName(q), `+${N(q.c, 'pc')}`],
   conversion: q => [L('Conversion', 'تحويل'), N(q.p, 'pc'), `+${N(q.p / PIECES_PAR_ETOILE, 'st')}`],

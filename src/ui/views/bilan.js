@@ -68,8 +68,16 @@ function ligneDefi(df, gid, classement) {
   );
 }
 
-/* malus : ceux de l'enfant, du plus récent au plus ancien ; defis : ceux de la famille. */
-export function texteBilan(k, {malus, defis, classement}) {
+/* Ce que les malus notés ont vraiment retiré. */
+function ligneMalus(malus, coef) {
+  const n = malus.length,
+    retire = Math.floor(malus.reduce((t, e) => t + mv(e), 0) * coef);
+  if (!coef) return L(`Malus : ${n}, aucune étoile retirée`, `الخصومات: ${n}، لم تُخصم أي نجمة`);
+  const part = coef === 1 ? '' : L(' (coefficient 0,5)', ' (المعامل 0,5)');
+  return L(`Malus : ${n}, soit −${retire} étoiles`, `الخصومات: ${n}، أي −${N(retire, 'st')}`) + part;
+}
+/* malus : ceux de l'enfant, du plus récent au plus ancien ; coef : leur coefficient ; defis : ceux de la famille. */
+export function texteBilan(k, {malus, coef = 1, defis, classement}) {
   const P = plan(k),
     b = bilan(k, P),
     s = k.s,
@@ -129,15 +137,7 @@ export function texteBilan(k, {malus, defis, classement}) {
     out.push(
       L('Récompenses obtenues : ', 'مكافآت تم الحصول عليها: ') + k.rw.got.map(rwName).join(L(', ', '، ')),
     );
-  if (malus.length) {
-    const somme = malus.reduce((t, e) => t + mv(e), 0);
-    out.push(
-      L(
-        `Malus : ${malus.length}, soit −${somme} étoiles`,
-        `الخصومات: ${malus.length}، أي −${N(somme, 'st')}`,
-      ),
-    );
-  }
+  if (malus.length) out.push(ligneMalus(malus, coef));
   for (const df of Object.values(defis))
     if (!df.x && df.fin && df.k.includes(k.gid)) {
       const ligne = ligneDefi(df, k.gid, classement);
@@ -220,6 +220,6 @@ export function bilanDuTelephone() {
   const gid = $('#sf-body [data-bilan]')?.dataset.bilan;
   const e = ui.fa.lu?.enfants.find(x => x.gid === gid && x.kid);
   if (!e) return '';
-  return texteBilan(e.kid, {malus: malusDe(e), defis: e.defis, classement: false});
+  return texteBilan(e.kid, {malus: malusDe(e), coef: e.coef ?? 1, defis: e.defis, classement: false});
 }
 export const malusDe = e => malusList({[e.gid]: e.malus}, e.gid);
