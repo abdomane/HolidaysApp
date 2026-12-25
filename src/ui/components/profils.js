@@ -37,8 +37,11 @@ export const radioVal = name => {
   const r = document.querySelector(`input[name="${name}"]:checked`);
   return r ? r.value : '';
 };
+const langue = (code, nom, choisie) =>
+  `<label><input type="radio" name="ob-lang" value="${code}" ${choisie ? 'checked' : ''}><span>${nom}</span></label>`;
 const choixLangue = () =>
-  `<div class="seg2 lsw" role="radiogroup" aria-label="Langue · اللغة"><label><input type="radio" name="ob-lang" value="fr" ${AR() ? '' : 'checked'}><span>Français</span></label><label><input type="radio" name="ob-lang" value="ar" ${AR() ? 'checked' : ''}><span>العربية</span></label></div>`;
+  `<div class="seg2 lsw" role="radiogroup" aria-label="Langue · اللغة">` +
+  `${langue('fr', 'Français', !AR())}${langue('ar', 'العربية', AR())}</div>`;
 const moitie = (qui, action, image, titre, sous) =>
   `<button class="choix-b ${qui}" data-act="${action}">${image}<b>${titre}</b><span>${sous}</span></button>`;
 
