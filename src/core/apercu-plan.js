@@ -3,7 +3,6 @@
 import {badges, stars} from './etoiles.js';
 import {plan, totals} from './memorisation.js';
 import {gagnees} from './pieces.js';
-import {contenuPlan, textePlan} from './plans-en-ligne.js';
 import {afficher, vues} from './plans.js';
 
 function mesurer(k) {
@@ -19,21 +18,13 @@ function mesurer(k) {
   };
 }
 
-/* Les réglages qui recalculent les jours passés. La liste des tâches et l'objectif d'histoires n'en sont pas :
-   chaque journée garde les siens. */
-function duPasse({s}) {
-  const {start, end, types, pcm, mem, rev} = contenuPlan(s);
-  return textePlan({start, end, types, pcm, mem, l: rev.l});
-}
-
 /* kid : l'enfant, qui n'est pas touché ; pid : le plan modifié ; modifier(copie) change son plan affiché.
-   baisse : quelque chose diminue ; recitation : les nouveaux jours de récitation, s'ils changent ;
-   passe : les jours passés sont recalculés aussi. */
+   baisse : quelque chose diminue ; recitation : les nouveaux jours de récitation, s'ils changent.
+   Les étoiles et les pièces des jours passés sont acquises (acquis.js) : elles ne bougent pas ici. */
 export function apercu(kid, pid, modifier) {
   const k = structuredClone(kid);
   afficher(k, pid);
-  const avant = mesurer(k),
-    fige = duPasse(k);
+  const avant = mesurer(k);
   modifier(k);
   const apres = mesurer(k);
   const perdus = avant.badges.filter(id => !apres.badges.includes(id));
@@ -45,6 +36,5 @@ export function apercu(kid, pid, modifier) {
     perdus,
     baisse,
     recitation: deplacee ? apres.recitation : null,
-    passe: duPasse(k) !== fige,
   };
 }

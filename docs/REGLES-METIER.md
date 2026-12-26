@@ -20,12 +20,14 @@ Ces règles sont figées par `tests/caracterisation/`. Ne les change pas sans ac
 - Une journée est complète si toutes les missions demandées ce jour-là sont faites (au moins une demandée).
 - Un jour de repos ne demande rien et n'interrompt pas la série.
 - Chaque journée garde sa liste de tâches et son **objectif d'histoires** : les changer ne vaut que pour aujourd'hui
-  et les jours à venir, un jour passé n'est plus recalculé, à la hausse comme à la baisse. Les journées
-  enregistrées avant cette règle ont pris l'objectif en vigueur à la mise à jour, sans changer aucune étoile.
-  Les dates, le type de journée et les pièces par tâche continuent de recalculer le passé.
-- **Aperçu « avant → après »** : une modification du plan (dates, tâches, pièces par tâche, histoires par jour, sourate, planning, révision)
-  qui ferait perdre des étoiles, des pièces, des journées complètes ou un badge est montrée avant d'être enregistrée,
-  sur la tablette comme sur le téléphone. Les règles de calcul ne changent pas.
+  et les jours à venir.
+- **Le passé est acquis** (décision du 2026-12-26) : à minuit, une journée garde ses étoiles, ses pièces et sa fleur.
+  Aucun réglage ni aucune saisie tardive ne les change, à la hausse comme à la baisse. Une mission oubliée se note
+  encore, sans rien rapporter. La récitation garde de même ses jours suivants, et ne s'annule que le jour où elle est
+  validée. Les journées d'avant cette règle ont gardé leur total du jour de la mise à jour.
+- Ne sont pas figés : les missions faites et demandées comptées par un défi, les versets appris, les badges.
+- **Aperçu « avant → après »** : une modification du plan qui ferait perdre des étoiles d'aujourd'hui, des journées
+  complètes affichées ou un badge est montrée avant d'être enregistrée, sur la tablette comme sur le téléphone.
 
 ## Défis
 

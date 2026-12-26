@@ -13,7 +13,8 @@ export let LS = safely(() => {
 }, null);
 const BAD_KEY = 'mesVacances.illisible';
 export const UNDO_KEY = 'mesVacances.avantRestauration',
-  PLANS_KEY = 'mesVacances.avantPlans';
+  PLANS_KEY = 'mesVacances.avantPlans',
+  ACQUIS_KEY = 'mesVacances.avantAcquis';
 export let readOnly = false,
   saveFailed = false,
   badData = false;
@@ -29,11 +30,14 @@ function setAside(raw) {
   if (badKeys().some(k => LS.getItem(k) === raw)) return;
   if (!safely(() => LS.setItem(`${BAD_KEY}.${Date.now()}`, raw) ?? true, false)) readOnly = true;
 }
-/* Avant de passer les données à la version 3 (plans de vacances), on garde une copie des anciennes. */
-export function copieAvantPlans() {
+/* Avant de passer les données de la version v à l'actuelle, on garde une copie des anciennes : PLANS_KEY avant la
+   version 3 (plans de vacances), ACQUIS_KEY avant la version 4 (passé acquis). La première copie n'est jamais
+   remplacée. */
+export function copieDeSecours(v) {
+  const cle = v >= 3 ? ACQUIS_KEY : PLANS_KEY;
   /* pas de place : les données d'origine restent en place jusqu'au prochain enregistrement */
   safely(() => {
-    if (LS && LS.getItem(KEY) && !LS.getItem(PLANS_KEY)) LS.setItem(PLANS_KEY, LS.getItem(KEY));
+    if (LS && LS.getItem(KEY) && !LS.getItem(cle)) LS.setItem(cle, LS.getItem(KEY));
   });
 }
 export const readLS = k => {
@@ -60,7 +64,13 @@ export function saveNow() {
   clearTimeout(tSave);
   if (!aLaMain()) return;
   if (!LS || readOnly) return showAlert();
-  saveFailed = !safely(() => LS.setItem(KEY, JSON.stringify(store)) ?? true, false);
+  const ecrire = () => safely(() => LS.setItem(KEY, JSON.stringify(store)) ?? true, false);
+  saveFailed = !ecrire();
+  /* plus de place : ce que l'enfant gagne aujourd'hui passe avant la copie de secours */
+  if (saveFailed && LS.getItem(ACQUIS_KEY)) {
+    LS.removeItem(ACQUIS_KEY);
+    saveFailed = !ecrire();
+  }
   showAlert();
 }
 let apresEcriture = () => {};

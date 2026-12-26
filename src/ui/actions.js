@@ -14,6 +14,7 @@ import {obj, rng, safely} from '../core/outils.js';
 import {
   KEY1,
   LS,
+  ACQUIS_KEY,
   PLANS_KEY,
   UNDO_KEY,
   aLaMain,
@@ -55,6 +56,8 @@ import {day, kidName, retask} from '../state/enfant.js';
 import {defisConnus, dfTitle, dirty, famKid, malName, ranked, standings, unite} from '../regles/famille.js';
 import {PK, learned, mine, plan} from '../core/memorisation.js';
 import {newBadges, stars} from '../regles/etoiles.js';
+import {recitationAcquise} from '../core/acquis.js';
+import {joursSuivants} from '../core/missions.js';
 import {afficher, changerConnues, creer, parSourate, renommer, retirer, verifier} from '../core/plans.js';
 import {accorderRecompense, refuserRecompense} from '../core/recompenses.js';
 import {
@@ -500,7 +503,7 @@ export const ACT = {
   recite: () =>
     gate(() => {
       const m = st.s.mem;
-      st.rec = {d: ui.day, at: Date.now(), n: m.n, a: m.a, b: m.b};
+      st.rec = {d: ui.day, at: Date.now(), n: m.n, a: m.a, b: m.b, s: joursSuivants({}, plan(st))};
       sync(true, {recit: true});
     }, 'recit'),
   'see-cert': () => {
@@ -766,10 +769,11 @@ export const ACT = {
   },
   'rec-ok': () => {
     const m = st.s.mem;
-    st.rec = {d: today(), at: Date.now(), n: m.n, a: m.a, b: m.b};
+    st.rec = {d: today(), at: Date.now(), n: m.n, a: m.a, b: m.b, s: joursSuivants({}, plan(st))};
     sync(true, {recit: true});
   },
   'rec-undo': () => {
+    if (recitationAcquise(st.rec)) return render();
     st.rec = null;
     sync();
   },
@@ -1490,7 +1494,8 @@ async function toutEffacer(suite) {
 }
 function wipe(suite) {
   if (!aLaMain()) return; // une autre fenêtre a pris la main pendant l'attente du réseau
-  if (LS) [UNDO_KEY, PLANS_KEY, KEY1, CLE_AVANT_REGLAGES, ...badKeys()].forEach(k => LS.removeItem(k));
+  if (LS)
+    [UNDO_KEY, PLANS_KEY, ACQUIS_KEY, KEY1, CLE_AVANT_REGLAGES, ...badKeys()].forEach(k => LS.removeItem(k));
   suivi.delier();
   famReset(); // arrête les échanges prévus
   ui.rlCode = '';

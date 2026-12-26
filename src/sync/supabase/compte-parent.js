@@ -23,7 +23,7 @@ export function lireCopie({enfant_gid: gid, contenu, version_format: version, ma
   const lue = safely(() => {
     if (!obj(contenu) || !obj(contenu.enfant)) return null;
     const {kids, fam, mty} = normStore({
-      v: 3,
+      v: contenu.acquis === true ? 4 : 3,
       kids: [{...contenu.enfant, id: 'k1', ok: true}],
       fam: {malus: {[gid]: contenu.malus}, defis: contenu.defis},
       mty: contenu.motifs,

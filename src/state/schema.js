@@ -26,6 +26,7 @@ import {HA0} from '../data/habitudes-defaut.js';
 import {MAL0} from '../data/malus-defaut.js';
 import {HE, HS} from '../data/vacances.config.js';
 import {add, okISO, span, today} from '../core/dates.js';
+import {figer} from '../core/acquis.js';
 import {badgesCumules} from '../core/etoiles.js';
 import {okId, rid} from '../core/ids.js';
 import {AR} from '../i18n/langue.js';
@@ -38,6 +39,7 @@ import {
   facultatif,
   nombre,
   shape,
+  siPresent,
   tableau,
   tel,
   texte,
@@ -163,9 +165,24 @@ const normRec = shape(
         c = SCN[n - 1];
       return int(v, 1, c, n === 59 ? 24 : c);
     },
+    s: siPresent(entier(0, 6, 0)), // jours suivants de récitation, acquis
   },
   {refuse: r => !okISO(r.d)},
 );
+/* Ce qu'une journée passée a rapporté (core/acquis.js) : {e: {tâche: 1}, p: {tâche: pièces}, f}. */
+function normAcquis(g) {
+  const gains = (o, max) =>
+    Object.entries(o)
+      .filter(([id]) => IDS.includes(id) || /^c[a-z0-9]{1,16}$/.test(id))
+      .map(([id, n]) => [id, int(n, 0, max, 0)]);
+  const e = obj(g.e) ? gains(g.e, 1).filter(([, n]) => n) : [], // une étoile à 0 n'en est pas une
+    p = obj(g.p) ? gains(g.p, 10) : [];
+  return {
+    ...(e.length && {e: Object.fromEntries(e)}),
+    ...(p.length && {p: Object.fromEntries(p)}),
+    ...(g.f && {f: 1}),
+  };
+}
 /* Un enfant : le plan affiché (s, d, rec, old) et, dans pl, ses autres plans de vacances. */
 export function normKid(x, id) {
   const k = normProfil(x, id);
@@ -285,6 +302,8 @@ function normProfil(x, id) {
     }
     v.tk = Array.isArray(v.tk) ? v.tk.filter(t => IDS.includes(t) || cust[t]) : [...s.tasks];
     v.goal = int(v.goal || s.goal, 1, 6, s.goal);
+    if (obj(v.g)) v.g = normAcquis(v.g);
+    else delete v.g;
   }
   const rw = obj(x.rw) ? x.rw : f.rw;
   const lst = tableau(recompense, {garde: v => obj(v) && v.id});
@@ -461,7 +480,7 @@ const normMty = a =>
 const coefficient = shape('coefficient des malus', {c: choix(COEFS_MALUS, 0), u: nombre});
 export const normCoef = v => coefficient(v) || {c: 0, u: 0};
 export const freshStore = () => ({
-  v: 3,
+  v: 4,
   lang: 'fr',
   deco: 'auto',
   pin: '',
@@ -507,10 +526,12 @@ export function normStore(x) {
               .map(b => b.id),
           ]),
         ];
+  /* Avant la version 4, le passé se recalculait : il garde le total du jour de la mise à jour. */
+  for (const k of kids) figer(k, today(), !(Number(x.v) >= 4));
   const tablette = reglagesDeTablette(x, {kids}),
     fam = normFam(x.fam);
   return {
-    v: 3,
+    v: 4,
     lang: tablette.lang,
     deco: tablette.deco,
     pin: tablette.pin,

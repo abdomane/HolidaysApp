@@ -453,7 +453,6 @@ Les noms et les réglages repris tels quels de la tablette ne sont pas listés.
 | Refus    | Dates déjà prises / Trop de plans                                                                                               | التواريخ محجوزة / خطط كثيرة جدًا                                                                    | ☐    |
 | Refus    | Plan terminé : On peut seulement le renommer.                                                                                   | خطة منتهية: يمكن فقط إعادة تسميتها.                                                                | ☐    |
 | Aperçu   | Ce changement retire des étoiles / Ce changement retire ce qui était gagné                                                      | هذا التغيير ينقص النجوم / هذا التغيير ينقص ما تم كسبه                                              | ☐    |
-| Aperçu   | Il recalcule aussi les jours passés de ce plan.                                                                                 | يعيد أيضًا حساب الأيام الماضية في هذه الخطة.                                                        | ☐    |
 | Aperçu   | La récitation passe au [jours].                                                                                                 | ينتقل التسميع إلى [jours].                                                                         | ☐    |
 | Aperçu   | Badge qui disparaît / Badges qui disparaissent                                                                                  | شارة ستختفي / شارات ستختفي                                                                         | ☐    |
 | Aperçu   | Calculé avec le dernier envoi de la tablette : [date].                                                                          | حُسب من آخر إرسال للوحة: [date].                                                                    | ☐    |
@@ -489,18 +488,25 @@ Le bilan lui-même reprend les textes déjà utilisés sur la tablette.
 
 Les textes repris tels quels de l’espace parent de la tablette ne sont pas listés.
 
-| Écran              | Français                                                                                                           | Arabe                                                                 | Relu |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- | ---- |
-| Tâches             | Tâches du plan                                                                                                     | مهام الخطة                                                            | ☐    |
-| Tâches             | ☆ Pièces d’or : tâche faite hors de la liste du jour                                                               | ☆ العملات: لمهمة خارج قائمة اليوم                                     | ☐    |
-| Histoires          | ☆ Les jours passés gardent leur objectif.                                                                          | ☆ الأيام الماضية تحتفظ بهدفها.                                        | ☐    |
-| Aperçu             | Il compte dès aujourd’hui. Les jours passés ne changent pas.                                                       | يُحتسب ابتداءً من اليوم. لا تتغير الأيام الماضية.                       | ☐    |
-| Sourate            | ☆ 60 versets au plus                                                                                               | ☆ 60 آية كحد أقصى                                                     | ☐    |
-| Planning           | ☆ En rose, les jours passés : étoiles recalculées                                                                  | ☆ بالوردي الأيام الماضية: يُعاد حساب نجومها                            | ☐    |
-| Planning           | ☆ Le planning se recalcule tout seul.                                                                              | ☆ يُعاد حساب البرنامج تلقائيًا.                                         | ☐    |
-| Révision           | ☆ Un juz entier donne son nom à la révision.                                                                       | ☆ الجزء الكامل يعطي اسمه للمراجعة.                                    | ☐    |
-| Révision           | Aucune sourate pour l’instant : choisissez-en au moins une.                                                        | لا توجد سورة بعد: يُرجى اختيار سورة واحدة على الأقل.                   | ☐    |
-| Nouvelle sourate ? | les étoiles des missions et le certificat sont gardés. La récitation compte alors comme une ancienne : 10 étoiles. | وتُحفظ نجوم المهام والشهادة. ويُحسب التسميع عندها كتسميع سابق: 10 نجوم. | ☐    |
+| Écran     | Français                                                    | Arabe                                               | Relu |
+| --------- | ----------------------------------------------------------- | --------------------------------------------------- | ---- |
+| Tâches    | Tâches du plan                                              | مهام الخطة                                          | ☐    |
+| Tâches    | ☆ Pièces d’or : tâche faite hors de la liste du jour        | ☆ العملات: لمهمة خارج قائمة اليوم                   | ☐    |
+| Histoires | ☆ Les jours passés gardent leur objectif.                   | ☆ الأيام الماضية تحتفظ بهدفها.                      | ☐    |
+| Sourate   | ☆ 60 versets au plus                                        | ☆ 60 آية كحد أقصى                                   | ☐    |
+| Planning  | ☆ Le planning se recalcule tout seul.                       | ☆ يُعاد حساب البرنامج تلقائيًا.                       | ☐    |
+| Révision  | ☆ Un juz entier donne son nom à la révision.                | ☆ الجزء الكامل يعطي اسمه للمراجعة.                  | ☐    |
+| Révision  | Aucune sourate pour l’instant : choisissez-en au moins une. | لا توجد سورة بعد: يُرجى اختيار سورة واحدة على الأقل. | ☐    |
+
+### Passé acquis (2026-12-26)
+
+| Écran                         | Français                                                                                                       | Arabe                                                                      | Relu |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ---- |
+| Missions, jour passé (fille)  | Cette journée est finie : ce que tu as gagné est à toi. Tu peux encore noter, mais cela ne rapporte plus rien. | انتهى هذا اليوم: ما ربحتِه فهو لكِ. يمكنكِ أن تسجّلي المزيد، لكن دون ربح جديد. | ☐    |
+| Missions, jour passé (garçon) | idem                                                                                                           | انتهى هذا اليوم: ما ربحتَه فهو لك. يمكنك أن تسجّل المزيد، لكن دون ربح جديد.  | ☐    |
+| Aperçu                        | Il compte dès aujourd’hui : les jours passés gardent leurs étoiles et leurs pièces.                            | يُحتسب ابتداءً من اليوم: تحتفظ الأيام الماضية بنجومها وعملاتها.              | ☐    |
+| Planning (téléphone)          | ☆ En rose, les jours passés : leurs étoiles sont gardées                                                       | ☆ بالوردي الأيام الماضية: نجومها محفوظة                                    | ☐    |
+| Nouvelle sourate ?            | les étoiles gagnées et le certificat sont gardés.                                                              | وتُحفظ النجوم المكتسبة والشهادة.                                            | ☐    |
 
 ### Une seule fenêtre à la fois (2026-12-29)
 

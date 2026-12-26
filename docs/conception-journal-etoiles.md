@@ -1,7 +1,18 @@
 # Conception : le journal des étoiles (lot L5)
 
-**Statut : à valider par le propriétaire.** Écrit le 2026-12-26 sur `dev` (`574c7d8`). Document seulement : aucun code
-de l'application, aucune migration, aucune règle changée. Le code de L5 reste prévu après le Ramadan (mars à mai 2027).
+**Statut : validé par le propriétaire le 2026-12-26, avec deux changements.** Le reste du document décrit l'état d'avant
+ces décisions (`dev` à `574c7d8`).
+
+- **J2, l'inverse de la recommandation : le passé est acquis.** À minuit, chaque journée garde ses étoiles, ses pièces et
+  sa fleur ; ni un réglage ni une saisie tardive ne les change (option C du § 3). J4 et J5 sont réglées par là.
+- **J7 : le code commence tout de suite**, sur la version d'essai. La production n'est pas touchée.
+
+Conséquence pour J1 : le journal reste **dérivé**. Il lit le gain enregistré dans chaque journée passée (`x.g`, voir
+`src/core/acquis.js`) au lieu de le recalculer. Une ligne d'un jour passé ne disparaît donc plus. Cette PR passe avant
+celles du § 8.
+
+Précision du 2026-12-31 : la version d'avant garde `x.g` sans le lire (le § 4 dit qu'elle l'efface, ce n'est vrai que
+de `rec.s`). Après un retour en arrière, la mise à jour suivante refait donc l'acquis à partir du total du moment.
 
 ## En bref
 

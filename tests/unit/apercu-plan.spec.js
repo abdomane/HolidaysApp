@@ -28,10 +28,10 @@ async function voir(modifier) {
   return vu;
 }
 
-test('avancer la fin à hier retire des étoiles et des journées, et déplace la récitation', async () => {
+test('avancer la fin sort des journées du plan, garde les étoiles, et déplace la récitation', async () => {
   const vu = await voir(k => (k.s.end = jour(21)));
   expect(vu.baisse).toBe(true);
-  expect(vu.apres.etoiles).toBeLessThan(vu.avant.etoiles);
+  expect(vu.apres.etoiles).toBe(vu.avant.etoiles);
   expect(vu.apres.journees).toBeLessThan(vu.avant.journees);
   expect(vu.recitation).toEqual([jour(21)]);
 });
@@ -51,12 +51,13 @@ test('changer le nom ne change rien', async () => {
   expect(vu.apres).toEqual(vu.avant);
 });
 
-test('dire si les jours passés sont recalculés : pièces par tâche oui, tâches et histoires non', async () => {
-  const {retirerTache} = await import('../../src/core/plan-modifs.js');
-  expect((await voir(k => (k.s.pcm = {e: 0}))).passe).toBe(true);
-  expect((await voir(k => (k.s.types[jour(20)] = 'r'))).passe).toBe(true);
-  expect((await voir(k => (k.s.goal = 6))).passe).toBe(false);
-  expect((await voir(k => retirerTache(k.s, 'a'))).passe).toBe(false);
+test('les jours passés sont acquis : ni les pièces par tâche, ni le type d’un jour ne les changent', async () => {
+  for (const regler of [k => (k.s.pcm = {e: 0, csport: 0}), k => (k.s.types[jour(20)] = 'r')]) {
+    const vu = await voir(regler);
+    expect(vu.baisse).toBe(false);
+    // les badges, eux, suivent encore les réglages : un jour de repos peut relier deux séries
+    for (const c of ['etoiles', 'pieces', 'journees']) expect(vu.apres[c]).toBe(vu.avant[c]);
+  }
 });
 
 test('les tâches, les pièces et les histoires : l’aperçu du téléphone égale la tablette', async () => {
