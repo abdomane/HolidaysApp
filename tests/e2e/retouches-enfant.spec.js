@@ -41,7 +41,8 @@ for (const lang of ['fr', 'ar']) {
       expect((await boite(page, '#panels')).y).toBeLessThan(640);
       await photo(page, `2-${lang}-${g}`);
       await page.setViewportSize({width: 320, height: 640});
-      expect(await deborde(page)).toBeLessThanOrEqual(0);
+      // le collier et la médaille se redessinent juste après (ResizeObserver) : on attend leur nouvelle largeur
+      await expect.poll(() => deborde(page)).toBeLessThanOrEqual(0);
       expect(erreurs).toEqual([]);
     });
 
