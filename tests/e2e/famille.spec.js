@@ -104,8 +104,12 @@ test('grande famille : défi en commun, mais ni malus ni modification chez les a
   // l'autre famille ne partage plus : son enfant et son défi disparaissent
   serveur.partages.clear();
   await synchroniser(b);
-  const {fam} = await lire(b);
-  expect([fam.enfants, fam.defis]).toEqual([{}, {}]);
+  // « Scores à jour » peut être celui de l'échange d'avant : on attend l'état final
+  const recus = async () => {
+    const {fam} = await lire(b);
+    return [fam.enfants, fam.defis];
+  };
+  await expect.poll(recus, {timeout: 15_000}).toEqual([{}, {}]);
 });
 
 test('un enfant que le parent n’a pas relié reste sur la tablette, avec ses malus et ses défis', async ({
