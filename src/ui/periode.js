@@ -28,8 +28,7 @@ export function decorer() {
   const carte = $('#periode');
   carte.hidden = !p || !!st.obj; // « Mon objectif » prend sa place ; l'en-tête garde le décor
   carte.innerHTML = p
-    ? `${p.photo ? `<img class="photo" src="${p.photo}" alt="">` : ''}
-      <span>${ill(p.images[0])}<b>${esc(deux(p.salut))}</b>${ill(p.images[1])}</span>`
+    ? `${p.photo ? `<img class="photo" src="${p.photo}" alt="">` : ill(p.images[0])}<b>${esc(deux(p.salut))}</b>`
     : '';
   const meta = $('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', p ? p.couleurs[0] : (THEMES[st.s.theme] || THEMES.rasp).m);

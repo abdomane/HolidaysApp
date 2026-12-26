@@ -20,6 +20,7 @@ export const ui = {
   gate: null,
   pickOpen: false,
   reste: '',
+  gains: '',
   rgA: 112,
   rgB: 114,
   pr: '',

@@ -12,8 +12,14 @@ bloquent pas une publication.
 
 ## En attente
 
-95 lignes au 2026-12-26. **Tous ces textes sont déjà publiés sur les tablettes** (PR 71), sauf le premier lot : relire d'abord ceux que lit
+96 lignes au 2026-12-26. **Tous ces textes sont déjà publiés sur les tablettes** (PR 71), sauf les deux premiers lots : relire d'abord ceux que lit
 l'enfant (mot du bonus, « Mon objectif », première page, écran des habitudes, feuille imprimée).
+
+### Retouches de l’audit, côté enfant (2026-12-26)
+
+| Écran     | Français                    | Arabe              | Relu |
+| --------- | --------------------------- | ------------------ | ---- |
+| Résultats | D’où viennent mes étoiles ? | من أين جاءت نجومي؟ | ☐    |
 
 ### Retouches de l’audit, côté parent (2026-12-26)
 

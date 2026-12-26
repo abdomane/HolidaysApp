@@ -161,7 +161,7 @@ function resteAReviser(k, noms) {
     `لم تتم مراجعتها بعد: ${N(n, 's')}`,
   );
   return `<p class="small">${combien}</p>
-    <details class="pick" id="b-reste" data-gid="${esc(k.gid)}"${ui.reste === k.gid ? ' open' : ''}>
+    <details class="pick fleche" id="b-reste" data-gid="${esc(k.gid)}"${ui.reste === k.gid ? ' open' : ''}>
     <summary>${L('Voir la liste', 'عرض القائمة')}${ic('down')}</summary>
     <p class="small">${noms.join(L(', ', '، '))}</p></details>`;
 }
