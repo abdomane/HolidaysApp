@@ -36,6 +36,7 @@ import {ecran, go, show} from './ui/render.js';
 import {awardPrizes, liee, softRender, syncNow, syncSoon} from './sync/famille.js';
 import {ESSAI, OUVERT, compte, envois} from './sync/supabase/suivi.js';
 import {majSuivi} from './ui/views/parent-suivi.js';
+import {ouvrirConfidentialite} from './ui/views/confidentialite.js';
 import {lienRecu, recevoirLien} from './ui/views/lien-parent.js';
 import {ouvrirSuivi} from './ui/views/suivi-famille.js';
 import {kidChooser, onboard} from './ui/components/profils.js';
@@ -100,6 +101,7 @@ function start(data) {
   else if (!st.ok && OUVERT && compte.actif()) ouvrirSuivi();
   else if (!st.ok) onboard();
   else if (store.kids.length > 1 && h !== 'parent') kidChooser();
+  if (h === 'confidentialite' && !lien) ouvrirConfidentialite(); // une adresse à donner à qui n'a pas l'application
   if (liee()) {
     awardPrizes();
     syncNow();

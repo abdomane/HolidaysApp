@@ -104,9 +104,9 @@ La décision « un seul accord par famille » tient donc, à condition que l'aut
 
 - [ ] 🧑 Créer l'adresse de contact et relire le [projet](politique-confidentialite-projet.md).
 - [ ] 🧑 Faire relire l'arabe par un arabophone.
-- [ ] 🤖 L'ajouter à l'application, lisible **sans compte**, en français et en arabe.
+- [x] 🤖 L'ajouter à l'application, lisible **sans compte**, en français et en arabe (2026-12-26, pas encore publié).
 - [ ] 🤖 Ajouter à l'accord : « J'en ai parlé avec mon enfant » et comment l'autre parent peut s'opposer.
-- [ ] 🤖 Une version courte pour l'enfant, en deux phrases.
+- [x] 🤖 Une version courte pour l'enfant, en deux phrases (à la fin de la politique).
 
 ## Point 3 : analyse d'impact (AIPD)
 
@@ -162,13 +162,13 @@ tard. Chez Google, les dernières copies disparaissent dans les mois qui suivent
 
 ## Promesses à ne pas faire tant que ce n'est pas codé
 
-| Promesse                                | État                      | Avant la bêta ?                                                                        |
-| --------------------------------------- | ------------------------- | -------------------------------------------------------------------------------------- |
-| Supprimer son compte soi-même           | à coder                   | **oui**                                                                                |
-| Effacement après un retrait             | à la main                 | possible à la main sous 10 familles, avec un contrôle **chaque semaine**               |
-| Effacement après 24 mois sans connexion | à coder                   | peut attendre : les premiers comptes datent de décembre 2026, donc rien avant fin 2028 |
-| Réponses effacées après 30 jours        | à coder                   | oui, petit travail ; sinon retirer cette durée du texte                                |
-| Export des données du compte            | la tablette sait exporter | peut attendre : à la main, sur demande, sous un mois                                   |
+| Promesse                                | État                           | Avant la bêta ?                                                                        |
+| --------------------------------------- | ------------------------------ | -------------------------------------------------------------------------------------- |
+| Supprimer son compte soi-même           | codé, migration 14 à installer | **oui**                                                                                |
+| Effacement après un retrait             | à la main                      | possible à la main sous 10 familles, avec un contrôle **chaque semaine**               |
+| Effacement après 24 mois sans connexion | à coder                        | peut attendre : les premiers comptes datent de décembre 2026, donc rien avant fin 2028 |
+| Réponses effacées après 30 jours        | à coder                        | non : cette durée est retirée du texte                                                 |
+| Export des données du compte            | la tablette sait exporter      | peut attendre : à la main, sur demande, sous un mois                                   |
 
 [dpa]: https://supabase.com/legal/customer-resources/data-processing-addendum
 [faq]: https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq

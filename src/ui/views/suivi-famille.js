@@ -17,8 +17,10 @@ import {choisirPieces} from '../components/pieces-a-donner.js';
 import {$, $$} from '../dom.js';
 import {ic} from '../icones.js';
 import {carteAccord, pageAccord} from './accord.js';
+import {lienConfidentialite} from './confidentialite.js';
 import {pageGrandeFamille} from './grande-famille.js';
 import {carteParents} from './inviter.js';
+import {boutonSupprimer, carteAutresParents} from './mon-compte.js';
 import {quand} from './parent-suivi.js';
 import {
   RUBRIQUES,
@@ -55,6 +57,23 @@ export const ERREURS = {
       'Votre compte est prêt. La personne qui vous a invité doit maintenant confirmer votre accès : connectez-vous ' +
         'quand ce sera fait.',
       'حسابكم جاهز. على من دعاكم أن يؤكد الآن السماح لكم بالدخول: سجّلوا الدخول عندما يتم ذلك.',
+    ),
+  sansFamille: () =>
+    L(
+      'Ce compte n’a plus accès à une famille : un parent l’a retiré, ou la famille a été supprimée.',
+      'لم يعد لهذا الحساب عائلة: أزاله أحد الوالدين أو حُذفت العائلة.',
+    ),
+  parentParti: () => L('Ce parent n’a déjà plus accès.', 'لم يعد لهذا الوالد حق الدخول.'),
+  administrateur: () =>
+    L(
+      'Ce compte gère l’application : il ne se supprime pas ici.',
+      'هذا الحساب يدير التطبيق: لا يمكن حذفه من هنا.',
+    ),
+  coupure: () =>
+    L(
+      'La connexion a coupé : votre compte est peut-être déjà supprimé. Fermez l’application, puis essayez de vous ' +
+        'connecter.',
+      'انقطع الاتصال: ربما حُذف حسابكم بالفعل. أغلقوا التطبيق ثم حاولوا تسجيل الدخول.',
     ),
   session: () =>
     L('Votre session est terminée. Connectez-vous de nouveau.', 'انتهت جلستكم. سجّلوا الدخول من جديد.'),
@@ -115,7 +134,8 @@ function formulaire() {
     <button class="btn" type="submit" ${occupe ? 'disabled' : ''}>${envoyer}</button>
     <button class="lnk" type="button" data-act="fa-retour">${retour}</button>
     <button class="lnk" type="button" data-act="fa-oublie">${L('Mot de passe oublié', 'نسيت كلمة المرور')}</button>
-    <button class="btn2" type="button" data-act="inv-entrer">${L('J’ai un code d’invitation', 'لديّ رمز دعوة')}</button></form>`;
+    <button class="btn2" type="button" data-act="inv-entrer">${L('J’ai un code d’invitation', 'لديّ رمز دعوة')}</button>
+    ${lienConfidentialite()}</form>`;
 }
 
 const ILLISIBLE = {
@@ -297,9 +317,10 @@ function accueil(vus, courant) {
 const enIcone = (action, icone, nom) =>
   `<button class="btn2" data-act="${action}" data-ic="${icone}" aria-label="${nom}" title="${nom}">${ic(icone)}</button>`;
 const pageCompte =
-  () => `${carteParents(ui.fa.lu.inv)}${carteTablettes(ui.fa.lu)}${carteAccord(ui.fa.lu.accordLe)}
+  () => `${carteAutresParents(ui.fa.lu.moi)}${carteParents(ui.fa.lu.inv)}${carteTablettes(ui.fa.lu)}${carteAccord(ui.fa.lu.accordLe)}
     <div class="sfic">${enIcone('fa-mdp', 'cadenas', L('Changer mon mot de passe', 'تغيير كلمة المرور'))}
-    ${enIcone('fa-quit', 'sortir', L('Se déconnecter', 'تسجيل الخروج'))}</div>`;
+    ${enIcone('fa-quit', 'sortir', L('Se déconnecter', 'تسجيل الخروج'))}</div>
+    <p class="sfpied">${lienConfidentialite()}${boutonSupprimer(ui.fa.lu.moi)}</p>`;
 
 /* « il y a 2 minutes », depuis la dernière lecture réussie. */
 function depuis(t) {
@@ -325,7 +346,7 @@ function famille() {
   if (lu.accord !== 'donne')
     return {
       titre: L('Suivi des enfants', 'متابعة الأطفال'),
-      corps: alerte + pageAccord(lu.accord, lu.accordLe),
+      corps: alerte + pageAccord(lu.accord, lu.accordLe, lu.moi),
     };
   const vus = lisibles(),
     v = ici(vus),
@@ -408,7 +429,7 @@ export async function actualiserSuivi() {
   fa.occupe = false;
   fa.erreur = r.ok ? '' : r.raison;
   if (r.ok) Object.assign(fa, {lu: r, luLe: Date.now()});
-  else if (r.raison === 'session') fa.lu = null;
+  else if (['session', 'sansFamille'].includes(r.raison)) fa.lu = null;
   renderSuiviFamille();
   if (fa.encore) return actualiserSuivi();
   minuteur = setTimeout(() => !document.hidden && actualiserSuivi(), RYTHME);

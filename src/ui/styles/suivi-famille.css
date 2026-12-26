@@ -789,3 +789,26 @@ html[dir='rtl'] .sfic [data-ic='sortir'] svg {
   justify-content: flex-start;
   gap: 10px;
 }
+
+/* Politique de confidentialité, et suppression du compte */
+.cfd p,
+.cfd li,
+.mcl li {
+  line-height: 1.55;
+  overflow-wrap: break-word;
+}
+.cfd ul,
+.mcl {
+  margin: 8px 0;
+  padding-inline-start: 22px;
+}
+.cfd li,
+.mcl li {
+  margin: 6px 0;
+}
+.sfpied {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  justify-content: center;
+}

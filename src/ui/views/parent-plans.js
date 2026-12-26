@@ -1,4 +1,5 @@
 /* Espace parent : plans de vacances de l'enfant affiché (liste, création). */
+import {avisTraduction} from '../components/champs-nom.js';
 import {IDS, MAXP} from '../../data/programme.js';
 import {add, today} from '../../core/dates.js';
 import {NB, esc} from '../../core/texte.js';
@@ -76,7 +77,7 @@ const reglagesDuPlan = (nom, histoires) =>
 export const champsNomPlan = (idT, idA, t, a) =>
   `<label class="lab" for="${idT}">${L('Nom en français (facultatif)', 'الاسم بالفرنسية (اختياري)')}</label><input class="in" id="${idT}" dir="ltr" lang="fr" maxlength="40" autocomplete="off" value="${esc(t)}" placeholder="${L('Par exemple : Vacances de février', 'مثلًا: Vacances de février')}">
     <label class="lab" for="${idA}">${L('Nom en arabe (facultatif)', 'الاسم بالعربية (اختياري)')}</label><input class="in" id="${idA}" dir="rtl" lang="ar" maxlength="40" autocomplete="off" value="${esc(a)}" placeholder="${L('Par exemple : عطلة الشتاء', 'مثلًا: عطلة الشتاء')}">
-    <button type="button" class="lnk" data-act="trad" data-w="pl" data-ft="#${idT}" data-fa="#${idA}">${L('Proposer une traduction', 'اقتراح ترجمة')}</button>`;
+    <button type="button" class="lnk" data-act="trad" data-w="pl" data-ft="#${idT}" data-fa="#${idA}">${L('Proposer une traduction', 'اقتراح ترجمة')}</button>${avisTraduction()}`;
 
 /* La fenêtre pour renommer un plan, ouvert ou non, même terminé. */
 export function renommerSheet(pid) {

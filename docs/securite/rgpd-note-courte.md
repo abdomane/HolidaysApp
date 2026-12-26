@@ -47,7 +47,7 @@ Les sourates mémorisées et le Juz Amma peuvent révéler des convictions relig
 - Demandes des parents : expirent après 7 jours, effacées 30 jours après traitement (**à coder**).
 - Codes pour relier une tablette : valables 10 minutes, effacés après un jour (au code demandé ensuite).
 - Le parent peut supprimer un enfant depuis son téléphone : copie, réponses et listes sont effacées en base aussitôt
-  (migration 8) ; la tablette garde ses données. Supprimer son compte est encore **à coder avant l'ouverture**.
+  (migration 8) ; la tablette garde ses données. Supprimer son compte est codé (migration 14), **à installer avant l'ouverture**.
 - Sauvegardes du fournisseur : durée à vérifier selon l'offre choisie.
 - Accès et export : la sauvegarde en texte existe déjà sur la tablette ; un export du compte est à prévoir.
 
