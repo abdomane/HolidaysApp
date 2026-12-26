@@ -15,6 +15,7 @@ import {carteBilan, malusDe} from './bilan.js';
 import {nomDuPlan} from './parent-plans.js';
 import {comptePlans, listePlans, pagePlan} from './suivi-plans.js';
 import {quand} from './parent-suivi.js';
+import {RUBRIQUES_TELEPHONE} from './rubriques.js';
 import {jourCourt} from './suivi-dates.js';
 import {aRecharger, catalogue, compte, rechargez} from './suivi-listes.js';
 import {nomRetenu} from './suivi-noms.js';
@@ -260,26 +261,12 @@ function bilanDe({gid, kid, malus}) {
 }
 
 /* types : les demandes traitées dans la rubrique ; genre : la liste qu'elle montre. */
-export const RUBRIQUES = {
-  recompenses: {
-    ic: 'gift',
-    nom: () => L('Récompenses', 'المكافآت'),
-    types: ['recompense'],
-    genre: 'recompense',
-  },
-  habitudes: {ic: 'check', nom: () => L('Habitudes', 'العادات'), types: ['habitude'], genre: 'habitude'},
-  actions: {
-    ic: 'heart',
-    nom: () => L('Bonnes actions', 'الأعمال الطيبة'),
-    types: ['action', 'conversion'],
-    genre: 'bonne_action',
-  },
-  malus: {ic: 'moins', nom: () => L('Malus', 'الخصومات'), types: [], genre: 'motif'},
-  plans: {ic: 'cal', nom: () => L('Plans et programme', 'الخطط والبرنامج'), types: []},
-  jour: {ic: 'flower', nom: () => L('Aujourd’hui', 'اليوم')},
-  bilan: {ic: 'book', nom: () => L('Bilan', 'الحصيلة')},
+const LISTES = {
+  recompenses: {types: ['recompense'], genre: 'recompense'},
+  habitudes: {types: ['habitude'], genre: 'habitude'},
+  actions: {types: ['action', 'conversion'], genre: 'bonne_action'},
+  defis: {types: [], genre: 'motif'},
 };
-const BIENTOT = [['trophy', () => L('Donner un malus, défis', 'إعطاء خصم والتحديات')]];
 
 /* Le haut du menu d'un enfant : ses chiffres, sa tablette et tout ce qui attend une réponse. */
 export const resumeEnfant = ({e, r}) =>
@@ -288,12 +275,12 @@ export const resumeEnfant = ({e, r}) =>
 
 export function menuEnfant({e, r}, courante = '') {
   const ligne = (id, detail) => {
-    const {ic: icone, nom} = RUBRIQUES[id];
+    const {ic: icone, nom} = RUBRIQUES_TELEPHONE[id];
     return `<button data-act="fa-rub" data-v="${id}" ${id === courante ? 'aria-current="page"' : ''}>
       <i class="sfi" aria-hidden="true">${ic(icone)}</i><span>${nom()}<small>${detail}</small></span>${ic('right')}</button>`;
   };
   const liste = id => {
-    const {types, genre} = RUBRIQUES[id];
+    const {types, genre} = LISTES[id];
     const attend = enAttenteDe(
       e,
       r.attentes.filter(x => types.includes(x.type)),
@@ -304,20 +291,21 @@ export function menuEnfant({e, r}, courante = '') {
       attend ? `<em>${L(`${attend} en attente`, `${attend} بانتظار الردّ`)}</em> · ${total}` : total,
     );
   };
-  const groupe = (nom, contenu) => `<h2 class="sfg">${nom}</h2><div class="sfm">${contenu}</div>`;
-  const grise = ([icone, nom]) =>
-    `<p><i class="sfi" aria-hidden="true">${ic(icone)}</i><span>${nom()}</span></p>`;
-  const jour = L('Missions, habitudes, plan en cours', 'المهام والعادات والخطة الحالية');
-  const listes =
-    ligne('plans', comptePlans(e)) + ['recompenses', 'habitudes', 'actions', 'malus'].map(liste).join('');
-  const fait = L('Ce qui a été fait, à copier', 'ما تم إنجازه، للنسخ');
+  const details = {
+    jour: L('Missions, habitudes, plan en cours', 'المهام والعادات والخطة الحالية'),
+    plans: comptePlans(e),
+    bilan: L('Ce qui a été fait, à copier', 'ما تم إنجازه، للنسخ'),
+  };
+  const lignes = Object.keys(RUBRIQUES_TELEPHONE).map(id =>
+    LISTES[id] ? liste(id) : ligne(id, details[id]),
+  );
   return `<nav class="sfnav" aria-label="${L('Rubriques', 'الأقسام')}">
-    ${aRecharger(e) ? rechargez() : ''}${groupe(L('Réglages de l’enfant', 'إعدادات الطفل'), listes)}
-    ${groupe(L('Suivi', 'المتابعة'), ligne('jour', jour) + ligne('bilan', fait))}</nav>
-    <div class="sfnav bientot">${groupe(L('Bientôt', 'قريبًا'), BIENTOT.map(grise).join(''))}</div>
+    ${aRecharger(e) ? rechargez() : ''}<div class="sfm">${lignes.join('')}</div></nav>
     <button class="btn2 danger" data-act="fa-effacer" data-gid="${esc(e.gid)}">${L('Supprimer ses données en ligne', 'حذف بيانات الطفل من الإنترنت')}</button>`;
 }
 
+const surLaTablette = () =>
+  `<p class="small">${L('Donner un malus et gérer les défis : sur la tablette.', 'إعطاء خصم وإدارة التحديات: على اللوحة.')}</p>`;
 const ouvrirPlanDe = pid => `data-act="fa-plan" data-pid="${esc(pid)}"`;
 /* pid : le plan ouvert dans « Plans et programme » ; un plan qui n'existe plus ramène à la liste. */
 export function rubrique({e, r}, id, pid = '') {
@@ -328,10 +316,10 @@ export function rubrique({e, r}, id, pid = '') {
     return `<article class="card sf jour">${missions(e.kid, r)}${habitudes(e, r)}${planEnCours(e.kid, r)}</article>`;
   const demandes = aValider(
     e,
-    r.attentes.filter(x => RUBRIQUES[id].types.includes(x.type)),
+    r.attentes.filter(x => LISTES[id].types.includes(x.type)),
   );
   const suivi = id === 'recompenses' ? traces(e) : '';
   const haut = `${demandes}${suivi ? `<ul class="sftr">${suivi}</ul>` : ''}`;
   return `<div class="sfrub${haut ? ' deux' : ''}">${haut ? `<div class="sf">${haut}</div>` : ''}
-    ${catalogue(e, RUBRIQUES[id].genre)}</div>`;
+    ${id === 'defis' ? surLaTablette() : ''}${catalogue(e, LISTES[id].genre)}</div>`;
 }

@@ -111,7 +111,7 @@ export async function creerProfil(page, {nom = 'Enfant A', code = PIN} = {}) {
   await expect(page.locator('#sheet')).toBeHidden();
 }
 
-/* Ouvre une rubrique de l'espace parent (enfants, plans, recompenses, defis, bilan, reglages). */
+/* Ouvre une rubrique de l'espace parent (enfants, plans, recompenses, habitudes, actions, defis, bilan, reglages). */
 export async function rubrique(page, id) {
   // Sur petit écran, le menu est la page d'accueil : on y revient avant de changer de rubrique.
   if (!(await page.locator('#pnav').isVisible())) await page.click('#pback');

@@ -7,7 +7,9 @@ const jeu = () => famille([enfant('k1', 'Enfant A', {jours: {[jour(19)]: journee
 const CARTES = {
   enfants: ['c-kids', 'c-fam'],
   plans: ['c-plans', 'c-tasks'],
-  recompenses: ['c-ba', 'c-rw'],
+  recompenses: ['c-rw'],
+  habitudes: ['c-ha'],
+  actions: ['c-ba'],
   defis: ['c-malus', 'c-defis'],
   bilan: ['c-bil'],
   reglages: ['c-set', 'c-bk'],
@@ -16,14 +18,14 @@ const CARTES = {
 test('petit écran : le menu vertical est la page d’accueil, puis une rubrique à la fois', async ({page}) => {
   const erreurs = await ouvrir(page, jeu());
   await espaceParent(page, null);
-  await expect(page.locator('#pnav button')).toHaveCount(6);
+  await expect(page.locator('#pnav button')).toHaveCount(8);
   await expect(page.locator('#pbody .card')).toHaveCount(0);
   // le menu est vertical : les boutons sont les uns sous les autres
   const hauts = await page
     .locator('#pnav button')
     .evaluateAll(bs => bs.map(b => b.getBoundingClientRect().top));
   expect(hauts).toEqual([...hauts].sort((a, b) => a - b));
-  expect(new Set(hauts).size).toBe(6);
+  expect(new Set(hauts).size).toBe(8);
   for (const [rub, cartes] of Object.entries(CARTES)) {
     await rubrique(page, rub);
     for (const [autre, autres] of Object.entries(CARTES)) {
@@ -53,7 +55,7 @@ test('grand écran : le menu reste à côté du contenu, la première rubrique e
   await expect(page.locator('#pnav')).toBeVisible();
 });
 
-test('les demandes en attente sont comptées sur « Récompenses »', async ({page}) => {
+test('les demandes en attente sont comptées dans leur rubrique', async ({page}) => {
   const donnees = jeu();
   donnees.kids[0].ba = {
     req: [{id: 'decl0001', t: 'Aider quelqu’un', k: 'aider', c: 2, note: '', at: 1}],
@@ -63,8 +65,9 @@ test('les demandes en attente sont comptées sur « Récompenses »', async ({pa
   };
   await ouvrir(page, donnees);
   await espaceParent(page, null);
-  await expect(page.locator('#pnav [data-v="recompenses"] .cnt')).toHaveText('1');
-  await rubrique(page, 'recompenses');
+  await expect(page.locator('#pnav .cnt')).toHaveCount(1);
+  await expect(page.locator('#pnav [data-v="actions"] .cnt')).toHaveText('1');
+  await rubrique(page, 'actions');
   await expect(page.locator('#c-pcreq')).toBeVisible();
 });
 

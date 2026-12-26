@@ -101,7 +101,7 @@ test('service indisponible : message, aucun nom modifié', async ({page}) => {
 
 test('bonne action : la version arabe suit la déclaration jusqu’aux pièces gagnées', async ({page}) => {
   await ouvrir(page, jeu());
-  await espaceParent(page, 'recompenses');
+  await espaceParent(page, 'actions');
   await page.click('[data-act="ba-add"]');
   const ligne = page.locator('#c-ba .prw').last();
   await ligne.locator('[data-lg="t"]').fill('Ranger');

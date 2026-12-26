@@ -75,6 +75,12 @@
 .pnav button[aria-current='page'] svg {
   color: #fff;
 }
+.pgn {
+  margin: 10px 4px 0;
+  color: var(--ink);
+  font: 700 16px/1.3 var(--fd);
+  overflow-wrap: anywhere;
+}
 .pnav .cnt {
   margin-inline-start: auto;
   min-width: 28px;

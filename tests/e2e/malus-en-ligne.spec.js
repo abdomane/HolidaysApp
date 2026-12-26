@@ -61,9 +61,9 @@ const TEXTES = {
 for (const [lang, T] of Object.entries(TEXTES)) {
   test(`ajouter, modifier puis supprimer un malus depuis le téléphone (${lang})`, async ({page}) => {
     const {base, erreurs} = await monter(page, lang, [enBase('m1', PRIERE, 0), enBase('m2', RETARD, 1)]);
-    await expect(page.locator('[data-act="fa-rub"][data-v="malus"]')).toContainText(T.menu);
+    await expect(page.locator('[data-act="fa-rub"][data-v="defis"]')).toContainText(T.menu);
     await photo(page, `malus-menu-${lang}`);
-    await ouvrirRubrique(page, 'malus');
+    await ouvrirRubrique(page, 'defis');
     await expect(page.locator('.sfc')).toContainText(T.commune);
     await expect(rangs(page).nth(1).locator('b')).toHaveText(T.valeur);
     expect(await mesure(page)).toBe(true);
@@ -96,7 +96,7 @@ for (const [lang, T] of Object.entries(TEXTES)) {
 
   test(`le dernier malus ne se supprime pas, et la liste s’arrête à 12 (${lang})`, async ({page}) => {
     const {base} = await monter(page, lang, [enBase('m1', PRIERE, 0)]);
-    await ouvrirRubrique(page, 'malus');
+    await ouvrirRubrique(page, 'defis');
     await rangs(page).first().locator('button').click();
     await expect(page.locator('#el-form')).toContainText(T.dernier);
     await expect(page.locator('[data-act="fa-el-suppr"]')).toHaveCount(0);

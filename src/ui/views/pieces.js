@@ -62,10 +62,12 @@ export function renderPieces() {
     `<p class="small">${L('Tu as fait une bonne action ? Dis-le : Papa ou Maman la valide et te donne des pièces d’or.', G('هل قمتِ بعمل طيب؟ أخبري بابا أو ماما ليؤكّدا ذلك ويمنحاكِ عملات ذهبية.', 'هل قمتَ بعمل طيب؟ أخبر بابا أو ماما ليؤكّدا ذلك ويمنحاك عملات ذهبية.'))}</p><div class="chips">${catalogue}</div><div class="row"><input class="in" id="ba-t" dir="auto" maxlength="60" autocomplete="off" placeholder="${L('Une autre bonne action…', 'عمل طيب آخر…')}"><button class="addb" data-act="ba-other">${L('Envoyer', 'إرسال')}</button></div>${attente ? `<ul class="got">${attente}</ul>` : ''}${faites ? `<h3 class="h3">${L('Mes dernières bonnes actions', 'آخر أعمالي الطيبة')}</h3><ul class="got">${faites}</ul>` : ''}`;
 }
 
-/* Espace parent : ce qui attend une réponse. */
-export function demandesPieces() {
+/* Espace parent : ce qui attend une réponse, dans la rubrique concernée. */
+const aValider = (titre, lignes) =>
+  lignes ? `<div class="card wide" id="c-pcreq"><h2>${titre}</h2>${lignes}</div>` : '';
+
+export function demandesActions() {
   const b = st.ba;
-  if (!b.req.length && !b.creq.length) return '';
   const rows = b.req
     .filter(q => !q.h)
     .map(
@@ -79,6 +81,10 @@ export function demandesPieces() {
         `<div class="preq"><span><b>${L(`Conversion : ${N(q.p, 'pc')} contre ${N(q.p / TAUX, 'st')}`, `تحويل: ${N(q.p, 'pc')} مقابل ${N(q.p / TAUX, 'st')}`)}</b><small>${L(`Demandée ${quand(q.at)}`, `طُلب يوم ${quand(q.at)}`)}</small></span><button class="btn2 main" data-act="pc-grant" data-id="${esc(q.id)}">${L('Accorder', 'قبول')}</button><button class="btn2" data-act="pc-refuse" data-id="${esc(q.id)}">${L('Refuser', 'رفض')}</button></div>`,
     )
     .join('');
+  return aValider(L('Pièces d’or à valider', 'عملات ذهبية بانتظار التأكيد'), rows + conv);
+}
+
+export function demandesHabitudes() {
   const hab = enAttente(st),
     habitudes = hab
       .map(
@@ -90,7 +96,7 @@ export function demandesPieces() {
       hab.length > 1
         ? `<button class="btn2 main" data-act="ha-valid-all">${L(`Valider les ${hab.length} habitudes`, `تأكيد العادات (${hab.length})`)}</button>`
         : '';
-  return `<div class="card wide" id="c-pcreq"><h2>${L('Pièces d’or à valider', 'عملات ذهبية بانتظار التأكيد')}</h2>${toutes}${habitudes}${rows}${conv}</div>`;
+  return aValider(L('Habitudes à valider', 'عادات بانتظار التأكيد'), toutes + habitudes);
 }
 
 /* Le dessin d'une habitude cochée : celui du catalogue, s'il existe encore. */

@@ -29,6 +29,9 @@ html[dir='rtl'] .sfm > button > svg {
   margin-bottom: 18px;
 }
 .sfk,
+.sfnav .sfm {
+  margin-top: 20px;
+}
 .sfm {
   border: 0;
   border-radius: 26px;
@@ -134,10 +137,6 @@ html[dir='rtl'] .sfq {
   font-weight: 700;
   font-style: normal;
 }
-.sfg {
-  margin: 22px 4px 10px;
-  font: 800 19px/1.2 var(--fd);
-}
 .sfi {
   display: grid;
   flex: none;
@@ -157,12 +156,6 @@ html[dir='rtl'] .sfq {
 .sfi .ill {
   width: 34px;
   height: 34px;
-}
-.bientot p {
-  color: var(--ink-2);
-}
-.bientot .sfi {
-  opacity: 0.55;
 }
 .sfx {
   margin-bottom: 14px;

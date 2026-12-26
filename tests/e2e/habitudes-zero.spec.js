@@ -50,7 +50,7 @@ for (const [lang, T] of Object.entries(TEXTES)) {
     await rangs.nth(0).locator('.hk').click();
     await rangs.nth(1).locator('.hk').click();
     await photo(page, `habitude-zero-cochee-${lang}`);
-    await espaceParent(page, 'recompenses');
+    await espaceParent(page, 'habitudes');
     await expect(page.locator('#c-pcreq')).toContainText(T.sans);
     await page.click('#c-pcreq [data-act="ha-valid-all"]');
     await expect(page.locator('#c-pcreq')).toHaveCount(0);
@@ -70,7 +70,7 @@ for (const [lang, T] of Object.entries(TEXTES)) {
     await ouvrir(page, jeu(lang));
     await onglet(page, 'habitudes');
     await page.locator('#ha-body .hr').first().locator('.hk').click();
-    await espaceParent(page, 'recompenses');
+    await espaceParent(page, 'habitudes');
     await page.click('#c-pcreq [data-act="ha-valid"]');
     await expect(page.locator('#toast')).toHaveText(T.une);
     await expect
@@ -83,7 +83,7 @@ for (const [lang, T] of Object.entries(TEXTES)) {
     await onglet(page, 'habitudes');
     await expect(page.locator('#ha-body .note')).toHaveText(T.aucune);
     await photo(page, `habitude-zero-aucune-${lang}`);
-    await espaceParent(page, 'recompenses');
+    await espaceParent(page, 'habitudes');
     await page.click('#c-ha [data-act="ha-jour"]');
     await expect(page.locator('#hj-l')).not.toContainText('(');
     await page.locator('#hj-l input').first().check();
@@ -110,7 +110,7 @@ for (const [lang, T] of Object.entries(TEXTES)) {
 
 test('le parent descend une habitude à 0 pièce sur la tablette, pas en dessous', async ({page}) => {
   await ouvrir(page, jeu('fr'));
-  await espaceParent(page, 'recompenses');
+  await espaceParent(page, 'habitudes');
   const rang = page.locator('#c-ha .prw').nth(1);
   const clic = v => rang.locator(`[data-act="ha-c"][data-v="${v}"]`).click();
   for (let i = 0; i < 3; i++) await clic(-1);
