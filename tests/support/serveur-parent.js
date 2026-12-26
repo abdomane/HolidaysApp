@@ -150,6 +150,15 @@ export async function serveurParent(page, etat) {
       Object.assign(visee, q.postDataJSON());
       return repondre(200, [{id: visee.id}]);
     }
+    if (['accepter-invitation', 'recover'].includes(table)) {
+      etat.sansCompte = [table, q.postDataJSON(), searchParams.toString()];
+      return etat.refusSansCompte ? repondre(etat.refusSansCompte, {}) : repondre(200, {});
+    }
+    if (table === 'mes_invitations') return etat.inv ? repondre(200, etat.inv) : repondre(404, {});
+    if (etat.inv && ['creer_invitation_parent', 'confirmer_parent', 'annuler_invitation'].includes(table)) {
+      const r = etat.repondreInv(table, q.postDataJSON());
+      return r.refus ? repondre(400, {message: r.refus}) : repondre(200, r.donnees ?? null);
+    }
     if (table === 'ma_grande_famille') return etat.gf ? repondre(200, etat.gf) : repondre(404, {});
     if (etat.gf && /_grande_famille$|^partager_enfant$/.test(table)) {
       const r = etat.repondreGf(table, q.postDataJSON());

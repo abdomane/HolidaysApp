@@ -140,6 +140,14 @@ import {
   repondreFamille,
   retirerFamille,
 } from './views/grande-famille.js';
+import {
+  avantAcces,
+  creerInvitation,
+  donnerAcces,
+  ouvrirInvitation,
+  ouvrirOubli,
+  refuserInvite,
+} from './views/inviter.js';
 import {ouvrirModeParent} from './views/mode-parent.js';
 import {enfantsChoisis} from './views/parent-suivi.js';
 import {closeSheet, confirmSheet, copy, openSheet, showText, toast} from './components/fenetres.js';
@@ -1249,6 +1257,11 @@ export const ACT = {
   'gf-part': b => partager(b),
   ...confirmee('gf-quit', avantDepart, () => quitterGrandeFamille()),
   ...confirmee('gf-ret', avantRetraitFamille, b => retirerFamille(b)),
+  'inv-entrer': () => ouvrirInvitation(),
+  'inv-creer': b => creerInvitation(b),
+  'inv-non': b => refuserInvite(b),
+  ...confirmee('inv-oui', avantAcces, b => donnerAcces(b)),
+  'fa-oublie': () => ouvrirOubli(),
   'fa-haut': () => remonter(),
   'fa-annul': b => annulerReponse(b),
   'fa-code': b => demanderCode(b),

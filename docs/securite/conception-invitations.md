@@ -1,7 +1,10 @@
 # Conception : inviter un parent sans script SQL
 
-**Statut : proposition du 2026-12-26, mise à jour avec les réponses du propriétaire (section 14). Rien n'est codé,
-aucune migration n'est écrite.** Elle complète la section 2 de [conception-supabase.md](conception-supabase.md). Le volet données
+**Statut : codée le 2026-12-26 sur la branche `feature/invitations-parents` (migration 13, fonction `accepter-invitation`),
+pas encore installée.** Écarts avec le texte ci-dessous : un code de grande famille reste dans sa propre table ;
+`utiliser_mon_invitation` n'existe pas, car un compte sans famille est rattaché par le même formulaire ; un compte qui
+existait avant n'est jamais supprimé ; supprimer son compte, retirer un parent et le nettoyage après 7 jours restent à faire.
+Elle complète la section 2 de [conception-supabase.md](conception-supabase.md). Le volet données
 personnelles est dans [rgpd-dossier.md](rgpd-dossier.md), le calendrier dans [ouverture-beta.md](ouverture-beta.md).
 
 ## 1. En bref

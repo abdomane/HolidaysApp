@@ -18,6 +18,7 @@ import {$, $$} from '../dom.js';
 import {ic} from '../icones.js';
 import {carteAccord, pageAccord} from './accord.js';
 import {pageGrandeFamille} from './grande-famille.js';
+import {carteParents} from './inviter.js';
 import {quand} from './parent-suivi.js';
 import {
   RUBRIQUES,
@@ -44,12 +45,16 @@ const DUREE_CODE = 10 * 60000; // comme `invitations.expire_le` dans la base
 export const ERREURS = {
   identifiants: () => L('Adresse ou mot de passe incorrect.', 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'),
   limite: () => L('Trop d’essais. Attendez quelques minutes.', 'محاولات كثيرة جدًا. انتظروا بضع دقائق.'),
-  famille: () => L('Ce compte n’est rattaché à aucune famille.', 'هذا الحساب غير مرتبط بأي عائلة.'),
+  famille: () =>
+    L(
+      'Ce compte n’a pas encore accès à une famille. La personne qui vous a invité doit confirmer votre adresse.',
+      'ليس لهذا الحساب بعدُ عائلة. على من دعاكم أن يؤكد عنوانكم.',
+    ),
   rattachement: () =>
     L(
-      'Votre mot de passe est enregistré. Votre compte doit encore être rattaché à la famille : connectez-vous quand ' +
-        'ce sera fait.',
-      'تم حفظ كلمة المرور. ما زال يجب ربط حسابكم بالعائلة: سجّلوا الدخول عندما يتم ذلك.',
+      'Votre compte est prêt. La personne qui vous a invité doit maintenant confirmer votre accès : connectez-vous ' +
+        'quand ce sera fait.',
+      'حسابكم جاهز. على من دعاكم أن يؤكد الآن السماح لكم بالدخول: سجّلوا الدخول عندما يتم ذلك.',
     ),
   session: () =>
     L('Votre session est terminée. Connectez-vous de nouveau.', 'انتهت جلستكم. سجّلوا الدخول من جديد.'),
@@ -66,6 +71,17 @@ export const ERREURS = {
       'Code refusé : il est faux, expiré ou déjà trop utilisé. Demandez-en un nouveau.',
       'رُفض الرمز: إنه خاطئ أو منتهي الصلاحية أو استُعمل كثيرًا. اطلبوا رمزًا جديدًا.',
     ),
+  codeIncomplet: () =>
+    L('Code incomplet : il compte 16 lettres et chiffres.', 'الرمز ناقص: يتكوّن من 16 حرفًا ورقمًا.'),
+  codeInvitation: () =>
+    L(
+      'Ce code n’est pas valable. Demandez-en un nouveau à la personne qui vous a invité.',
+      'هذا الرمز غير صالح. اطلبوا رمزًا جديدًا ممن دعاكم.',
+    ),
+  adresse: () => L('Vérifiez l’adresse e-mail.', 'تحققوا من البريد الإلكتروني.'),
+  famillePleine: () => L('Votre famille a déjà 4 parents.', 'في عائلتكم أربعة حسابات للوالدين.'),
+  plusDePlace: () => L('Il n’y a plus de place pour une nouvelle famille.', 'لم يعد هناك مكان لعائلة جديدة.'),
+  dejaRattache: () => L('Cette personne a déjà une famille.', 'لهذا الشخص عائلة من قبل.'),
   dejaMembre: () =>
     L('Votre famille a déjà une grande famille ou une demande.', 'لعائلتكم عائلة كبيرة أو طلب من قبل.'),
   tropDeCodes: () =>
@@ -97,7 +113,9 @@ function formulaire() {
     <label class="lab" for="fa-mdp">${L('Mot de passe', 'كلمة المرور')}</label>
     <input class="in" id="fa-mdp" type="password" dir="ltr" autocomplete="current-password" required maxlength="200">
     <button class="btn" type="submit" ${occupe ? 'disabled' : ''}>${envoyer}</button>
-    <button class="lnk" type="button" data-act="fa-retour">${retour}</button></form>`;
+    <button class="lnk" type="button" data-act="fa-retour">${retour}</button>
+    <button class="lnk" type="button" data-act="fa-oublie">${L('Mot de passe oublié', 'نسيت كلمة المرور')}</button>
+    <button class="btn2" type="button" data-act="inv-entrer">${L('J’ai un code d’invitation', 'لديّ رمز دعوة')}</button></form>`;
 }
 
 const ILLISIBLE = {
@@ -239,6 +257,12 @@ function boutonGrandeFamille(gf, courant) {
       <i class="sfi" aria-hidden="true">${ic('crown')}</i>
       <span>${L('Grande famille', 'العائلة الكبيرة')}${aide}</span>${ic('right')}</button>`;
 }
+function sousCompte(inv) {
+  const n = inv?.demandes.filter(d => d.verifiee).length;
+  return n
+    ? `<em class="sfq att">${L('Un parent à confirmer', 'تأكيد أحد الوالدين')} · ${n}</em>`
+    : `<small>${L('Relier, inviter, mot de passe', 'ربط ودعوة وكلمة المرور')}</small>`;
+}
 function accueil(vus, courant) {
   const {lu, ou} = ui.fa;
   const combien = lu.sansCopie ? N(lu.sansCopie, 'k') : '';
@@ -266,13 +290,14 @@ function accueil(vus, courant) {
     ${lu.tablettes.length || ou.compte ? '' : carteTablettes(lu)}
     <div class="sfm">${lu.gf ? boutonGrandeFamille(lu.gf, ou.gf) : ''}<button data-act="fa-compte" ${ou.compte ? 'aria-current="page"' : ''}>
       <i class="sfi" aria-hidden="true">${ic('lock')}</i>
-      <span>${L('Tablettes et compte', 'اللوحات والحساب')}<small>${L('Relier, retirer, mot de passe', 'ربط وإزالة وكلمة المرور')}</small></span>
+      <span>${L('Tablettes et compte', 'اللوحات والحساب')}${sousCompte(lu.inv)}</span>
       ${ic('right')}</button></div><p class="small">${aide}</p>`;
 }
 /* Un bouton en icône seule : son nom reste pour la lecture vocale et l'info-bulle. */
 const enIcone = (action, icone, nom) =>
   `<button class="btn2" data-act="${action}" data-ic="${icone}" aria-label="${nom}" title="${nom}">${ic(icone)}</button>`;
-const pageCompte = () => `${carteTablettes(ui.fa.lu)}${carteAccord(ui.fa.lu.accordLe)}
+const pageCompte =
+  () => `${carteParents(ui.fa.lu.inv)}${carteTablettes(ui.fa.lu)}${carteAccord(ui.fa.lu.accordLe)}
     <div class="sfic">${enIcone('fa-mdp', 'cadenas', L('Changer mon mot de passe', 'تغيير كلمة المرور'))}
     ${enIcone('fa-quit', 'sortir', L('Se déconnecter', 'تسجيل الخروج'))}</div>`;
 
