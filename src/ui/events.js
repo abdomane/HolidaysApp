@@ -213,6 +213,7 @@ document.addEventListener(
     if (!e.target) return;
     if (e.target.id === 'r-pick') ui.pickOpen = e.target.open;
     else if (e.target.id === 'b-reste') ui.reste = e.target.open ? e.target.dataset.gid : '';
+    else if (e.target.id === 'tr-gains') ui.gains = e.target.open ? e.target.dataset.gid : '';
     else if (e.target.id === 'mt-pick') ui.mtOpen = e.target.open;
   },
   true,
