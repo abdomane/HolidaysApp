@@ -12,8 +12,16 @@ bloquent pas une publication.
 
 ## En attente
 
-92 lignes au 2026-12-25. **Tous ces textes sont déjà publiés sur les tablettes** (PR 71) : relire d'abord ceux que lit
+95 lignes au 2026-12-26. **Tous ces textes sont déjà publiés sur les tablettes** (PR 71), sauf le premier lot : relire d'abord ceux que lit
 l'enfant (mot du bonus, « Mon objectif », première page, écran des habitudes, feuille imprimée).
+
+### Retouches de l’audit, côté parent (2026-12-26)
+
+| Écran       | Français                         | Arabe                             | Relu |
+| ----------- | -------------------------------- | --------------------------------- | ---- |
+| Aujourd’hui | Répondre                         | الردّ                              | ☐    |
+| Bilan       | [n sourates] pas encore révisées | لم تتم مراجعتها بعد: [n sourates] | ☐    |
+| Bilan       | Voir la liste                    | عرض القائمة                       | ☐    |
 
 ### Le mot du bonus (2026-12-25)
 

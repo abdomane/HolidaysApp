@@ -188,8 +188,10 @@ function traces(e) {
 /* ——— Aujourd'hui ——— */
 
 const faitOuPas = fait => (fait ? L('Fait', 'تمّ') : L('Pas encore', 'ليس بعد'));
-const ligneDuJour = (nom, fait, note = faitOuPas(fait)) =>
-  `<li class="${fait ? 'fait' : ''}"><i aria-hidden="true">${fait ? ic('check') : ''}</i>
+/* classe : 'fait' (coche verte), 'attend' (horloge : un parent ou la tablette doit encore agir) ou rien. */
+const SYMBOLES = {fait: 'check', attend: 'clock'};
+const ligneDuJour = (nom, classe, note = faitOuPas(classe)) =>
+  `<li class="${classe}"><i aria-hidden="true">${classe ? ic(SYMBOLES[classe]) : ''}</i>
     <span>${esc(nom)}</span><small>${note}</small></li>`;
 
 function missions(k, r) {
@@ -199,14 +201,24 @@ function missions(k, r) {
     return `${titre(nom)}<p class="small">${L('Rien de prévu aujourd’hui.', 'لا شيء مقرّر اليوم.')}</p>`;
   const faites = r.missions.filter(m => m.fait).length;
   return `${titre(nom, faites, r.missions.length)}${barre(faites, r.missions.length)}
-    <ul class="sfl">${r.missions.map(m => ligneDuJour(tName(m.id, k), m.fait)).join('')}</ul>`;
+    <ul class="sfl">${r.missions.map(m => ligneDuJour(tName(m.id, k), m.fait ? 'fait' : '')).join('')}</ul>`;
 }
-function habitudes({habitudes: liste}) {
+/* Une habitude cochée attend la réponse du parent, puis que la tablette l'applique. */
+function habitudeDuJour(e, {habitude: h, etat}) {
+  if (etat !== 'attente')
+    return etat ? ligneDuJour(haName(h), 'fait', L('Validée', 'مؤكَّدة')) : ligneDuJour(haName(h), '');
+  const q = enAttente(e.kid).find(x => x.h === h.id && x.jr === today());
+  const envoyee = reponsesDe(e.gid).find(d => d.type === 'habitude' && d.cible_id === q.id);
+  const note = envoyee ? ENVOYEE.habitude[envoyee.decision]() : L('À valider', 'بانتظار التأكيد');
+  return ligneDuJour(haName(h), 'attend', note);
+}
+function habitudes(e, {habitudes: liste}) {
   if (!liste.length) return '';
   const cochees = liste.filter(h => h.etat).length;
-  const note = {attente: L('À valider', 'بانتظار التأكيد'), validee: L('Validée', 'مؤكَّدة')};
+  const aRepondre = e.relie && repondable(e, 'habitude') && sansReponse(e).some(q => q.jr === today());
   return `${titre(L('Habitudes du jour', 'عادات اليوم'), cochees, liste.length)}${barre(cochees, liste.length)}
-    <ul class="sfl">${liste.map(h => ligneDuJour(haName(h.habitude), !!h.etat, note[h.etat])).join('')}</ul>`;
+    <ul class="sfl">${liste.map(h => habitudeDuJour(e, h)).join('')}</ul>
+    ${aRepondre ? `<button class="btn2 main" data-act="fa-rub" data-v="habitudes">${L('Répondre', 'الردّ')}</button>` : ''}`;
 }
 function planEnCours(k, {statut, plan: p}) {
   const nom = {
@@ -313,7 +325,7 @@ export function rubrique({e, r}, id, pid = '') {
   if (id === 'plans')
     return `<div class="sfrub">${(pid && pagePlan(e, pid)) || listePlans(e, ouvrirPlanDe)}</div>`;
   if (id === 'jour')
-    return `<article class="card sf jour">${missions(e.kid, r)}${habitudes(r)}${planEnCours(e.kid, r)}</article>`;
+    return `<article class="card sf jour">${missions(e.kid, r)}${habitudes(e, r)}${planEnCours(e.kid, r)}</article>`;
   const demandes = aValider(
     e,
     r.attentes.filter(x => RUBRIQUES[id].types.includes(x.type)),
