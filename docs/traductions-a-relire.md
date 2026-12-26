@@ -12,8 +12,25 @@ bloquent pas une publication.
 
 ## En attente
 
-250 lignes au 2026-12-26. Les textes datés du 2026-12-25 ou avant sont **déjà publiés sur les tablettes** (PR 71) : relire
+260 lignes au 2026-12-26. Les textes datés du 2026-12-25 ou avant sont **déjà publiés sur les tablettes** (PR 71) : relire
 d'abord ceux que lit l'enfant (mot du bonus, « Mon objectif », première page, écran des habitudes, feuille imprimée).
+
+### Le nom de l'application et les e-mails (2026-12-26)
+
+Les e-mails sont dans [MODELES-EMAIL.md](MODELES-EMAIL.md).
+
+| Écran   | Français                                                                                                                    | Arabe                                                                                       | Relu |
+| ------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ---- |
+| Nom     | Zahrati                                                                                                                     | زهرتي                                                                                       | ☐    |
+| Accueil | Bienvenue dans Zahrati                                                                                                      | مرحبًا بكم في «زهرتي»                                                                        | ☐    |
+| E-mail  | Votre invitation à Zahrati                                                                                                  | دعوتكم إلى تطبيق زهرتي                                                                      | ☐    |
+| E-mail  | Un parent que vous connaissez vous a donné un code pour l'application Zahrati. Vous venez de l'utiliser avec cette adresse. | أعطاكم أحد الوالدين الذين تعرفونهم رمزًا لتطبيق «زهرتي»، وقد استعملتموه للتو مع هذا العنوان. | ☐    |
+| E-mail  | Choisir mon mot de passe                                                                                                    | اختيار كلمة المرور                                                                          | ☐    |
+| E-mail  | Le lien ne sert qu'une fois. Si vous n'avez rien demandé, ignorez ce message.                                               | يُستعمل الرابط مرة واحدة فقط. إذا لم تطلبوا شيئًا، فتجاهلوا هذه الرسالة.                      | ☐    |
+| E-mail  | Zahrati : votre nouveau mot de passe                                                                                        | زهرتي: كلمة المرور الجديدة                                                                  | ☐    |
+| E-mail  | Vous avez demandé un nouveau mot de passe pour l'application Zahrati.                                                       | طلبتم كلمة مرور جديدة لتطبيق «زهرتي».                                                       | ☐    |
+| E-mail  | Choisir un nouveau mot de passe                                                                                             | اختيار كلمة مرور جديدة                                                                      | ☐    |
+| E-mail  | Si vous n'avez rien demandé, ignorez ce message : votre mot de passe ne change pas.                                         | إذا لم تطلبوا شيئًا، فتجاهلوا هذه الرسالة: لن تتغير كلمة المرور.                             | ☐    |
 
 ### Compte et politique de confidentialité (2026-12-26)
 

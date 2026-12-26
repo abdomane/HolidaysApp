@@ -11,7 +11,7 @@ l'envoi des e-mails, la grande famille, et l'arrêt complet de Firebase. Voir le
 
 ## Version française
 
-**Mes vacances : vos données et celles de vos enfants**
+**Zahrati : vos données et celles de vos enfants**
 
 Version du 2026-12-26.
 
@@ -103,7 +103,7 @@ peuvent tout arrêter. »
 
 <div dir="rtl" lang="ar">
 
-**عطلتي: بياناتكم وبيانات أطفالكم**
+**زهرتي: بياناتكم وبيانات أطفالكم**
 
 النسخة 2026-12-26.
 

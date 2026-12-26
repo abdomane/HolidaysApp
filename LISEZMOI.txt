@@ -1,4 +1,4 @@
-MES VACANCES : installer l'application sur la tablette
+ZAHRATI : installer l'application sur la tablette
 
 Ce dossier contient l'application complète. Elle fonctionne hors connexion
 et garde les données sur la tablette. Rien n'est envoyé sur Internet, sauf si
@@ -19,7 +19,7 @@ vous reliez plusieurs tablettes (voir la partie 4).
 
    - Ouvrez l'adresse dans Chrome sur sa tablette.
    - Menu ⋮ puis « Ajouter à l'écran d'accueil » (ou « Installer l'application »).
-   - L'icône « Mes vacances » apparaît sur l'écran d'accueil.
+   - L'icône « Zahrati » apparaît sur l'écran d'accueil.
    - Family Link : si Chrome n'autorise que les sites approuvés, ajoutez
      l'adresse dans l'appli Family Link > votre enfant > Paramètres
      (ou Contrôles) > Google Chrome et Web.

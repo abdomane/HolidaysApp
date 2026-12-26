@@ -41,7 +41,7 @@ avec un « oui » pour chaque projet.
 projet. Sans elles, les tablettes reliées affichent « Pas de connexion » pour les défis, et le téléphone cache
 « Grande famille ». La nouvelle version redemande l'accord des parents (texte `2027-01-b`).
 
-- [ ] 🤖 `20261226000011_grandes_familles.sql` et `20261226000012_defis_malus.sql` sur le projet de test.
+- [x] 🤖 `20261226000011_grandes_familles.sql` et `20261226000012_defis_malus.sql` sur le projet de test (2026-12-26).
 - [ ] 🧑 Essayer avec deux adresses et deux tablettes : un défi dans la famille, un code, une demande, un accord, un défi
       entre les deux familles, puis « Quitter la grande famille ».
 - [ ] 🤖 Les mêmes migrations en production, avant la fusion dans `main`.
@@ -50,11 +50,13 @@ projet. Sans elles, les tablettes reliées affichent « Pas de connexion » pour
 pour chaque projet. Sans la migration, la carte « Inviter un parent » reste cachée. Sans la fonction ou sans envoi
 d'e-mails, « J'ai un code d'invitation » et « Mot de passe oublié » répondent par une erreur.
 
-1. [ ] 🧑 Créer le compte Gmail de l'application, avec un mot de passe d'application. Régler l'envoi (SMTP) dans Supabase,
-       projet de test. Ces deux mots de passe ne vont ni dans le dépôt, ni dans une conversation.
+1. [x] 🧑 Créer le compte Gmail de l'application, avec un mot de passe d'application. Régler l'envoi (SMTP) dans Supabase,
+       projet de test (2026-12-26 : une invitation est arrivée, dans les indésirables). Reste la production. Textes des
+       e-mails : [MODELES-EMAIL.md](MODELES-EMAIL.md). Ces deux mots de passe ne vont ni dans le dépôt, ni dans une conversation.
 2. [ ] 🧑 Dans « Authentication » > « URL Configuration », autoriser seulement l'adresse de la version concernée :
        `https://dev.holidaysapp-dev.pages.dev/` (test) ou `https://abdomane.github.io/HolidaysApp/` (production).
-3. [ ] 🤖 `20261226000013_invitations_parents.sql`, puis la fonction `accepter-invitation`, sur le projet de test. Comme
+3. [x] 🤖 `20261226000013_invitations_parents.sql`, puis la fonction `accepter-invitation`, sur le projet de test
+       (2026-12-26). Comme
        `relier-tablette`, elle s'appelle sans session (`--no-verify-jwt`) : c'est le code qui protège.
 4. [ ] 🧑 Sur le projet de test, **avant d'activer « Mot de passe oublié » en production** : inviter une vraie adresse avec
        l'inscription publique fermée, ouvrir le lien, attendre le « oui », puis demander un nouveau mot de passe.

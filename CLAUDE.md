@@ -1,4 +1,7 @@
-# Mes vacances (HolidaysApp)
+# Zahrati - Muslim Kids Routine (HolidaysApp)
+
+Nom choisi le 2026-12-26 (avant : « Mes vacances ») : « Zahrati » sous l’icône, « زهرتي » en arabe. L’adresse du site
+et les clés de stockage `mesVacances.*` gardent l’ancien nom : les données des tablettes en dépendent.
 
 Application web installable (PWA) de suivi du programme de vacances d'enfants (CM1) : mémorisation d'une sourate, révision du Juz Amma, anglais, lecture d'histoires en arabe. Étoiles, récompenses, badges, malus, défis entre enfants, interface française et arabe (RTL). Usage prévu : la famille du propriétaire (enfants, neveux, nièces), avec la possibilité de grandir ensuite.
 

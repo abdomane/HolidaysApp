@@ -1,4 +1,4 @@
-# Analyse d'impact (AIPD) : « Mes vacances », bêta de 10 familles
+# Analyse d'impact (AIPD) : « Zahrati », bêta de 10 familles
 
 **Rédigée le 2026-12-26 par Claude, à relire et à décider par le propriétaire. Ce n'est pas un avis juridique.**
 Pourquoi elle est nécessaire : [première évaluation](aipd-premiere-evaluation.md). Sources : [dossier RGPD](rgpd-dossier.md).
@@ -73,7 +73,7 @@ Gravité et probabilité : 1 négligeable, 2 limitée, 3 importante, 4 maximale.
 
 ### Les trois qui comptent le plus
 
-- **R1 et R2.** Le partage dans la grande famille ne montre que quatre choses. Mais « Mes vacances » contient des
+- **R1 et R2.** Le partage dans la grande famille ne montre que quatre choses. Mais « Zahrati » contient des
   sourates : savoir qu'un enfant l'utilise peut déjà laisser deviner une religion. Entre proches, c'est limité ; ce ne le
   serait pas pour une ouverture au public.
 - **R9.** Ce risque n'est pas technique. Un suivi quotidien et un classement peuvent peser sur un enfant. Conseils à

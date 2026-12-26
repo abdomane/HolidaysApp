@@ -62,7 +62,7 @@ export function onboard() {
     L('Je suis un parent', 'أنا من الوالدين'),
     L('Suivre mes enfants', 'متابعة أطفالي'),
   );
-  const titre = L('Bienvenue dans Mes vacances', 'مرحبًا بكم في «عطلتي»');
+  const titre = L('Bienvenue dans Zahrati', 'مرحبًا بكم في «زهرتي»');
   openSheet(
     `${choixLangue()}<h2 id="sht" class="choix-t" tabindex="-1" data-focus>${titre}</h2>
     <div class="choix-z" id="accueil">${enfant}${parent}</div>`,
@@ -92,7 +92,7 @@ export function ficheEnfant() {
     : '';
   openSheet(
     `${retour}${choixLangue()}
-    <div class="obh">${ill('owl-fete', 'oh')}</div><h2 id="sht">${L('Bienvenue dans Mes vacances', 'مرحبًا بكم في «عطلتي»')}</h2><p class="lead">${L('Quelques réglages pour Papa ou Maman. Vous pourrez ajouter d’autres enfants ensuite, dans l’Espace parent.', 'بعض الإعدادات لبابا أو ماما. يمكن إضافة أطفال آخرين لاحقًا في ركن الوالدين.')}</p>
+    <div class="obh">${ill('owl-fete', 'oh')}</div><h2 id="sht">${L('Bienvenue dans Zahrati', 'مرحبًا بكم في «زهرتي»')}</h2><p class="lead">${L('Quelques réglages pour Papa ou Maman. Vous pourrez ajouter d’autres enfants ensuite, dans l’Espace parent.', 'بعض الإعدادات لبابا أو ماما. يمكن إضافة أطفال آخرين لاحقًا في ركن الوالدين.')}</p>
     <form id="ob">${kidFields(s, 'ob')}
     <div class="two"><div><label class="lab" for="ob-start">${L('Premier jour', 'اليوم الأول')}</label><input class="in" type="date" id="ob-start" value="${esc(s.start)}"></div><div><label class="lab" for="ob-end">${L('Dernier jour', 'اليوم الأخير')}</label><input class="in" type="date" id="ob-end" value="${esc(s.end)}"></div></div>
     <p class="note" id="ob-note"></p>

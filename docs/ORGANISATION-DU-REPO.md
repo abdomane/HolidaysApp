@@ -1,4 +1,4 @@
-# Mes vacances — Organisation du dépôt
+# Zahrati — Organisation du dépôt
 
 Date : 20 décembre 2026
 Complète `PHASE-0-AUDIT.md`. Objectif : une structure qui accueille toutes les évolutions de la feuille de route (Supabase, familles, migration, synchronisation, freemium, communauté) **sans réécriture** à chaque phase, et qui permette de passer du fichier unique actuel à des modules **sans jamais casser les tablettes en service**.
