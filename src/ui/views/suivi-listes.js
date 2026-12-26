@@ -1,5 +1,6 @@
 /* Le téléphone du parent : les récompenses, habitudes et bonnes actions d'un enfant, les malus de la famille, et la
    feuille qui les modifie. */
+import {avisTraduction} from '../components/champs-nom.js';
 import {BA0} from '../../data/bonnes-actions-defaut.js';
 import {HA0} from '../../data/habitudes-defaut.js';
 import {ICONES_RW, ICONE_DE_DEPART, RW0} from '../../data/recompenses-defaut.js';
@@ -293,7 +294,7 @@ export function feuille(genre, x, avis, change = [], seul = false) {
   return `<form id="el-form" novalidate><h2 id="sht" tabindex="-1" data-focus>${x ? l.modifier() : l.ajouter()}</h2>
     <div id="el-avis" role="alert">${avis ? avisDe(avis) : ''}</div>
     ${(AR() ? noms.reverse() : noms).join('')}
-    <button type="button" class="lnk" data-act="trad" data-w="pl" data-ft="#el-t" data-fa="#el-a">${traduire}</button>
+    <button type="button" class="lnk" data-act="trad" data-w="pl" data-ft="#el-t" data-fa="#el-a">${traduire}</button>${avisTraduction()}
     <p class="lab" id="el-cl">${l.valeur()}</p>
     <div class="elc${entoure('c')}" role="group" aria-labelledby="el-cl">
       <button type="button" data-act="fa-el-c" data-v="-1" aria-label="${L('Moins', 'أقل')}">−</button>

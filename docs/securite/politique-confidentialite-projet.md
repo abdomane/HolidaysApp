@@ -1,20 +1,23 @@
 # PROJET : politique de confidentialité
 
-> **Projet du 2026-12-26, à ne pas publier en l'état. Ce n'est pas un avis juridique.** Le texte arabe est **à relire par
-> un arabophone**. Les emplacements entre crochets sont à remplir par le propriétaire.
+> **Dans l'application depuis le 2026-12-26** (`src/ui/views/confidentialite.js`), pas encore publiée. Toute correction se
+> fait aux deux endroits. Le nom et l'adresse sont dans `src/data/confidentialite.js`.
 
-**Avant de publier**, ces phrases doivent être devenues vraies : la suppression du compte par le parent, l'effacement des
-réponses après 30 jours, l'envoi des e-mails, la grande famille, et l'arrêt complet de Firebase. Voir le [dossier RGPD](rgpd-dossier.md).
+> **Projet du 2026-12-26, à ne pas publier en l'état. Ce n'est pas un avis juridique.** Le texte arabe est **à relire par
+> un arabophone**.
+
+**Avant de publier**, ces phrases doivent être devenues vraies : la suppression du compte par le parent (migration 14),
+l'envoi des e-mails, la grande famille, et l'arrêt complet de Firebase. Voir le [dossier RGPD](rgpd-dossier.md).
 
 ## Version française
 
 **Mes vacances : vos données et celles de vos enfants**
 
-Version [VERSION], du [DATE].
+Version du 2026-12-26.
 
 ### Qui est responsable
 
-[NOM DU RESPONSABLE], qui gère l'application. Pour toute question ou demande : [ADRESSE DE CONTACT].
+Abderrhman LAKEHAL, qui gère l'application. Pour toute question ou demande : hello.zahrati@gmail.com.
 
 ### Sans compte
 
@@ -41,8 +44,8 @@ votre accord explicite avant tout envoi.
 
 ### Pourquoi, et avec quel droit
 
-Ces données servent seulement à vous montrer le programme de vos enfants à distance et à répondre à leurs demandes. Elles
-sont utilisées avec votre accord. Il n'y a ni publicité, ni vente de données, ni décision automatique sur votre enfant.
+Ces données servent seulement à vous montrer le programme de vos enfants à distance, à répondre à leurs demandes et à faire
+les défis. Elles sont utilisées avec votre accord. Il n'y a ni publicité, ni vente de données, ni décision automatique sur votre enfant.
 Vous pouvez refuser : l'application marche alors sans suivi à distance.
 
 Parlez-en avec votre enfant avant d'accepter, avec des mots de son âge.
@@ -55,20 +58,19 @@ Parlez-en avec votre enfant avant d'accepter, avec des mots de son âge.
   - **Supabase** : comptes et base de données, à Francfort (Allemagne). Le support et certaines données techniques peuvent
     être traités hors de l'Union européenne, notamment à Singapour et aux États-Unis, avec les clauses types de la
     Commission européenne ;
-  - **[SERVICE D'ENVOI D'E-MAILS]** : votre adresse et les messages de l'application ;
+  - **Google (Gmail)** : votre adresse et les messages de l'application ;
   - **GitHub** : hébergement de l'application, adresse IP des visiteurs ;
   - **MyMemory** : seulement si vous touchez « Proposer une traduction ». Le texte saisi lui est envoyé et peut être
     conservé. N'y mettez pas de prénom.
 
 **Si vous rejoignez une « grande famille »** (plusieurs familles qui font des défis ensemble) : les parents et les enfants
-des autres familles acceptées voient, pour les enfants que vous choisissez, le prénom ou surnom, le thème, les journées
-réussies et les défis. Ils ne voient ni les sourates, ni les étoiles, ni les récompenses, ni les malus. Vous pouvez quitter
+des autres familles acceptées voient, pour les enfants que vous choisissez, le prénom ou surnom, le thème, le nombre de
+missions par jour et les défis. Ils ne voient ni les sourates, ni les étoiles, ni les récompenses, ni les malus. Vous pouvez quitter
 la grande famille à tout moment.
 
 ### Combien de temps
 
 - Tant que votre compte existe et que vous gardez votre accord. Une seule copie par enfant, la dernière.
-- Vos réponses aux demandes : 30 jours après leur traitement.
 - Après un retrait de l'accord : l'envoi s'arrête tout de suite, et les données en ligne de vos enfants sont effacées sous
   un mois au plus.
 - Des traces techniques peuvent rester plus longtemps chez nos prestataires, pour la sécurité.
@@ -78,8 +80,8 @@ la grande famille à tout moment.
 Vous pouvez demander à voir, corriger, recevoir ou effacer ces données, limiter leur utilisation, et **retirer votre accord
 à tout moment**, sans effet sur ce qui a été fait avant.
 
-- Dans l'application : « Demander le retrait », « Supprimer les données d'un enfant », « Supprimer mon compte ».
-- Par message : [ADRESSE DE CONTACT]. Réponse sous un mois.
+- Dans l'application : « Demander le retrait », « Supprimer ses données en ligne » pour un enfant, « Supprimer mon compte ».
+- Par message : hello.zahrati@gmail.com. Réponse sous un mois.
 - L'autre parent peut aussi s'opposer, à la même adresse, même sans compte.
 - Vous pouvez faire une réclamation à la CNIL : www.cnil.fr.
 
@@ -90,7 +92,7 @@ Les données présentes sur la tablette restent sur la tablette : effacez-les da
 Si un incident met vos données en danger, nous vous prévenons et nous disons quoi faire. Si le sens de ce texte change,
 l'application vous demande un nouvel accord.
 
-### Pour ton enfant, en deux phrases
+### Pour votre enfant, en deux phrases
 
 « Tes parents peuvent voir ton programme et tes étoiles sur leur téléphone. Si quelque chose te gêne, dis-le-leur : ils
 peuvent tout arrêter. »
@@ -103,11 +105,11 @@ peuvent tout arrêter. »
 
 **عطلتي: بياناتكم وبيانات أطفالكم**
 
-النسخة [VERSION]، بتاريخ [DATE].
+النسخة 2026-12-26.
 
 ### من المسؤول
 
-[NOM DU RESPONSABLE]، وهو من يدير التطبيق. لأي سؤال أو طلب: [ADRESSE DE CONTACT].
+إدارة التطبيق: Abderrhman LAKEHAL. لأي سؤال أو طلب: hello.zahrati@gmail.com.
 
 ### من دون حساب
 
@@ -144,19 +146,18 @@ peuvent tout arrêter. »
 - مزوّدو الخدمة الذين نعتمد عليهم:
   - **Supabase**: الحسابات وقاعدة البيانات، في فرانكفورت (ألمانيا). قد يُعالَج الدعم الفني وبعض البيانات التقنية خارج
     الاتحاد الأوروبي، ولا سيما في سنغافورة والولايات المتحدة، وفق البنود النموذجية للمفوضية الأوروبية؛
-  - **[SERVICE D'ENVOI D'E-MAILS]**: بريدكم الإلكتروني ورسائل التطبيق؛
+  - **Google (Gmail)**: بريدكم الإلكتروني ورسائل التطبيق؛
   - **GitHub**: استضافة التطبيق، وعنوان IP للزوار؛
   - **MyMemory**: فقط إذا ضغطتم على زر اقتراح الترجمة. يُرسَل إليها النص المكتوب وقد تحتفظ به. لا تكتبوا فيه اسم
     الطفل.
 
 **إذا انضممتم إلى «عائلة كبيرة»** (عدة عائلات تشارك في التحديات معًا): يرى الآباء والأطفال في العائلات الأخرى
-المقبولة، بالنسبة إلى الأطفال الذين تختارونهم، الاسم أو اللقب، والمظهر، والأيام الناجحة، والتحديات. ولا يرون السور ولا
+المقبولة، بالنسبة إلى الأطفال الذين تختارونهم، الاسم أو اللقب، والمظهر، وعدد المهام كل يوم، والتحديات. ولا يرون السور ولا
 النجوم ولا المكافآت ولا الخصومات. يمكنكم مغادرة العائلة الكبيرة في أي وقت.
 
 ### مدة الحفظ
 
 - ما دام حسابكم موجودًا وموافقتكم قائمة. تُحفظ نسخة واحدة لكل طفل، وهي الأخيرة.
-- ردودكم على الطلبات: 30 يومًا بعد معالجتها.
 - بعد سحب الموافقة: يتوقف الإرسال فورًا، وتُحذف بيانات أطفالكم من الإنترنت خلال شهر على الأكثر.
 - قد تبقى بعض السجلات التقنية مدة أطول لدى مزوّدي الخدمة لأسباب أمنية.
 
@@ -166,7 +167,7 @@ peuvent tout arrêter. »
 من دون أن يؤثر ذلك في ما تم قبله.
 
 - داخل التطبيق: طلب سحب الموافقة، وحذف بيانات طفل، وحذف حسابي.
-- برسالة إلى: [ADRESSE DE CONTACT]. نرد خلال شهر.
+- برسالة إلى: hello.zahrati@gmail.com. نرد خلال شهر.
 - يمكن للوالد الآخر أيضًا أن يعترض على العنوان نفسه، حتى من دون حساب.
 - يمكنكم تقديم شكوى إلى الهيئة الفرنسية لحماية البيانات CNIL: www.cnil.fr.
 
@@ -184,11 +185,9 @@ peuvent tout arrêter. »
 
 ## Emplacements à remplir
 
-| Emplacement                   | Par qui | Remarque                                                               |
-| ----------------------------- | ------- | ---------------------------------------------------------------------- |
-| `[NOM DU RESPONSABLE]`        | 🧑      | l'article 13 du RGPD demande l'identité ; visible dans un dépôt public |
-| `[ADRESSE DE CONTACT]`        | 🧑      | une adresse créée pour l'application, relevée chaque semaine           |
-| `[SERVICE D'ENVOI D'E-MAILS]` | 🧑      | le prestataire choisi, son pays, et les transferts éventuels           |
-| `[VERSION]`, `[DATE]`         | 🤖      | à la publication, avec la même version que l'accord                    |
+| Emplacement        | Par qui | Remarque                                                             |
+| ------------------ | ------- | -------------------------------------------------------------------- |
+| Nom du responsable | 🧑      | donné par le propriétaire le 2026-12-26                              |
+| Adresse de contact | 🧑      | choisie par le propriétaire le 2026-12-26 ; à relever chaque semaine |
 
 Le nom arabe de l'application et les noms des boutons sont à aligner sur ceux de l'application au moment de coder.

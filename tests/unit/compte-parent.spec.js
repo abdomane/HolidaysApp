@@ -31,7 +31,14 @@ async function monter(etat = {}) {
     if (table === 'logout') return json(200, {});
     if (etat.panne) return json(etat.panne, {});
     if (table === 'parents') return json(200, etat.parents || [{famille_id: 'f1'}]);
-    if (table === 'familles') return json(200, [etat.accord || accord()]);
+    if (table === 'user') return json(200, {email: PARENT.email});
+    if (table === 'mes_parents') return json(etat.moi ? 200 : 404, etat.moi || {});
+    if (['retirer_parent', 'supprimer_mon_compte'].includes(table)) {
+      etat.recu = [table, JSON.parse(options.body)];
+      if (etat.coupeApres) throw new TypeError('réseau');
+      return etat.refus ? json(etat.refus, {message: etat.message}) : new Response(null, {status: 204});
+    }
+    if (table === 'familles') return json(200, etat.retire ? [] : [etat.accord || accord()]);
     if (['donner_accord', 'demander_retrait', 'effacer_enfant'].includes(table)) {
       etat.recu = [table, JSON.parse(options.body)];
       return new Response(null, {status: 204});
@@ -184,6 +191,38 @@ test('grande famille : absente si la base ne la connaît pas, et les refus ont l
   expect(await accepter()).toEqual({ok: false, raison: 'groupePlein'});
   m.etat.message = 'autre';
   expect(await accepter()).toEqual({ok: false, raison: 'serveur'});
+});
+
+test('supprimer son compte : le mot de passe d’abord, et chaque échec a sa raison', async () => {
+  const m = await monter();
+  await entrer(m);
+  m.etat.jetons = 400;
+  expect(await m.compte.supprimer('faux')).toEqual({ok: false, raison: 'actuel'});
+  expect(m.etat.recu).toBeUndefined(); // rien n'est demandé à la base
+  expect(m.compte.connecte()).toBe(true);
+  m.etat.jetons = 0;
+  Object.assign(m.etat, {refus: 400, message: 'administrateur'});
+  expect(await m.compte.supprimer(PARENT.motDePasse)).toEqual({ok: false, raison: 'administrateur'});
+  m.etat.coupeApres = true;
+  expect(await m.compte.supprimer(PARENT.motDePasse)).toEqual({ok: false, raison: 'coupure'});
+  Object.assign(m.etat, {coupeApres: false, refus: 0});
+  expect(await m.compte.supprimer(PARENT.motDePasse)).toEqual({ok: true});
+  expect(m.etat.recu).toEqual(['supprimer_mon_compte', {}]);
+  expect(m.donnees.size).toBe(0); // plus rien sur le téléphone
+});
+
+test('retirer un parent ; et un parent retiré est déconnecté à la lecture suivante', async () => {
+  const m = await monter({moi: {proprietaire: true, administrateur: false, autres: 1, parents: []}});
+  await entrer(m);
+  expect((await m.compte.lire()).moi).toEqual(m.etat.moi);
+  expect(await m.compte.retirerParent('p2')).toEqual({ok: true});
+  expect(m.etat.recu).toEqual(['retirer_parent', {p_compte: 'p2'}]);
+  Object.assign(m.etat, {refus: 400, message: 'parent introuvable'});
+  expect(await m.compte.retirerParent('p2')).toEqual({ok: false, raison: 'parentParti'});
+  m.etat.retire = true;
+  expect(await m.compte.lire()).toEqual({ok: false, raison: 'sansFamille'});
+  expect(m.compte.connecte()).toBe(false);
+  expect(m.compte.actif()).toBe(false);
 });
 
 test('les tablettes avec leurs enfants, et le retrait d’une seule', async () => {

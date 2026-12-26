@@ -167,14 +167,34 @@ export function compteParent(projet, outils = {}) {
       return r;
     },
 
-    /* {ok: true, accord, accordLe, enfants, tablettes, demandes, traces, reglages, gf, sansCopie}, ou {ok: false, raison} :
-       session (à refaire), reseau, serveur. Sans accord en cours, les données des enfants ne sont pas téléchargées.
+    /* Retirer un autre parent : le propriétaire seulement. */
+    async retirerParent(id) {
+      const r = await client.rest('rpc/retirer_parent', {methode: 'POST', corps: {p_compte: id}});
+      if (r.ok) return {ok: true};
+      return r.donnees?.message === 'parent introuvable' ? {ok: false, raison: 'parentParti'} : echec(r);
+    },
+    /* Supprimer ce compte pour toujours, et sa famille s'il en est le propriétaire. {ok: true}, ou {ok: false, raison} :
+       actuel (mot de passe faux), administrateur, coupure (peut-être fait), limite, session, reseau, serveur. */
+    async supprimer(motDePasse) {
+      const v = await client.verifierMotDePasse(motDePasse);
+      if (!v.ok) return {ok: false, raison: client.connecte() ? refusDeChangement(v) : 'session'};
+      const r = await client.rest('rpc/supprimer_mon_compte', {methode: 'POST', corps: {}});
+      if (r.ok) {
+        await deconnecter();
+        return {ok: true};
+      }
+      if (r.donnees?.message === 'administrateur') return {ok: false, raison: 'administrateur'};
+      return r.statut ? echec(r) : {ok: false, raison: 'coupure'};
+    },
+
+    /* {ok: true, accord, accordLe, moi, enfants, tablettes, demandes, traces, reglages, gf, inv, sansCopie}, ou
+       {ok: false, raison} : session (à refaire), sansFamille (retiré par le propriétaire), reseau, serveur. Sans accord en cours, les données des enfants ne sont pas téléchargées.
        demandes : les réponses que les tablettes n'ont pas encore appliquées ; traces : celles aux récompenses,
        appliquées depuis moins de 7 jours.
        sansCopie : le nombre d'enfants reliés dont la tablette n'a encore rien envoyé. */
     async lire() {
       const semaine = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
-      const [familles, dates, liens, appareils, demandes, traces] = await Promise.all([
+      const [familles, dates, liens, appareils, demandes, traces, parents] = await Promise.all([
         client.rest('familles?select=id,consentement_version,consentement_le,retrait_demande_le'),
         client.rest('copies?select=enfant_gid,maj_le&order=enfant_gid'),
         client.rest('appareil_enfants?select=appareil_id,enfant_gid'),
@@ -186,19 +206,27 @@ export function compteParent(projet, outils = {}) {
           'demandes?select=id,enfant_gid,decision,cible_id,traitee_le&type=eq.recompense&statut=eq.appliquee' +
             `&traitee_le=gt.${semaine}&order=traitee_le.desc&limit=20`,
         ),
+        client.rest('rpc/mes_parents', {methode: 'POST', corps: {}}),
       ]);
       for (const r of [familles, dates, liens, appareils, demandes, traces])
         if (!r.ok || !Array.isArray(r.donnees)) return echec(r);
       const famille = familles.donnees[0];
+      if (!famille) {
+        await deconnecter();
+        return {ok: false, raison: 'sansFamille'};
+      }
+      if (!parents.ok && parents.statut !== 404) return echec(parents); // 404 : sans la migration 14
+      const moi = parents.ok && parents.donnees?.parents ? parents.donnees : null;
       const accord = etatAccord(famille);
-      idFamille = famille?.id;
-      const accordLe = famille?.retrait_demande_le || famille?.consentement_le || null;
+      idFamille = famille.id;
+      const accordLe = famille.retrait_demande_le || famille.consentement_le || null;
       if (accord !== 'donne') {
         lues = new Map();
         return {
           ok: true,
           accord,
           accordLe,
+          moi,
           enfants: [],
           tablettes: [],
           demandes: [],
@@ -235,6 +263,7 @@ export function compteParent(projet, outils = {}) {
         ok: true,
         accord,
         accordLe,
+        moi,
         enfants: gids.filter(g => lues.has(g)).map(g => ({...lues.get(g), relie: relies.has(g)})),
         tablettes: appareils.donnees.map(t => ({
           id: t.id,

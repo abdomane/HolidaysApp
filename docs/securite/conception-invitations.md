@@ -3,7 +3,7 @@
 **Statut : codée le 2026-12-26 sur la branche `feature/invitations-parents` (migration 13, fonction `accepter-invitation`),
 pas encore installée.** Écarts avec le texte ci-dessous : un code de grande famille reste dans sa propre table ;
 `utiliser_mon_invitation` n'existe pas, car un compte sans famille est rattaché par le même formulaire ; un compte qui
-existait avant n'est jamais supprimé ; supprimer son compte, retirer un parent et le nettoyage après 7 jours restent à faire.
+existait avant n'est jamais supprimé ; le nettoyage après 7 jours reste à faire. Supprimer son compte et retirer un parent sont codés à part (migration 14).
 Elle complète la section 2 de [conception-supabase.md](conception-supabase.md). Le volet données
 personnelles est dans [rgpd-dossier.md](rgpd-dossier.md), le calendrier dans [ouverture-beta.md](ouverture-beta.md).
 
@@ -234,11 +234,13 @@ adresse a un compte. Il ne peut essayer que 5 adresses par code. C'est accepté 
 
 - **Annuler un code** : effet immédiat, même si la personne a déjà reçu son lien. Le compte existe peut-être, mais sans
   famille il ne voit rien.
-- **Retirer un parent** : le droit existe dans la base (`parents_retirer`, propriétaire seulement) ; l'écran est à faire.
+- **Retirer un parent** : le droit existe dans la base (`parents_retirer`, propriétaire seulement) ; l'écran
+  est codé (`retirer_parent`, migration 14). Ses codes sont annulés, son compte reste, sans famille : à effacer sur demande.
   L'accès aux données cesse à la demande suivante, car les règles relisent la table à chaque fois.
 - **Nettoyage** : un compte jamais confirmé est supprimé après 7 jours. Pour une famille neuve, effacer **la famille
   d'abord**, le compte ensuite : la base refuse de laisser une famille sans propriétaire.
-- **Supprimer son compte** : à coder avant l'ouverture (note RGPD). Le propriétaire seul supprime aussi sa famille, après
+- **Supprimer son compte** : codé (`supprimer_mon_compte`, migration 14), après le mot de passe. L'administrateur est
+  refusé : sans lui, plus personne n'invite de famille. Le propriétaire seul supprime aussi sa famille, après
   confirmation. Le parent non propriétaire quitte la famille, sans rien effacer d'autre.
 
 ## 10. Menaces et parades

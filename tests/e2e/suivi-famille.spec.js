@@ -26,7 +26,7 @@ const connecterEtOuvrir = async page => {
 const deborde = page => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
 // des fonctions de la base qui ne font que lire, même appelées en POST
-const LECTURES = ['ma_grande_famille', 'mes_invitations'];
+const LECTURES = ['ma_grande_famille', 'mes_invitations', 'mes_parents'];
 
 test('le parent se connecte et voit ses enfants, sans rien écrire', async ({page}) => {
   const recues = await serveurParent(page, {copies: copies()});

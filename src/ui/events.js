@@ -21,7 +21,9 @@ import {adresse, bump, buzz, go, render, setLang, show, switchKid, sync} from '.
 import {syncNow} from '../sync/famille.js';
 import {OUVERT, compte, envois} from '../sync/supabase/suivi.js';
 import {dfDraft} from './views/parent-famille.js';
+import {ouvrirConfidentialite} from './views/confidentialite.js';
 import {envoyerInvitation, envoyerOubli} from './views/inviter.js';
+import {supprimerCompte} from './views/mon-compte.js';
 import {choisirMotDePasse, lienRecu, recevoirLien} from './views/lien-parent.js';
 import {choisirCouleur, choisirJeux, fermerFiche} from './views/fiche.js';
 import {reglerObjectif} from './views/objectif.js';
@@ -226,6 +228,7 @@ document.addEventListener('submit', e => {
   else if (f.id === 'lp-form') choisirMotDePasse(f);
   else if (f.id === 'inv-form') envoyerInvitation(f);
   else if (f.id === 'ou-form') envoyerOubli(f);
+  else if (f.id === 'mc-form') supprimerCompte(f, () => ACT['fa-retour']());
   else if (f.id === 'ob') {
     const a = $('#ob-start').value,
       b = $('#ob-end').value,
@@ -338,6 +341,7 @@ addEventListener('hashchange', () => {
   const lien = lienRecu();
   if (lien) return recevoirLien(lien);
   const v = location.hash.slice(1);
+  if (v === 'confidentialite') return ouvrirConfidentialite();
   if (v && v !== adresse()) go(v);
 });
 document.addEventListener('visibilitychange', () => {
