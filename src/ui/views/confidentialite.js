@@ -11,7 +11,7 @@ import {onboard} from '../components/profils.js';
 const contact = () => `<a href="mailto:${esc(CONTACT)}" dir="ltr">${esc(CONTACT)}</a>`;
 const qui = () =>
   RESPONSABLE
-    ? L(`${esc(RESPONSABLE)}, qui gère l’application.`, `${esc(RESPONSABLE)}، وهو من يدير التطبيق.`)
+    ? L(`${esc(RESPONSABLE)}, qui gère l’application.`, `إدارة التطبيق: ${esc(RESPONSABLE)}.`)
     : L('La personne qui gère l’application.', 'الشخص الذي يدير التطبيق.');
 
 /* Chaque partie : [titre, paragraphes]. Un tableau dans les paragraphes est une liste. */

@@ -1,10 +1,10 @@
 # PROJET : politique de confidentialité
 
 > **Dans l'application depuis le 2026-12-26** (`src/ui/views/confidentialite.js`), pas encore publiée. Toute correction se
-> fait aux deux endroits. Manque : **le nom du responsable**, à écrire dans `src/data/confidentialite.js`.
+> fait aux deux endroits. Le nom et l'adresse sont dans `src/data/confidentialite.js`.
 
 > **Projet du 2026-12-26, à ne pas publier en l'état. Ce n'est pas un avis juridique.** Le texte arabe est **à relire par
-> un arabophone**. Les emplacements entre crochets sont à remplir par le propriétaire.
+> un arabophone**.
 
 **Avant de publier**, ces phrases doivent être devenues vraies : la suppression du compte par le parent (migration 14),
 l'envoi des e-mails, la grande famille, et l'arrêt complet de Firebase. Voir le [dossier RGPD](rgpd-dossier.md).
@@ -17,7 +17,7 @@ Version du 2026-12-26.
 
 ### Qui est responsable
 
-[NOM DU RESPONSABLE], qui gère l'application. Pour toute question ou demande : hello.zahrati@gmail.com.
+Abderrhman LAKEHAL, qui gère l'application. Pour toute question ou demande : hello.zahrati@gmail.com.
 
 ### Sans compte
 
@@ -109,7 +109,7 @@ peuvent tout arrêter. »
 
 ### من المسؤول
 
-[NOM DU RESPONSABLE]، وهو من يدير التطبيق. لأي سؤال أو طلب: hello.zahrati@gmail.com.
+إدارة التطبيق: Abderrhman LAKEHAL. لأي سؤال أو طلب: hello.zahrati@gmail.com.
 
 ### من دون حساب
 
@@ -185,9 +185,9 @@ peuvent tout arrêter. »
 
 ## Emplacements à remplir
 
-| Emplacement            | Par qui | Remarque                                                               |
-| ---------------------- | ------- | ---------------------------------------------------------------------- |
-| `[NOM DU RESPONSABLE]` | 🧑      | l'article 13 du RGPD demande l'identité ; visible dans un dépôt public |
-| Adresse de contact     | 🧑      | choisie par le propriétaire le 2026-12-26 ; à relever chaque semaine   |
+| Emplacement        | Par qui | Remarque                                                             |
+| ------------------ | ------- | -------------------------------------------------------------------- |
+| Nom du responsable | 🧑      | donné par le propriétaire le 2026-12-26                              |
+| Adresse de contact | 🧑      | choisie par le propriétaire le 2026-12-26 ; à relever chaque semaine |
 
 Le nom arabe de l'application et les noms des boutons sont à aligner sur ceux de l'application au moment de coder.
