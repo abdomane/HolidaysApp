@@ -96,7 +96,13 @@ function colonneEtoiles(P, S) {
     S.dette ? bilan(L('Dette à rembourser', 'دَين يجب سداده'), S.dette) : '',
     bilan(L('À dépenser', 'يمكنك صرفها'), S.avail, 'tot'),
   ].join('');
-  return `${rows ? `<ul class="dtl">${rows}</ul>` : `<p class="small">${L('Pas encore d’étoile : fais ta première mission !', G('لا نجوم بعد: أنجزي مهمتك الأولى!', 'لا نجوم بعد: أنجز مهمتك الأولى!'))}</p>`}<ul class="dtb">${reste}</ul>`;
+  /* les totaux d'abord ; d'où viennent les étoiles se déplie (`ui.gains` : l'enfant dont le détail est ouvert) */
+  const totaux = `<ul class="dtb">${reste}</ul>`;
+  if (rows)
+    return `${totaux}<details class="pick fleche" id="tr-gains" data-gid="${esc(st.gid)}"${ui.gains === st.gid ? ' open' : ''}>
+      <summary>${L(`D’où viennent mes étoiles${NB}?`, 'من أين جاءت نجومي؟')}${ic('down')}</summary>
+      <ul class="dtl">${rows}</ul></details>`;
+  return `<p class="small">${L('Pas encore d’étoile : fais ta première mission !', G('لا نجوم بعد: أنجزي مهمتك الأولى!', 'لا نجوم بعد: أنجز مهمتك الأولى!'))}</p>${totaux}`;
 }
 export function renderTresor(P) {
   ['tr-o1', 'tr-o2', 'tr-o3'].forEach((id, i) => {
@@ -106,6 +112,7 @@ export function renderTresor(P) {
     b.tabIndex = on ? 0 : -1;
     $(`#tr-p${i + 1}`).hidden = !on;
   });
+  $('.trs').classList.toggle('court', !!ui.tr);
   renderPieces();
   const S = stars(st, P),
     B = badges(st, P),
