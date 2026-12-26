@@ -1,6 +1,7 @@
 # Faut-il une analyse d'impact (AIPD) ? Première évaluation
 
-**Écrite le 2026-12-26. Ce n'est pas un avis juridique, et ce n'est pas encore l'analyse elle-même.**
+**Écrite le 2026-12-26. Ce n'est pas un avis juridique.** L'analyse complète est dans
+[aipd.md](aipd.md), qui fait foi pour les risques et les mesures.
 
 **Réponse courte : oui, avant d'ouvrir la bêta.** Deux des neuf critères européens sont clairement remplis, et la CNIL
 demande une analyse à partir de deux.
@@ -75,5 +76,5 @@ faudrait consulter la CNIL avant d'ouvrir (article 36).
 L'analyse est à revoir si la bêta dépasse 10 familles, si un nouveau prestataire arrive, ou si une fonction change le
 partage entre foyers.
 
-**Reste à faire** : 🤖 rédiger l'analyse complète ; 🧑 la relire, décider des risques restants et la dater. La CNIL propose un
+**Reste à faire** : 🧑 relire [l'analyse](aipd.md), décider des risques restants et la dater. La CNIL propose un
 logiciel gratuit, « PIA » ; un document de quelques pages convient aussi, la méthode est libre.

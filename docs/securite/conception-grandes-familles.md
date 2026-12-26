@@ -62,7 +62,10 @@ l'intérieur d'une famille. Le calcul des étoiles, de la dette et des défis re
 
 Un parent peut retirer son enfant d'un défi créé par une autre famille : un prix peut donner jusqu'à 100 étoiles.
 
-## 4. Passer de Firebase à Supabase sans rien perdre
+## 4. Passer de Firebase à Supabase
+
+**Le 2026-12-26, le propriétaire indique que la base Firebase est vide : aucun transfert en ligne n'est à faire.** Les défis
+et les malus gardés sur une tablette y restent. Les étapes 4 et 5 ne servent que si une tablette avait encore des défis.
 
 1. Sauvegarde en texte sur chaque tablette.
 2. Chaque foyer a un compte et sa famille ; chaque tablette est reliée à **sa** famille.

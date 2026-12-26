@@ -125,8 +125,8 @@ La décision « un seul accord par famille » tient donc, à condition que l'aut
 
 ### Reste à faire
 
-- [ ] 🧑 Décider de la faire (recommandé : oui).
-- [ ] 🤖 La rédiger à partir de la première évaluation. 🧑 La relire, juger les risques restants, la dater.
+- [x] 🤖 La rédiger : [aipd.md](aipd.md). Le propriétaire a décidé de la faire le 2026-12-26.
+- [ ] 🧑 La relire, juger les risques restants, la dater.
 - [ ] 🧑 Demander l'avis d'un ou deux parents de la bêta.
 
 ## Point 4 : date de fin de Firebase
