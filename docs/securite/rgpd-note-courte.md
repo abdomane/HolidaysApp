@@ -68,6 +68,8 @@ Supabase : deux projets, test et production, tous les deux dans la région **Fra
 
 ## Avant d'ouvrir des comptes hors de la famille
 
+Ce qui est vérifié et ce qui reste à faire pour chaque point : [dossier RGPD](rgpd-dossier.md).
+
 - [ ] Accord de sous-traitance (DPA) de Supabase et transferts hors UE vérifiés.
 - [ ] Politique de confidentialité en français et en arabe, avec un contact.
 - [ ] Besoin d'une analyse d'impact (AIPD) évalué : mineurs et données sensibles la rendent probable.
