@@ -64,7 +64,7 @@ d'e-mails, « J'ai un code d'invitation » et « Mot de passe oublié » répond
 **Migration 14 (supprimer son compte, retirer un parent)**, après la 13, avec un « oui » pour chaque projet. Sans elle, les
 deux gestes restent cachés et le reste marche. Aucune fonction du serveur à installer.
 
-- [ ] 🤖 `20261226000014_supprimer_compte.sql` sur le projet de test.
+- [x] 🤖 `20261226000014_supprimer_compte.sql` sur le projet de test (2026-12-26).
 - [ ] 🧑 Sur le projet de test, avec des comptes d'essai **seulement** : retirer un parent, puis supprimer un compte de
       parent et un compte de propriétaire. Les données en ligne de sa famille partent pour toujours.
 - [ ] 🤖 La même migration en production, avant la fusion dans `main`.
