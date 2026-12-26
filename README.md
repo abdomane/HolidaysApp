@@ -1,6 +1,6 @@
-# HolidaysApp
+# Zahrati - Muslim Kids Routine
 
-Application web installable de suivi du programme de vacances d'enfants. Interface française et arabe.
+(Dépôt : HolidaysApp.) Application web installable de suivi du programme de vacances d'enfants. Interface française et arabe.
 
 ## Développer
 

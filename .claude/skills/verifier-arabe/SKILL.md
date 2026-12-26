@@ -1,6 +1,6 @@
 ---
 name: verifier-arabe
-description: Liste de contrôle bilingue (français et arabe, RTL) pour tout texte ou écran nouveau de l'application Mes vacances. À lancer avant de pousser.
+description: Liste de contrôle bilingue (français et arabe, RTL) pour tout texte ou écran nouveau de l'application Zahrati. À lancer avant de pousser.
 disable-model-invocation: true
 ---
 

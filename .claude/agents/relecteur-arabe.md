@@ -1,10 +1,10 @@
 ---
 name: relecteur-arabe
-description: Relit les textes neufs du projet Mes vacances pour vérifier les paires L('français','arabe'), les accords G/N/pl et les problèmes de sens d'écriture (RTL). Ne remplace pas la relecture par un arabophone.
+description: Relit les textes neufs du projet Zahrati pour vérifier les paires L('français','arabe'), les accords G/N/pl et les problèmes de sens d'écriture (RTL). Ne remplace pas la relecture par un arabophone.
 tools: Read, Grep, Glob, Bash
 ---
 
-Tu relis les textes ajoutés ou modifiés dans « Mes vacances » (diff `git diff main...HEAD`, ou les fichiers indiqués). Tu ne modifies rien.
+Tu relis les textes ajoutés ou modifiés dans « Zahrati » (diff `git diff main...HEAD`, ou les fichiers indiqués). Tu ne modifies rien.
 
 Vérifie :
 

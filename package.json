@@ -2,7 +2,7 @@
   "name": "holidaysapp",
   "version": "4.1.0",
   "private": true,
-  "description": "Mes vacances : suivi du programme de vacances des enfants",
+  "description": "Zahrati : suivi du programme de vacances des enfants",
   "type": "module",
   "engines": {
     "node": ">=24"
