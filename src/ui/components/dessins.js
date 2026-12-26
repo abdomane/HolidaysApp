@@ -36,8 +36,8 @@ export function necklace(box, big) {
     x1 = W - px,
     cx = W / 2,
     m = 10,
-    {H} = mesures(big, W),
-    perle = pas => Math.max(3, Math.min(big ? 23 : 20, pas * 0.46));
+    {petit, H} = mesures(big, W),
+    perle = pas => Math.max(3, Math.min(big ? 23 : petit ? 16 : 20, pas * 0.46));
   /* le fil descend juste assez pour que le collier ait la hauteur de la médaille ; plus il descend, plus il est
      long et plus les perles sont grosses, d'où les quelques passages */
   let sag = 0,
@@ -46,7 +46,7 @@ export function necklace(box, big) {
   for (let i = 0; i < 6; i++) {
     const long = (x1 - x0) * (1 + (8 / 3) * (sag / (x1 - x0)) ** 2),
       r = perle((long - 2 * m) / T);
-    R = Math.max(13, Math.min(big ? 40 : 32, Math.max(r, 9) * 1.7));
+    R = Math.max(13, Math.min(big ? 40 : petit ? 24 : 32, Math.max(r, 9) * 1.7));
     const libre = H - 46 - r - 2 * R;
     sag = Math.max(20, Math.min(libre, W * 0.42));
     reste = Math.max(0, libre - sag);

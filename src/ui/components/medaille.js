@@ -8,23 +8,25 @@ import {spk} from '../icones.js';
 const OR = '#FFC23D';
 const OR_FONCE = '#E29700';
 
-/* Rayon, centre et hauteur du dessin. Le collier prend la même hauteur : la bande du haut ne change pas. */
+/* Rayon, centre et hauteur du dessin. Le collier prend la même hauteur : la bande du haut ne change pas.
+   `petit` : sur téléphone, l'écran des missions laisse la place aux missions. */
 export function mesures(big, W) {
-  const R = big ? Math.min(104, W * 0.27) : Math.min(64, W * 0.36),
-    cy = R + (big ? 46 : 26);
-  return {R, cy, H: Math.ceil(cy + R + 14)};
+  const petit = !big && W < 620,
+    R = big ? Math.min(104, W * 0.27) : Math.min(petit ? 50 : 64, W * 0.36),
+    cy = R + (big ? 46 : petit ? 14 : 26);
+  return {petit, R, cy, H: Math.ceil(cy + R + (petit ? 8 : 14))};
 }
 
 /* etat : versets à apprendre (T), premier verset (A), appris, à faire aujourd'hui (tf à tt), animation. */
 export function medaille(box, big, W, {T, A, appris, tf, tt, anim, sens}) {
-  const {R, cy, H} = mesures(big, W),
+  const {petit, R, cy, H} = mesures(big, W),
     cx = W / 2;
-  const r = Math.max(3, Math.min(big ? 17 : 12, ((2 * Math.PI * (R - 14)) / T) * 0.44)),
+  const r = Math.max(3, Math.min(big ? 17 : petit ? 6 : 12, ((2 * Math.PI * (R - 14)) / T) * 0.44)),
     anneau = R - r - 3,
     face = anneau - r - 5;
   const finie = !!st.rec || appris >= T,
     nom = sName(st.s.mem.n),
-    police = Math.min(face * 0.4, (face * 3) / Math.max(6, nom.length));
+    police = Math.min(face * (petit ? 0.5 : 0.4), (face * (petit ? 3.5 : 3)) / Math.max(6, nom.length));
   const label = L(
     `Médaille de la sourate ${nom} : ${appris} versets appris sur ${T}`,
     `وسام سورة ${nom}: ${appris} من ${T}`,
@@ -46,9 +48,11 @@ export function medaille(box, big, W, {T, A, appris, tf, tt, anim, sens}) {
   s += `<circle cx="${f1(cx)}" cy="${f1(haut)}" r="9" fill="none" stroke="${OR}" stroke-width="4"/>`;
   s += `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(R)}" fill="rgba(0,0,0,.18)" stroke="${OR}" stroke-width="5"/>`;
   s += `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(face)}" fill="${finie ? 'url(#gGold)' : '#fff'}" stroke="${OR_FONCE}" stroke-width="3"/>`;
-  s += `<text class="med-titre" x="${f1(cx)}" y="${f1(cy - face * 0.34)}" style="font-size:${Math.round(face * 0.2)}px">${L('Sourate', 'سورة')}</text>`;
+  /* sur la petite médaille, le nom seul reste lisible */
+  if (!petit)
+    s += `<text class="med-titre" x="${f1(cx)}" y="${f1(cy - face * 0.34)}" style="font-size:${Math.round(face * 0.2)}px">${L('Sourate', 'سورة')}</text>`;
   s += `<text class="med-nom" x="${f1(cx)}" y="${f1(cy + face * 0.12)}" style="font-size:${Math.round(police)}px">${esc(nom)}</text>`;
-  s += spk(cx, cy + face * 0.55, face * (finie ? 0.2 : 0.13), finie ? '#fff' : OR);
+  if (!petit) s += spk(cx, cy + face * 0.55, face * (finie ? 0.2 : 0.13), finie ? '#fff' : OR);
   for (let i = 0; i < T; i++) {
     const angle = sens * ((i + 0.5) / T) * 2 * Math.PI,
       x = cx + anneau * Math.sin(angle),
