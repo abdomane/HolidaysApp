@@ -401,6 +401,21 @@ html[dir='rtl'] .pback svg {
   font: 700 16px/1.2 var(--fd);
   color: var(--rasp);
 }
+/* Un détail replié avec une flèche, qui se retourne quand il est ouvert */
+.fleche {
+  margin-bottom: 12px;
+}
+.fleche summary {
+  gap: 6px;
+  width: fit-content;
+}
+.fleche summary svg {
+  width: 18px;
+  height: 18px;
+}
+.fleche[open] summary svg {
+  transform: rotate(180deg);
+}
 .pg2 {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));

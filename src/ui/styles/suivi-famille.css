@@ -686,21 +686,7 @@ html[dir='rtl'] .sfic [data-ic='sortir'] svg {
   width: 100%;
   margin: 12px 0 0;
 }
-/* Le bilan d'un enfant ; sa liste repliée porte une flèche, qui se retourne quand elle est ouverte */
-#b-reste {
-  margin-bottom: 12px;
-}
-#b-reste summary {
-  gap: 6px;
-  width: fit-content;
-}
-#b-reste summary svg {
-  width: 18px;
-  height: 18px;
-}
-#b-reste[open] summary svg {
-  transform: rotate(180deg);
-}
+/* Le bilan d'un enfant */
 .sf[data-bilan] > .small {
   margin-bottom: 14px;
 }

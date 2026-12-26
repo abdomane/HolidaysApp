@@ -12,8 +12,8 @@ bloquent pas une publication.
 
 ## En attente
 
-188 lignes au 2026-12-26. **Tous ces textes sont déjà publiés sur les tablettes** (PR 71), sauf les trois premiers lots : relire d'abord ceux que lit
-l'enfant (mot du bonus, « Mon objectif », première page, écran des habitudes, feuille imprimée).
+189 lignes au 2026-12-26. Les textes datés du 2026-12-25 ou avant sont **déjà publiés sur les tablettes** (PR 71) : relire
+d'abord ceux que lit l'enfant (mot du bonus, « Mon objectif », première page, écran des habitudes, feuille imprimée).
 
 ### Inviter un parent (2026-12-26)
 
@@ -117,6 +117,12 @@ l'enfant (mot du bonus, « Mon objectif », première page, écran des habitudes
 | Tablette       | Pour un défi entre enfants qui ont chacun leur tablette, reliez chaque tablette avec un code (carte « Suivi à distance »). Pour jouer avec des cousins, ouvrez « Grande famille » sur votre téléphone.                                                                                    | لتحدٍّ بين أطفال لكل منهم لوحته، اربطوا كل لوحة برمز (بطاقة «المتابعة عن بُعد»). وللعب مع أبناء العم والخال، افتحوا «العائلة الكبيرة» على هاتفكم.                                                        | ☐    |
 | Tablette       | Mise à jour en cours…                                                                                                                                                                                                                                                                     | جارٍ التحديث…                                                                                                                                                                                          | ☐    |
 | Accord         | les parents de votre famille. Si vous entrez dans une grande famille, les autres familles voient seulement le prénom, le thème, le nombre de missions par jour et les défis des enfants que vous choisissez. La personne qui gère l’application peut accéder aux données pour la réparer. | الوالدان في عائلتكم. وإذا دخلتم عائلة كبيرة، فلا ترى العائلات الأخرى إلا اسم الأطفال الذين تختارونهم ومظهرهم وعدد مهامهم كل يوم وتحدياتهم. ويمكن للشخص الذي يدير التطبيق الوصول إلى البيانات لإصلاحه. | ☐    |
+
+### Retouches de l’audit, côté enfant (2026-12-26)
+
+| Écran     | Français                    | Arabe              | Relu |
+| --------- | --------------------------- | ------------------ | ---- |
+| Résultats | D’où viennent mes étoiles ? | من أين جاءت نجومي؟ | ☐    |
 
 ### Retouches de l’audit, côté parent (2026-12-26)
 

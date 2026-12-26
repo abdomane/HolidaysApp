@@ -847,15 +847,23 @@ body {
   width: 52px;
   height: 52px;
 }
+/* La phrase de la période, sous la date de l'en-tête */
 .periode {
+  display: flex;
+  gap: 6px;
+  align-items: center;
   width: fit-content;
-  max-width: min(92%, 520px);
-  margin: 0 auto 14px;
-  overflow: hidden;
-  border-radius: 26px;
-  background: linear-gradient(120deg, var(--per-h), var(--per-b));
-  color: #fff;
-  font: 700 19px/1.3 var(--fd);
+  max-width: 100%;
+  margin-top: 6px;
+  padding-block: 2px;
+  padding-inline: 6px 12px;
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.22);
+  font: 700 15px/1.2 var(--fd);
+}
+.periode b {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 /* « Mon objectif » : la phrase choisie en famille, à la place du bandeau de saison */
 .objectif {
@@ -895,21 +903,14 @@ body {
 .periode[hidden] {
   display: none;
 }
-.periode span {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  justify-content: center;
-  padding: 6px 20px;
-}
-.periode .ill {
-  width: 38px;
-  height: 38px;
+.periode .ill,
+.periode .photo {
+  flex: none;
+  width: 28px;
+  height: 28px;
 }
 .periode .photo {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
+  border-radius: 50%;
   object-fit: cover;
 }
 .ths.deco {
