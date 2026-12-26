@@ -25,8 +25,11 @@ const points = () => [
   [
     L('Qui les voit', 'من يراها'),
     L(
-      'les parents de votre famille. La personne qui gère l’application peut y accéder pour la réparer.',
-      'الوالدان في عائلتكم. ويمكن للشخص الذي يدير التطبيق الوصول إليها لإصلاحه.',
+      'les parents de votre famille. Si vous entrez dans une grande famille, les autres familles voient seulement ' +
+        'le prénom, le thème, le nombre de missions par jour et les défis des enfants que vous choisissez. La ' +
+        'personne qui gère l’application peut accéder aux données pour la réparer.',
+      'الوالدان في عائلتكم. وإذا دخلتم عائلة كبيرة، فلا ترى العائلات الأخرى إلا اسم الأطفال الذين تختارونهم ومظهرهم ' +
+        'وعدد مهامهم كل يوم وتحدياتهم. ويمكن للشخص الذي يدير التطبيق الوصول إلى البيانات لإصلاحه.',
     ),
   ],
   [

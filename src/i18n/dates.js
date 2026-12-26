@@ -8,3 +8,10 @@ export const dLow = s => fmt(s, {weekday: 'long', day: 'numeric', month: 'long'}
 export const dShort = s => up1(fmt(s, {weekday: 'short', day: 'numeric', month: 'short'}));
 export const dDay = s => fmt(s, {day: 'numeric', month: 'short'});
 export const dWeek = s => up1(fmt(s, {weekday: 'short'}));
+/* L'heure sur 24 h, en français comme en arabe. */
+export const hm = t =>
+  new Date(t).toLocaleTimeString(AR() ? 'ar-u-nu-latn' : 'fr-FR', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  });

@@ -16,7 +16,7 @@ import {
   store,
   surEnregistrement,
 } from './state/store.js';
-import {freshStore, migrate, normDefi, normKid, normMal, normStore, okUrl} from './state/schema.js';
+import {freshStore, migrate, normDefi, normKid, normMal, normStore} from './state/schema.js';
 import {showAlert} from './ui/alerte.js';
 import {ic} from './ui/icones.js';
 import {SPRITE, ill, repli} from './ui/components/illustrations.js';
@@ -33,8 +33,7 @@ import {decorer, suivreDecors} from './ui/periode.js';
 import {VIEWS, applyLang, applyTheme} from './ui/theme.js';
 import {necklace} from './ui/components/dessins.js';
 import {ecran, go, show} from './ui/render.js';
-import {awardPrizes, softRender, syncNow, syncSoon} from './sync/firebase/synchronisation.js';
-import {askJoin} from './sync/firebase/famille.js';
+import {awardPrizes, softRender, syncNow, syncSoon} from './sync/famille.js';
 import {ESSAI, OUVERT, compte, envois} from './sync/supabase/suivi.js';
 import {majSuivi} from './ui/views/parent-suivi.js';
 import {lienRecu, recevoirLien} from './ui/views/lien-parent.js';
@@ -88,30 +87,21 @@ function start(data) {
   $('#shx').innerHTML = ic('x');
   safely(() => {
     if (window.claude && window.claude.hot && window.claude.hot.snapshot)
-      window.claude.hot.snapshot(() => ({store: {...store, pin: '', sync: null}, view: ui.view}));
+      window.claude.hot.snapshot(() => ({store: {...store, pin: ''}, view: ui.view}));
   });
   $('#essai').hidden = !ESSAI;
   const h = location.hash.slice(1),
     v0 = (data && data.view) || h;
   const lien = lienRecu();
-  const jm = location.hash.match(/^#famille=(.+)$/);
-  if (jm) {
-    ui.join = jm[1];
-    safely(() => history.replaceState(null, '', location.pathname + location.search));
-  }
   show(VIEWS.includes(ecran(v0)) && ecran(v0) !== 'parent' ? v0 : 'aujourdhui', true);
   if (h === 'parent') go('parent');
-  const hasJoin = !!ui.join;
   /* jamais sur la tablette d'un enfant : le téléphone du parent n'a aucun profil */
   if (lien) recevoirLien(lien);
   else if (!st.ok && OUVERT && compte.actif()) ouvrirSuivi();
   else if (!st.ok) onboard();
-  else if (store.kids.length > 1 && h !== 'parent' && !hasJoin) kidChooser();
-  if (hasJoin && st.ok) setTimeout(askJoin, 400);
-  if (store.sync) {
-    awardPrizes();
-    syncNow();
-  }
+  else if (store.kids.length > 1 && h !== 'parent') kidChooser();
+  awardPrizes();
+  syncNow();
   envois.maintenant();
   /* jamais pendant une saisie dans l'espace parent : seul le décor est redessiné */
   suivreDecors(() => ui.fa || decorer());
@@ -151,7 +141,6 @@ if (import.meta.env.MODE === 'test') {
     normKid,
     normMal,
     normDefi,
-    okUrl,
     okId,
     get store() {
       return store;

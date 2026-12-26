@@ -4,12 +4,12 @@ import {possedees} from '../../core/pieces.js';
 import {afficher, planDuJour} from '../../core/plans.js';
 import {resume} from '../../core/suivi-parent.js';
 import {NB, esc} from '../../core/texte.js';
+import {hm} from '../../i18n/dates.js';
 import {L} from '../../i18n/langue.js';
 import {N} from '../../i18n/nombres.js';
 import {initial, kidColor, kidName} from '../../state/enfant.js';
 import {ui} from '../../state/interface.js';
 import {OUVERT, compte} from '../../sync/supabase/suivi.js';
-import {hm} from '../../sync/firebase/synchronisation.js';
 import {closeSheet, openSheet, toast} from '../components/fenetres.js';
 import {boutonLangue} from '../components/drapeaux.js';
 import {ill} from '../components/illustrations.js';
@@ -17,6 +17,7 @@ import {choisirPieces} from '../components/pieces-a-donner.js';
 import {$, $$} from '../dom.js';
 import {ic} from '../icones.js';
 import {carteAccord, pageAccord} from './accord.js';
+import {pageGrandeFamille} from './grande-famille.js';
 import {quand} from './parent-suivi.js';
 import {
   RUBRIQUES,
@@ -60,6 +61,20 @@ export const ERREURS = {
   serveur: () =>
     L('Le service a un problème. Réessayez plus tard.', 'هناك مشكلة في الخدمة. أعيدوا المحاولة لاحقًا.'),
   deja: () => L('Une réponse a déjà été envoyée.', 'سبق إرسال ردّ.'),
+  codeFamille: () =>
+    L(
+      'Code refusé : il est faux, expiré ou déjà trop utilisé. Demandez-en un nouveau.',
+      'رُفض الرمز: إنه خاطئ أو منتهي الصلاحية أو استُعمل كثيرًا. اطلبوا رمزًا جديدًا.',
+    ),
+  dejaMembre: () =>
+    L('Votre famille a déjà une grande famille ou une demande.', 'لعائلتكم عائلة كبيرة أو طلب من قبل.'),
+  tropDeCodes: () =>
+    L(
+      'Trois codes sont déjà valables. Attendez la fin de l’un d’eux.',
+      'هناك ثلاثة رموز صالحة. انتظروا انتهاء أحدها.',
+    ),
+  groupePlein: () => L('La grande famille a déjà 10 familles.', 'بلغت العائلة الكبيرة 10 عائلات.'),
+  demandePartie: () => L('Cette demande n’existe plus.', 'لم يعد هذا الطلب موجودًا.'),
   traitee: () =>
     L('Trop tard : la tablette a déjà traité cette réponse.', 'فات الأوان: عالجت اللوحة هذا الردّ بالفعل.'),
 };
@@ -146,9 +161,9 @@ function fenetreDuCode(code) {
 
 /* ——— Accueil, menu d'un enfant, rubrique ——— */
 
-/* Où en est le parent : {}, {gid}, {gid, rub}, {gid, rub, pid} (un plan) ou {compte: true}. Chaque pas vers
+/* Où en est le parent : {}, {gid}, {gid, rub}, {gid, rub, pid} (un plan), {compte: true} ou {gf: true}. Chaque pas vers
    l'intérieur s'ajoute à l'historique : le bouton « retour » du téléphone remonte d'un écran au lieu de quitter. */
-const niveau = ({gid, rub, pid, compte: c}) => (c || (gid && !rub) ? 1 : gid ? (pid ? 3 : 2) : 0);
+const niveau = ({gid, rub, pid, compte: c, gf}) => (c || gf || (gid && !rub) ? 1 : gid ? (pid ? 3 : 2) : 0);
 function placer(ou) {
   ui.fa.ou = ou;
   closeSheet(true);
@@ -199,8 +214,8 @@ function lisibles() {
 }
 /* L'enfant affiché ; sur grand écran, le premier de la liste si aucun n'est choisi. */
 function ici(vus = lisibles()) {
-  const {gid, compte: c} = ui.fa.ou;
-  return vus.find(v => v.e.gid === gid) || (grand.matches && !c ? vus[0] : undefined);
+  const {gid, compte: c, gf} = ui.fa.ou;
+  return vus.find(v => v.e.gid === gid) || (grand.matches && !c && !gf ? vus[0] : undefined);
 }
 
 function ligneEnfant({e, r, n}, courant) {
@@ -214,6 +229,15 @@ function ligneEnfant({e, r, n}, courant) {
     <span class="sfkn"><b>${esc(kidName(k))}</b>
       <small><span>${ill('star')}${N(r.etoiles.avail, 'st')}</span><span>${ill('coin')}${N(r.pieces, 'pc')}</span></small>
       ${n ? attend : ''}${!n || envoiVieux(e) ? tablette : ''}</span>${ic('right')}</button>`;
+}
+function boutonGrandeFamille(gf, courant) {
+  const n = gf.demandes.length;
+  const aide = n
+    ? `<em class="sfq att">${L('Demandes à valider', 'طلبات بانتظار موافقتكم')} · ${n}</em>`
+    : `<small>${L('Des défis avec les cousins', 'تحديات مع أبناء العائلة')}</small>`;
+  return `<button data-act="gf-ouvrir" ${courant ? 'aria-current="page"' : ''}>
+      <i class="sfi" aria-hidden="true">${ic('crown')}</i>
+      <span>${L('Grande famille', 'العائلة الكبيرة')}${aide}</span>${ic('right')}</button>`;
 }
 function accueil(vus, courant) {
   const {lu, ou} = ui.fa;
@@ -240,7 +264,7 @@ function accueil(vus, courant) {
   return `${combien ? `<p class="okm">${attente}</p>` : ''}${aucun}
     <div class="sfks">${vus.map(v => ligneEnfant(v, v === courant)).join('')}</div>${illisibles.join('')}
     ${lu.tablettes.length || ou.compte ? '' : carteTablettes(lu)}
-    <div class="sfm"><button data-act="fa-compte" ${ou.compte ? 'aria-current="page"' : ''}>
+    <div class="sfm">${lu.gf ? boutonGrandeFamille(lu.gf, ou.gf) : ''}<button data-act="fa-compte" ${ou.compte ? 'aria-current="page"' : ''}>
       <i class="sfi" aria-hidden="true">${ic('lock')}</i>
       <span>${L('Tablettes et compte', 'اللوحات والحساب')}<small>${L('Relier, retirer, mot de passe', 'ربط وإزالة وكلمة المرور')}</small></span>
       ${ic('right')}</button></div><p class="small">${aide}</p>`;
@@ -282,20 +306,24 @@ function famille() {
     v = ici(vus),
     nom = v && kidName(v.e.kid);
   const titreCompte = L('Tablettes et compte', 'اللوحات والحساب');
+  const titreGf = L('Grande famille', 'العائلة الكبيرة');
   const titreRubrique = rub => (ou.pid && v && nomPlan(v.e, ou.pid)) || RUBRIQUES[rub].nom();
   if (grand.matches) {
     const rub = ou.rub || 'jour';
     const contenu = ou.compte
       ? pageCompte()
-      : v && (rub === 'jour' ? resumeEnfant(v) : '') + rubrique(v, rub, ou.pid);
+      : ou.gf
+        ? pageGrandeFamille(lu.gf)
+        : v && (rub === 'jour' ? resumeEnfant(v) : '') + rubrique(v, rub, ou.pid);
     return {
-      titre: ou.compte ? titreCompte : v ? `${titreRubrique(rub)} · ${nom}` : titre,
+      titre: ou.compte ? titreCompte : ou.gf ? titreGf : v ? `${titreRubrique(rub)} · ${nom}` : titre,
       sous: lecture(),
       corps: `${alerte}<div class="sfdeux"><div>${accueil(vus, v)}${v ? menuEnfant(v, rub) : ''}</div>
         <div>${contenu || ''}</div></div>`,
     };
   }
   if (ou.compte) return {titre: titreCompte, sous: lecture(), corps: alerte + pageCompte(), retour: true};
+  if (ou.gf) return {titre: titreGf, sous: lecture(), corps: alerte + pageGrandeFamille(lu.gf), retour: true};
   if (!v) return {titre, sous: lecture(), corps: alerte + accueil(vus)};
   if (ou.rub)
     return {

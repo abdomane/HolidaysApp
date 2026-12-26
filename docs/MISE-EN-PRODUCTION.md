@@ -49,6 +49,15 @@ choisit 0 pièce ou un coefficient, et les tablettes reliées par Supabase ne pa
       tablette, puis mettre une habitude à 0 pièce.
 - [ ] 🤖 La même migration en production, avant la fusion dans `main`.
 
+**Migrations 11 et 12 (grande famille, défis et malus par Supabase)**, ensemble, après la 10, avec un « oui » pour chaque
+projet. Sans elles, les tablettes reliées affichent « Pas de connexion » pour les défis, et le téléphone cache
+« Grande famille ». La nouvelle version redemande l'accord des parents (texte `2027-01-b`).
+
+- [ ] 🤖 `20261226000011_grandes_familles.sql` et `20261226000012_defis_malus.sql` sur le projet de test.
+- [ ] 🧑 Essayer avec deux adresses et deux tablettes : un défi dans la famille, un code, une demande, un accord, un défi
+      entre les deux familles, puis « Quitter la grande famille ».
+- [ ] 🤖 Les mêmes migrations en production, avant la fusion dans `main`.
+
 ## Quand le faire
 
 Le contrôle final est la décision du **25 janvier 2027**. Le gel des publications commence le 8 février.

@@ -1,8 +1,8 @@
 // Coefficient des malus : à 0 (par défaut) l'enfant ne voit aucun malus ; au-dessus, il les retrouve.
 import {expect, test} from '@playwright/test';
 import {enfant, famille, jour, journee, malus} from '../fixtures/jeux.js';
-import {demarrerFauxFirebase} from '../faux-serveur/firebase.js';
 import {espaceParent, lire, onglet, ouvrir} from '../support/app.js';
+import {fausseFamille} from '../support/faux-famille.js';
 import {connecter, ligne, ouvrirEnfant, ouvrirRubrique, serveurParent} from '../support/serveur-parent.js';
 
 const GID = 'GIDTEST000k1';
@@ -136,78 +136,26 @@ test('donner un malus à 0 : le message dit qu’aucune étoile n’est retirée
   await expect(page.locator('#toast')).toContainText('Aucune étoile retirée');
 });
 
-test('le coefficient voyage entre tablettes ; la nouvelle venue prend celui de la famille', async ({
-  browser,
-}) => {
-  const fb = await demarrerFauxFirebase();
-  const contextes = [];
-  const tablette = async (id, plus) => {
-    const contexte = await browser.newContext();
-    contextes.push(contexte);
-    const page = await contexte.newPage();
-    const k = enfant(id, `Enfant ${id}`, {jours: {[jour(19)]: journee()}});
-    await ouvrir(page, famille([k], plus), {horlogeQuiAvance: true});
-    return page;
-  };
-  const synchroniser = async page => {
-    await espaceParent(page);
-    await page.click('#c-fam [data-act="fam-sync"]');
-    await expect(page.locator('#toast')).toContainText('Scores à jour');
-  };
-  try {
-    const a = await tablette('k1', {});
-    // la seconde a réglé 1 avant de rejoindre : celui de la famille l'emporte
-    const b = await tablette('k2', {mco: {c: 1, u: 5}});
-    await espaceParent(a, 'defis');
-    await coef(a, '0.5');
-    await espaceParent(a);
-    await a.fill('#fb-url', fb.url);
-    await a.click('[data-act="fam-create"]');
-    await expect.poll(async () => (await lire(a)).sync?.fam).toMatch(/^[A-Za-z0-9]{20,40}$/);
-    const cle = (await lire(a)).sync.fam;
-    await expect.poll(() => fb.famille(cle)?.coef?.c).toBe(0.5);
-    await espaceParent(b);
-    await b.fill('#fb-join', `${fb.url}~${cle}`);
-    await b.click('[data-act="fam-join"]');
-    await expect.poll(async () => (await lire(b)).mco.c).toBe(0.5);
-    // un changement ultérieur sur la seconde arrive sur la première
-    await espaceParent(b, 'defis');
-    await coef(b, '0');
-    await synchroniser(b);
-    await synchroniser(a);
-    await expect.poll(async () => (await lire(a)).mco.c).toBe(0);
-  } finally {
-    for (const c of contextes) await c.close();
-    await fb.arreter();
-  }
-});
-
 test('à la réception d’un malus, l’enfant n’est prévenu que si le coefficient n’est pas à 0', async ({
   page,
 }) => {
-  const fb = await demarrerFauxFirebase();
-  const cle = 'CLEFAMILLEDETEST00000001';
+  const serveur = fausseFamille({a: {famille: 'f1', enfants: [GID]}});
+  await serveur.relier(page, 'a');
   // donné il y a une heure : au-delà d'un jour, il n'est plus annoncé
   const at = Date.parse(`${jour(24)}T11:00:00+01:00`);
-  const recu = id => ({[GID]: {[id]: {...malus(id, 3), at}}});
   const arrive = async id => {
-    fb.famille(cle).malus = recu(id);
+    (serveur.base.malus.f1 ||= {})[GID] = {[id]: {...malus(id, 3), at}};
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
     await expect.poll(async () => (await lire(page)).fam.malus[GID]?.[id]?.v).toBe(3);
   };
-  try {
-    const info = {method: 'PUT', body: JSON.stringify({cree: 1, v: 1})};
-    await fetch(`${fb.url}/familles/${cle}/info.json`, info);
-    await ouvrir(page, famille([uneJournee()], {sync: {url: fb.url, fam: cle}}), {horlogeQuiAvance: true});
-    await expect.poll(() => fb.famille(cle)?.enfants?.[GID]).toBeTruthy();
-    await arrive('mal0000001');
-    await expect(page.locator('#toast')).not.toContainText('Nouveau malus');
-    fb.famille(cle).coef = {c: 1, u: Date.now()};
-    await arrive('mal0000002');
-    await expect(page.locator('#toast')).toContainText('Nouveau malus');
-  } finally {
-    await fb.arreter();
-  }
+  await ouvrir(page, famille([uneJournee()]), {horlogeQuiAvance: true});
+  await expect.poll(() => serveur.base.enfants[GID]).toBeTruthy();
+  await arrive('mal0000001');
+  await expect(page.locator('#toast')).not.toContainText('Nouveau malus');
+  await espaceParent(page, 'defis');
+  await coef(page, '1');
+  await arrive('mal0000002');
+  await expect(page.locator('#toast')).toContainText('Nouveau malus');
 });
 
 for (const [lang, T] of Object.entries(TEXTES))

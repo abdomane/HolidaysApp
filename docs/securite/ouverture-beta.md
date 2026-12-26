@@ -37,7 +37,9 @@ qui bloque » est réglé. D'ici là, son compte peut exister sans famille : il 
 
 ## Calendrier : fini le 31 décembre 2026
 
-« Avant l'année prochaine » est compris comme **avant le 1er janvier 2027**. Le journal des étoiles (L5) en fait partie.
+« Avant l'année prochaine » est compris comme **avant le 1er janvier 2027**. Le journal des étoiles (L5) n'est **pas** dans la
+publication du 31 : le propriétaire a décidé le 2026-12-26 de le garder dans `dev` seulement. Les comptes des parents passent
+en premier.
 
 | Jour    | 🤖                                                                              | 🧑 le jour même                                                                   |
 | ------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
@@ -45,15 +47,14 @@ qui bloque » est réglé. D'ici là, son compte peut exister sans famille : il 
 | dim. 27 | PR 1 et 2 : grandes familles, défis et malus dans la base                       | dire oui aux migrations 11 et 12 sur le projet de **test**                        |
 | lun. 28 | PR 3 et 4 : e-mails, mot de passe oublié, passage de Firebase à Supabase        | régler l'envoi d'e-mails sur le projet de test ; archiver le contrat Supabase     |
 | mar. 29 | PR 5 et 6 : écrans, politique, accord, suppression du compte ; analyse d'impact | envoyer les textes arabes au relecteur                                            |
-| mer. 30 | corrections ; L5 dans une PR à part                                             | essai complet avec deux adresses et deux tablettes ; relire politique et analyse  |
+| mer. 30 | corrections                                                                     | essai complet avec deux adresses et deux tablettes ; relire politique et analyse  |
 | jeu. 31 | production, passage des tablettes, puis retrait de Firebase (PR 7)              | dire oui à la publication ; cocher les quatre points ; inviter la famille pilote  |
 
 La base Firebase est fermée dès que la dernière tablette est passée, puis effacée le **31 janvier 2027**.
 
 **Ce qui peut faire manquer la date** ne se code pas : la relecture de l'arabe, l'essai complet, et les quatre points RGPD.
 Si l'un manque le 31, le code est prêt et les tablettes du propriétaire l'utilisent, mais **aucune autre famille n'est
-invitée** avant qu'il soit fait. L5 touche au calcul des étoiles : il n'est publié que si les tests de caractérisation
-donnent exactement les mêmes totaux. Le gel commence le 8 février 2027 : janvier reste libre pour corriger.
+invitée** avant qu'il soit fait. Le gel commence le 8 février 2027 : janvier reste libre pour corriger.
 
 ## Arrêter la bêta
 

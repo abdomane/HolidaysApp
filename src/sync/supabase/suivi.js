@@ -1,6 +1,6 @@
 /* Le suivi à distance de cette tablette. */
 import {readOnly, saveFailed, saveNow, store} from '../../state/store.js';
-import {isTyping} from '../firebase/synchronisation.js';
+import {isTyping} from '../../ui/dom.js';
 import {compteParent} from './compte-parent.js';
 import {decorsEnLigne} from './decors.js';
 import {envoi} from './envoi.js';

@@ -92,22 +92,6 @@ test('une tablette reliée est celle d’un enfant : la bascule n’est pas prop
   await expect(page.locator('[data-act="md-parent"]')).toHaveCount(0);
 });
 
-test('famille connectée, base injoignable : on prévient, et la bascule va quand même au bout', async ({
-  page,
-}) => {
-  await page.route('**/*.firebasedatabase.app/**', route => route.abort());
-  const sync = {url: 'https://exemple.firebasedatabase.app', fam: 'CleDeFamilleFabriquee000', last: 0};
-  await demander(page, jeu({sync}));
-  await expect(fenetre(page)).toContainText('autres tablettes de la famille');
-  await page.check('#md-coche');
-  await page.click('[data-act="md-parent-ok"]');
-  await expect(page.locator('#sht')).toHaveText('La base ne répond pas');
-  expect((await lire(page)).kids).toHaveLength(2);
-  await page.click('[data-act="reset-force"]');
-  await expect(page.locator('#fa-form')).toBeVisible();
-  expect((await lire(page)).sync).toBeFalsy();
-});
-
 test('en arabe : avertissement complet, de droite à gauche', async ({page}) => {
   const arabe = famille([enfant('k1', 'سلمى'), enfant('k2', 'يونس')], {lang: 'ar'});
   await demander(page, arabe);

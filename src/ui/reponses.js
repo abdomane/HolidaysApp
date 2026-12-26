@@ -4,7 +4,7 @@ import {L, isoler} from '../i18n/langue.js';
 import {N} from '../i18n/nombres.js';
 import {rwName} from '../regles/taches.js';
 import {st} from '../state/store.js';
-import {softRender} from '../sync/firebase/synchronisation.js';
+import {softRender} from '../sync/famille.js';
 import {toast} from './components/fenetres.js';
 
 /* reponses : [{kid, pieces, etoiles, recompense}]. L'enfant affiché apprend ce qu'il a gagné. */
