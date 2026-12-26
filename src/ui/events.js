@@ -21,6 +21,7 @@ import {adresse, bump, buzz, go, render, setLang, show, switchKid, sync} from '.
 import {syncNow} from '../sync/famille.js';
 import {OUVERT, compte, envois} from '../sync/supabase/suivi.js';
 import {dfDraft} from './views/parent-famille.js';
+import {envoyerInvitation, envoyerOubli} from './views/inviter.js';
 import {choisirMotDePasse, lienRecu, recevoirLien} from './views/lien-parent.js';
 import {choisirCouleur, choisirJeux, fermerFiche} from './views/fiche.js';
 import {reglerObjectif} from './views/objectif.js';
@@ -222,6 +223,8 @@ document.addEventListener('submit', e => {
   else if (f.id === 'pln-form') enregistrerPlan();
   else if (f.id === 'mp-form') changerMotDePasse(f);
   else if (f.id === 'lp-form') choisirMotDePasse(f);
+  else if (f.id === 'inv-form') envoyerInvitation(f);
+  else if (f.id === 'ou-form') envoyerOubli(f);
   else if (f.id === 'ob') {
     const a = $('#ob-start').value,
       b = $('#ob-end').value,

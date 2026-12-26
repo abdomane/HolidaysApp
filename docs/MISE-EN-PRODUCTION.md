@@ -46,6 +46,21 @@ projet. Sans elles, les tablettes reliées affichent « Pas de connexion » pour
       entre les deux familles, puis « Quitter la grande famille ».
 - [ ] 🤖 Les mêmes migrations en production, avant la fusion dans `main`.
 
+**Migration 13 et fonction `accepter-invitation` (inviter un parent, mot de passe oublié)**, après la 12, avec un « oui »
+pour chaque projet. Sans la migration, la carte « Inviter un parent » reste cachée. Sans la fonction ou sans envoi
+d'e-mails, « J'ai un code d'invitation » et « Mot de passe oublié » répondent par une erreur.
+
+1. [ ] 🧑 Créer le compte Gmail de l'application, avec un mot de passe d'application. Régler l'envoi (SMTP) dans Supabase,
+       projet de test. Ces deux mots de passe ne vont ni dans le dépôt, ni dans une conversation.
+2. [ ] 🧑 Dans « Authentication » > « URL Configuration », autoriser seulement l'adresse de la version concernée :
+       `https://dev.holidaysapp-dev.pages.dev/` (test) ou `https://abdomane.github.io/HolidaysApp/` (production).
+3. [ ] 🤖 `20261226000013_invitations_parents.sql`, puis la fonction `accepter-invitation`, sur le projet de test. Comme
+       `relier-tablette`, elle s'appelle sans session (`--no-verify-jwt`) : c'est le code qui protège.
+4. [ ] 🧑 Sur le projet de test, **avant d'activer « Mot de passe oublié » en production** : inviter une vraie adresse avec
+       l'inscription publique fermée, ouvrir le lien, attendre le « oui », puis demander un nouveau mot de passe.
+5. [ ] 🧑 Vérifier avec chaque parent l'adresse d'un compte créé à la main : le lien part à cette adresse.
+6. [ ] 🤖 Les mêmes installations en production, avant la fusion dans `main`.
+
 ## Quand le faire
 
 Le contrôle final est la décision du **25 janvier 2027**. Le gel des publications commence le 8 février.

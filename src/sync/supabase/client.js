@@ -141,6 +141,12 @@ export function connexion(projet, outils = {}) {
       if (ok) garder({access_token: acces, refresh_token: suite, expires_in: 0});
       return {...r, ok};
     },
+    /* Le lien « mot de passe oublié » : le serveur l'envoie à l'adresse, si elle a un compte. */
+    recuperer: (email, retour) =>
+      envoyer(`/auth/v1/recover?redirect_to=${encodeURIComponent(retour)}`, {
+        methode: 'POST',
+        corps: {email},
+      }),
     /* une fonction ouverte à tous, sans session */
     publique: (nom, corps) => envoyer(`/rest/v1/rpc/${nom}`, {methode: 'POST', corps}),
     rest: (chemin, options) => avecSession(`/rest/v1/${chemin}`, options),

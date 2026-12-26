@@ -54,6 +54,14 @@ const REFUS_GRANDE_FAMILLE = {
   'demande introuvable': 'demandePartie',
 };
 
+const REFUS_INVITATION = {
+  'trop de codes': 'tropDeCodes',
+  'famille pleine': 'famillePleine',
+  'plus de place': 'plusDePlace',
+  'déjà rattaché': 'dejaRattache',
+  'invitation introuvable': 'demandePartie',
+};
+
 /* donne, absent, nouveau (le texte a changé depuis) ou retrait (demandé par un parent). */
 function etatAccord(famille) {
   if (!famille?.consentement_le) return 'absent';
@@ -197,13 +205,14 @@ export function compteParent(projet, outils = {}) {
           traces: [],
           reglages: null,
           gf: null,
+          inv: null,
           sansCopie: 0,
         };
       }
       const gids = dates.donnees.map(c => c.enfant_gid);
       const nouvelles = dates.donnees.filter(c => lues.get(c.enfant_gid)?.le !== c.maj_le);
       const liste = nouvelles.map(c => c.enfant_gid).join(',');
-      const [copies, reglages, gf] = await Promise.all([
+      const [copies, reglages, gf, inv] = await Promise.all([
         nouvelles.length
           ? client.rest(`copies?select=enfant_gid,contenu,version_format,maj_le&enfant_gid=in.(${liste})`)
           : {ok: true, donnees: []},
@@ -212,6 +221,7 @@ export function compteParent(projet, outils = {}) {
             '&order=actif.desc,local_id',
         ),
         client.rest('rpc/ma_grande_famille', {methode: 'POST', corps: {}}),
+        client.rest('rpc/mes_invitations', {methode: 'POST', corps: {}}),
       ]);
       if (!copies.ok || !Array.isArray(copies.donnees)) return echec(copies);
       for (const c of copies.donnees) lues.set(c.enfant_gid, lireCopie(c));
@@ -219,6 +229,7 @@ export function compteParent(projet, outils = {}) {
       if (!reglages.ok && reglages.statut !== 404) return echec(reglages);
       // sans la migration 11 (404), l'écran de la grande famille reste caché ; le reste du suivi marche
       if (!gf.ok && gf.statut !== 404) return echec(gf);
+      if (!inv.ok && inv.statut !== 404) return echec(inv); // 404 : sans la migration 13
       const relies = new Set(liens.donnees.map(l => l.enfant_gid));
       return {
         ok: true,
@@ -235,6 +246,7 @@ export function compteParent(projet, outils = {}) {
         traces: traces.donnees,
         reglages: reglages.ok ? reglages.donnees : null,
         gf: gf.ok && gf.donnees?.etat ? gf.donnees : null,
+        inv: inv.ok && inv.donnees?.codes ? inv.donnees : null,
         sansCopie: [...relies].filter(g => !gids.includes(g)).length,
       };
     },
@@ -245,6 +257,36 @@ export function compteParent(projet, outils = {}) {
       if (!r.ok) return echec(r);
       const code = r.donnees;
       return /^[A-Z2-9]{12}$/.test(code) ? {ok: true, code} : {ok: false, raison: 'serveur'};
+    },
+
+    /* Inviter un parent (genre : rejoindre ou nouvelle). {ok: true, code} : 16 caractères, gardé nulle part. */
+    async creerInvitation(genre) {
+      const r = await client.rest('rpc/creer_invitation_parent', {methode: 'POST', corps: {p_genre: genre}});
+      if (r.ok && /^[A-Z2-9]{16}$/.test(r.donnees)) return {ok: true, code: r.donnees};
+      const raison = REFUS_INVITATION[r.donnees?.message];
+      return raison ? {ok: false, raison} : r.ok ? {ok: false, raison: 'serveur'} : echec(r);
+    },
+    /* Confirmer la personne qui a utilisé le code, ou annuler l'invitation. */
+    async repondreInvitation(id, oui) {
+      const nom = oui ? 'confirmer_parent' : 'annuler_invitation';
+      const r = await client.rest(`rpc/${nom}`, {methode: 'POST', corps: {p_id: id}});
+      if (r.ok) return {ok: true};
+      const raison = REFUS_INVITATION[r.donnees?.message];
+      return raison ? {ok: false, raison} : echec(r);
+    },
+    /* Sans compte : contre un code, le serveur crée le compte et envoie un lien. À Francfort, comme la base. */
+    async accepterInvitation(code, email) {
+      const r = await client.fonction('accepter-invitation?forceFunctionRegion=eu-central-1', {code, email});
+      if (r.ok) return {ok: true};
+      return {
+        ok: false,
+        raison: {400: 'adresse', 403: 'codeInvitation', 429: 'limite'}[r.statut] || panne(r),
+      };
+    },
+    async motDePasseOublie(email, retour) {
+      const r = await client.recuperer(email, retour);
+      if (r.ok) return {ok: true};
+      return {ok: false, raison: {400: 'adresse', 422: 'adresse', 429: 'limite'}[r.statut] || panne(r)};
     },
 
     /* Une fonction de la migration 11. {ok: true, donnees}, ou {ok: false, raison}. */

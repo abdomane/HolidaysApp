@@ -10,7 +10,7 @@ const GID = /^[A-Za-z0-9]{4,40}$/;
 
 export const originesPour = url => (url === URL_TEST ? [ORIGINE, ORIGINE_ESSAI] : [ORIGINE]);
 
-const empreinteDe = async texte => {
+export const empreinteDe = async texte => {
   const octets = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texte));
   return Array.from(new Uint8Array(octets), o => o.toString(16).padStart(2, '0')).join('');
 };

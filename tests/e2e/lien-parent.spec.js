@@ -69,7 +69,7 @@ test('compte pas encore rattaché : le mot de passe est enregistré, et l’écr
   const etat = {parents: []};
   await parLeLien(page, lien('invite'), {etat});
   await choisir(page, NOUVEAU);
-  await expect(page.locator('#fa-form [role=alert]')).toContainText('Votre mot de passe est enregistré');
+  await expect(page.locator('#fa-form [role=alert]')).toContainText('Votre compte est prêt');
   await expect(page.locator('#fa-mail')).toHaveValue(PARENT.email);
   expect(etat.nouveau).toBe(NOUVEAU);
   expect(await session(page)).toBeNull();
