@@ -444,7 +444,6 @@ export const freshStore = () => ({
   cur: 'k1',
   kids: [freshKid('k1')],
   fam: normFam(null),
-  sync: null,
   mty: normMty(null),
   mco: normCoef(null),
 });

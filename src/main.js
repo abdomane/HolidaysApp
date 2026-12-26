@@ -33,7 +33,7 @@ import {decorer, suivreDecors} from './ui/periode.js';
 import {VIEWS, applyLang, applyTheme} from './ui/theme.js';
 import {necklace} from './ui/components/dessins.js';
 import {ecran, go, show} from './ui/render.js';
-import {awardPrizes, softRender, syncNow, syncSoon} from './sync/famille.js';
+import {awardPrizes, liee, softRender, syncNow, syncSoon} from './sync/famille.js';
 import {ESSAI, OUVERT, compte, envois} from './sync/supabase/suivi.js';
 import {majSuivi} from './ui/views/parent-suivi.js';
 import {lienRecu, recevoirLien} from './ui/views/lien-parent.js';
@@ -100,8 +100,10 @@ function start(data) {
   else if (!st.ok && OUVERT && compte.actif()) ouvrirSuivi();
   else if (!st.ok) onboard();
   else if (store.kids.length > 1 && h !== 'parent') kidChooser();
-  awardPrizes();
-  syncNow();
+  if (liee()) {
+    awardPrizes();
+    syncNow();
+  }
   envois.maintenant();
   /* jamais pendant une saisie dans l'espace parent : seul le décor est redessiné */
   suivreDecors(() => ui.fa || decorer());

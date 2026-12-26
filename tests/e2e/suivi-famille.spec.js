@@ -25,6 +25,9 @@ const connecterEtOuvrir = async page => {
 };
 const deborde = page => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
+// des fonctions de la base qui ne font que lire, même appelées en POST
+const LECTURES = ['ma_grande_famille', 'mes_invitations'];
+
 test('le parent se connecte et voit ses enfants, sans rien écrire', async ({page}) => {
   const recues = await serveurParent(page, {copies: copies()});
   const erreurs = await ouvrir(page);
@@ -62,7 +65,9 @@ test('le parent se connecte et voit ses enfants, sans rien écrire', async ({pag
   await expect(page.locator('#sf-body .sfa')).toHaveCount(0);
 
   // rien d'autre que la connexion n'est envoyé, et les données des enfants ne restent pas sur le téléphone
-  expect(recues.filter(r => r.methode !== 'GET').map(r => r.table)).toEqual(['token']);
+  expect(recues.filter(r => r.methode !== 'GET' && !LECTURES.includes(r.table)).map(r => r.table)).toEqual([
+    'token',
+  ]);
   const garde = await page.evaluate(() => JSON.stringify(localStorage));
   expect(garde).not.toContain('Enfant A');
   expect(garde).not.toContain(PARENT.motDePasse);
@@ -164,7 +169,8 @@ test('envoi ancien, tablette retirée, copie trop récente, aucun enfant', async
 });
 
 const SANS_ACCORD = {consentement_version: null, consentement_le: null};
-const ecrits = recues => recues.filter(r => r.methode !== 'GET' && r.table !== 'token').map(r => r.table);
+const ecrits = recues =>
+  recues.filter(r => r.methode !== 'GET' && ![...LECTURES, 'token'].includes(r.table)).map(r => r.table);
 
 test('première connexion : rien avant l’accord, et la case n’est jamais cochée d’avance', async ({page}) => {
   const etat = {copies: copies(), accord: accord(SANS_ACCORD)};
