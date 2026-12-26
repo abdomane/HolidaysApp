@@ -27,6 +27,8 @@ async function tablette(browser, serveur, appareil, id, nom, plus) {
 }
 async function synchroniser(page) {
   await espaceParent(page);
+  // le message de la synchronisation précédente reste dans la page : sans l'effacer, on n'attendrait pas celle-ci
+  await page.locator('#toast').evaluate(e => (e.textContent = ''));
   await page.click('#c-fam [data-act="fam-sync"]');
   await expect(page.locator('#toast')).toContainText('Scores à jour');
 }
