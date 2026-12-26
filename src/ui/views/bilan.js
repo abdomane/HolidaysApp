@@ -15,6 +15,7 @@ import {chiffreLibre, rName} from '../../regles/libelles.js';
 import {enL, rwName, tName} from '../../regles/taches.js';
 import {ui} from '../../state/interface.js';
 import {$} from '../dom.js';
+import {ic} from '../icones.js';
 
 const minutes = a => (a.m ? L(`${a.m} min`, N(Number(a.m), 'mn')) : '');
 const anglais = (a, sep) =>
@@ -151,6 +152,20 @@ export function texteBilan(k, {malus, coef = 1, defis, classement}) {
   return out.join('\n');
 }
 
+/* Jusqu'à 37 noms pour le Juz Amma : le nombre suffit, la liste s'ouvre. `ui.reste` : l'enfant dont elle est ouverte,
+   pour qu'elle le reste quand l'écran se redessine. */
+function resteAReviser(k, noms) {
+  const n = noms.length;
+  const combien = L(
+    `${N(n, 's')} pas encore ${pl(n, 'révisée', 'révisées')}`,
+    `لم تتم مراجعتها بعد: ${N(n, 's')}`,
+  );
+  return `<p class="small">${combien}</p>
+    <details class="pick" id="b-reste" data-gid="${esc(k.gid)}"${ui.reste === k.gid ? ' open' : ''}>
+    <summary>${L('Voir la liste', 'عرض القائمة')}${ic('down')}</summary>
+    <p class="small">${noms.join(L(', ', '، '))}</p></details>`;
+}
+
 /* attrs et classe : la carte sur l'écran qui l'accueille ; sous : une ligne sous le titre. */
 export function carteBilan(k, {malus, classe, attrs = '', sous = ''}) {
   const P = plan(k),
@@ -199,10 +214,7 @@ export function carteBilan(k, {malus, classe, attrs = '', sous = ''}) {
       ? L(`Révisées${NB}: `, 'تمت مراجعتها: ') +
         B.revised.map(n => `${sourate(n)} ×${B.cnt[n]}`).join(L(', ', '، '))
       : L('Aucune sourate révisée pour l’instant.', 'لم تتم مراجعة أي سورة بعد.');
-    const reste =
-      B.revised.length && B.todo.length
-        ? `<p class="small">${L(`Pas encore révisées${NB}: `, 'لم تتم مراجعتها بعد: ')}${B.todo.map(sourate).join(L(', ', '، '))}</p>`
-        : '';
+    const reste = B.revised.length && B.todo.length ? resteAReviser(k, B.todo.map(sourate)) : '';
     return `<h3 class="h3">${esc(rName(k))}</h3><p class="small">${faites}</p>${reste}`;
   };
   return `<div class="${classe}" id="c-bil" ${attrs}><h2>${L(`Bilan des vacances de ${who}`, `حصيلة عطلة ${who}`)}</h2>${sous}<div class="pfs">${figs}</div>

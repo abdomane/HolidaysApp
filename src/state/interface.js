@@ -19,6 +19,7 @@ export const ui = {
   sheet: null,
   gate: null,
   pickOpen: false,
+  reste: '',
   rgA: 112,
   rgB: 114,
   pr: '',
