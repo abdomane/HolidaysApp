@@ -384,6 +384,21 @@ html[dir='rtl'] .sfq {
   width: 16px;
   height: 16px;
 }
+.sfl .attend i {
+  --c: #fff;
+  border: 0;
+  color: var(--gold-text);
+}
+.sfl .attend i svg {
+  width: 26px;
+  height: 26px;
+}
+.sfl .attend small {
+  max-width: 55%;
+  text-align: end;
+  color: var(--gold-text);
+  font-weight: 700;
+}
 .sfa {
   margin-top: 16px;
   padding: 2px 14px 12px;
@@ -671,7 +686,21 @@ html[dir='rtl'] .sfic [data-ic='sortir'] svg {
   width: 100%;
   margin: 12px 0 0;
 }
-/* Le bilan d'un enfant */
+/* Le bilan d'un enfant ; sa liste repliée porte une flèche, qui se retourne quand elle est ouverte */
+#b-reste {
+  margin-bottom: 12px;
+}
+#b-reste summary {
+  gap: 6px;
+  width: fit-content;
+}
+#b-reste summary svg {
+  width: 18px;
+  height: 18px;
+}
+#b-reste[open] summary svg {
+  transform: rotate(180deg);
+}
 .sf[data-bilan] > .small {
   margin-bottom: 14px;
 }
