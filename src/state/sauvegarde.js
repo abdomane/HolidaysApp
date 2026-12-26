@@ -1,7 +1,7 @@
-/* Texte de la sauvegarde, sans code parent ni clé de famille. */
+/* Texte de la sauvegarde, sans code parent. */
 import {store} from './store.js';
 
-/* La sauvegarde ne contient ni code parent, ni clé de famille, ni les données des autres tablettes. */
+/* La sauvegarde ne contient ni code parent, ni les données des autres tablettes. */
 export function exportText() {
   const mine = new Set(store.kids.map(k => k.gid));
   const keep = (o, ok) => Object.fromEntries(Object.entries(o).filter(([k, v]) => ok(k, v)));
@@ -11,5 +11,5 @@ export function exportText() {
     enfants: {},
     dirty: keep(store.fam.dirty, k => /^(defis|malus)\//.test(k)),
   };
-  return JSON.stringify({...store, pin: '', sync: null, fam});
+  return JSON.stringify({...store, pin: '', fam});
 }

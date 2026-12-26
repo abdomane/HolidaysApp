@@ -1,6 +1,6 @@
 # 0003 — Firebase comme synchronisation provisoire
 
-**Statut** : accepté.
+**Statut** : remplacé le 2026-12-26 par [0005](0005-une-seule-base.md).
 
 **Décision** : garder la synchronisation Firebase Realtime Database (REST, clé de famille partagée)
 jusqu'à son remplacement par Supabase (phases 1 à 4).

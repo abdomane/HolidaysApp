@@ -1,12 +1,11 @@
 /* Espace parent : malus, défis, famille. */
-import {FB_RULES} from '../../data/regles-firebase.js';
 import {add, span, today} from '../../core/dates.js';
 import {L, isoler} from '../../i18n/langue.js';
 import {champsNom} from '../components/champs-nom.js';
 import {choixCoefficient} from '../components/coefficient.js';
 import {MAL0} from '../../data/malus-defaut.js';
 import {N} from '../../i18n/nombres.js';
-import {dLow, dShort} from '../../i18n/dates.js';
+import {dLow, dShort, hm} from '../../i18n/dates.js';
 import {st, store} from '../../state/store.js';
 import {NB, esc} from '../../core/texte.js';
 import {ic} from '../icones.js';
@@ -21,8 +20,7 @@ import {
   malusSum,
   mv,
 } from '../../regles/famille.js';
-import {SY} from '../../sync/firebase/client.js';
-import {hm} from '../../sync/firebase/synchronisation.js';
+import {SY, liee} from '../../sync/famille.js';
 import {OUVERT, suivi} from '../../sync/supabase/suivi.js';
 
 const stpX = (act, label, val, lo, hi) =>
@@ -43,8 +41,9 @@ function totalDesMalus(g) {
     `مجموع المسجَّل: ${N(tot, 'st')}. المخصوم منها: ${N(retire, 'st')} (النصف).`,
   );
 }
+/* Un malus se donne aux enfants de sa famille, jamais à ceux de la grande famille. */
 export function malusCard() {
-  const fk = famKids();
+  const fk = famKids().filter(f => f.fa);
   if (!fk.some(f => f.gid === ui.mk)) ui.mk = st.gid;
   const g = ui.mk,
     sel = famKid(g),
@@ -96,7 +95,7 @@ export function defisCard() {
       .filter(d => !d.x)
       .sort((a, b) => (a.fin ? 1 : 0) - (b.fin ? 1 : 0) || a.d1.localeCompare(b.d1));
   const row = df =>
-    `<div class="dfrow"><span><b>${esc(dfTitle(df))}</b><small>${esc(`${df.ty === 'e' ? L('Défi d’équipe', 'تحدي الفريق') : L('Classement juste', 'ترتيب عادل')}, ${L(`du ${dShort(df.d1).toLowerCase()} au ${dShort(df.d2).toLowerCase()}`, `من ${dShort(df.d1)} إلى ${dShort(df.d2)}`)}`)}</small><small>${esc(df.k.map(g => famKid(g).n).join(L(', ', '، ')))}${L(' : ', ': ')}${df.fin ? L('terminé', 'انتهى') : L('en cours', 'جارٍ')}</small></span><span>${df.fin ? '' : `<button class="btn2" data-act="df-close" data-id="${df.id}">${L('Clôturer', 'إنهاء')}</button>`}<button class="x" data-act="df-del" data-id="${df.id}" aria-label="${L('Supprimer ce défi', 'حذف هذا التحدي')}">${ic('x')}</button></span></div>`;
+    `<div class="dfrow"><span><b>${esc(dfTitle(df))}</b><small>${esc(`${df.ty === 'e' ? L('Défi d’équipe', 'تحدي الفريق') : L('Classement juste', 'ترتيب عادل')}, ${L(`du ${dShort(df.d1).toLowerCase()} au ${dShort(df.d2).toLowerCase()}`, `من ${dShort(df.d1)} إلى ${dShort(df.d2)}`)}`)}</small><small>${esc(df.k.map(g => famKid(g).n).join(L(', ', '، ')))}${L(' : ', ': ')}${df.fin ? L('terminé', 'انتهى') : L('en cours', 'جارٍ')}</small>${df.au ? `<small>${L('Créé par une autre famille', 'أنشأته عائلة أخرى')}</small>` : ''}</span><span>${df.au || df.fin ? '' : `<button class="btn2" data-act="df-close" data-id="${df.id}">${L('Clôturer', 'إنهاء')}</button>`}${df.au ? '' : `<button class="x" data-act="df-del" data-id="${df.id}" aria-label="${L('Supprimer ce défi', 'حذف هذا التحدي')}">${ic('x')}</button>`}</span></div>`;
   return `<div class="card wide" id="c-defis"><h2>${L('Compétitions et défis', 'المسابقات والتحديات')}</h2>
     <p class="lead2">${L('Classement juste : chaque enfant est jugé sur le pourcentage de son propre programme réalisé, un petit peut donc battre un grand. Défi d’équipe : les enfants additionnent leurs fleurs (journées complètes) pour atteindre un objectif commun.', 'الترتيب العادل: يُحسب كل طفل حسب نسبة ما أنجزه من برنامجه، فيمكن للصغير أن يتفوق على الكبير. تحدي الفريق: يجمع الأطفال زهراتهم (الأيام المكتملة) لبلوغ هدف مشترك.')}</p>
     ${dfs.map(row).join('')}
@@ -105,31 +104,41 @@ export function defisCard() {
     <label class="lab" for="df-t">${L('Nom du défi', 'اسم التحدي')}</label><input class="in" id="df-t" dir="auto" maxlength="60" autocomplete="off" value="${esc(D.t)}" placeholder="${esc(dfTitle({ty: D.ty}))}">
     <div class="two"><div><label class="lab" for="df-d1">${L('Début', 'البداية')}</label><input class="in" type="date" id="df-d1" value="${D.d1}"></div><div><label class="lab" for="df-d2">${L('Fin', 'النهاية')}</label><input class="in" type="date" id="df-d2" value="${D.d2}"></div></div>
     <p class="lab" id="df-kl">${L('Enfants qui participent', 'الأطفال المشاركون')}</p><div class="chk2" role="group" aria-labelledby="df-kl">${fk.map(f => `<label style="--km:${f.c}"><input type="checkbox" name="df-k" value="${f.gid}" ${D.k.includes(f.gid) ? 'checked' : ''}><span><span class="av">${esc(f.i)}</span>${esc(f.n)}</span></label>`).join('')}</div>
-    ${store.sync ? '' : `<p class="small" style="margin-top:8px">${L('Les enfants qui ont leur propre tablette apparaîtront ici une fois les tablettes reliées (carte Famille connectée).', 'سيظهر هنا الأطفال الذين لديهم لوحاتهم الخاصة بعد ربط اللوحات (بطاقة العائلة المتصلة).')}</p>`}
+    ${liee() ? '' : `<p class="small" style="margin-top:8px">${L('Les enfants qui ont leur propre tablette apparaîtront ici une fois les tablettes reliées (carte « Suivi à distance »).', 'سيظهر هنا الأطفال الذين لديهم لوحاتهم الخاصة بعد ربط اللوحات (بطاقة «المتابعة عن بُعد»).')}</p>`}
     ${D.ty === 'e' ? stpX('df-o', L('Objectif : fleurs à réunir ensemble', 'الهدف: عدد الزهرات المطلوب معًا'), D.o, 1, 999) : ''}
     ${stpX('df-b', D.ty === 'e' ? L('Étoiles bonus pour chacun si le défi est réussi', 'نجوم إضافية لكل واحد إذا نجح التحدي') : L('Étoiles bonus pour le gagnant', 'نجوم إضافية للفائز'), D.b, 0, 100)}
     <label class="lab" for="df-pr">${L('Récompense (facultatif)', 'المكافأة (اختياري)')}</label><input class="in" id="df-pr" dir="auto" maxlength="80" autocomplete="off" value="${esc(D.pr)}" placeholder="${L('Par exemple : choisir la sortie du week-end', 'مثلًا: اختيار نزهة عطلة نهاية الأسبوع')}">
     <button class="btn2 main" data-act="df-add" style="margin-top:14px">${L('Lancer le défi', 'إطلاق التحدي')}</button></div>`;
 }
+/* Les enfants que cette tablette voit en ligne. Les tablettes se relient dans la carte « Suivi à distance ». */
 export function famCard() {
-  const S = store.sync,
-    fk = famKids(),
-    lg = new Set(store.kids.map(k => k.gid)),
-    h2 = `<h2>${L('Famille connectée', 'العائلة المتصلة')}</h2>`;
-  if (!S)
-    return `<div class="card wide" id="c-fam">${h2}
-    <p class="lead2">${L('Pour un défi entre enfants qui ont chacun leur tablette, reliez les tablettes à une base en ligne gratuite (Firebase, de Google), que vous créez une seule fois. Seuls les prénoms, les scores du jour, les défis, les malus et leur coefficient y sont envoyés.', 'لتحدٍّ بين أطفال لكل منهم لوحته، تُربط اللوحات بقاعدة مجانية على الإنترنت (Firebase من Google) تُنشأ مرة واحدة. لا يُرسَل إليها إلا الأسماء ونتائج الأيام والتحديات والخصومات ومعاملها.')}</p>
-    <details class="pick"><summary>${L('Créer la base Firebase (10 minutes, sur un ordinateur)', 'إنشاء قاعدة Firebase (10 دقائق، على حاسوب)')}</summary>
-      ${L('<ol class="steps"><li>Sur un ordinateur, ouvrez console.firebase.google.com et connectez-vous avec votre compte Google.</li><li>« Créer un projet », nommez-le (par exemple mes-vacances). Google Analytics n’est pas nécessaire.</li><li>Dans le menu : Créer, Realtime Database, Créer une base de données. Emplacement : Belgique (europe-west1), puis « Démarrer en mode verrouillé ».</li><li>Onglet Règles : remplacez tout le texte par celui ci-dessous, puis Publier.</li><li>Onglet Données : copiez l’adresse affichée en haut (elle finit par firebasedatabase.app) et collez-la ci-dessous.</li></ol>', '<ol class="steps"><li>على حاسوب، افتح console.firebase.google.com وسجّل الدخول بحساب Google.</li><li>«إنشاء مشروع» وسمّه (مثلًا mes-vacances). لا حاجة إلى Google Analytics.</li><li>من القائمة: Build ثم Realtime Database ثم إنشاء قاعدة بيانات. الموقع: بلجيكا (europe-west1)، ثم «البدء في الوضع المقفل».</li><li>في تبويب القواعد (Rules): استبدل النص كله بالنص أدناه، ثم انشر (Publish).</li><li>في تبويب البيانات (Data): انسخ العنوان الظاهر في الأعلى (ينتهي بـ firebasedatabase.app) والصقه أدناه.</li></ol>')}
-      <textarea class="in ta code" rows="9" readonly aria-label="${L('Règles Firebase', 'قواعد Firebase')}">${esc(FB_RULES)}</textarea><button class="btn2" data-act="fb-rules">${L('Copier les règles', 'نسخ القواعد')}</button></details>
-    <label class="lab" for="fb-url">${L('Adresse de la base', 'عنوان القاعدة')}</label><input class="in code" id="fb-url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://…firebasedatabase.app" value="${esc(ui.fbUrl || '')}">
-    <button class="btn2 main" data-act="fam-create">${L('Créer la famille', 'إنشاء العائلة')}</button>
-    <h3 class="h3">${L('Rejoindre une famille', 'الانضمام إلى عائلة')}</h3>
-    <p class="small">${L('Sur une tablette déjà reliée : Espace parent, Famille connectée, Inviter une tablette. Scannez le QR code avec cette tablette, ou collez ici le lien d’invitation.', 'على لوحة متصلة: ركن الوالدين، العائلة المتصلة، دعوة لوحة. امسح رمز QR بهذه اللوحة، أو الصق رابط الدعوة هنا.')}</p>
-    <div class="row"><input class="in code" id="fb-join" autocomplete="off" spellcheck="false" placeholder="${L('Lien d’invitation', 'رابط الدعوة')}" value="${esc(ui.fbJoin || '')}"><button class="addb" data-act="fam-join">${L('Rejoindre', 'انضمام')}</button></div></div>`;
-  return `<div class="card wide" id="c-fam">${h2}
-    ${SY.ok === false ? `<p class="warn">${L('Pas de connexion pour l’instant : les scores partiront dès le retour d’Internet.', 'لا يوجد اتصال حاليًا: ستُرسَل النتائج عند عودة الإنترنت.')}</p>` : `<p class="okm">${S.last ? L(`Tablette reliée. Dernière mise à jour à ${hm(S.last)}.`, `اللوحة متصلة. آخر تحديث: ${hm(S.last)}.`) : L('Tablette reliée.', 'اللوحة متصلة.')}</p>`}
-    <p class="lab">${L('Enfants de la famille', 'أطفال العائلة')}</p><div class="kidrow">${fk.map(f => `<span class="kch" style="--km:${f.c}"><span class="av">${esc(f.i)}</span>${esc(f.n)}${lg.has(f.gid) ? `<small>${L('sur cette tablette', 'على هذه اللوحة')}</small>` : `<button class="x" data-act="fam-kick" data-id="${f.gid}" aria-label="${esc(L(`Retirer ${f.n} de la famille`, `إزالة ${f.n} من العائلة`))}">${ic('x')}</button>`}</span>`).join('')}</div>
-    <p class="small">${L('Le lien d’invitation donne accès aux données de la famille : ne l’envoyez qu’à vos propres appareils.', 'رابط الدعوة يتيح الوصول إلى بيانات العائلة: لا ترسله إلا إلى أجهزتك.')}</p>
-    <button class="btn2 main" data-act="fam-inv">${L('Inviter une tablette', 'دعوة لوحة')}</button><button class="btn2" data-act="fam-sync">${L('Synchroniser maintenant', 'مزامنة الآن')}</button><button class="btn2 danger" data-act="fam-quit">${L('Déconnecter cette tablette', 'فصل هذه اللوحة')}</button></div>`;
+  if (!OUVERT) return '';
+  const titre = `<h2>${L('Défis entre tablettes', 'التحديات بين اللوحات')}</h2>`;
+  if (!liee())
+    return `<div class="card wide" id="c-fam">${titre}<p class="lead2">${L(
+      'Pour un défi entre enfants qui ont chacun leur tablette, reliez chaque tablette avec un code (carte « Suivi à distance »). Pour jouer avec des cousins, ouvrez « Grande famille » sur votre téléphone.',
+      'لتحدٍّ بين أطفال لكل منهم لوحته، اربطوا كل لوحة برمز (بطاقة «المتابعة عن بُعد»). وللعب مع أبناء العم والخال، افتحوا «العائلة الكبيرة» على هاتفكم.',
+    )}</p></div>`;
+  const ici = new Set(store.kids.map(k => k.gid));
+  const enfant = f =>
+    `<span class="kch" style="--km:${f.c}"><span class="av">${esc(f.i)}</span>${esc(f.n)}${ici.has(f.gid) ? `<small>${L('sur cette tablette', 'على هذه اللوحة')}</small>` : ''}</span>`;
+  const groupe = (nom, enfants) =>
+    enfants.length
+      ? `<p class="lab">${nom}</p><div class="kidrow">${enfants.map(enfant).join('')}</div>`
+      : '';
+  const fk = famKids();
+  const etat =
+    SY.ok === false
+      ? `<p class="warn">${L('Pas de connexion pour l’instant : les scores partiront dès le retour d’Internet.', 'لا يوجد اتصال حاليًا: ستُرسَل النتائج عند عودة الإنترنت.')}</p>`
+      : `<p class="okm">${SY.last ? L(`Dernière mise à jour à ${hm(SY.last)}.`, `آخر تحديث: ${hm(SY.last)}.`) : L('Mise à jour en cours…', 'جارٍ التحديث…')}</p>`;
+  return `<div class="card wide" id="c-fam">${titre}${etat}
+    ${groupe(
+      L('Votre famille', 'عائلتكم'),
+      fk.filter(f => f.fa),
+    )}
+    ${groupe(
+      L('Grande famille', 'العائلة الكبيرة'),
+      fk.filter(f => !f.fa),
+    )}
+    <button class="btn2" data-act="fam-sync">${L('Synchroniser maintenant', 'مزامنة الآن')}</button></div>`;
 }

@@ -332,6 +332,7 @@ const defi = shape(
     o: entier(1, 999, 20),
     u: nombre,
     x: drapeau,
+    au: facultatif(drapeau), // créé par une autre famille : il se lit sans se modifier
     fin: v => (obj(v) ? finDeDefi(v, {}) : null),
   },
   {refuse: (_, ctx) => !okId(ctx.id)},
@@ -375,7 +376,8 @@ const scoresParJour = v => {
 };
 export const normEnf = shape(
   'enfant',
-  {p: v => profilDEnfant(v, {}), j: scoresParJour, u: nombre},
+  /* fa : un enfant de la même famille, à qui on peut donner un malus */
+  {p: v => profilDEnfant(v, {}), j: scoresParJour, u: nombre, fa: facultatif(drapeau)},
   {refuse: e => !obj(e.p)},
 );
 function normFam(f) {
@@ -404,20 +406,23 @@ function normFam(f) {
   if (obj(f.dirty))
     for (const [k, v] of Object.entries(f.dirty))
       if (/^(defis|malus|enfants)(\/[A-Za-z0-9]+){1,2}$/.test(k)) o.dirty[k] = v === 'del' ? 'del' : 1;
+  if (/^[\w-]{1,40}$/.test(f.ap || '')) o.ap = f.ap; // la liaison qui a rempli ces données (un uuid)
   return o;
 }
-export const okUrl = u =>
-  /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.(firebaseio\.com|firebasedatabase\.app)$/i.test(u) ||
-  (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && /^http:\/\/127\.0\.0\.1:\d+$/.test(u));
-const urlDeSync = v =>
-  String(v || '')
-    .trim()
-    .replace(/\/+$/, '');
-const normSync = shape(
-  'synchronisation',
-  {url: urlDeSync, fam: tel, last: nombre},
-  {refuse: s => !(okUrl(urlDeSync(s.url)) && /^[A-Za-z0-9]{20,40}$/.test(s.fam || ''))},
-);
+/* Enlève de fam ce qui vient d'autres tablettes que celle des enfants gids, et prépare le reste à repartir. */
+export function detacher(fam, gids) {
+  const ici = new Set(gids);
+  fam.enfants = {};
+  delete fam.ap;
+  for (const [id, d] of Object.entries(fam.defis))
+    if (d.au || d.k.some(g => !ici.has(g))) delete fam.defis[id];
+  for (const g of Object.keys(fam.malus)) if (!ici.has(g)) delete fam.malus[g];
+  fam.dirty = {};
+  for (const id of Object.keys(fam.defis)) fam.dirty['defis/' + id] = 1;
+  for (const [g, m] of Object.entries(fam.malus))
+    for (const id of Object.keys(m)) fam.dirty[`malus/${g}/${id}`] = 1;
+  return fam;
+}
 const motif = shape('motif de malus', {
   id: v => String(v).slice(0, 20),
   ...champsNom(MAL0, 50),
@@ -439,7 +444,6 @@ export const freshStore = () => ({
   cur: 'k1',
   kids: [freshKid('k1')],
   fam: normFam(null),
-  sync: null,
   mty: normMty(null),
   mco: normCoef(null),
 });
@@ -479,7 +483,8 @@ export function normStore(x) {
               .map(b => b.id),
           ]),
         ];
-  const tablette = reglagesDeTablette(x, {kids});
+  const tablette = reglagesDeTablette(x, {kids}),
+    fam = normFam(x.fam);
   return {
     v: 3,
     lang: tablette.lang,
@@ -487,8 +492,12 @@ export function normStore(x) {
     pin: tablette.pin,
     cur: tablette.cur,
     kids,
-    fam: normFam(x.fam),
-    sync: normSync(x.sync),
+    fam: obj(x.sync)
+      ? detacher(
+          fam,
+          kids.map(k => k.gid),
+        )
+      : fam, // x.sync : l'ancienne famille Firebase, quittée
     mty: normMty(x.mty),
     mco: normCoef(x.mco),
   };

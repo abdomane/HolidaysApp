@@ -22,10 +22,6 @@ export function ouvrirModeParent() {
       'leurs étoiles, leurs pièces d’or et leurs récompenses.',
     `تنبيه: ستفقدون كل ملفات الأطفال على هذا الجهاز (${noms})، مع مهامهم ونجومهم وعملاتهم الذهبية ومكافآتهم.`,
   );
-  const partages = L(
-    'Ils disparaîtront aussi des autres tablettes de la famille connectée.',
-    'وسيختفون أيضًا من لوحات العائلة المتصلة الأخرى.',
-  );
   const garder = L(
     'Pensez à la sauvegarde avant. Gardez-la ailleurs, par exemple dans un message à vous-même : elle permet de ' +
       'retrouver les profils, sur cet appareil ou sur un autre.',
@@ -38,7 +34,7 @@ export function ouvrirModeParent() {
     'احتفظتُ بالنسخة الاحتياطية في مكان آخر، أو لا أحتاج إليها.',
   );
   openSheet(`<h2 id="sht">${L(`Passer en mode parent${NB}?`, 'التحويل إلى وضع الوالدين؟')}</h2>
-    <p class="warn">${esc(attention)}${store.sync ? ` ${partages}` : ''}</p>
+    <p class="warn">${esc(attention)}</p>
     <p class="lead">${garder}</p>
     <button class="btn2 main" data-act="bk-copy">${L('Copier la sauvegarde', 'حفظ نسخة احتياطية')}</button>
     ${isFramed() ? '' : `<button class="btn2" data-act="bk-dl">${telecharger}</button>`}

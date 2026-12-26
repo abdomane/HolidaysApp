@@ -11,8 +11,7 @@ store = {
   pin: '1234' | '',                        // code parent en clair (F-10)
   cur: identifiant du profil affiché,
   kids: [ kid, … ],                        // 8 au plus
-  fam:  { defis, malus, enfants, dirty },  // copie locale de la base en ligne
-  sync: { url, fam, last } | null,         // fam = clé de famille
+  fam:  { defis, malus, enfants, dirty, ap? },  // copie locale de la base en ligne ; ap : la liaison qui l'a remplie
   mty:  [ { id, k, t, a?, v } ]            // motifs de malus, 12 au plus ; t français, a arabe (facultatif)
 }
 
@@ -57,18 +56,22 @@ Dates calendaires locales `AAAA-MM-JJ` ; horodatages en millisecondes.
 Autres clés : `mesVacances.illisible.<horodatage>` (données non lues, mises de côté) et
 `mesVacances.avantRestauration` (état précédant la dernière restauration).
 
-## En ligne (Firebase, provisoire)
+## En ligne (Supabase) : défis, malus et grande famille
+
+Tables des migrations 11 et 12, fermées en direct. La tablette passe par `echanger_famille(p_envoi)` :
 
 ```
-familles/<clé>/
-  info                    { cree, v }
-  enfants/<gid>           { p: { n, g, th }, j: { date: [faites, demandées, complète] }, u }
-  defis/<id>              { id, t, ty: 'c'|'e', d1, d2, k: [gid], pr, b, o, u, x, fin }
-  malus/<gid>/<id>        { id, d, k, t, a?, v, r, x, at, u }
+envoi   = { enfants: { gid: { p: { n, g, th }, j: { date: [faites, demandées, complète] } } },
+            defis:   { id: { id, t, ty: 'c'|'e', d1, d2, k: [gid], pr, b, o, u, x, fin } },
+            malus:   { gid: { id: { id, d, k, t, a?, v, r, x, at, u } } },
+            retires: [ gid ] }                   // profils supprimés sur la tablette
+réponse = { enfants: { gid: { p, j, fa } },      // fa : de la même famille
+            defis:   { id: { …, au } },          // au : créé par une autre famille
+            malus }                              // ceux de la famille seulement
 ```
 
-En cas de conflit, l'entrée au `u` le plus récent l'emporte. `x: 1` marque une suppression.
-Récits, notes et sourates ne quittent pas la tablette.
+En cas de conflit, l'entrée au `u` le plus récent l'emporte. `x: 1` marque une suppression. Un enfant que le parent n'a
+pas relié ne part pas. Les autres familles ne voient que les enfants « partagés » par leurs parents.
 
 ## En ligne (Supabase) : les plans de vacances
 

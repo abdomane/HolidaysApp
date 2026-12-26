@@ -6,7 +6,7 @@ import {IDEAS} from '../data/programme.js';
 import {add, okISO, span, today} from '../core/dates.js';
 import {AR, L} from '../i18n/langue.js';
 import {dShort} from '../i18n/dates.js';
-import {$} from './dom.js';
+import {$, isTyping} from './dom.js';
 import {save, saveNow, st, store} from '../state/store.js';
 import {freshKid} from '../state/schema.js';
 import {ui} from '../state/interface.js';
@@ -18,8 +18,7 @@ import {applyLang, applyTheme} from './theme.js';
 import {dayLine} from './views/bilan.js';
 import {memNote} from './views/parent.js';
 import {adresse, bump, buzz, go, render, setLang, show, switchKid, sync} from './render.js';
-import {isTyping, syncNow} from '../sync/firebase/synchronisation.js';
-import {askJoin} from '../sync/firebase/famille.js';
+import {syncNow} from '../sync/famille.js';
 import {OUVERT, compte, envois} from '../sync/supabase/suivi.js';
 import {dfDraft} from './views/parent-famille.js';
 import {choisirMotDePasse, lienRecu, recevoirLien} from './views/lien-parent.js';
@@ -130,8 +129,6 @@ document.addEventListener('input', e => {
   } else if (t.id === 'ob-start' || t.id === 'ob-end') obNote();
   else if (t.id === 'df-t') dfDraft().t = t.value.slice(0, 60);
   else if (t.id === 'df-pr') dfDraft().pr = t.value.slice(0, 80);
-  else if (t.id === 'fb-url') ui.fbUrl = t.value;
-  else if (t.id === 'fb-join') ui.fbJoin = t.value;
   else if (t.id === 'rl-code') ui.rlCode = t.value;
   else if (t.dataset.mt) {
     const m = store.mty.find(x => x.id === t.dataset.mt);
@@ -256,7 +253,6 @@ document.addEventListener('submit', e => {
     ui.day = today();
     show('aujourdhui', true);
     if (pas) history.back(); // le « retour » du téléphone ne doit pas rester sans effet
-    if (ui.join) setTimeout(askJoin, 600);
     safely(() => {
       if (!isFramed() && navigator.storage && navigator.storage.persist)
         navigator.storage.persist().catch(() => {});
@@ -359,7 +355,7 @@ document.addEventListener('visibilitychange', () => {
     ui.prev = null;
     render();
   }
-  if (store.sync) syncNow();
+  syncNow();
   envois.maintenant();
   revenirAuxRubriques(); // téléphone du parent
   actualiserSuivi();

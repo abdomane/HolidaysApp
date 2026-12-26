@@ -70,7 +70,7 @@ HolidaysApp/
 │  │  └─ sauvegarde.js          Export / restauration, avec copie préalable (F-03, F-04)
 │  │
 │  ├─ sync/                     Tout ce qui parle à un serveur
-│  │  ├─ firebase/              Synchronisation provisoire actuelle (retirée après la Phase 4)
+│  │  ├─ famille.js             Défis et malus entre tablettes reliées
 │  │  └─ supabase/              client.js, auth.js, familles.js, realtime.js, outbox.js (Phases 1 à 4)
 │  │
 │  ├─ i18n/                     L(), G(), N(), pl() ; contrôle de parité français/arabe
@@ -182,7 +182,7 @@ Notes :
 - L'adresse d'essai est **publique** pour qui la connaît : n'y saisir que des prénoms inventés. L'accès peut être limité dans Cloudflare (projet > « Settings » > « General » > « Enable access policy »).
 - Les chemins sont relatifs (`base: './'`) : la même construction marche sous `/HolidaysApp/` et à la racine.
 - La production demande **deux** conditions : une construction faite avec `PROJET_SUPABASE=production` et l'adresse publiée (`projetPour`, dans `src/sync/supabase/projets.js`). Dans tous les autres cas, l'application parle au projet de test. Les adresses et les clés publiques des deux projets sont dans ce fichier.
-- Aujourd'hui, l'adresse de la base Firebase est saisie par le parent dans l'application, pas dans le dépôt. Ce fonctionnement provisoire disparaît avec Supabase.
+- Firebase est retiré depuis le 2026-12-26 (ADR 0005).
 - Les variables d'environnement de Vite sont **visibles dans le navigateur**. On n'y met jamais de secret.
 
 ---

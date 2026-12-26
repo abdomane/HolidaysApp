@@ -1,12 +1,11 @@
 /* Espace parent : relier cette tablette au compte d'un parent, pour un suivi à distance. */
 import {iso} from '../../core/dates.js';
 import {NB, esc} from '../../core/texte.js';
-import {dLow, dShort} from '../../i18n/dates.js';
+import {dLow, dShort, hm} from '../../i18n/dates.js';
 import {L} from '../../i18n/langue.js';
 import {initial, kidColor, kidName} from '../../state/enfant.js';
 import {ui} from '../../state/interface.js';
 import {store} from '../../state/store.js';
-import {hm} from '../../sync/firebase/synchronisation.js';
 import {OUVERT, envois, suivi} from '../../sync/supabase/suivi.js';
 import {$} from '../dom.js';
 import {boutonModeParent} from './mode-parent.js';

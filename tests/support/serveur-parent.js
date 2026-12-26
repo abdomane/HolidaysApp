@@ -150,6 +150,11 @@ export async function serveurParent(page, etat) {
       Object.assign(visee, q.postDataJSON());
       return repondre(200, [{id: visee.id}]);
     }
+    if (table === 'ma_grande_famille') return etat.gf ? repondre(200, etat.gf) : repondre(404, {});
+    if (etat.gf && /_grande_famille$|^partager_enfant$/.test(table)) {
+      const r = etat.repondreGf(table, q.postDataJSON());
+      return r.refus ? repondre(400, {message: r.refus}) : repondre(200, r.donnees ?? null);
+    }
     if (table === 'reglages') {
       etat.reglages ||= fauxReglages('parent');
       const r = etat.reglages.repondre(q.method(), q.url(), q.postDataJSON());

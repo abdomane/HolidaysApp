@@ -770,3 +770,8 @@ html[dir='rtl'] .sfic [data-ic='sortir'] svg {
   min-height: 64px;
   padding: 9px 0;
 }
+/* Accepter ou refuser une famille : les deux boutons sous son nom */
+.sfl li.gfr {
+  justify-content: flex-start;
+  gap: 10px;
+}

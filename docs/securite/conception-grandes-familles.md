@@ -2,7 +2,9 @@
 
 **Décisions du propriétaire, 2026-12-26** : distinguer la famille de la grande famille ; quitter Firebase pour une seule
 base ; un parent crée un code et le partage ; rien n'est visible avant l'accord de la personne qui a créé le code.
-**Le détail ci-dessous est une proposition. Rien n'est codé.** Les comptes et les e-mails sont dans
+**Codé sur la branche `feature/une-seule-base`** (PR 1, 2, 4, 5 et 7 du tableau 6), pas encore installé ni publié. Écarts avec
+la proposition : un enfant se retire de tous les défis communs (« Ne plus partager »), pas défi par défi ; l'adresse du
+demandeur n'est vérifiée que si l'inscription par e-mail l'exige. Les comptes et les e-mails sont dans
 [conception-invitations.md](conception-invitations.md).
 
 ## 1. Les deux niveaux

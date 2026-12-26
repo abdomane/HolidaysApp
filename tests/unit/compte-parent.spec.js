@@ -38,6 +38,8 @@ async function monter(etat = {}) {
     }
     const relies = (etat.relies || [A, B]).map(g => ({appareil_id: 'ap1', enfant_gid: g}));
     if (table === 'appareil_enfants') return json(200, relies);
+    if (table === 'ma_grande_famille') return json(etat.gf ? 200 : 404, etat.gf || {});
+    if (table === 'repondre_grande_famille') return json(etat.refus || 200, {message: etat.message});
     if (table === 'creer_code') return json(200, etat.code ?? CODE);
     if (table === 'demandes') {
       if (options.method === 'GET') return json(200, etat.demandes || []);
@@ -169,6 +171,19 @@ test('effacer un enfant en ligne, et un échec n’est pas annoncé comme fait',
   expect(await m.compte.effacerEnfant(A)).toEqual({ok: false, raison: 'serveur'});
   m.etat.coupe = true;
   expect(await m.compte.effacerEnfant(A)).toEqual({ok: false, raison: 'reseau'});
+});
+
+test('grande famille : absente si la base ne la connaît pas, et les refus ont leur raison', async () => {
+  const m = await monter();
+  await entrer(m);
+  expect((await m.compte.lire()).gf).toBeNull();
+  m.etat.gf = {etat: 'aucune', familles: [], demandes: [], enfants: []};
+  expect((await m.compte.lire()).gf).toEqual(m.etat.gf);
+  Object.assign(m.etat, {refus: 400, message: 'grande famille pleine'});
+  const accepter = () => m.compte.grandeFamille('repondre_grande_famille', {p_famille: 'f2', p_oui: true});
+  expect(await accepter()).toEqual({ok: false, raison: 'groupePlein'});
+  m.etat.message = 'autre';
+  expect(await accepter()).toEqual({ok: false, raison: 'serveur'});
 });
 
 test('les tablettes avec leurs enfants, et le retrait d’une seule', async () => {

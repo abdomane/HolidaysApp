@@ -93,6 +93,8 @@ export function liaison(projet, outils = {}) {
         `reglages?enfant_gid=eq.${gid}&genre=eq.${genre}&local_id=eq.${id}&version=eq.${version}&select=version`,
         {methode: 'PATCH', entetes: {Prefer: 'return=representation'}, corps: {contenu, actif}},
       ),
+    /* Les défis et les malus (migration 12) : {enfants, defis, malus, retires} contre tout ce que la tablette peut voir. */
+    echanger: envoi => client.rest('rpc/echanger_famille', {methode: 'POST', corps: {p_envoi: envoi}}),
     /* statut : appliquee ou impossible */
     repondre: (id, statut) =>
       client.rest(`demandes?id=eq.${encodeURIComponent(id)}`, {methode: 'PATCH', corps: {statut}}),

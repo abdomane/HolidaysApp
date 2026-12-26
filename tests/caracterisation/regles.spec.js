@@ -173,20 +173,6 @@ test('limites : défi à 8 participants, malus de 1 à 50, identifiants', async 
   expect(vu).toEqual({participants: 8, malus: [1, 1, 50, 50], ids: [false, true, true, false, false]});
 });
 
-test('adresse de base : Firebase en https, ou 127.0.0.1 depuis une page locale', async ({page}) => {
-  const vu = await page.evaluate(() =>
-    [
-      'https://x.firebaseio.com',
-      'https://x.europe-west1.firebasedatabase.app',
-      'http://127.0.0.1:8766',
-      'http://x.firebaseio.com',
-      'https://firebaseio.com.example.org',
-      'https://example.org',
-    ].map(window.__mv.okUrl),
-  );
-  expect(vu).toEqual([true, true, true, false, false, false]);
-});
-
 test('classement : à pourcentage égal, les journées complètes départagent', async ({page}) => {
   // Même nombre de missions faites : groupées en une journée complète, ou éparpillées.
   const fleurie = enfant('k1', 'Zoé', {jours: {[jour(19)]: journee()}});
