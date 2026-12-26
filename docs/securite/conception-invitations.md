@@ -1,35 +1,42 @@
 # Conception : inviter un parent sans script SQL
 
-**Statut : proposition du 2026-12-26, à valider par le propriétaire (section 14). Rien n'est codé, aucune migration
-n'est écrite.** Elle complète la section 2 de [conception-supabase.md](conception-supabase.md). Le volet données
+**Statut : proposition du 2026-12-26, mise à jour avec les réponses du propriétaire (section 14). Rien n'est codé,
+aucune migration n'est écrite.** Elle complète la section 2 de [conception-supabase.md](conception-supabase.md). Le volet données
 personnelles est dans [rgpd-dossier.md](rgpd-dossier.md), le calendrier dans [ouverture-beta.md](ouverture-beta.md).
 
 ## 1. En bref
 
 - Aujourd'hui, le propriétaire crée chaque compte dans Supabase, puis lance un script SQL.
-- Demain, il crée un **code** dans l'application et le donne à la personne. Le code sert une fois, pendant 24 heures.
+- Demain, un parent crée un **code** dans l'application et le partage.
 - La personne tape le code et son adresse. Une **fonction du serveur** crée le compte et envoie un lien par e-mail.
 - L'inscription publique reste **fermée** : sans code valable, aucun compte.
 - Il n'existe **aucune liste de familles** : l'application ne montre jamais les familles existantes.
-- Pour rejoindre une famille qui a déjà des enfants, le propriétaire **confirme** la personne avant qu'elle voie quoi
-  que ce soit.
-- Aucune règle d'étoiles, de pièces ou de malus ne change.
+- Pour rejoindre une famille ou une grande famille, le **créateur du code confirme** la personne avant qu'elle voie un
+  seul enfant.
+- Aucun calcul d'étoiles, de pièces ou de malus ne change.
 
-## 2. Deux codes, deux usages
+## 2. Trois codes, trois usages
 
-|                         | « Rejoindre ma famille »                | « Créer sa propre famille »                 |
-| ----------------------- | --------------------------------------- | ------------------------------------------- |
-| Pour qui                | l'autre parent des mêmes enfants        | une autre famille, avec ses propres enfants |
-| Qui crée le code        | le parent propriétaire de cette famille | l'administrateur de l'application seulement |
-| Rôle obtenu             | `parent`                                | `proprietaire` d'une famille neuve et vide  |
-| Ce que la personne voit | tous les enfants de la famille          | rien, jusqu'à ce qu'elle relie sa tablette  |
-| Confirmation            | **oui**, par le propriétaire            | non : il n'y a rien à protéger              |
+La différence entre famille et grande famille est dans
+[conception-grandes-familles.md](conception-grandes-familles.md).
 
-**Premier cas concret** (une personne de la famille élargie, son propre enfant) : c'est « créer sa propre famille ».
-Avec « rejoindre ma famille », elle verrait tous les enfants de l'autre foyer.
+|                         | « Rejoindre ma famille »         | « Rejoindre la grande famille »              | « Créer sa famille », seule |
+| ----------------------- | -------------------------------- | -------------------------------------------- | --------------------------- |
+| Nom dans la base        | `rejoindre`                      | `grande_famille`                             | `nouvelle`                  |
+| Pour qui                | l'autre parent des mêmes enfants | un parent de la famille élargie              | une famille sans lien       |
+| Qui crée le code        | le propriétaire de la famille    | **n'importe quel parent**                    | l'administrateur            |
+| Durée et usage          | 24 heures, une fois              | 7 jours, 10 demandes au plus                 | 24 heures, une fois         |
+| Ce que la personne voit | tous les enfants de la famille   | les défis et scores des enfants participants | rien, sauf ses enfants      |
+| Confirmation            | **oui**, par le créateur du code | **oui**, par le créateur du code             | non : rien à protéger       |
+
+Sans compte, un parent qui utilise un code `grande_famille` obtient un compte **et sa propre famille**, vide, dont il est
+propriétaire. Il s'en sert tout de suite ; seule la grande famille attend la confirmation.
 
 « Administrateur » existe déjà : table `private.administrateurs` et `private.est_administrateur()` (migration 5).
-Un parent ordinaire ne peut pas inviter une autre famille : sinon la bêta grandirait sans contrôle.
+Le plafond de 10 familles, imposé par la base, garde la bêta petite même si chaque parent peut inviter.
+
+Les sections 3 à 10 décrivent les codes à usage unique. Pour `grande_famille`, une demande ne brûle pas le code : elle
+compte une des 10 demandes.
 
 ## 3. Le déroulé
 
@@ -77,19 +84,19 @@ une contrainte. Mélanger les deux ferait courir le risque qu'un code de tablett
 
 ### `invitations_parents` (nouvelle)
 
-| Colonne               | Type              | Rôle                                                   |
-| --------------------- | ----------------- | ------------------------------------------------------ |
-| `id`                  | identifiant       | clé primaire                                           |
-| `genre`               | texte             | `rejoindre` ou `nouvelle`                              |
-| `famille_id`          | identifiant       | rempli si `rejoindre`, vide si `nouvelle` (contrainte) |
-| `empreinte_code`      | texte, unique     | empreinte SHA-256 ; **jamais le code**                 |
-| `cree_par`, `cree_le` | identifiant, date | posés par le serveur                                   |
-| `expire_le`           | date et heure     | 24 heures au plus après `cree_le` (contrainte)         |
-| `essais`              | entier, 0 à 5     | adresses essayées avec ce code                         |
-| `utilisee_le`         | date et heure     | rempli = code brûlé                                    |
-| `annulee_le`          | date et heure     | rempli = annulée ou refusée par l'invitant             |
-| `compte_id`           | identifiant       | le compte invité ; vidé si le compte est supprimé      |
-| `confirmee_le`        | date et heure     | `rejoindre` seulement : le propriétaire a dit oui      |
+| Colonne               | Type                                     | Rôle                                                                          |
+| --------------------- | ---------------------------------------- | ----------------------------------------------------------------------------- |
+| `id`                  | identifiant                              | clé primaire                                                                  |
+| `genre`               | texte                                    | `rejoindre`, `grande_famille` ou `nouvelle`                                   |
+| `famille_id`          | identifiant                              | la famille de l'invitant ; vide si `nouvelle` (contrainte)                    |
+| `empreinte_code`      | texte, unique                            | empreinte SHA-256 ; **jamais le code**                                        |
+| `cree_par`, `cree_le` | identifiant, date                        | posés par le serveur                                                          |
+| `expire_le`           | date et heure                            | 24 heures au plus après `cree_le`, 7 jours pour `grande_famille` (contrainte) |
+| `essais`              | entier, 0 à 5 (10 pour `grande_famille`) | adresses essayées avec ce code                                                |
+| `utilisee_le`         | date et heure                            | rempli = code brûlé                                                           |
+| `annulee_le`          | date et heure                            | rempli = annulée ou refusée par l'invitant                                    |
+| `compte_id`           | identifiant                              | le compte invité ; vidé si le compte est supprimé                             |
+| `confirmee_le`        | date et heure                            | `rejoindre` seulement : le propriétaire a dit oui                             |
 
 - RLS activée et **aucune règle** : personne ne la lit ni ne l'écrit en direct, comme `invitations`.
 - L'adresse e-mail n'y est pas. Elle reste dans le service de comptes.
@@ -250,44 +257,15 @@ adresse a un compte. Il ne peut essayer que 5 adresses par code. C'est accepté 
 | Conflit entre parents séparés                                    | haute   | hors de portée technique : le propriétaire décide, l'autre parent peut s'opposer (voir le dossier RGPD) |
 | Fausse déclaration d'autorité parentale                          | moyenne | invitation personnelle seulement, familles connues, phrase explicite dans l'accord                      |
 
-## 11. Partager la clé Firebase entre familles
+## 11. Fin de la clé Firebase partagée
 
-C'est le point le plus faible de l'idée « une famille Supabase chacun, défis communs par Firebase ».
+**Décidé le 2026-12-26 : on quitte Firebase, une seule base, Supabase.** Aucune nouvelle famille ne reçoit la clé.
 
-**Ce que la clé permet**, d'après `FB_RULES` et `src/sync/firebase/` : il n'y a ni compte ni rôle. Qui a la clé
-**lit et écrit tout**, pour toutes les tablettes reliées.
+La raison : la clé n'a ni compte ni rôle. Qui la possède lit et modifie les prénoms, les journées, les défis et les malus
+de tous les enfants reliés, et le coefficient des malus d'un foyer s'impose aux autres, jusque dans leur famille Supabase
+(`src/core/reglages.js` ; lu dans le code, pas essayé sur deux tablettes). « Demander le retrait » n'arrête pas Firebase.
 
-| Partagé                                    | Conséquence entre deux foyers                                                                                           |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| Prénom, genre, thème, journées des enfants | chaque foyer voit ceux des autres enfants, et peut les effacer                                                          |
-| Défis                                      | chacun peut créer, clôturer ou supprimer un défi ; un prix peut donner jusqu'à 100 étoiles à un enfant d'un autre foyer |
-| Malus                                      | chacun peut noter, « racheter » ou effacer un malus d'un enfant d'un autre foyer                                        |
-| **Coefficient des malus**                  | **une seule valeur pour tous** : le dernier foyer qui le règle l'impose aux autres                                      |
-| La clé elle-même                           | impossible de la retirer à un seul foyer : il faut recréer une famille et relier toutes les autres tablettes            |
-
-**Le mélange va plus loin que Firebase.** Le coefficient reçu par Firebase devient celui de la tablette
-(`store.mco`), et la tablette l'envoie ensuite à **sa** famille Supabase (`src/core/reglages.js`). Un réglage fait dans un
-foyer arrive donc sur le téléphone des parents de l'autre, et peut retirer des étoiles à leurs enfants. Les malus notés
-par l'autre foyer arrivent aussi dans la copie. C'est une lecture du code, pas un essai sur deux tablettes.
-
-De plus :
-
-- le bouton « Demander le retrait » arrête Supabase, **pas Firebase** ;
-- le texte de l'accord ne parle pas de Firebase ni des autres foyers ;
-- le code parent d'une seule tablette suffit à agir sur tous les enfants.
-
-**Recommandation pour la bêta**
-
-1. **Aucune clé Firebase partagée avec une famille de la bêta.** Elles n'ont pas de défi commun entre foyers. C'est à dire
-   clairement avant l'inscription.
-2. **Exception possible pour la famille pilote**, si les deux foyers le veulent : l'autre parent est prévenu par écrit de
-   ce que contient le tableau ci-dessus ; les deux foyers choisissent ensemble le coefficient, 0 par défaut ; la clé ne
-   va que sur leurs appareils ; l'exception s'arrête à la date de fin de Firebase.
-3. **Ensuite**, des défis entre familles sur Supabase, conçus à part : un groupe que chaque parent accepte de rejoindre et
-   peut quitter, qui ne partage qu'un surnom et un score, et **jamais** les malus ni le coefficient.
-
-Séparer malus et coefficient des défis dans Firebase demanderait de modifier une synchronisation qu'on va arrêter, et
-toucherait à une règle métier (« le coefficient vaut pour toute la famille ») : non recommandé.
+Ce qui la remplace, et le passage sans perte : [conception-grandes-familles.md](conception-grandes-familles.md).
 
 ## 12. Tests
 
@@ -297,7 +275,7 @@ toucherait à une règle métier (« le coefficient vaut pour toute la famille �
 2. Un parent non propriétaire ne crée pas de code ; un propriétaire ne crée pas de code « nouvelle ».
 3. Le code a 16 caractères de l'alphabet prévu ; seule son empreinte est dans la base.
 4. Expiré, annulé, déjà utilisé, sixième essai : refusés. Deux réservations du même code : une seule réussit.
-5. Une durée de plus de 24 heures est refusée par la contrainte.
+5. Une durée au-delà de celle du genre de code est refusée par la contrainte.
 6. L'invitant perd son droit après la création : le code et la confirmation sont refusés.
 7. « Nouvelle » : une famille sans accord et un propriétaire. « Rejoindre » : **aucune ligne dans `parents`** avant la
    confirmation, et l'invité ne lit aucune copie.
@@ -338,27 +316,15 @@ continue de marcher sans les voir.
 2. Masquer les écrans par une PR ; effectif sur un appareil après « Recharger ».
 3. Laisser la table : l'enlever demanderait une nouvelle migration, sans urgence. Les scripts SQL marchent toujours.
 
-**Petites PR**, chacune publiable seule :
+Le découpage en petites PR est commun aux deux conceptions :
+[conception-grandes-familles.md](conception-grandes-familles.md), section 6.
 
-| N°  | Contenu                                                                     | Dépend de             |
-| --- | --------------------------------------------------------------------------- | --------------------- |
-| 1   | Politique de confidentialité dans l'application, nouveau texte de l'accord  | textes validés        |
-| 2   | Migration 11 : table, fonctions, tests pgTAP                                | décisions, section 14 |
-| 3   | Fonction `accepter-invitation` et ses tests                                 | 2, service d'envoi    |
-| 4   | Écran de l'invité : code, message, attente ; compte sans famille            | 3                     |
-| 5   | Écran de l'invitant : créer, annuler, confirmer, retirer un parent          | 2                     |
-| 6   | « Mot de passe oublié ? »                                                   | service d'envoi       |
-| 7   | Supprimer mon compte et ma famille ; nettoyage des comptes jamais confirmés | 2                     |
+## 14. Choix
 
-Pour ne rien montrer à moitié, l'écran 5 ne s'affiche qu'une fois 3 et 4 installés.
-
-## 14. Choix à valider
-
-| N°  | Question                                        | Recommandation                                                      |
-| --- | ----------------------------------------------- | ------------------------------------------------------------------- |
-| I1  | Service d'envoi d'e-mails                       | oui, avant toute famille de la bêta ; ne pas coder l'option B       |
-| I2  | Confirmation du propriétaire pour « rejoindre » | oui : c'est elle qui protège les enfants si le code s'égare         |
-| I3  | Forme du code                                   | 16 caractères, 24 heures, 5 adresses au plus                        |
-| I4  | Qui invite une nouvelle famille                 | l'administrateur seulement                                          |
-| I5  | Plafond de la bêta                              | 10 familles, imposé par la base                                     |
-| I6  | Clé Firebase partagée                           | non pour la bêta ; exception écrite et datée pour la famille pilote |
+| N°  | Question                                     | Réponse du propriétaire, 2026-12-26                                |
+| --- | -------------------------------------------- | ------------------------------------------------------------------ |
+| I1  | Service d'envoi d'e-mails                    | oui, s'il est gratuit : [comparatif](comparatif-bases.md)          |
+| I2  | Confirmation avant de voir un enfant         | oui, par **la personne qui a créé le code**                        |
+| I3  | Qui invite dans la grande famille            | n'importe quel parent, avec un code qu'il partage                  |
+| I4  | Clé Firebase partagée                        | non : on quitte Firebase                                           |
+| I5  | Forme et durée des codes, plafond de la bêta | proposition : 16 caractères ; durées de la section 2 ; 10 familles |

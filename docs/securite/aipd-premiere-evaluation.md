@@ -52,15 +52,19 @@ Gravité et probabilité sont des estimations à discuter.
 | ------------------------------------------------------------------------ | ------- | ----------- | ----------------------------------------------- | -------------------------------------------------------------------- |
 | Une autre famille voit un enfant sur Supabase                            | élevée  | faible      | règles d'accès par famille, testées en CI       | tests des invitations                                                |
 | Un inconnu utilise une invitation                                        | élevée  | faible      | rien : tout est manuel aujourd'hui              | code à usage unique, confirmation, annulation                        |
-| Un foyer lit ou change les données d'un autre par **Firebase**           | élevée  | **moyenne** | clé longue et secrète                           | ne pas partager la clé ; date de fin                                 |
+| Un foyer lit ou change les données d'un autre par **Firebase**           | élevée  | **moyenne** | clé longue et secrète                           | quitter Firebase (décidé le 2026-12-26)                              |
 | Compte parent piraté                                                     | élevée  | faible      | mot de passe de 12 caractères, limite d'essais  | adresse vérifiée, fermeture des autres sessions                      |
 | Compte d'administration piraté                                           | élevée  | faible      | double authentification                         | revue des accès tous les trimestres                                  |
 | Tablette volée                                                           | moyenne | moyenne     | retrait immédiat depuis le téléphone            | code parent en clair (F-10)                                          |
-| Perte de la base                                                         | faible  | moyenne     | la tablette reste la source                     | offre Pro ou export régulier                                         |
+| Perte de la base                                                         | faible  | moyenne     | la tablette reste la source                     | export chiffré chaque semaine, restauré une fois                     |
 | Données gardées trop longtemps                                           | moyenne | **moyenne** | bouton de retrait, effacement d'un enfant       | suppression du compte ; contrôle chaque semaine                      |
 | Accord donné sans autorité parentale, ou contre l'avis de l'autre parent | élevée  | faible      | phrase dans l'accord                            | contact pour s'opposer ; familles connues seulement                  |
 | Pression sur l'enfant : suivi constant, classement, malus                | moyenne | moyenne     | malus à 0 par défaut, classement en pourcentage | en parler avec l'enfant ; pas de comparaison entre foyers par défaut |
 | Accès depuis un pays hors de l'Union                                     | moyenne | faible      | base à Francfort, clauses types                 | texte de l'accord à compléter ; contrat à archiver                   |
+
+**Nouveau partage à analyser : la grande famille.** Les autres familles acceptées voient le prénom ou surnom, le thème, les
+journées réussies et les défis des enfants participants. Mesures prévues : accord séparé, choix des enfants, confirmation
+par le créateur du code, départ à tout moment, jamais les sourates ni les malus.
 
 ## Avis provisoire
 

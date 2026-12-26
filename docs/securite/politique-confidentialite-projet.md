@@ -4,7 +4,7 @@
 > un arabophone**. Les emplacements entre crochets sont à remplir par le propriétaire.
 
 **Avant de publier**, ces phrases doivent être devenues vraies : la suppression du compte par le parent, l'effacement des
-réponses après 30 jours, l'envoi des e-mails, et la date de fin de Firebase. Voir le [dossier RGPD](rgpd-dossier.md).
+réponses après 30 jours, l'envoi des e-mails, la grande famille, et l'arrêt complet de Firebase. Voir le [dossier RGPD](rgpd-dossier.md).
 
 ## Version française
 
@@ -60,9 +60,10 @@ Parlez-en avec votre enfant avant d'accepter, avec des mots de son âge.
   - **MyMemory** : seulement si vous touchez « Proposer une traduction ». Le texte saisi lui est envoyé et peut être
     conservé. N'y mettez pas de prénom.
 
-**Tablettes reliées par une « famille connectée » (Firebase, de Google)** : si vous avez choisi cette option, toute personne
-qui a la clé voit et peut modifier les prénoms, les journées, les défis et les malus de tous les enfants reliés. Cette
-option s'arrête le [DATE DE FIN DE FIREBASE].
+**Si vous rejoignez une « grande famille »** (plusieurs familles qui font des défis ensemble) : les parents et les enfants
+des autres familles acceptées voient, pour les enfants que vous choisissez, le prénom ou surnom, le thème, les journées
+réussies et les défis. Ils ne voient ni les sourates, ni les étoiles, ni les récompenses, ni les malus. Vous pouvez quitter
+la grande famille à tout moment.
 
 ### Combien de temps
 
@@ -148,8 +149,9 @@ peuvent tout arrêter. »
   - **MyMemory**: فقط إذا ضغطتم على زر اقتراح الترجمة. يُرسَل إليها النص المكتوب وقد تحتفظ به. لا تكتبوا فيه اسم
     الطفل.
 
-**اللوحات المرتبطة عبر «العائلة المتصلة» (Firebase من Google)**: إذا اخترتم هذه الميزة، فكل من يملك المفتاح يرى أسماء
-كل الأطفال المرتبطين وأيامهم وتحدياتهم وخصوماتهم، ويمكنه تعديلها. تتوقف هذه الميزة في [DATE DE FIN DE FIREBASE].
+**إذا انضممتم إلى «عائلة كبيرة»** (عدة عائلات تشارك في التحديات معًا): يرى الآباء والأطفال في العائلات الأخرى
+المقبولة، بالنسبة إلى الأطفال الذين تختارونهم، الاسم أو اللقب، والمظهر، والأيام الناجحة، والتحديات. ولا يرون السور ولا
+النجوم ولا المكافآت ولا الخصومات. يمكنكم مغادرة العائلة الكبيرة في أي وقت.
 
 ### مدة الحفظ
 
@@ -187,7 +189,6 @@ peuvent tout arrêter. »
 | `[NOM DU RESPONSABLE]`        | 🧑      | l'article 13 du RGPD demande l'identité ; visible dans un dépôt public |
 | `[ADRESSE DE CONTACT]`        | 🧑      | une adresse créée pour l'application, relevée chaque semaine           |
 | `[SERVICE D'ENVOI D'E-MAILS]` | 🧑      | le prestataire choisi, son pays, et les transferts éventuels           |
-| `[DATE DE FIN DE FIREBASE]`   | 🧑      | recommandé : 31 août 2027                                              |
 | `[VERSION]`, `[DATE]`         | 🤖      | à la publication, avec la même version que l'accord                    |
 
 Le nom arabe de l'application et les noms des boutons sont à aligner sur ceux de l'application au moment de coder.

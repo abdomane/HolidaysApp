@@ -14,7 +14,7 @@ est indiquée quand elle l'affiche.
 | 1. Contrat Supabase et transferts | contrat trouvé et lu ; à archiver ; l'accord de l'application est incomplet         | **oui**          |
 | 2. Politique de confidentialité   | [projet écrit](politique-confidentialite-projet.md) ; contact et relecture manquent | **oui**          |
 | 3. Analyse d'impact (AIPD)        | [première évaluation](aipd-premiere-evaluation.md) : **à faire**                    | **oui**          |
-| 4. Date de fin de Firebase        | trois options ci-dessous                                                            | **oui**, la date |
+| 4. Date de fin de Firebase        | proposé : arrêt le 2026-12-31, effacement le 2027-01-31                             | **oui**, la date |
 
 ## Avant tout : l'application sort du cadre familial
 
@@ -145,25 +145,17 @@ La décision « un seul accord par famille » tient donc, à condition que l'aut
 L'accord Europe–États-Unis était en vigueur, avec un recours en cours devant la Cour de justice, aux dernières nouvelles
 trouvées (juin 2026). À revérifier avant l'ouverture.
 
-### Options
+### Décidé
 
-| Option                              | Pour                                                                                    | Contre                                                                     |
-| ----------------------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| A. **31 mai 2027**                  | la bêta s'ouvre sans aucun Firebase                                                     | plus de défis entre tablettes pendant l'été, sauf s'ils sont refaits avant |
-| B. **31 août 2027** (recommandé)    | les défis de l'été sont gardés pour la famille ; du temps pour les refaire sur Supabase | un été de plus avec une clé partagée, sans identité ni rôles               |
-| C. « Quand Supabase le remplacera » | aucune contrainte                                                                       | ce n'est **pas une date** : le point 4 ne serait pas rempli                |
-
-**Avec l'option B** :
-
-- dès maintenant, **aucune nouvelle famille** sur Firebase, sauf l'exception écrite pour la famille pilote ;
-- 1er juin 2027 : point d'étape sur les défis dans Supabase ;
-- 31 août 2027 : arrêt, **même si les défis ne sont pas prêts** ;
-- 30 septembre 2027 au plus tard : base supprimée. Chez Google, les dernières copies disparaissent dans les mois qui
-  suivent (jusqu'à 30 jours de récupération, puis 180 jours au plus, si le projet entier est supprimé).
+Le propriétaire a choisi le 2026-12-26 de **quitter Firebase pour une seule base**. Proposition de dates : arrêt le
+**31 décembre 2026**, quand toutes les tablettes sont passées sur Supabase ; base effacée le **31 janvier 2027** au plus
+tard. Chez Google, les dernières copies disparaissent dans les mois qui suivent (jusqu'à 30 jours de récupération, puis
+180 jours au plus, si le projet entier est supprimé). Passage sans perte :
+[conception-grandes-familles.md](conception-grandes-familles.md), section 4.
 
 ### Reste à faire
 
-- [ ] 🧑 Choisir la date.
+- [ ] 🧑 Confirmer les deux dates.
 - [ ] 🧑 Regarder l'adresse de la base : Belgique ou États-Unis ? Ne pas l'écrire dans le dépôt.
 - [ ] 🧑 Lister les tablettes qui ont la clé, et prévenir leurs parents de la date.
 - [ ] 🤖 Préparer l'arrêt : message sur les tablettes, sauvegarde en texte, effacement en ligne.

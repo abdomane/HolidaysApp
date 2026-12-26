@@ -1,7 +1,8 @@
 # Ouvrir la bêta : conditions et calendrier
 
-**Proposition du 2026-12-26, à valider.** Détails : [conception des invitations](conception-invitations.md) et
-[dossier RGPD](rgpd-dossier.md). 🧑 le propriétaire, 🤖 Claude.
+**Mis à jour le 2026-12-26 avec les réponses du propriétaire : tout finir avant la fin de l'année.** Détails :
+[familles et grandes familles](conception-grandes-familles.md), [invitations](conception-invitations.md),
+[comparatif des bases](comparatif-bases.md) et [dossier RGPD](rgpd-dossier.md). 🧑 le propriétaire, 🤖 Claude.
 
 « Bêta » : 10 familles au plus, toutes connues du propriétaire, invitées une par une.
 
@@ -16,9 +17,8 @@ Tant qu'une ligne n'est pas faite, aucune famille de la bêta n'est invitée.
 - [ ] 🧑 Un service d'envoi d'e-mails est choisi, réglé et essayé.
 - [ ] 🤖 Les invitations marchent, testées en français et en arabe, puis essayées sur le projet de test.
 - [ ] 🤖 Un parent peut supprimer son compte et sa famille.
-- [ ] 🧑 Un moyen de ne pas perdre la base : offre Pro (25 $ par mois et par organisation, prix lu le 2026-12-26) ou export
-      régulier, essayé une fois. L'offre Pro évite aussi la mise en pause.
-- [ ] 🧑 La règle « pas de clé Firebase partagée » est acceptée.
+- [ ] 🧑 Un export chiffré de la base chaque semaine, restauré une fois pour essai ([comparatif](comparatif-bases.md)).
+- [ ] 🤖 Toutes les tablettes sont passées de Firebase à Supabase, et plus aucune clé ne circule.
 - [ ] 🤖 Une fiche d'une page : que faire en cas de fuite, et comment fermer les invitations.
 
 ## Ce qui peut attendre
@@ -26,49 +26,34 @@ Tant qu'une ligne n'est pas faite, aucune famille de la bêta n'est invitée.
 - L'effacement automatique après 24 mois : aucun compte n'est concerné avant fin 2028.
 - L'effacement automatique après un retrait : à la main, avec un contrôle chaque semaine.
 - L'export du compte en un bouton : sur demande.
-- Les défis entre familles sur Supabase, le code parent chiffré (F-10), le QR des codes.
+- Le code parent chiffré (F-10), le QR des codes, l'offre payante de la base.
 - Plus de 10 familles, une version payante, une ouverture au public : une autre décision.
 
 ## La famille pilote
 
-Le premier cas concret n'a pas besoin des écrans d'invitation : le script `supabase/outils/rattacher-parent.sql` crée déjà
-**une famille à part**. Mais c'est un compte hors du foyer : la note RGPD demande les quatre points **avant**, et la mise en
-production prévoit déjà que ces enfants attendent.
+C'est **une famille à part**, dans la même **grande famille** que celle du propriétaire. Ses parents gèrent leur enfant ;
+les deux familles partagent seulement les défis. Elle sera la première à essayer le code de grande famille, dès que « Ce
+qui bloque » est réglé. D'ici là, son compte peut exister sans famille : il ne voit rien et n'envoie rien.
 
-**Recommandation** : ne relier aucune vraie tablette de ce foyer avant que le contrat Supabase soit archivé, que la politique
-et le nouvel accord soient publiés, que l'analyse d'impact soit faite et que la date de fin de Firebase soit choisie. Si le
-compte est déjà créé, il peut rester sans famille : il ne voit rien et n'envoie rien.
+## Calendrier : fini le 31 décembre 2026
 
-En attendant, l'enfant garde l'application sur sa tablette. Si cette tablette a **déjà** la clé Firebase, rien ne change
-techniquement, mais son parent doit savoir ce que cette clé partage.
+« Avant l'année prochaine » est compris comme **avant le 1er janvier 2027**. Le journal des étoiles (L5) en fait partie.
 
-## Calendrier
+| Jour    | 🤖                                                                              | 🧑 le jour même                                                                   |
+| ------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| sam. 26 | décisions reportées dans les documents                                          | confirmer la règle des malus ; créer le compte Gmail ; trouver un relecteur arabe |
+| dim. 27 | PR 1 et 2 : grandes familles, défis et malus dans la base                       | dire oui aux migrations 11 et 12 sur le projet de **test**                        |
+| lun. 28 | PR 3 et 4 : e-mails, mot de passe oublié, passage de Firebase à Supabase        | régler l'envoi d'e-mails sur le projet de test ; archiver le contrat Supabase     |
+| mar. 29 | PR 5 et 6 : écrans, politique, accord, suppression du compte ; analyse d'impact | envoyer les textes arabes au relecteur                                            |
+| mer. 30 | corrections ; L5 dans une PR à part                                             | essai complet avec deux adresses et deux tablettes ; relire politique et analyse  |
+| jeu. 31 | production, passage des tablettes, puis retrait de Firebase (PR 7)              | dire oui à la publication ; cocher les quatre points ; inviter la famille pilote  |
 
-Le gel va du **8 février 2027** à la fin des vacances d'hiver : reprise le 22 février (zone C), le 1er mars (zone A) ou le
-8 mars (zone B). L'année scolaire finit le 3 juillet. Dates du
-[calendrier officiel](https://www.education.gouv.fr/calendrier-scolaire-100148), données ouvertes lues le 2026-12-26.
-Le tableau prend la date la plus tardive.
+La base Firebase est fermée dès que la dernière tablette est passée, puis effacée le **31 janvier 2027**.
 
-| Période                 | 🧑                                                                   | 🤖                                                | Publié sur les tablettes        |
-| ----------------------- | -------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------- |
-| jusqu'au 10 janvier     | répondre aux décisions ; contact ; archiver le contrat               | rien à coder                                      | non                             |
-| 11 au 24 janvier        | relire la politique et l'accord ; faire relire l'arabe               | PR 1 (textes), analyse d'impact complète          | non                             |
-| 25 janvier              | décision sur le suivi à distance, **prioritaire sur la bêta**        |                                                   |                                 |
-| 26 janvier au 5 février | accord pour publier la PR 1, si tout est relu ; sinon, attendre mars | publication de la PR 1                            | **textes seulement**            |
-| 8 février au 7 mars     | choisir et régler le service d'envoi, sur le projet de **test**      | PR 2 et 3 dans `dev`, sans publier                | **gel** : corrections seulement |
-| 8 mars au 11 avril      | essayer sur la version d'essai                                       | PR 4 à 7                                          | par petites publications        |
-| 12 avril au 16 mai      | essai complet avec deux adresses à soi, en français et en arabe      | corrections, migration en production après accord | oui                             |
-| 17 au 30 mai            | relire la liste « Ce qui bloque » ; **oui ou non**                   | vérifier de nouveau les sources du dossier        | corrections seulement           |
-| 1er au 13 juin          | inviter 2 ou 3 familles                                              | regarder les refus et les erreurs                 |                                 |
-| 14 au 30 juin           | inviter les suivantes, si aucune erreur grave                        |                                                   |                                 |
-| 31 août                 | fin de Firebase (option recommandée)                                 | arrêt, puis effacement avant le 30 septembre      |                                 |
-
-Le journal des étoiles (L5) attend aussi la fin du Ramadan, vers le 10 mars. **Recommandation** : faire passer la bêta
-avant, car juin est une date fixe et L5 n'en a pas. Ne pas mener les deux de front.
-
-**Si on prend du retard** : le plus tard raisonnable pour ouvrir est la mi-juin, pour que les familles soient installées
-avant le 3 juillet. Au-delà, mieux vaut inviter 2 ou 3 familles à la main, avec les mêmes conditions RGPD, et ouvrir les
-invitations à la Toussaint.
+**Ce qui peut faire manquer la date** ne se code pas : la relecture de l'arabe, l'essai complet, et les quatre points RGPD.
+Si l'un manque le 31, le code est prêt et les tablettes du propriétaire l'utilisent, mais **aucune autre famille n'est
+invitée** avant qu'il soit fait. L5 touche au calcul des étoiles : il n'est publié que si les tests de caractérisation
+donnent exactement les mêmes totaux. Le gel commence le 8 février 2027 : janvier reste libre pour corriger.
 
 ## Arrêter la bêta
 
