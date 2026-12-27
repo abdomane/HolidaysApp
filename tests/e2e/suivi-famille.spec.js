@@ -833,17 +833,18 @@ test('le menu d’un enfant : ses rubriques, et le bouton retour du téléphone 
   await connecterEtOuvrir(page);
   const menu = page.locator('nav.sfnav');
   await expect(menu.getByRole('button')).toHaveText([
+    /Aujourd’hui.*Missions, habitudes, plan en cours/s,
     /Plans et programme.*1 sur 12/s,
     /Récompenses.*1 en attente · 2 sur 30/s,
     /Habitudes.*1 en attente · 3 sur 8/s,
     /Bonnes actions.*2 en attente · 1 sur 12/s,
-    /Malus.*0 sur 12/s,
-    /Aujourd’hui.*Missions, habitudes, plan en cours/s,
+    /Malus et défis.*0 sur 12/s,
     /Bilan.*Ce qui a été fait, à copier/s,
   ]);
-  // les rubriques à venir se voient, sans pouvoir être touchées
-  await expect(page.locator('.bientot p')).toHaveText([/Donner un malus, défis/]);
-  await expect(page.locator('.bientot button')).toHaveCount(0);
+  // ce qui ne se fait pas encore d'ici est dit dans sa rubrique
+  await ouvrirRubrique(page, 'defis');
+  await expect(page.locator('.sfrub')).toContainText('Donner un malus et gérer les défis : sur la tablette.');
+  await page.click('#sf-ret');
 
   await ouvrirRubrique(page, 'recompenses');
   await expect(page.locator('#sf-h')).toBeFocused();

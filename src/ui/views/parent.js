@@ -38,7 +38,9 @@ import {carteObjectif} from './objectif.js';
 import {bilanDuTelephone, carteBilan, texteBilan} from './bilan.js';
 import {plansCard} from './parent-plans.js';
 import {carteDecor} from '../periode.js';
-import {catalogueBonnesActions, catalogueHabitudes, demandesPieces} from './pieces.js';
+import {catalogueBonnesActions, catalogueHabitudes, demandesActions, demandesHabitudes} from './pieces.js';
+import {RUBRIQUES_ENFANT} from './rubriques.js';
+import {enAttente} from '../../core/habitudes.js';
 import {liste, termine} from '../../core/plans.js';
 
 export function bilanText() {
@@ -90,31 +92,43 @@ const texteSauvegarde = () =>
         `Les données de tous les enfants restent sur cet appareil${NB}: rien n’est envoyé sur Internet. Copiez la sauvegarde de temps en temps.`,
         'تبقى بيانات كل الأطفال على هذا الجهاز: لا يُرسَل أي شيء عبر الإنترنت. يُنصح بحفظ نسخة احتياطية من حين لآخر.',
       );
-/* Les rubriques de l'espace parent : une seule est affichée à la fois. */
-const RUBRIQUES = [
-  {id: 'enfants', ic: 'home', t: () => L('Enfants et famille', 'الأطفال والعائلة')},
-  {id: 'plans', ic: 'cal', t: () => L('Plans et programme', 'الخطط والبرنامج')},
-  {id: 'recompenses', ic: 'gift', t: () => L('Récompenses', 'المكافآت')},
-  {id: 'defis', ic: 'trophy', t: () => L('Malus et défis', 'الخصومات والتحديات')},
-  {id: 'bilan', ic: 'book', t: () => L('Bilan', 'الحصيلة')},
-  {id: 'reglages', ic: 'lock', t: () => L('Réglages et sauvegarde', 'الإعدادات والنسخ الاحتياطي')},
-];
+/* Les rubriques de l'espace parent : une seule est affichée à la fois. La famille en premier, puis l'enfant, puis
+   l'appareil, comme sur le téléphone. */
+const RUBRIQUES = {
+  enfants: {ic: 'home', nom: () => L('Enfants et famille', 'الأطفال والعائلة')},
+  ...RUBRIQUES_ENFANT,
+  reglages: {ic: 'lock', nom: () => L('Réglages et sauvegarde', 'الإعدادات والنسخ الاحتياطي')},
+};
+/* Le petit titre au-dessus de la première rubrique d'un groupe. */
+const GROUPES = {
+  plans: () => esc(st.s.name.trim()) || L('Votre enfant', 'طفلكم'),
+  reglages: () => L('Cet appareil', 'هذا الجهاز'),
+};
 const large = () => matchMedia('(min-width: 900px)').matches;
 /* Menu vertical : sur grand écran il reste à côté du contenu, sur petit écran il fait office de page d'accueil. */
 function rubriques(rub) {
-  const attente = st.rw.req.length + st.ba.req.length + st.ba.creq.length;
-  $('#pnav').innerHTML = RUBRIQUES.map(r => {
-    const n = r.id === 'recompenses' ? attente : 0;
-    return `<button data-act="prub" data-v="${r.id}"${r.id === rub ? ' aria-current="page"' : ''}>${ic(r.ic)}<span>${r.t()}</span>${n ? `<b class="cnt" aria-label="${L(`${n} en attente`, `${n} قيد الانتظار`)}">${n}</b>` : ''}</button>`;
-  }).join('');
+  const habitudes = enAttente(st).length;
+  const attente = {
+    recompenses: st.rw.req.length,
+    habitudes,
+    actions: st.ba.req.length - habitudes + st.ba.creq.length,
+  };
+  const compteur = n =>
+    n ? `<b class="cnt" aria-label="${L(`${n} en attente`, `${n} قيد الانتظار`)}">${n}</b>` : '';
+  $('#pnav').innerHTML = Object.entries(RUBRIQUES)
+    .map(
+      ([id, r]) =>
+        `${GROUPES[id] ? `<p class="pgn">${GROUPES[id]()}</p>` : ''}<button data-act="prub" data-v="${id}"` +
+        `${id === rub ? ' aria-current="page"' : ''}>${ic(r.ic)}<span>${r.nom()}</span>${compteur(attente[id])}</button>`,
+    )
+    .join('');
   $('#v-parent').classList.toggle('pmenu', !rub);
-  const cur = RUBRIQUES.find(r => r.id === rub);
-  $('#prtitle').textContent = cur ? cur.t() : '';
+  $('#prtitle').textContent = rub ? RUBRIQUES[rub].nom() : '';
   $('#pback').innerHTML = `${ic('left')}<span>${L('Toutes les rubriques', 'كل الأقسام')}</span>`;
 }
 
 export function renderParent(P) {
-  if (!ui.pr && large()) ui.pr = RUBRIQUES[0].id;
+  if (!ui.pr && large()) ui.pr = 'enfants';
   const s = st.s,
     T = today(),
     S = stars(st, P),
@@ -254,15 +268,14 @@ export function renderParent(P) {
       reqs
         ? `<div class="card wide"><h2>${L('Demandes de récompense', 'طلبات المكافآت')}</h2><p class="lead2">${L(`${who} aimerait échanger ses étoiles.`, G(`تودّ ${who} استبدال نجومها.`, `يودّ ${who} استبدال نجومه.`))}</p>${reqs}</div>`
         : '',
-      demandesPieces(),
-      catalogueHabitudes(),
-      catalogueBonnesActions(),
       `<div class="card wide" id="c-rw"><h2>${L('Récompenses et étoiles', 'المكافآت والنجوم')}</h2><div class="pfs"><div class="pf"><b>${S.earned}</b><span>${L('étoiles gagnées', 'النجوم المكتسبة')}</span></div><div class="pf"><b>${S.spent}</b><span>${L('dépensées', 'المصروفة')}</span></div><div class="pf"><b>${S.held}</b><span>${L('en attente', 'قيد الانتظار')}</span></div><div class="pf"><b>${S.avail}</b><span>${L('disponibles', 'المتاحة')}</span></div>${S.mal ? `<div class="pf"><b dir="ltr">−${S.mal}</b><span>${L('retirées par des malus', 'خُصمت بسبب الخصومات')}</span></div>` : ''}${S.dette ? `<div class="pf"><b>${S.dette}</b><span>${L('de dette, remboursée par les prochaines étoiles', 'دَين، تسدّده النجوم القادمة')}</span></div>` : ''}</div>
       <p class="small">${L('1 étoile par mission faite, 2 de plus quand toutes les missions du jour sont faites, 10 pour chaque récitation validée.', 'نجمة لكل مهمة منجزة، ونجمتان إضافيتان عند إنجاز كل مهام اليوم، و10 نجوم لكل تسميع مؤكَّد.')}${store.mco.c ? L(' Les malus retirent des étoiles.', ' الخصومات تنقص النجوم.') : ''}</p>
       ${bonusDuParent()}
       <h3 class="h3">${L(`Liste des récompenses de ${who}`, `قائمة مكافآت ${who}`)}</h3><p class="small">${L('Modifiez le nom et le prix en étoiles.', 'يمكن تعديل الاسم والسعر بالنجوم.')}</p>${avisTraduction()}<div class="prws">${rwl || `<p class="small">${L('Aucune récompense pour l’instant.', 'لا توجد مكافآت حاليًا.')}</p>`}</div><button class="btn2" data-act="rw-add" ${st.rw.list.length >= MAX_RW ? 'disabled' : ''}>${L('Ajouter une récompense', 'إضافة مكافأة')}</button>
       ${st.rw.got.length ? `<h3 class="h3">${L('Déjà obtenues', 'تم الحصول عليها')}</h3><ul class="bl">${st.rw.got.map(x => `<li><b>${esc(dShort(iso(new Date(x.at))))}</b> ${esc(rwName(x))}${L(', ', '، ')}${N(x.c, 'st')}</li>`).join('')}</ul>` : ''}</div>`,
     ],
+    habitudes: () => [listesEnLigne(), demandesHabitudes(), catalogueHabitudes()],
+    actions: () => [listesEnLigne(), demandesActions(), catalogueBonnesActions()],
     defis: () => [malusCard(), defisCard()],
     bilan: () => [carteBilan(st, {malus: malusList(st.gid), classe: 'card wide'})],
     reglages: () => [
@@ -274,7 +287,7 @@ export function renderParent(P) {
       `<div class="card"><h2>${L('Installer sur la tablette', 'التثبيت على اللوحة')}</h2>${app ? `<p class="okm">${L('L’application est installée sur cet appareil.', 'التطبيق مثبّت على هذا الجهاز.')}</p>` : L(`<ol class="steps"><li>Sur la tablette, ouvrez l’adresse de l’application dans Chrome.</li><li>Menu ⋮, puis «${NB}Ajouter à l’écran d’accueil${NB}» ou «${NB}Installer l’application${NB}».</li><li>Avec Family Link, si Chrome n’autorise que certains sites, ajoutez l’adresse dans Family Link, Paramètres (ou Contrôles), Google Chrome et Web.</li></ol>`, '<ol class="steps"><li>افتح عنوان التطبيق في Chrome على اللوحة.</li><li>القائمة ⋮، ثم «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».</li><li>مع Family Link، إذا كان Chrome لا يسمح إلا ببعض المواقع، أضف العنوان في تطبيق Family Link، ضمن إعدادات Google Chrome والويب.</li></ol>')}${framed ? `<p class="small">${L(`Vous regardez l’aperçu${NB}: pour la tablette, utilisez la version installable.`, 'هذه معاينة: للوحة، استخدم النسخة القابلة للتثبيت.')}</p><claude-share></claude-share>` : ''}</div>`,
     ],
   };
-  const rub = RUBRIQUES.some(r => r.id === ui.pr) ? ui.pr : '';
+  const rub = ui.pr in RUBRIQUES ? ui.pr : '';
   /* la liste des sourates défile dans son cadre : on retient sa position, sinon elle remonte à chaque choix */
   const cadre = $('#r-pick .pg2'),
     defile = cadre ? cadre.scrollTop : 0,

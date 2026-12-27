@@ -22,8 +22,8 @@ import {pageGrandeFamille} from './grande-famille.js';
 import {carteParents} from './inviter.js';
 import {boutonSupprimer, carteAutresParents} from './mon-compte.js';
 import {quand} from './parent-suivi.js';
+import {RUBRIQUES_TELEPHONE} from './rubriques.js';
 import {
-  RUBRIQUES,
   avantAccord,
   enAttenteDe,
   envoi,
@@ -358,7 +358,7 @@ function famille() {
     nom = v && kidName(v.e.kid);
   const titreCompte = L('Tablettes et compte', 'اللوحات والحساب');
   const titreGf = L('Grande famille', 'العائلة الكبيرة');
-  const titreRubrique = rub => (ou.pid && v && nomPlan(v.e, ou.pid)) || RUBRIQUES[rub].nom();
+  const titreRubrique = rub => (ou.pid && v && nomPlan(v.e, ou.pid)) || RUBRIQUES_TELEPHONE[rub].nom();
   if (grand.matches) {
     const rub = ou.rub || 'jour';
     const contenu = ou.compte

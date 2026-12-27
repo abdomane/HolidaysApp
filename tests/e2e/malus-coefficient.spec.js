@@ -172,7 +172,7 @@ for (const [lang, T] of Object.entries(TEXTES))
     await connecter(page);
     await ouvrirEnfant(page);
     await expect(page.locator('#sf-body .sfn b').first()).toHaveText('5');
-    await ouvrirRubrique(page, 'malus');
+    await ouvrirRubrique(page, 'defis');
     await expect(page.locator('#sf-body')).toContainText(T.telephone['0.5']);
     expect(await mesure(page)).toBe(true);
     await photo(page, `coef05-telephone-${lang}`);
@@ -188,7 +188,7 @@ async function telephoneDuParent(page, lang, c) {
   if (lang === 'ar') await page.locator('label:has([name="ob-lang"][value="ar"])').click();
   await connecter(page);
   await ouvrirEnfant(page);
-  await ouvrirRubrique(page, 'malus');
+  await ouvrirRubrique(page, 'defis');
   return {etat, erreurs};
 }
 const coefEnLigne = etat =>

@@ -8,7 +8,7 @@ const jeu = lang => famille([enfant('k1', 'Enfant A', {jours: {[jour(19)]: journ
 for (const lang of ['fr', 'ar'])
   test(`le parent choisit la date et note les habitudes de ce jour (${lang})`, async ({page}) => {
     const erreurs = await ouvrir(page, jeu(lang));
-    await espaceParent(page, 'recompenses');
+    await espaceParent(page, 'habitudes');
     await page.click('[data-act="ha-jour"]');
     const cases = page.locator('#shc [name="hj"]');
     // la veille est proposée, rien n'est coché, on ne peut pas choisir un jour à venir
@@ -44,7 +44,7 @@ for (const lang of ['fr', 'ar'])
 
 test('une date à venir ou effacée ne donne rien', async ({page}) => {
   await ouvrir(page, jeu('fr'));
-  await espaceParent(page, 'recompenses');
+  await espaceParent(page, 'habitudes');
   await page.click('[data-act="ha-jour"]');
   for (const d of [jour(25), '']) {
     await page.fill('#hj-d', d);
