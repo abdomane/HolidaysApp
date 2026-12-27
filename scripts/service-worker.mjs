@@ -2,6 +2,7 @@
 // Le nom du cache dépend de leur contenu : plus de numéro à changer à la main.
 import {createHash} from 'node:crypto';
 import {readdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {PAGES} from './pages-legales.mjs';
 import {join, relative, resolve, sep} from 'node:path';
 
 const lister = dossier =>
@@ -17,7 +18,7 @@ function remplacer(source, motif, valeur) {
 export function ecrireServiceWorker(sortie, modele) {
   const tous = lister(sortie)
     .map(f => relative(sortie, f).split(sep).join('/'))
-    .filter(f => !['sw.js', '404.html'].includes(f))
+    .filter(f => !['sw.js', '404.html', ...Object.keys(PAGES)].includes(f))
     .sort();
   /* img/ : les images à la demande, hors du noyau précaché */
   const fichiers = tous.filter(f => !f.startsWith('img/')),
