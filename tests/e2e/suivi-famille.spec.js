@@ -33,6 +33,7 @@ test('le parent se connecte et voit ses enfants, sans rien écrire', async ({pag
   const erreurs = await ouvrir(page);
   await connecter(page);
   await expect(cartes(page)).toHaveCount(2);
+  await expect(cartes(page).first()).toHaveCSS('background-color', 'rgb(255, 255, 255)'); // une carte, pas un bouton gris
   await expect(page.locator('#sf-h')).toHaveText('Vos enfants');
   await expect(page.locator('#sf-s')).toHaveText('À jour · à l’instant');
   await expect(cartes(page).first()).toHaveText(
