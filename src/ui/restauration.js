@@ -18,12 +18,12 @@ export function afterRestore() {
 /* Le code parent, la famille et les autres enfants restent ceux de la tablette.
    Renvoie les valeurs que la lecture a dû corriger. */
 export function restore(x) {
-  const {pin, sync, fam} = store;
+  const {pin, fam} = store;
   const {valeur, anomalies} = avecRapport(() => (Array.isArray(x.kids) ? normStore(x) : migrate(x)));
   setStore(valeur);
   store.pin = pin;
-  store.sync = sync;
   store.fam.enfants = fam.enfants;
+  store.fam.ap = fam.ap;
   store.kids.forEach(k => {
     k.ok = true;
   });

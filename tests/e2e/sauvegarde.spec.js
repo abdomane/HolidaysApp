@@ -21,16 +21,8 @@ function jeu(plus = {}) {
   });
 }
 
-const connectee = () => ({
-  url: 'https://exemple.firebasedatabase.app',
-  fam: 'CleDeFamilleFabriquee000',
-  last: 0,
-});
-
 async function preparer(page, context, donnees) {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  // Aucun appel réel : la base d'exemple est bloquée.
-  await page.route('**/*.firebasedatabase.app/**', route => route.abort());
   await ouvrir(page, donnees);
   await espaceParent(page, 'reglages');
 }
@@ -49,31 +41,31 @@ async function restaurer(page, texte) {
 }
 
 test('F-04 : la sauvegarde garde les malus mais aucun secret', async ({page, context}) => {
-  const sync = connectee();
-  await preparer(page, context, jeu({sync}));
+  await preparer(page, context, jeu());
   const texte = await copier(page);
   const copie = JSON.parse(texte);
-  expect(texte).not.toContain(sync.fam);
-  expect(texte).not.toContain(sync.url);
   expect(texte).not.toContain('PrenomAilleurs');
   expect(copie.pin).toBe('');
-  expect(copie.sync).toBeNull();
+  expect(copie.fam.ap).toBeUndefined();
   expect(copie.kids[0].gid).toBe('GIDTEST000k1');
   expect(Object.keys(copie.fam.malus)).toEqual(['GIDTEST000k1']);
   expect(Object.keys(copie.fam.defis)).toEqual(['defitest01']);
 });
 
 test('F-04 : la restauration garde le code et la famille de la tablette', async ({page, context}) => {
-  const sync = connectee();
-  await preparer(page, context, jeu({sync}));
-  // Une ancienne sauvegarde, qui contient encore un autre code et une autre clé.
-  const ancienne = jeu({pin: '9999', sync: {...sync, fam: 'AutreCleDeFamille0000000'}});
+  const donnees = jeu();
+  donnees.fam.ap = 'tablette-1';
+  await preparer(page, context, donnees);
+  // Une ancienne sauvegarde, qui contient encore un autre code et une clé Firebase.
+  const sync = {url: 'https://exemple.firebasedatabase.app', fam: 'CleDeFamilleFabriquee000', last: 0};
+  const ancienne = jeu({pin: '9999', sync});
   ancienne.kids[0].bonus = 3;
   await restaurer(page, JSON.stringify(ancienne));
   await expect.poll(async () => (await lire(page)).kids[0].bonus).toBe(3);
   const apres = await lire(page);
   expect(apres.pin).toBe('1234');
-  expect(apres.sync.fam).toBe(sync.fam);
+  expect(apres.sync).toBeUndefined();
+  expect(apres.fam.ap).toBe('tablette-1');
   expect(Object.keys(apres.fam.malus.GIDTEST000k1)).toEqual(['mal0000001']);
 });
 

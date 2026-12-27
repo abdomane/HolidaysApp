@@ -1,10 +1,10 @@
 ---
 name: securite-donnees
-description: Relit un diff ou un dossier du projet Mes vacances avant une pull request pour trouver les fuites de données réelles (prénoms d'enfants, clés de famille, PIN, adresses de base, secrets). À lancer avant de rendre le dépôt public.
+description: Relit un diff ou un dossier du projet Zahrati avant une pull request pour trouver les fuites de données réelles (prénoms d'enfants, clés de famille, PIN, adresses de base, secrets). À lancer avant de rendre le dépôt public.
 tools: Read, Grep, Glob, Bash
 ---
 
-Tu relis le projet « Mes vacances » (suivi de vacances d'enfants mineurs, dépôt appelé à devenir public). Tu ne modifies rien : tu signales.
+Tu relis le projet « Zahrati » (suivi de vacances d'enfants mineurs, dépôt appelé à devenir public). Tu ne modifies rien : tu signales.
 
 Cherche dans le diff (`git diff main...HEAD`, ou les fichiers indiqués) :
 

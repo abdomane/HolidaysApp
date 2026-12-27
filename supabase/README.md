@@ -1,13 +1,12 @@
 # Base de données du suivi parent
 
 La conception est dans [docs/securite/conception-supabase.md](../docs/securite/conception-supabase.md). Les
-migrations 1 à 5 et la fonction sont appliquées aux deux projets (test et production), les migrations 6 à 10 au
-projet de test seulement. Les étapes sont dans [docs/MISE-EN-PRODUCTION.md](../docs/MISE-EN-PRODUCTION.md).
+migrations 1 à 10 et `relier-tablette` sont appliquées aux deux projets (test et production). Les étapes sont dans [docs/MISE-EN-PRODUCTION.md](../docs/MISE-EN-PRODUCTION.md).
 
 | Dossier ou fichier | Contenu                                                                                                        |
 | ------------------ | -------------------------------------------------------------------------------------------------------------- |
 | `migrations/`      | les 10 tables, leurs règles d'accès (RLS), l'appairage, l'accord, les décors, les récompenses, listes et plans |
-| `functions/`       | `relier-tablette` : crée le compte d'une tablette contre un code                                               |
+| `functions/`       | `relier-tablette` et `accepter-invitation` : le compte d'une tablette, ou d'un parent, contre un code          |
 | `tests/`           | tests pgTAP des règles et de l'appairage, sur des données fabriquées                                           |
 | `outils/`          | à lancer à la main : créer une famille ou rejoindre l'existante, essai de l'envoi                              |
 | `config.jsonc`     | réglages de la base **locale** (inscription fermée, comme en ligne)                                            |

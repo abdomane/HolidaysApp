@@ -32,7 +32,6 @@ export function riche() {
     creq: [{id: 'cq1aaaaaa', p: 8, at: 1}],
   };
   jeu.kids.push(autre);
-  jeu.sync = {url: 'https://exemple-test.firebaseio.com', fam: 'abcdefghijklmnopqrstuvwx', last: 5};
   jeu.mty = [
     {id: 'm1', k: 'priere', t: 'Prière oubliée', v: 2},
     {id: 'm2', k: '', t: 'Mal rangé', a: 'غير مرتب', v: 3},

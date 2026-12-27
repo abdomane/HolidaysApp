@@ -6,7 +6,7 @@ import {IDEAS} from '../data/programme.js';
 import {add, okISO, span, today} from '../core/dates.js';
 import {AR, L} from '../i18n/langue.js';
 import {dShort} from '../i18n/dates.js';
-import {$} from './dom.js';
+import {$, isTyping} from './dom.js';
 import {save, saveNow, st, store} from '../state/store.js';
 import {freshKid} from '../state/schema.js';
 import {ui} from '../state/interface.js';
@@ -18,10 +18,12 @@ import {applyLang, applyTheme} from './theme.js';
 import {dayLine} from './views/bilan.js';
 import {memNote} from './views/parent.js';
 import {adresse, bump, buzz, go, render, setLang, show, switchKid, sync} from './render.js';
-import {isTyping, syncNow} from '../sync/firebase/synchronisation.js';
-import {askJoin} from '../sync/firebase/famille.js';
+import {syncNow} from '../sync/famille.js';
 import {OUVERT, compte, envois} from '../sync/supabase/suivi.js';
 import {dfDraft} from './views/parent-famille.js';
+import {ouvrirConfidentialite} from './views/confidentialite.js';
+import {envoyerInvitation, envoyerOubli} from './views/inviter.js';
+import {supprimerCompte} from './views/mon-compte.js';
 import {choisirMotDePasse, lienRecu, recevoirLien} from './views/lien-parent.js';
 import {choisirCouleur, choisirJeux, fermerFiche} from './views/fiche.js';
 import {reglerObjectif} from './views/objectif.js';
@@ -130,8 +132,6 @@ document.addEventListener('input', e => {
   } else if (t.id === 'ob-start' || t.id === 'ob-end') obNote();
   else if (t.id === 'df-t') dfDraft().t = t.value.slice(0, 60);
   else if (t.id === 'df-pr') dfDraft().pr = t.value.slice(0, 80);
-  else if (t.id === 'fb-url') ui.fbUrl = t.value;
-  else if (t.id === 'fb-join') ui.fbJoin = t.value;
   else if (t.id === 'rl-code') ui.rlCode = t.value;
   else if (t.dataset.mt) {
     const m = store.mty.find(x => x.id === t.dataset.mt);
@@ -212,6 +212,8 @@ document.addEventListener(
   e => {
     if (!e.target) return;
     if (e.target.id === 'r-pick') ui.pickOpen = e.target.open;
+    else if (e.target.id === 'b-reste') ui.reste = e.target.open ? e.target.dataset.gid : '';
+    else if (e.target.id === 'tr-gains') ui.gains = e.target.open ? e.target.dataset.gid : '';
     else if (e.target.id === 'mt-pick') ui.mtOpen = e.target.open;
   },
   true,
@@ -224,6 +226,9 @@ document.addEventListener('submit', e => {
   else if (f.id === 'pln-form') enregistrerPlan();
   else if (f.id === 'mp-form') changerMotDePasse(f);
   else if (f.id === 'lp-form') choisirMotDePasse(f);
+  else if (f.id === 'inv-form') envoyerInvitation(f);
+  else if (f.id === 'ou-form') envoyerOubli(f);
+  else if (f.id === 'mc-form') supprimerCompte(f, () => ACT['fa-retour']());
   else if (f.id === 'ob') {
     const a = $('#ob-start').value,
       b = $('#ob-end').value,
@@ -254,7 +259,6 @@ document.addEventListener('submit', e => {
     ui.day = today();
     show('aujourdhui', true);
     if (pas) history.back(); // le « retour » du téléphone ne doit pas rester sans effet
-    if (ui.join) setTimeout(askJoin, 600);
     safely(() => {
       if (!isFramed() && navigator.storage && navigator.storage.persist)
         navigator.storage.persist().catch(() => {});
@@ -337,6 +341,7 @@ addEventListener('hashchange', () => {
   const lien = lienRecu();
   if (lien) return recevoirLien(lien);
   const v = location.hash.slice(1);
+  if (v === 'confidentialite') return ouvrirConfidentialite();
   if (v && v !== adresse()) go(v);
 });
 document.addEventListener('visibilitychange', () => {
@@ -357,7 +362,7 @@ document.addEventListener('visibilitychange', () => {
     ui.prev = null;
     render();
   }
-  if (store.sync) syncNow();
+  syncNow();
   envois.maintenant();
   revenirAuxRubriques(); // téléphone du parent
   actualiserSuivi();

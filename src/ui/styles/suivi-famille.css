@@ -29,6 +29,9 @@ html[dir='rtl'] .sfm > button > svg {
   margin-bottom: 18px;
 }
 .sfk,
+.sfnav .sfm {
+  margin-top: 20px;
+}
 .sfm {
   border: 0;
   border-radius: 26px;
@@ -134,10 +137,6 @@ html[dir='rtl'] .sfq {
   font-weight: 700;
   font-style: normal;
 }
-.sfg {
-  margin: 22px 4px 10px;
-  font: 800 19px/1.2 var(--fd);
-}
 .sfi {
   display: grid;
   flex: none;
@@ -157,12 +156,6 @@ html[dir='rtl'] .sfq {
 .sfi .ill {
   width: 34px;
   height: 34px;
-}
-.bientot p {
-  color: var(--ink-2);
-}
-.bientot .sfi {
-  opacity: 0.55;
 }
 .sfx {
   margin-bottom: 14px;
@@ -383,6 +376,21 @@ html[dir='rtl'] .sfq {
 .sfl i svg {
   width: 16px;
   height: 16px;
+}
+.sfl .attend i {
+  --c: #fff;
+  border: 0;
+  color: var(--gold-text);
+}
+.sfl .attend i svg {
+  width: 26px;
+  height: 26px;
+}
+.sfl .attend small {
+  max-width: 55%;
+  text-align: end;
+  color: var(--gold-text);
+  font-weight: 700;
 }
 .sfa {
   margin-top: 16px;
@@ -754,4 +762,32 @@ html[dir='rtl'] .sfic [data-ic='sortir'] svg {
 .sfc.mod .sfpl li.lu {
   min-height: 64px;
   padding: 9px 0;
+}
+/* Accepter ou refuser une famille : les deux boutons sous son nom */
+.sfl li.gfr {
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+/* Politique de confidentialité, et suppression du compte */
+.cfd p,
+.cfd li,
+.mcl li {
+  line-height: 1.55;
+  overflow-wrap: break-word;
+}
+.cfd ul,
+.mcl {
+  margin: 8px 0;
+  padding-inline-start: 22px;
+}
+.cfd li,
+.mcl li {
+  margin: 6px 0;
+}
+.sfpied {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  justify-content: center;
 }

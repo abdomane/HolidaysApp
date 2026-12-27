@@ -2,6 +2,8 @@
    Si le sens du texte change, changer aussi `VERSION_ACCORD` (`src/data/accord.js`). */
 import {NB, esc} from '../../core/texte.js';
 import {L} from '../../i18n/langue.js';
+import {lienConfidentialite} from './confidentialite.js';
+import {boutonSupprimer} from './mon-compte.js';
 import {quand} from './parent-suivi.js';
 
 /* Chaque point : [titre, texte]. */
@@ -25,8 +27,11 @@ const points = () => [
   [
     L('Qui les voit', 'من يراها'),
     L(
-      'les parents de votre famille. La personne qui gère l’application peut y accéder pour la réparer.',
-      'الوالدان في عائلتكم. ويمكن للشخص الذي يدير التطبيق الوصول إليها لإصلاحه.',
+      'les parents de votre famille. Si vous entrez dans une grande famille, les autres familles voient seulement ' +
+        'le prénom, le thème, le nombre de missions par jour et les défis des enfants que vous choisissez. La ' +
+        'personne qui gère l’application peut accéder aux données pour la réparer.',
+      'الوالدان في عائلتكم. وإذا دخلتم عائلة كبيرة، فلا ترى العائلات الأخرى إلا اسم الأطفال الذين تختارونهم ومظهرهم ' +
+        'وعدد مهامهم كل يوم وتحدياتهم. ويمكن للشخص الذي يدير التطبيق الوصول إلى البيانات لإصلاحه.',
     ),
   ],
   [
@@ -72,7 +77,7 @@ const AVIS = {
 };
 
 /* etat : absent, nouveau ou retrait ; le : la date de l'accord ou de la demande de retrait. */
-export function pageAccord(etat, le) {
+export function pageAccord(etat, le, moi) {
   const avis = AVIS[etat] ? `<p class="warn">${esc(AVIS[etat](le && quand(le)))}</p>` : '';
   const debut = L(
     'Pour vous montrer ici le programme de vos enfants, leur tablette envoie une copie de leurs données en ligne.',
@@ -92,7 +97,8 @@ export function pageAccord(etat, le) {
       .join('')}</ul>
     <label class="chk"><input type="checkbox" id="fa-coche"><span>${accepte}</span></label>
     <button class="btn" data-act="fa-accord">${L('J’accepte', 'أوافق')}</button>
-    <button class="btn2" data-act="${etat === 'retrait' ? 'fa-quit' : 'fa-refus'}">${refus}</button></section>`;
+    <button class="btn2" data-act="${etat === 'retrait' ? 'fa-quit' : 'fa-refus'}">${refus}</button>
+    <p class="sfpied">${lienConfidentialite()}${boutonSupprimer(moi)}</p></section>`;
 }
 
 /* Une fois l'accord donné : sa date, et le moyen de changer d'avis. */

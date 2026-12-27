@@ -29,7 +29,7 @@ versions. Par rapport au premier projet, deux points sont précisés :
 5. **La phrase sur l'autorité parentale** : les neveux et nièces ont besoin de l'accord de leurs propres parents. Ce
    n'est pas au propriétaire de le donner pour eux.
 6. **La version** : la base garde un texte court de 20 caractères au plus, avec la date et le parent. Proposition :
-   `2027-01-a`. Un changement de sens du texte demande une nouvelle version et un nouvel accord.
+   `2027-01-b` (grande famille, 2026-12-26). Un changement de sens du texte demande une nouvelle version et un nouvel accord.
 
 ## Comment l'application s'en sert
 

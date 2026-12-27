@@ -45,6 +45,23 @@ export function lireCopie({enfant_gid: gid, contenu, version_format: version, ma
 /* Un refus de la base, par la raison qu'elle écrit. */
 const REFUS_DE_LA_BASE = {'liste pleine': 'pleine', 'plan croisé': 'croise', 'plan terminé': 'termine'};
 
+const REFUS_GRANDE_FAMILLE = {
+  'code refusé': 'codeFamille',
+  'déjà membre': 'dejaMembre',
+  'demande en attente': 'dejaMembre',
+  'trop de codes': 'tropDeCodes',
+  'grande famille pleine': 'groupePlein',
+  'demande introuvable': 'demandePartie',
+};
+
+const REFUS_INVITATION = {
+  'trop de codes': 'tropDeCodes',
+  'famille pleine': 'famillePleine',
+  'plus de place': 'plusDePlace',
+  'déjà rattaché': 'dejaRattache',
+  'invitation introuvable': 'demandePartie',
+};
+
 /* donne, absent, nouveau (le texte a changé depuis) ou retrait (demandé par un parent). */
 function etatAccord(famille) {
   if (!famille?.consentement_le) return 'absent';
@@ -150,14 +167,34 @@ export function compteParent(projet, outils = {}) {
       return r;
     },
 
-    /* {ok: true, accord, accordLe, enfants, tablettes, demandes, traces, reglages, sansCopie}, ou {ok: false, raison} :
-       session (à refaire), reseau, serveur. Sans accord en cours, les données des enfants ne sont pas téléchargées.
+    /* Retirer un autre parent : le propriétaire seulement. */
+    async retirerParent(id) {
+      const r = await client.rest('rpc/retirer_parent', {methode: 'POST', corps: {p_compte: id}});
+      if (r.ok) return {ok: true};
+      return r.donnees?.message === 'parent introuvable' ? {ok: false, raison: 'parentParti'} : echec(r);
+    },
+    /* Supprimer ce compte pour toujours, et sa famille s'il en est le propriétaire. {ok: true}, ou {ok: false, raison} :
+       actuel (mot de passe faux), administrateur, coupure (peut-être fait), limite, session, reseau, serveur. */
+    async supprimer(motDePasse) {
+      const v = await client.verifierMotDePasse(motDePasse);
+      if (!v.ok) return {ok: false, raison: client.connecte() ? refusDeChangement(v) : 'session'};
+      const r = await client.rest('rpc/supprimer_mon_compte', {methode: 'POST', corps: {}});
+      if (r.ok) {
+        await deconnecter();
+        return {ok: true};
+      }
+      if (r.donnees?.message === 'administrateur') return {ok: false, raison: 'administrateur'};
+      return r.statut ? echec(r) : {ok: false, raison: 'coupure'};
+    },
+
+    /* {ok: true, accord, accordLe, moi, enfants, tablettes, demandes, traces, reglages, gf, inv, sansCopie}, ou
+       {ok: false, raison} : session (à refaire), sansFamille (retiré par le propriétaire), reseau, serveur. Sans accord en cours, les données des enfants ne sont pas téléchargées.
        demandes : les réponses que les tablettes n'ont pas encore appliquées ; traces : celles aux récompenses,
        appliquées depuis moins de 7 jours.
        sansCopie : le nombre d'enfants reliés dont la tablette n'a encore rien envoyé. */
     async lire() {
       const semaine = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
-      const [familles, dates, liens, appareils, demandes, traces] = await Promise.all([
+      const [familles, dates, liens, appareils, demandes, traces, parents] = await Promise.all([
         client.rest('familles?select=id,consentement_version,consentement_le,retrait_demande_le'),
         client.rest('copies?select=enfant_gid,maj_le&order=enfant_gid'),
         client.rest('appareil_enfants?select=appareil_id,enfant_gid'),
@@ -169,31 +206,41 @@ export function compteParent(projet, outils = {}) {
           'demandes?select=id,enfant_gid,decision,cible_id,traitee_le&type=eq.recompense&statut=eq.appliquee' +
             `&traitee_le=gt.${semaine}&order=traitee_le.desc&limit=20`,
         ),
+        client.rest('rpc/mes_parents', {methode: 'POST', corps: {}}),
       ]);
       for (const r of [familles, dates, liens, appareils, demandes, traces])
         if (!r.ok || !Array.isArray(r.donnees)) return echec(r);
       const famille = familles.donnees[0];
+      if (!famille) {
+        await deconnecter();
+        return {ok: false, raison: 'sansFamille'};
+      }
+      if (!parents.ok && parents.statut !== 404) return echec(parents); // 404 : sans la migration 14
+      const moi = parents.ok && parents.donnees?.parents ? parents.donnees : null;
       const accord = etatAccord(famille);
-      idFamille = famille?.id;
-      const accordLe = famille?.retrait_demande_le || famille?.consentement_le || null;
+      idFamille = famille.id;
+      const accordLe = famille.retrait_demande_le || famille.consentement_le || null;
       if (accord !== 'donne') {
         lues = new Map();
         return {
           ok: true,
           accord,
           accordLe,
+          moi,
           enfants: [],
           tablettes: [],
           demandes: [],
           traces: [],
           reglages: null,
+          gf: null,
+          inv: null,
           sansCopie: 0,
         };
       }
       const gids = dates.donnees.map(c => c.enfant_gid);
       const nouvelles = dates.donnees.filter(c => lues.get(c.enfant_gid)?.le !== c.maj_le);
       const liste = nouvelles.map(c => c.enfant_gid).join(',');
-      const [copies, reglages] = await Promise.all([
+      const [copies, reglages, gf, inv] = await Promise.all([
         nouvelles.length
           ? client.rest(`copies?select=enfant_gid,contenu,version_format,maj_le&enfant_gid=in.(${liste})`)
           : {ok: true, donnees: []},
@@ -201,16 +248,22 @@ export function compteParent(projet, outils = {}) {
           'reglages?select=enfant_gid,genre,local_id,contenu,actif,version,modifie_le,modifie_depuis' +
             '&order=actif.desc,local_id',
         ),
+        client.rest('rpc/ma_grande_famille', {methode: 'POST', corps: {}}),
+        client.rest('rpc/mes_invitations', {methode: 'POST', corps: {}}),
       ]);
       if (!copies.ok || !Array.isArray(copies.donnees)) return echec(copies);
       for (const c of copies.donnees) lues.set(c.enfant_gid, lireCopie(c));
       // une base sans cette table (404) : les listes se lisent dans les copies, sans se modifier
       if (!reglages.ok && reglages.statut !== 404) return echec(reglages);
+      // sans la migration 11 (404), l'écran de la grande famille reste caché ; le reste du suivi marche
+      if (!gf.ok && gf.statut !== 404) return echec(gf);
+      if (!inv.ok && inv.statut !== 404) return echec(inv); // 404 : sans la migration 13
       const relies = new Set(liens.donnees.map(l => l.enfant_gid));
       return {
         ok: true,
         accord,
         accordLe,
+        moi,
         enfants: gids.filter(g => lues.has(g)).map(g => ({...lues.get(g), relie: relies.has(g)})),
         tablettes: appareils.donnees.map(t => ({
           id: t.id,
@@ -221,6 +274,8 @@ export function compteParent(projet, outils = {}) {
         demandes: demandes.donnees,
         traces: traces.donnees,
         reglages: reglages.ok ? reglages.donnees : null,
+        gf: gf.ok && gf.donnees?.etat ? gf.donnees : null,
+        inv: inv.ok && inv.donnees?.codes ? inv.donnees : null,
         sansCopie: [...relies].filter(g => !gids.includes(g)).length,
       };
     },
@@ -231,6 +286,44 @@ export function compteParent(projet, outils = {}) {
       if (!r.ok) return echec(r);
       const code = r.donnees;
       return /^[A-Z2-9]{12}$/.test(code) ? {ok: true, code} : {ok: false, raison: 'serveur'};
+    },
+
+    /* Inviter un parent (genre : rejoindre ou nouvelle). {ok: true, code} : 16 caractères, gardé nulle part. */
+    async creerInvitation(genre) {
+      const r = await client.rest('rpc/creer_invitation_parent', {methode: 'POST', corps: {p_genre: genre}});
+      if (r.ok && /^[A-Z2-9]{16}$/.test(r.donnees)) return {ok: true, code: r.donnees};
+      const raison = REFUS_INVITATION[r.donnees?.message];
+      return raison ? {ok: false, raison} : r.ok ? {ok: false, raison: 'serveur'} : echec(r);
+    },
+    /* Confirmer la personne qui a utilisé le code, ou annuler l'invitation. */
+    async repondreInvitation(id, oui) {
+      const nom = oui ? 'confirmer_parent' : 'annuler_invitation';
+      const r = await client.rest(`rpc/${nom}`, {methode: 'POST', corps: {p_id: id}});
+      if (r.ok) return {ok: true};
+      const raison = REFUS_INVITATION[r.donnees?.message];
+      return raison ? {ok: false, raison} : echec(r);
+    },
+    /* Sans compte : contre un code, le serveur crée le compte et envoie un lien. À Francfort, comme la base. */
+    async accepterInvitation(code, email) {
+      const r = await client.fonction('accepter-invitation?forceFunctionRegion=eu-central-1', {code, email});
+      if (r.ok) return {ok: true};
+      return {
+        ok: false,
+        raison: {400: 'adresse', 403: 'codeInvitation', 429: 'limite'}[r.statut] || panne(r),
+      };
+    },
+    async motDePasseOublie(email, retour) {
+      const r = await client.recuperer(email, retour);
+      if (r.ok) return {ok: true};
+      return {ok: false, raison: {400: 'adresse', 422: 'adresse', 429: 'limite'}[r.statut] || panne(r)};
+    },
+
+    /* Une fonction de la migration 11. {ok: true, donnees}, ou {ok: false, raison}. */
+    async grandeFamille(nom, corps) {
+      const r = await client.rest(`rpc/${nom}`, {methode: 'POST', corps});
+      if (r.ok) return {ok: true, donnees: r.donnees};
+      const raison = REFUS_GRANDE_FAMILLE[r.donnees?.message];
+      return raison ? {ok: false, raison} : echec(r);
     },
 
     /* Répondre à ce qui attend (type : habitude, action, conversion ou recompense ; pieces : pour une bonne action

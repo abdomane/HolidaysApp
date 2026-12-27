@@ -454,6 +454,10 @@
     "relier-tablette": {
       "verify_jwt": false,
     },
+    // sans session non plus : c'est le code d'invitation qui protège
+    "accepter-invitation": {
+      "verify_jwt": false,
+    },
   },
 
   "edge_runtime": {

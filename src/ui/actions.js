@@ -1,13 +1,11 @@
 /* Actions déclenchées par les boutons (data-act). */
-import {QR} from '../vendor/qr.js';
 import {SAR, SCN, SFR} from '../data/sourates.js';
 import {JUZ} from '../data/juz.js';
 import {MAXP, MAX_BA, MAX_HA, MAX_MOTIFS, MAX_RW, PIECES_PAR_ETOILE} from '../data/programme.js';
-import {FB_RULES} from '../data/regles-firebase.js';
 import {add, okISO, today} from '../core/dates.js';
 import {apercu} from '../core/apercu-plan.js';
 import {feuilleApercu} from './components/apercu.js';
-import {okId, rid} from '../core/ids.js';
+import {rid} from '../core/ids.js';
 import {FAMILLE} from '../core/reglages.js';
 import {AR, G, L} from '../i18n/langue.js';
 import {N} from '../i18n/nombres.js';
@@ -80,7 +78,6 @@ import {
 } from './views/suivi-plans-modifier.js';
 import {HA0} from '../data/habitudes-defaut.js';
 import {cocher, decocher, etat, validerTout} from '../core/habitudes.js';
-import {isFramed} from './plateforme.js';
 import {applyTheme} from './theme.js';
 import {bounds, hMax} from './views/aujourdhui.js';
 import {bilanText} from './views/parent.js';
@@ -90,9 +87,16 @@ import {ecrireObjectif} from './views/objectif.js';
 import {STAT} from '../i18n/textes-fixes.js';
 import {ic} from './icones.js';
 import {adresse, bump, buzz, dansPlus, go, plier, render, setLang, show, switchKid, sync} from './render.js';
-import {SY, fbReq} from '../sync/firebase/client.js';
-import {afterFam, awardPrizes, syncNow, syncSoon} from '../sync/firebase/synchronisation.js';
-import {famCreate, famJoin, famReset, joinLink} from '../sync/firebase/famille.js';
+import {
+  SY,
+  afterFam,
+  awardPrizes,
+  famReset,
+  liee,
+  retirerEnLigne,
+  syncNow,
+  syncSoon,
+} from '../sync/famille.js';
 import {lireCode} from '../sync/supabase/liaison.js';
 import {choisirPieces} from './components/pieces-a-donner.js';
 import {avantSuppression, changerValeur, ouvrirElement, supprimerElement} from './views/suivi-modifier.js';
@@ -123,6 +127,29 @@ import {
   retirerTablette,
 } from './views/suivi-famille.js';
 import {dfDraft} from './views/parent-famille.js';
+import {
+  avantDepart,
+  avantRetraitFamille,
+  copierCode,
+  creerCodeFamille,
+  entrer,
+  ouvrirCreation,
+  ouvrirEntree,
+  partager,
+  quitterGrandeFamille,
+  repondreFamille,
+  retirerFamille,
+} from './views/grande-famille.js';
+import {ouvrirConfidentialite} from './views/confidentialite.js';
+import {avantRetraitParent, ouvrirSuppression, retirerParent} from './views/mon-compte.js';
+import {
+  avantAcces,
+  creerInvitation,
+  donnerAcces,
+  ouvrirInvitation,
+  ouvrirOubli,
+  refuserInvite,
+} from './views/inviter.js';
 import {ouvrirModeParent} from './views/mode-parent.js';
 import {enfantsChoisis} from './views/parent-suivi.js';
 import {closeSheet, confirmSheet, copy, openSheet, showText, toast} from './components/fenetres.js';
@@ -397,9 +424,9 @@ export const ACT = {
       gid = st.gid;
     store.kids = store.kids.filter(k => k.id !== id);
     delete store.fam.malus[gid];
-    if (store.sync) {
+    for (const c of Object.keys(store.fam.dirty)) if (c.startsWith(`malus/${gid}`)) delete store.fam.dirty[c];
+    if (liee()) {
       dirty('enfants/' + gid, 'del');
-      dirty('malus/' + gid, 'del');
       syncSoon();
     }
     switchKid(store.kids[0].id);
@@ -1170,6 +1197,7 @@ export const ACT = {
       ui.rlK = null;
       toast(L('Tablette reliée', 'تم ربط اللوحة'));
       envois.maintenant();
+      syncNow();
     }
     render();
   },
@@ -1178,15 +1206,17 @@ export const ACT = {
     () => ({
       titre: L(`Délier cette tablette${NB}?`, 'فصل هذه اللوحة عن حسابكم؟'),
       texte: L(
-        'Elle n’enverra plus rien. Ce qui est déjà en ligne reste dans votre compte. Retirez aussi cette tablette ' +
+        'Elle n’enverra plus rien. Ce qui est déjà en ligne reste dans votre compte. Les défis avec les autres tablettes disparaissent d’ici. Retirez aussi cette tablette ' +
           'depuis votre téléphone.',
-        'لن ترسل أي شيء بعد الآن. يبقى ما أُرسل من قبل في حسابكم. أزيلوا هذه اللوحة أيضًا من هاتفكم.',
+        'لن ترسل أي شيء بعد الآن. يبقى ما أُرسل من قبل في حسابكم. وتختفي من هنا التحديات مع اللوحات الأخرى. أزيلوا هذه اللوحة أيضًا من هاتفكم.',
       ),
       bouton: L('Délier', 'فصل'),
       danger: true,
     }),
     () => {
       suivi.delier();
+      famReset();
+      saveNow();
       render();
       toast(L('Tablette déliée', 'تم فصل اللوحة'));
     },
@@ -1219,6 +1249,24 @@ export const ACT = {
   'fa-el-c': b => changerValeur(b),
   ...confirmee('fa-el-suppr', avantSuppression, () => supprimerElement()),
   'fa-compte': () => aller({compte: true}),
+  'gf-ouvrir': () => aller({gf: true}),
+  'gf-creer': () => ouvrirCreation(),
+  'gf-code': b => creerCodeFamille(b),
+  'gf-copier': b => copierCode(b),
+  'gf-entrer': () => ouvrirEntree(),
+  'gf-entrer-ok': b => entrer(b),
+  'gf-rep': b => repondreFamille(b),
+  'gf-part': b => partager(b),
+  ...confirmee('gf-quit', avantDepart, () => quitterGrandeFamille()),
+  ...confirmee('gf-ret', avantRetraitFamille, b => retirerFamille(b)),
+  'inv-entrer': () => ouvrirInvitation(),
+  'inv-creer': b => creerInvitation(b),
+  'inv-non': b => refuserInvite(b),
+  ...confirmee('inv-oui', avantAcces, b => donnerAcces(b)),
+  'fa-oublie': () => ouvrirOubli(),
+  ...confirmee('pa-ret', avantRetraitParent, b => retirerParent(b)),
+  'mc-ouvrir': () => ouvrirSuppression(),
+  'cf-ouvrir': () => ouvrirConfidentialite(),
   'fa-haut': () => remonter(),
   'fa-annul': b => annulerReponse(b),
   'fa-code': b => demanderCode(b),
@@ -1263,13 +1311,6 @@ export const ACT = {
     }),
     () => ACT['fa-retour'](),
   ),
-  /* Famille connectée */
-  'fam-create': () => famCreate(),
-  'fam-join': () => famJoin(ui.fbJoin || ($('#fb-join') || {}).value),
-  'join-ok': b => {
-    closeSheet(true);
-    famJoin(b.dataset.code);
-  },
   'fam-sync': async () => {
     await syncNow();
     toast(
@@ -1278,86 +1319,6 @@ export const ACT = {
         : L('Pas de connexion : réessayez plus tard.', 'لا يوجد اتصال: يُرجى المحاولة لاحقًا.'),
     );
   },
-  'fam-inv': () => {
-    if (!store.sync) return;
-    const link = joinLink();
-    if (location.protocol === 'file:') {
-      openSheet(
-        `<h2 id="sht">${L('Inviter une tablette', 'دعوة لوحة')}</h2><p class="warn">${L('L’application est ouverte depuis un fichier de cet appareil : un lien d’invitation ne fonctionnerait pas sur une autre tablette. Ouvrez l’application depuis son adresse web (https://…) pour inviter une tablette.', 'التطبيق مفتوح من ملف على هذا الجهاز: لن يعمل رابط الدعوة على لوحة أخرى. افتح التطبيق من عنوانه على الويب (https://…) لدعوة لوحة.')}</p><p class="lab">${L('Code de la famille, à garder : il se colle dans « Rejoindre une famille » sur l’application en ligne', 'رمز العائلة، احتفظ به: يُلصق في «الانضمام إلى عائلة» في التطبيق على الإنترنت')}</p><textarea class="in ta code" rows="3" readonly aria-label="${L('Code de la famille', 'رمز العائلة')}">${esc(store.sync.url + '~' + store.sync.fam)}</textarea><button class="btn" data-act="fam-copy-code">${L('Copier le code', 'نسخ الرمز')}</button>`,
-      );
-      return;
-    }
-    openSheet(
-      `<h2 id="sht">${L('Inviter une tablette', 'دعوة لوحة')}</h2><p class="lead">${L('Sur la tablette de l’autre enfant, scannez ce code avec l’appareil photo ou Google Lens. Le lien s’ouvre dans Chrome et l’application propose de relier la tablette.', 'على لوحة الطفل الآخر، امسح هذا الرمز بالكاميرا أو Google Lens. يُفتح الرابط في Chrome ويقترح التطبيق ربط اللوحة.')}</p><div class="qrw">${QR.svg(link, L('QR code d’invitation', 'رمز QR للدعوة'))}</div><p class="lab">${L('Ou envoyez ce lien', 'أو أرسل هذا الرابط')}</p><textarea class="in ta code" rows="3" readonly aria-label="${L('Lien d’invitation', 'رابط الدعوة')}">${esc(link)}</textarea><button class="btn" data-act="fam-copy">${L('Copier le lien', 'نسخ الرابط')}</button>${isFramed() ? `<p class="warn" style="margin-top:14px">${L('Ceci est l’aperçu : ce lien ouvre l’aperçu, pas l’application installée. Invitez les tablettes depuis l’application installée.', 'هذه معاينة: هذا الرابط يفتح المعاينة وليس التطبيق المثبت. يُرجى دعوة اللوحات من التطبيق المثبت.')}</p>` : ''}`,
-    );
-  },
-  'fam-copy-code': async () => {
-    if (!store.sync) return;
-    const t = store.sync.url + '~' + store.sync.fam;
-    if (await copy(t)) toast(L('Code copié', 'تم نسخ الرمز'));
-    else showText(L('Code de la famille', 'رمز العائلة'), t);
-  },
-  'fam-copy': async () => {
-    const t = joinLink();
-    if (await copy(t)) toast(L('Lien copié', 'تم نسخ الرابط'));
-    else showText(L('Lien d’invitation', 'رابط الدعوة'), t);
-  },
-  'fb-rules': async () => {
-    if (await copy(FB_RULES)) toast(L('Règles copiées', 'تم نسخ القواعد'));
-    else showText(L('Règles Firebase', 'قواعد Firebase'), FB_RULES);
-  },
-  ...confirmee(
-    'fam-quit',
-    () => ({
-      titre: L(`Déconnecter cette tablette${NB}?`, 'فصل هذه اللوحة؟'),
-      texte: L(
-        'Ses scores ne seront plus partagés et les défis avec les autres tablettes disparaîtront d’ici. Vous pourrez la relier de nouveau avec un lien d’invitation.',
-        'لن تُشارَك نتائجها بعد الآن، وستختفي من هنا التحديات مع اللوحات الأخرى. يمكن ربطها من جديد برابط دعوة.',
-      ),
-      bouton: L('Déconnecter', 'فصل'),
-      danger: true,
-    }),
-    () => {
-      const S = store.sync;
-      if (S) fbReq('PATCH', `${S.url}/familles/${S.fam}.json`, cloudRemoval()).catch(() => {});
-      famReset();
-      saveNow();
-      render();
-      toast(L('Tablette déconnectée de la famille', 'تم فصل اللوحة عن العائلة'));
-    },
-  ),
-  ...confirmee(
-    'fam-kick',
-    b => {
-      const f = famKid(b.dataset.id);
-      return {
-        titre: esc(L(`Retirer ${f.n} de la famille${NB}?`, `إزالة ${f.n} من العائلة؟`)),
-        texte: L(
-          'Ses scores, ses malus et sa place dans les défis disparaissent de toutes les tablettes. À utiliser si la tablette de cet enfant a été effacée ou n’est plus utilisée.',
-          'ستختفي نتائجه وخصوماته ومكانه في التحديات من كل اللوحات. استعمل هذا إذا مُسحت لوحة هذا الطفل أو لم تعد مستعملة.',
-        ),
-        id: b.dataset.id,
-        bouton: L('Retirer de la famille', 'إزالة من العائلة'),
-        danger: true,
-      };
-    },
-    b => {
-      const g = b.dataset.id;
-      if (!okId(g) || store.kids.some(k => k.gid === g)) return;
-      delete store.fam.enfants[g];
-      delete store.fam.malus[g];
-      dirty('enfants/' + g, 'del');
-      dirty('malus/' + g, 'del');
-      for (const df of Object.values(store.fam.defis))
-        if (df.k.includes(g)) {
-          df.k = df.k.filter(x => x !== g);
-          df.u = Date.now();
-          dirty('defis/' + df.id);
-        }
-      sync();
-      toast(L('Enfant retiré de la famille', 'تمت إزالة الطفل من العائلة'));
-    },
-  ),
   'bilan-copy': async () => {
     const tx = bilanText();
     if (await copy(tx)) toast(L('Bilan copié', 'تم نسخ الحصيلة'));
@@ -1469,16 +1430,11 @@ export const ACT = {
 };
 /* suite : 'parent' ouvre ensuite la connexion du parent, vide revient au premier lancement. */
 async function toutEffacer(suite) {
-  const S = store.sync;
   closeSheet(true);
-  if (!S) return wipe(suite);
-  clearTimeout(SY.timer);
-  clearTimeout(SY.soon);
-  try {
-    await fbReq('PATCH', `${S.url}/familles/${S.fam}.json`, cloudRemoval());
-  } catch {
+  if (!liee()) return wipe(suite);
+  if (!(await retirerEnLigne(store.kids.map(k => k.gid)))) {
     confirmSheet(
-      L('La base ne répond pas', 'القاعدة لا تستجيب'),
+      L('Pas de connexion', 'لا يوجد اتصال'),
       L(
         'Les enfants de cette tablette resteront visibles sur les autres tablettes. Réessayez avec Internet, ou ' +
           'effacez quand même.',
@@ -1497,6 +1453,7 @@ async function toutEffacer(suite) {
 function wipe(suite) {
   if (LS) [UNDO_KEY, PLANS_KEY, KEY1, CLE_AVANT_REGLAGES, ...badKeys()].forEach(k => LS.removeItem(k));
   suivi.delier();
+  famReset(); // arrête les échanges prévus
   ui.rlCode = '';
   ui.rlK = null;
   setBadData(false);
@@ -1513,21 +1470,4 @@ function wipe(suite) {
   show('aujourdhui');
   if (suite === 'parent') ouvrirSuivi();
   else onboard();
-}
-/* Ce qu’il faut retirer de la base quand cette tablette quitte la famille. */
-function cloudRemoval() {
-  const mine = new Set(store.kids.map(k => k.gid)),
-    patch = {},
-    now = Date.now();
-  for (const g of mine) {
-    patch['enfants/' + g] = null;
-    patch['malus/' + g] = null;
-  }
-  for (const df of Object.values(store.fam.defis)) {
-    if (!df.k.some(g => mine.has(g))) continue;
-    patch['defis/' + df.id] = df.k.every(g => mine.has(g))
-      ? {...df, x: 1, u: now}
-      : {...df, k: df.k.filter(g => !mine.has(g)), u: now};
-  }
-  return patch;
 }

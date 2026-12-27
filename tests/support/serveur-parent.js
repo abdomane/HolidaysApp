@@ -105,7 +105,7 @@ export async function serveurParent(page, etat) {
     if (etat.panne) return etat.panne === 'reseau' ? route.abort() : repondre(etat.panne, {});
     if (table === 'parents') return repondre(200, etat.parents || [{famille_id: 'f1'}]);
     etat.accord ||= accord();
-    if (table === 'familles') return repondre(200, [etat.accord]);
+    if (table === 'familles') return repondre(200, etat.retire ? [] : [etat.accord]);
     if (table === 'donner_accord') {
       etat.accord = accord({consentement_version: q.postDataJSON().p_version});
       return route.fulfill({status: 204, headers: ENTETES});
@@ -149,6 +149,27 @@ export async function serveurParent(page, etat) {
       if (visee.statut !== 'en_attente') return repondre(400, {code: '23514'});
       Object.assign(visee, q.postDataJSON());
       return repondre(200, [{id: visee.id}]);
+    }
+    if (['accepter-invitation', 'recover'].includes(table)) {
+      etat.sansCompte = [table, q.postDataJSON(), searchParams.toString()];
+      return etat.refusSansCompte ? repondre(etat.refusSansCompte, {}) : repondre(200, {});
+    }
+    if (table === 'mes_parents') return etat.moi ? repondre(200, etat.moi) : repondre(404, {});
+    if (etat.moi && ['retirer_parent', 'supprimer_mon_compte'].includes(table)) {
+      (etat.gestes ||= []).push([table, q.postDataJSON()]);
+      if (etat.refusGeste) return repondre(400, {message: etat.refusGeste});
+      if (table === 'retirer_parent') etat.moi = {...etat.moi, autres: 0, parents: []};
+      return route.fulfill({status: 204, headers: ENTETES});
+    }
+    if (table === 'mes_invitations') return etat.inv ? repondre(200, etat.inv) : repondre(404, {});
+    if (etat.inv && ['creer_invitation_parent', 'confirmer_parent', 'annuler_invitation'].includes(table)) {
+      const r = etat.repondreInv(table, q.postDataJSON());
+      return r.refus ? repondre(400, {message: r.refus}) : repondre(200, r.donnees ?? null);
+    }
+    if (table === 'ma_grande_famille') return etat.gf ? repondre(200, etat.gf) : repondre(404, {});
+    if (etat.gf && /_grande_famille$|^partager_enfant$/.test(table)) {
+      const r = etat.repondreGf(table, q.postDataJSON());
+      return r.refus ? repondre(400, {message: r.refus}) : repondre(200, r.donnees ?? null);
     }
     if (table === 'reglages') {
       etat.reglages ||= fauxReglages('parent');

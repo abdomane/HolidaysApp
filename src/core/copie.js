@@ -1,5 +1,5 @@
 /* La copie d'un enfant, telle que la tablette l'enverra aux parents (docs/securite/conception-supabase.md, § 6).
-   Liste blanche : seul ce qui est nommé ici part. Jamais le code parent, la clé ou l'adresse Firebase, ni les
+   Liste blanche : seul ce qui est nommé ici part. Jamais le code parent, la liaison de la tablette, ni les
    données d'un autre enfant : d'un défi partagé, les autres ne restent que comme identifiants de participants. */
 
 import {coefMalus} from './malus.js';

@@ -11,43 +11,75 @@ elle seule. Claude ne demande et ne reçoit jamais un mot de passe.
 |                           | Test (`HolidaysApp-TST`)          | Production (`HolidaysApp-PRD`) |
 | ------------------------- | --------------------------------- | ------------------------------ |
 | Inscription publique      | fermée                            | fermée                         |
-| Tables et règles d'accès  | migrations 1 à 4                  | migrations 1 à 4               |
+| Tables et règles d'accès  | migrations 1 à 10                 | migrations 1 à 10              |
 | Fonction de liaison       | installée                         | installée                      |
 | Compte parent et famille  | un compte d'essai                 | compte du propriétaire         |
 | Écrans dans l'application | visibles sur l'ordinateur de dév. | publiés et visibles            |
 | Essai complet             | 19 contrôles sur 19 (2026-12-23)  | à faire, étapes 5 et 6         |
 
-**Migration 6 (répondre aux récompenses), à installer avant de publier l'écran qui s'en sert**, avec un « oui » pour
-chaque projet :
+**Migrations 6 à 10**, installées sur le projet de test, puis en production le 2026-12-25 avec l'accord du
+propriétaire, avant la fusion de la PR 71 dans `main` :
 
-- [x] 🤖 `20261223000006_demandes_recompense.sql` sur le projet de test, avant la fusion dans `dev`.
-- [ ] 🧑 Essayer : une demande de récompense sur la version d'essai, accordée depuis le téléphone.
+| Migration                                | Ce qu'elle permet                                             |
+| ---------------------------------------- | ------------------------------------------------------------- |
+| `20261223000006_demandes_recompense.sql` | répondre aux demandes de récompense depuis le téléphone       |
+| `20261224000007_reglages.sql`            | modifier les listes et les malus depuis le téléphone          |
+| `20261224000008_effacer_enfant.sql`      | effacer les données en ligne d'un enfant                      |
+| `20261224000009_plans.sql`               | modifier les plans de vacances depuis le téléphone            |
+| `20261225000010_coefficient.sql`         | habitude à 0 pièce, coefficient des malus depuis le téléphone |
+
+Contrôle après l'installation : la simulation n'annonce plus rien, et sans compte, `reglages`, `copies`, `demandes` et
+`effacer_enfant` sont refusés. Le propriétaire a jugé l'essai bon sur la version d'essai le même jour.
+
+- [ ] 🧑 Sur les vraies tablettes, après « Recharger » : comparer les étoiles et les pièces, régler le coefficient des
+      malus (0 au départ : les étoiles retirées reviennent), et modifier une récompense depuis le téléphone.
+
+Pour une prochaine migration : le projet de test avant la fusion dans `dev`, la production avant la fusion dans `main`,
+avec un « oui » pour chaque projet.
+
+**Migrations 11 et 12 (grande famille, défis et malus par Supabase)**, ensemble, après la 10, avec un « oui » pour chaque
+projet. Sans elles, les tablettes reliées affichent « Pas de connexion » pour les défis, et le téléphone cache
+« Grande famille ». La nouvelle version redemande l'accord des parents (texte `2027-01-b`).
+
+- [x] 🤖 `20261226000011_grandes_familles.sql` et `20261226000012_defis_malus.sql` sur le projet de test (2026-12-26).
+- [ ] 🧑 Essayer avec deux adresses et deux tablettes : un défi dans la famille, un code, une demande, un accord, un défi
+      entre les deux familles, puis « Quitter la grande famille ».
+- [ ] 🤖 Les mêmes migrations en production, avant la fusion dans `main`.
+
+**Migration 13 et fonction `accepter-invitation` (inviter un parent, mot de passe oublié)**, après la 12, avec un « oui »
+pour chaque projet. Sans la migration, la carte « Inviter un parent » reste cachée. Sans la fonction ou sans envoi
+d'e-mails, « J'ai un code d'invitation » et « Mot de passe oublié » répondent par une erreur.
+
+1. [x] 🧑 Créer le compte Gmail de l'application, avec un mot de passe d'application. Régler l'envoi (SMTP) dans Supabase,
+       projet de test (2026-12-26 : une invitation est arrivée, dans les indésirables). Reste la production. Textes des
+       e-mails : [MODELES-EMAIL.md](MODELES-EMAIL.md). Ces deux mots de passe ne vont ni dans le dépôt, ni dans une conversation.
+2. [ ] 🧑 Dans « Authentication » > « URL Configuration », autoriser seulement l'adresse de la version concernée :
+       `https://dev.holidaysapp-dev.pages.dev/` (test) ou `https://zahrati.app/` (production).
+3. [x] 🤖 `20261226000013_invitations_parents.sql`, puis la fonction `accepter-invitation`, sur le projet de test
+       (2026-12-26). Comme
+       `relier-tablette`, elle s'appelle sans session (`--no-verify-jwt`) : c'est le code qui protège.
+4. [ ] 🧑 Sur le projet de test, **avant d'activer « Mot de passe oublié » en production** : inviter une vraie adresse avec
+       l'inscription publique fermée, ouvrir le lien, attendre le « oui », puis demander un nouveau mot de passe.
+5. [ ] 🧑 Vérifier avec chaque parent l'adresse d'un compte créé à la main : le lien part à cette adresse.
+6. [ ] 🤖 Les mêmes installations en production, avant la fusion dans `main`.
+
+**Migration 14 (supprimer son compte, retirer un parent)**, après la 13, avec un « oui » pour chaque projet. Sans elle, les
+deux gestes restent cachés et le reste marche. Aucune fonction du serveur à installer.
+
+- [x] 🤖 `20261226000014_supprimer_compte.sql` sur le projet de test (2026-12-26).
+- [ ] 🧑 Sur le projet de test, avec des comptes d'essai **seulement** : retirer un parent, puis supprimer un compte de
+      parent et un compte de propriétaire. Les données en ligne de sa famille partent pour toujours.
 - [ ] 🤖 La même migration en production, avant la fusion dans `main`.
 
-**Migration 7 (listes modifiables à distance)**, après la 6, avec un « oui » pour chaque projet. Sans elle,
-l'application marche comme avant : les listes se lisent sur le téléphone, sans se modifier.
+**Passer à zahrati.app** ([ADR 0006](adr/0006-zahrati-app.md)), après les migrations 11 à 14 :
 
-- [ ] 🤖 `20261224000007_reglages.sql` sur le projet de test.
-- [ ] 🧑 Essayer sur la version d'essai : ajouter, modifier et supprimer une récompense depuis le téléphone, puis en
-      modifier une sur la tablette. Ajouter aussi un malus : il doit arriver sur toutes les tablettes reliées.
-- [ ] 🤖 La même migration en production, avant la fusion dans `main`.
-
-**Migration 8 (supprimer un enfant en ligne)**, après la 7, avec un « oui » pour chaque projet. Sans elle, le bouton
-répond « Le service a un problème » et rien n'est effacé.
-
-- [ ] 🤖 `20261224000008_effacer_enfant.sql` sur le projet de test.
-- [ ] 🧑 Essayer sur la version d'essai avec un enfant inventé : supprimer ses données depuis le téléphone, puis vérifier
-      que la tablette les a toujours.
-- [ ] 🤖 La même migration en production, avant la fusion dans `main`.
-
-**Migration 10 (habitude à 0 pièce, coefficient des malus depuis le téléphone)**, après la 9 (plans de vacances),
-avec un « oui » pour chaque projet. Sans elle, le téléphone répond « Le service a un problème » quand le parent
-choisit 0 pièce ou un coefficient, et les tablettes reliées par Supabase ne partagent pas le coefficient.
-
-- [x] 🤖 `20261225000010_coefficient.sql` sur le projet de test.
-- [ ] 🧑 Essayer sur la version d'essai : régler le coefficient depuis le téléphone, le voir arriver sur la
-      tablette, puis mettre une habitude à 0 pièce.
-- [ ] 🤖 La même migration en production, avant la fusion dans `main`.
+1. [ ] 🤖 Redéployer `relier-tablette` et installer `accepter-invitation` en production : elles contiennent l'adresse.
+2. [ ] 🧑 Supabase, projet de production : « Site URL » et adresse autorisée `https://zahrati.app/`, envoi des e-mails, modèles.
+3. [ ] 🤖 Fusionner dans `main`. La première fois, la publication crée le projet Cloudflare `zahrati`, puis s'arrête en
+       erreur : le domaine n'est pas encore relié. L'ancienne adresse n'a pas changé.
+4. [ ] 🧑 Cloudflare : projet `zahrati` > « Custom domains » > ajouter `zahrati.app`.
+5. [ ] 🤖 Relancer la publication : elle vérifie `zahrati.app`, puis met à jour l'ancienne adresse.
+6. [ ] 🧑 Essayer avec un enfant inventé, puis déménager une vraie tablette, puis les autres.
 
 ## Quand le faire
 
@@ -200,7 +232,7 @@ Pas encore essayé avec un vrai e-mail. À faire **d'abord sur le projet de test
 🧑 Une seule fois par projet, « Authentication » > « URL Configuration » > « Site URL » :
 
 - [x] `HolidaysApp-TST` : `https://dev.holidaysapp-dev.pages.dev/` (réglé le 2026-12-23)
-- [ ] `HolidaysApp-PRD` : `https://abdomane.github.io/HolidaysApp/` (avec la barre à la fin)
+- [ ] `HolidaysApp-PRD` : `https://zahrati.app/` (avec la barre à la fin)
 
 C'est l'adresse que le lien ouvre. Par défaut c'est `http://localhost:3000`, d'où la page inaccessible du premier essai.
 

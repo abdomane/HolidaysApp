@@ -16,10 +16,18 @@ const kidAv = (n, th) => ({
 export function famKids() {
   const out = store.kids
     .filter(k => k.ok)
-    .map(k => ({gid: k.gid, n: kidName(k), g: k.s.g, th: k.s.theme, k, ...kidAv(k.s.name, k.s.theme)}));
+    .map(k => ({
+      gid: k.gid,
+      n: kidName(k),
+      g: k.s.g,
+      th: k.s.theme,
+      k,
+      fa: 1,
+      ...kidAv(k.s.name, k.s.theme),
+    }));
   for (const [g, e] of Object.entries(store.fam.enfants))
     if (!out.some(o => o.gid === g))
-      out.push({gid: g, n: e.p.n || '?', g: e.p.g, th: e.p.th, k: null, ...kidAv(e.p.n, e.p.th)});
+      out.push({gid: g, n: e.p.n || '?', g: e.p.g, th: e.p.th, k: null, fa: e.fa, ...kidAv(e.p.n, e.p.th)});
   return out;
 }
 export const famKid = g =>

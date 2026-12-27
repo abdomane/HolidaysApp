@@ -58,8 +58,9 @@ insert into public.invitations (famille_id, empreinte_code, cree_par, cree_le, e
 -- 1. Toutes les tables ont la RLS activée.
 select tables_are('public', array[
   'familles', 'parents', 'appareils', 'appareil_enfants', 'invitations', 'copies', 'demandes',
-  'decors', 'reglages'
-], '1. les 7 tables du suivi, les décors et les réglages, et elles seules');
+  'decors', 'reglages',
+  'invitations_parents', 'grandes_familles', 'codes_grande_famille', 'grande_famille_membres', 'participants', 'defis', 'malus_notes'
+], '1. les tables du suivi, les décors, les réglages et la grande famille, et elles seules');
 select is_empty(
   $$select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
     where n.nspname = 'public' and c.relkind in ('r', 'p', 'v', 'm') and not c.relrowsecurity$$,

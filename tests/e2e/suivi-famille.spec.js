@@ -25,6 +25,9 @@ const connecterEtOuvrir = async page => {
 };
 const deborde = page => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
+// des fonctions de la base qui ne font que lire, même appelées en POST
+const LECTURES = ['ma_grande_famille', 'mes_invitations', 'mes_parents'];
+
 test('le parent se connecte et voit ses enfants, sans rien écrire', async ({page}) => {
   const recues = await serveurParent(page, {copies: copies()});
   const erreurs = await ouvrir(page);
@@ -62,7 +65,9 @@ test('le parent se connecte et voit ses enfants, sans rien écrire', async ({pag
   await expect(page.locator('#sf-body .sfa')).toHaveCount(0);
 
   // rien d'autre que la connexion n'est envoyé, et les données des enfants ne restent pas sur le téléphone
-  expect(recues.filter(r => r.methode !== 'GET').map(r => r.table)).toEqual(['token']);
+  expect(recues.filter(r => r.methode !== 'GET' && !LECTURES.includes(r.table)).map(r => r.table)).toEqual([
+    'token',
+  ]);
   const garde = await page.evaluate(() => JSON.stringify(localStorage));
   expect(garde).not.toContain('Enfant A');
   expect(garde).not.toContain(PARENT.motDePasse);
@@ -164,7 +169,8 @@ test('envoi ancien, tablette retirée, copie trop récente, aucun enfant', async
 });
 
 const SANS_ACCORD = {consentement_version: null, consentement_le: null};
-const ecrits = recues => recues.filter(r => r.methode !== 'GET' && r.table !== 'token').map(r => r.table);
+const ecrits = recues =>
+  recues.filter(r => r.methode !== 'GET' && ![...LECTURES, 'token'].includes(r.table)).map(r => r.table);
 
 test('première connexion : rien avant l’accord, et la case n’est jamais cochée d’avance', async ({page}) => {
   const etat = {copies: copies(), accord: accord(SANS_ACCORD)};
@@ -481,7 +487,7 @@ test.describe('application publiée', () => {
       versSupabase.push(route.request().url());
       return route.abort();
     });
-    await page.route('https://abdomane.github.io/**', async route => {
+    await page.route('https://zahrati.app/**', async route => {
       const {pathname} = new URL(route.request().url());
       await route.fulfill({response: await route.fetch({url: baseURL + pathname})});
     });
@@ -493,7 +499,7 @@ test.describe('application publiée', () => {
     baseURL,
   }) => {
     const versSupabase = await publiee(page, baseURL);
-    await page.goto('https://abdomane.github.io/index.html');
+    await page.goto('https://zahrati.app/index.html');
     await expect(page.locator('#accueil')).toBeVisible();
     await expect(page.locator('[data-act="fa-ouvrir"]')).toBeVisible();
     await page.waitForTimeout(5000);
@@ -502,7 +508,7 @@ test.describe('application publiée', () => {
 
   test('une tablette non reliée n’envoie rien, même après des changements', async ({page, baseURL}) => {
     const versSupabase = await publiee(page, baseURL);
-    await page.goto('https://abdomane.github.io/index.html');
+    await page.goto('https://zahrati.app/index.html');
     await creerProfil(page);
     await espaceParent(page);
     await expect(page.locator('#c-suivi')).toBeVisible();
@@ -523,7 +529,7 @@ test.describe('application publiée', () => {
     page.on('request', r => {
       if (r.url().includes('supabase')) demandes.push([r.method(), r.postData(), r.headers().authorization]);
     });
-    await page.goto('https://abdomane.github.io/index.html');
+    await page.goto('https://zahrati.app/index.html');
     await creerProfil(page);
     await page.reload();
     await expect(page.locator('#v-aujourdhui')).toBeVisible();
@@ -539,7 +545,7 @@ test.describe('application publiée', () => {
       localStorage.setItem('mesVacances.parent', url);
       localStorage.setItem('mesVacances.supabase', JSON.stringify({url, acces: 'a', suite: 's', fin: 2e12}));
     });
-    await page.goto('https://abdomane.github.io/index.html');
+    await page.goto('https://zahrati.app/index.html');
     await page.waitForTimeout(3000);
     expect(versSupabase.length).toBeGreaterThan(0);
     for (const adresse of versSupabase) expect(adresse).toContain('bvosethvvzxayzbylsbp.supabase.co');
@@ -827,17 +833,18 @@ test('le menu d’un enfant : ses rubriques, et le bouton retour du téléphone 
   await connecterEtOuvrir(page);
   const menu = page.locator('nav.sfnav');
   await expect(menu.getByRole('button')).toHaveText([
+    /Aujourd’hui.*Missions, habitudes, plan en cours/s,
     /Plans et programme.*1 sur 12/s,
     /Récompenses.*1 en attente · 2 sur 30/s,
     /Habitudes.*1 en attente · 3 sur 8/s,
     /Bonnes actions.*2 en attente · 1 sur 12/s,
-    /Malus.*0 sur 12/s,
-    /Aujourd’hui.*Missions, habitudes, plan en cours/s,
+    /Malus et défis.*0 sur 12/s,
     /Bilan.*Ce qui a été fait, à copier/s,
   ]);
-  // les rubriques à venir se voient, sans pouvoir être touchées
-  await expect(page.locator('.bientot p')).toHaveText([/Donner un malus, défis/]);
-  await expect(page.locator('.bientot button')).toHaveCount(0);
+  // ce qui ne se fait pas encore d'ici est dit dans sa rubrique
+  await ouvrirRubrique(page, 'defis');
+  await expect(page.locator('.sfrub')).toContainText('Donner un malus et gérer les défis : sur la tablette.');
+  await page.click('#sf-ret');
 
   await ouvrirRubrique(page, 'recompenses');
   await expect(page.locator('#sf-h')).toBeFocused();

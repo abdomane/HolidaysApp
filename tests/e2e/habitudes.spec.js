@@ -29,7 +29,7 @@ for (const lang of ['fr', 'ar'])
     await onglet(page, 'tresor');
     await expect(page.locator('#tr-pc .pcn b')).toHaveText('0');
     // le parent valide les deux d'un coup
-    await espaceParent(page, 'recompenses');
+    await espaceParent(page, 'habitudes');
     await expect(page.locator('#c-pcreq [data-act="ha-valid"]')).toHaveCount(2);
     await page.click('#c-pcreq [data-act="ha-valid-all"]');
     await expect(page.locator('#c-pcreq')).toHaveCount(0);
@@ -55,7 +55,7 @@ test('habitudes : le parent refuse une habitude, qui se coche à nouveau', async
   await ouvrir(page, jeu('fr'));
   await onglet(page, 'habitudes');
   await page.locator('#ha-body .hr').first().locator('.hk').click();
-  await espaceParent(page, 'recompenses');
+  await espaceParent(page, 'habitudes');
   await page.click('#c-pcreq [data-act="ha-refuse"]');
   await onglet(page, 'habitudes');
   await expect(page.locator('#ha-body .hr').first()).not.toHaveClass(/attente|validee/);
@@ -65,7 +65,7 @@ test('habitudes : le parent refuse une habitude, qui se coche à nouveau', async
 
 test('habitudes : le parent règle le catalogue (ajout, pièces, suppression)', async ({page}) => {
   await ouvrir(page, jeu('fr'));
-  await espaceParent(page, 'recompenses');
+  await espaceParent(page, 'habitudes');
   await expect(page.locator('#c-ha .prw')).toHaveCount(4);
   await page.click('#c-ha [data-act="ha-add"]');
   await expect(page.locator('#c-ha .prw')).toHaveCount(5);

@@ -33,9 +33,8 @@ Ces règles sont figées par `tests/caracterisation/`. Ne les change pas sans ac
 - 13 badges au plus, filtrés selon les tâches actives.
 - 8 enfants, programme de 62 jours, 10 tâches, 60 versets, 8 participants par défi, malus de 1 à 50.
 - Identifiants : `/^[A-Za-z0-9]{4,40}$/`.
-- Clé de famille : 20 à 40 caractères alphanumériques (24 générés).
-- Adresse de base : `https://…firebaseio.com`, `https://…firebasedatabase.app`, ou `http://127.0.0.1`
-  depuis une page locale.
+- Un malus se donne aux enfants de sa famille ; un défi créé par une autre famille se lit sans se modifier.
+- Grande famille : 10 familles au plus ; un code vaut 7 jours et 10 demandes, 3 codes en cours au plus par famille.
 
 ## À trancher (figé tel quel en attendant)
 

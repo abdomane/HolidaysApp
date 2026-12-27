@@ -316,7 +316,7 @@ test.describe('application publiée', () => {
       return route.abort();
     });
     // l'application construite, servie sous l'adresse des tablettes
-    await page.route('https://abdomane.github.io/**', async route => {
+    await page.route('https://zahrati.app/**', async route => {
       const {pathname} = new URL(route.request().url());
       await route.fulfill({response: await route.fetch({url: baseURL + pathname})});
     });
@@ -328,9 +328,9 @@ test.describe('application publiée', () => {
       'mesVacances.liaison': JSON.stringify(liee),
       'mesVacances.supabase': JSON.stringify(session),
     });
-    await page.goto('https://abdomane.github.io/index.html');
+    await page.goto('https://zahrati.app/index.html');
     await espaceParent(page);
-    expect(new URL(page.url()).hostname).toBe('abdomane.github.io');
+    expect(new URL(page.url()).hostname).toBe('zahrati.app');
     await expect(page.locator('#c-kids')).toBeVisible();
     await expect(carte(page)).toBeVisible();
     const partis = () => versSupabase.map(q => q.corps).join();
@@ -401,6 +401,8 @@ for (const [lang, remplacee, pleine] of [
     await page.click('[data-act="rg-compris"]');
     await expect(carte).not.toContainText(remplacee);
     await expect(carte).toContainText(pleine);
+    await rubrique(page, 'habitudes');
+    await expect(carte).toContainText(pleine); // dit aussi là où la place se libère
     await expect(page.locator('#c-ha .prw')).toHaveCount(9);
 
     // une place se libère : elle part toute seule

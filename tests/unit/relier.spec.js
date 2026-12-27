@@ -4,7 +4,8 @@ import {test, expect} from '@playwright/test';
 import {createHash} from 'node:crypto';
 import {traiter} from '../../supabase/functions/relier-tablette/traiter.js';
 
-const ORIGINE = 'https://abdomane.github.io';
+const ORIGINE = 'https://zahrati.app';
+const ANCIENNE = 'https://abdomane.github.io'; // le temps du déménagement (ADR 0006)
 const CODE = 'ABCDEFGHJKMN';
 const empreinte = t => createHash('sha256').update(t).digest('hex');
 
@@ -53,9 +54,9 @@ test('l’adresse d’essai est autorisée sur le projet de test, jamais en prod
   const {originesPour} = await import('../../supabase/functions/relier-tablette/traiter.js');
   const {PROJETS} = await import('../../src/sync/supabase/projets.js');
   const essai = 'https://dev.holidaysapp-dev.pages.dev';
-  expect(originesPour(PROJETS.test.url)).toEqual([ORIGINE, essai]);
+  expect(originesPour(PROJETS.test.url)).toEqual([ORIGINE, ANCIENNE, essai]);
   for (const url of [PROJETS.production.url, '', undefined, `${PROJETS.test.url}.exemple.invalid`])
-    expect(originesPour(url), String(url)).toEqual([ORIGINE]);
+    expect(originesPour(url), String(url)).toEqual([ORIGINE, ANCIENNE]);
 
   const permise = async (origine, url) => {
     const r = await traiter(

@@ -1,6 +1,6 @@
 ---
 name: nouveau-lot
-description: Démarre un lot ou un correctif du projet Mes vacances dans l'ordre voulu (branche, test qui échoue, code, vérification, commit). Argument : nom du lot, par exemple L5.
+description: Démarre un lot ou un correctif du projet Zahrati dans l'ordre voulu (branche, test qui échoue, code, vérification, commit). Argument : nom du lot, par exemple L5.
 disable-model-invocation: true
 argument-hint: <nom du lot ou du correctif>
 ---

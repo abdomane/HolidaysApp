@@ -19,6 +19,8 @@ export const ui = {
   sheet: null,
   gate: null,
   pickOpen: false,
+  reste: '',
+  gains: '',
   rgA: 112,
   rgB: 114,
   pr: '',
@@ -28,8 +30,6 @@ export const ui = {
   df: null,
   mk: '',
   mtOpen: false,
-  fbUrl: '',
-  fbJoin: '',
   rlCode: '',
   rlK: null,
   rlErr: '',
@@ -37,7 +37,6 @@ export const ui = {
   apercu: null, // applique la modification montrée dans l'aperçu « avant → après »
   fa: null, // le téléphone du parent : {email, erreur, occupe, lu, luLe, envois, ou}, ou {page} (lien par e-mail)
   lien: null, // ce lien : {lien, email, raison}
-  join: null,
   newPrize: null,
   later: false,
   pendBk: null,

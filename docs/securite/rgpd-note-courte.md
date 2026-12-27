@@ -47,7 +47,7 @@ Les sourates mémorisées et le Juz Amma peuvent révéler des convictions relig
 - Demandes des parents : expirent après 7 jours, effacées 30 jours après traitement (**à coder**).
 - Codes pour relier une tablette : valables 10 minutes, effacés après un jour (au code demandé ensuite).
 - Le parent peut supprimer un enfant depuis son téléphone : copie, réponses et listes sont effacées en base aussitôt
-  (migration 8) ; la tablette garde ses données. Supprimer son compte est encore **à coder avant l'ouverture**.
+  (migration 8) ; la tablette garde ses données. Supprimer son compte est codé (migration 14), **à installer avant l'ouverture**.
 - Sauvegardes du fournisseur : durée à vérifier selon l'offre choisie.
 - Accès et export : la sauvegarde en texte existe déjà sur la tablette ; un export du compte est à prévoir.
 
@@ -62,11 +62,13 @@ Supabase : deux projets, test et production, tous les deux dans la région **Fra
 | --------------------- | ---------------------------------------------------------------- | --------------------------------------------------- |
 | Supabase              | comptes et base de données                                       | toutes les données du tableau ci-dessus             |
 | Supabase (décors)     | décors de saison, lus par toutes les tablettes, même non reliées | adresse IP (journaux), rien sur l'enfant            |
-| GitHub Pages          | hébergement des fichiers de l'application                        | adresse IP des visiteurs (journaux de GitHub)       |
+| Cloudflare Pages      | hébergement des fichiers de l'application                        | adresse IP des visiteurs (journaux de Cloudflare)   |
 | Google Firebase       | synchronisation provisoire actuelle, gardée en parallèle         | prénom, genre, thème, journées faites, défis, malus |
 | MyMemory (Translated) | bouton « Proposer une traduction »                               | le texte saisi seulement, ni prénom ni avancement   |
 
 ## Avant d'ouvrir des comptes hors de la famille
+
+Ce qui est vérifié et ce qui reste à faire pour chaque point : [dossier RGPD](rgpd-dossier.md).
 
 - [ ] Accord de sous-traitance (DPA) de Supabase et transferts hors UE vérifiés.
 - [ ] Politique de confidentialité en français et en arabe, avec un contact.

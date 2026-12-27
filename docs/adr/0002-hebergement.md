@@ -1,6 +1,6 @@
 # 0002 — Hébergement sur GitHub Pages
 
-**Statut** : constaté (le site est en ligne) ; nom du dépôt et licence à confirmer.
+**Statut** : remplacé par [0006](0006-zahrati-app.md) le 2026-12-27.
 
 **Décision** : dépôt public `abdomane/HolidaysApp`, publié à `https://abdomane.github.io/HolidaysApp/`
 depuis la branche `main`.

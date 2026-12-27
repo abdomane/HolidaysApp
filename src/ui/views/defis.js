@@ -2,15 +2,14 @@
 import {span, today} from '../../core/dates.js';
 import {G, L} from '../../i18n/langue.js';
 import {N} from '../../i18n/nombres.js';
-import {dLow, dShort} from '../../i18n/dates.js';
+import {dLow, dShort, hm} from '../../i18n/dates.js';
 import {$} from '../dom.js';
-import {st, store} from '../../state/store.js';
+import {st} from '../../state/store.js';
 import {NB, esc} from '../../core/texte.js';
 import {ic} from '../icones.js';
 import {dStats, dfTitle, famKid, myDefis, pctTxt, ranked, standings} from '../../regles/famille.js';
-import {SY} from '../../sync/firebase/client.js';
+import {SY, liee} from '../../sync/famille.js';
 import {ill} from '../components/illustrations.js';
-import {hm} from '../../sync/firebase/synchronisation.js';
 
 function defiCard(df) {
   const T = today(),
@@ -84,8 +83,8 @@ export function renderDefis() {
     'Joue avec tes frères et sœurs : chacun est jugé sur son propre programme.',
     G('العبي مع إخوتك: كل واحد يُحسب حسب برنامجه.', 'العب مع إخوتك: كل واحد يُحسب حسب برنامجه.'),
   );
-  const fresh = store.sync
-    ? `<p class="fresh"><span>${SY.ok === false ? L('Pas de connexion : les scores des autres tablettes peuvent être en retard.', 'لا يوجد اتصال: قد تتأخر نتائج اللوحات الأخرى.') : store.sync.last ? L(`Scores mis à jour à ${hm(store.sync.last)}`, `آخر تحديث للنتائج: ${hm(store.sync.last)}`) : ''}</span><button class="lnk" data-act="fam-sync">${L('Actualiser', 'تحديث')}</button></p>`
+  const fresh = liee()
+    ? `<p class="fresh"><span>${SY.ok === false ? L('Pas de connexion : les scores des autres tablettes peuvent être en retard.', 'لا يوجد اتصال: قد تتأخر نتائج اللوحات الأخرى.') : SY.last ? L(`Scores mis à jour à ${hm(SY.last)}`, `آخر تحديث للنتائج: ${hm(SY.last)}`) : ''}</span><button class="lnk" data-act="fam-sync">${L('Actualiser', 'تحديث')}</button></p>`
     : '';
   $('#df-body').innerHTML = `<div class="dfs">${myDefis().map(defiCard).join('')}</div>${fresh}`;
 }
