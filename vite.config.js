@@ -1,5 +1,6 @@
 import {execSync} from 'node:child_process';
 import {defineConfig} from 'vite';
+import {PAGES, page} from './scripts/pages-legales.mjs';
 import {serviceWorker} from './scripts/service-worker.mjs';
 
 /* Identifiant de la version affichée dans l'espace parent : le commit publié. */
@@ -49,6 +50,14 @@ const pageAbsente = () => ({
   },
 });
 
+const pagesLegales = () => ({
+  name: 'mes-vacances-pages-legales',
+  generateBundle() {
+    for (const [fileName, contenu] of Object.entries(PAGES))
+      this.emitFile({type: 'asset', fileName, source: page(contenu, projetSupabase() === 'production')});
+  },
+});
+
 export default defineConfig({
   define: definitions(),
   // Chemins relatifs : la même construction sert zahrati.app et l’ancienne adresse, sous /HolidaysApp/.
@@ -70,5 +79,5 @@ export default defineConfig({
       },
     },
   },
-  plugins: [nonIndexee(), pageAbsente(), serviceWorker()],
+  plugins: [nonIndexee(), pageAbsente(), pagesLegales(), serviceWorker()],
 });

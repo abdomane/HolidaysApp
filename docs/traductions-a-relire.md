@@ -12,8 +12,31 @@ bloquent pas une publication.
 
 ## En attente
 
-272 lignes au 2026-12-27. Les textes datés du 2026-12-25 ou avant sont **déjà publiés sur les tablettes** (PR 71) : relire
+288 lignes au 2026-12-27. Les textes datés du 2026-12-25 ou avant sont **déjà publiés sur les tablettes** (PR 71) : relire
 d'abord ceux que lit l'enfant (mot du bonus, « Mon objectif », première page, écran des habitudes, feuille imprimée).
+
+### La page « supprimer un compte » (2026-12-27)
+
+Lue par les parents et par Google, sans ouvrir l’application.
+
+| Français                                                                                                                             | Arabe                                                                                              | OK  |
+| ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- | --- |
+| Supprimer un compte Zahrati                                                                                                          | حذف حساب في تطبيق زهرتي                                                                            |     |
+| Dans l’application                                                                                                                   | داخل التطبيق                                                                                       |     |
+| Ouvrez zahrati.app, choisissez « Je suis un parent » et connectez-vous.                                                              | افتحوا zahrati.app، واختاروا «أنا من الوالدين»، ثم سجّلوا الدخول.                                   |     |
+| Touchez « Tablettes et compte », puis « Supprimer mon compte ».                                                                      | اضغطوا على «اللوحات والحساب»، ثم على «حذف حسابي».                                                  |     |
+| Confirmez avec votre mot de passe. La suppression est immédiate et définitive.                                                       | أكّدوا بكلمة المرور. يتم الحذف فورًا، ولا يمكن التراجع عنه.                                          |     |
+| Sans l’application                                                                                                                   | من دون التطبيق                                                                                     |     |
+| Écrivez à [adresse] depuis l’adresse de votre compte : « Supprimez mon compte Zahrati ». Réponse sous un mois.                       | اكتبوا إلى [adresse] من بريد حسابكم: «احذفوا حسابي في زهرتي». نرد خلال شهر.                        |     |
+| Ce qui est effacé                                                                                                                    | ما الذي يُحذف                                                                                       |     |
+| Votre adresse e-mail et votre mot de passe.                                                                                          | بريدكم الإلكتروني وكلمة المرور.                                                                    |     |
+| Si vous êtes propriétaire de la famille, et le seul : toutes les données en ligne de vos enfants. L’autre parent perd aussi l’accès. | إذا كنتم المالك الوحيد للعائلة: كل بيانات أطفالكم على الإنترنت، ويفقد الوالد الآخر حق الدخول أيضًا. |     |
+| Ce qui reste                                                                                                                         | ما الذي يبقى                                                                                       |     |
+| Si la famille a un autre propriétaire : les données des enfants restent en ligne pour lui.                                           | إذا كان للعائلة مالك آخر: تبقى بيانات الأطفال على الإنترنت من أجله.                                |     |
+| Les données de la tablette restent sur la tablette : effacez-les dans l’Espace parent.                                               | تبقى بيانات اللوحة على اللوحة: احذفوها من ركن الوالدين.                                            |     |
+| Des traces techniques peuvent rester plus longtemps chez nos prestataires, pour la sécurité.                                         | قد تبقى بعض السجلات التقنية مدة أطول لدى مزوّدي الخدمة لأسباب أمنية.                                |     |
+| Effacer des données sans supprimer le compte                                                                                         | حذف البيانات من دون حذف الحساب                                                                     |     |
+| Ouvrez un enfant, puis « Supprimer ses données en ligne ». Vous pouvez aussi le demander par message.                                | افتحوا صفحة الطفل، ثم «حذف بيانات الطفل من الإنترنت». يمكنكم أيضًا طلب ذلك برسالة.                  |     |
 
 ### Le déménagement vers zahrati.app (2026-12-27)
 
