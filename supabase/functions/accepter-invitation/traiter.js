@@ -1,16 +1,14 @@
 // Contre un code donné par un parent, créer le compte d'un autre parent et lui envoyer un lien par e-mail.
 // Appelée sans session, c'est le code qui protège : sans code valable, aucun e-mail ne part. La réponse est la même
 // que l'adresse soit connue ou non. La logique est ici pour être testée par tests/unit/accepter-invitation.spec.js.
-import {empreinteDe, originesPour} from '../relier-tablette/traiter.js';
+import {ORIGINE_ESSAI, empreinteDe, originesPour} from '../relier-tablette/traiter.js';
 
 const CODE = /^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{16}$/;
 const ADRESSE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
 
 // Où mène le lien de l'e-mail : fixé ici, jamais reçu de l'appelant.
 export const retourPour = url =>
-  originesPour(url).length > 1
-    ? 'https://dev.holidaysapp-dev.pages.dev/'
-    : 'https://abdomane.github.io/HolidaysApp/';
+  originesPour(url).includes(ORIGINE_ESSAI) ? `${ORIGINE_ESSAI}/` : 'https://zahrati.app/';
 
 function lire(corps) {
   const code = String(corps?.code ?? '')

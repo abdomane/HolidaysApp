@@ -6,6 +6,7 @@ import {$, $$} from './ui/dom.js';
 import {
   KEY,
   KEY1,
+  badData,
   copieAvantPlans,
   curKid,
   readLS,
@@ -36,6 +37,7 @@ import {ecran, go, show} from './ui/render.js';
 import {awardPrizes, liee, softRender, syncNow, syncSoon} from './sync/famille.js';
 import {ESSAI, OUVERT, compte, envois} from './sync/supabase/suivi.js';
 import {majSuivi} from './ui/views/parent-suivi.js';
+import {DEMENAGE, partir} from './ui/views/demenagement.js';
 import {ouvrirConfidentialite} from './ui/views/confidentialite.js';
 import {lienRecu, recevoirLien} from './ui/views/lien-parent.js';
 import {ouvrirSuivi} from './ui/views/suivi-famille.js';
@@ -74,6 +76,7 @@ function start(data) {
   if (anomalies.length) console.warn('[données]', resume(anomalies), anomalies);
   setStore(valeur);
   setSt(curKid());
+  if (DEMENAGE && !badData && !store.kids.some(k => k.ok)) return partir();
   applyTheme();
   applyLang();
   store.kids.forEach(k => {

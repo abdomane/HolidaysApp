@@ -150,7 +150,7 @@ Les nouvelles fonctionnalités (phases 2, 5 et 6) arrivent dans de **nouveaux do
 **Avertissement sur l'adresse.** Les données d'une tablette sont rangées dans le navigateur **sous l'adresse de l'application**. Si l'adresse change, la tablette repart d'un état vide et les données de l'ancienne adresse deviennent inaccessibles (elles existent encore, mais on ne peut plus les atteindre depuis la nouvelle).
 
 Conséquences :
-- **Choisis maintenant le nom définitif du dépôt.** L'adresse `https://abdomane.github.io/HolidaysApp/` sera celle des tablettes. Ne renomme ni le dépôt ni le compte ensuite.
+- **Choisis maintenant le nom définitif du dépôt.** L'adresse des tablettes est `https://zahrati.app/` depuis le 2026-12-27 (ADR 0006). Ne renomme ni le dépôt ni le compte tant que l'ancienne adresse sert.
 - Un futur nom de domaine personnalisé changerait aussi l'origine : la migration passerait par la sauvegarde (d'où l'importance des correctifs F-03 et F-04).
 
 **Séquence de transition :**
@@ -172,15 +172,15 @@ Conséquences :
 | | Développement | Version d'essai | Production |
 |---|---|---|---|
 | Branche | branches de travail | `dev` | `main` |
-| Où | sur l'ordinateur : `npm run dev` | Cloudflare Pages : `https://dev.holidaysapp-dev.pages.dev` | `https://abdomane.github.io/HolidaysApp/` |
+| Où | sur l'ordinateur : `npm run dev` | Cloudflare Pages : `https://dev.holidaysapp-dev.pages.dev` | Cloudflare Pages : `https://zahrati.app/` |
 | Projet Supabase | celui de **test** | celui de **test** | celui de **production** |
 | Construction | sans réglage | `PROJET_SUPABASE=test` (`deploy-dev.yml`) | `PROJET_SUPABASE=production` (`deploy.yml` seulement) |
 | Signes visibles | aucun | bandeau « Version d'essai », non indexée | aucun |
 
 Notes :
-- **`dev` n'est publiée qu'à son adresse d'essai**, jamais sous `abdomane.github.io`, même dans un sous-dossier : le navigateur range les données par adresse de site, donc une version d'essai y lirait et modifierait les données des vraies tablettes.
+- **`dev` n'est publiée qu'à son adresse d'essai**, jamais sous `zahrati.app`, même dans un sous-dossier : le navigateur range les données par adresse de site, donc une version d'essai y lirait et modifierait les données des vraies tablettes.
 - L'adresse d'essai est **publique** pour qui la connaît : n'y saisir que des prénoms inventés. L'accès peut être limité dans Cloudflare (projet > « Settings » > « General » > « Enable access policy »).
-- Les chemins sont relatifs (`base: './'`) : la même construction marche sous `/HolidaysApp/` et à la racine.
+- Les chemins sont relatifs (`base: './'`) : la même construction marche à la racine de `zahrati.app` et sous `/HolidaysApp/`, l'ancienne adresse (ADR 0006).
 - La production demande **deux** conditions : une construction faite avec `PROJET_SUPABASE=production` et l'adresse publiée (`projetPour`, dans `src/sync/supabase/projets.js`). Dans tous les autres cas, l'application parle au projet de test. Les adresses et les clés publiques des deux projets sont dans ce fichier.
 - Firebase est retiré depuis le 2026-12-26 (ADR 0005).
 - Les variables d'environnement de Vite sont **visibles dans le navigateur**. On n'y met jamais de secret.
@@ -195,7 +195,7 @@ Notes :
 3. Construction (`vite build`) et **budget de taille** à fixer au lot L0 (mesure actuelle : 225 Ko compressés pour les 8 fichiers servis, icônes comprises, dont 167 Ko pour la page et les polices ; le client Supabase s'y ajoutera).
 4. Tests de bout en bout (Playwright) contre le faux serveur.
 
-**`deploy.yml`** (sur `main` seulement) : construction, puis publication sur GitHub Pages.
+**`deploy.yml`** (sur `main` seulement) : construction, publication sur Cloudflare Pages (`zahrati.app`), puis sur l'ancienne adresse GitHub Pages si la nouvelle répond.
 **`deploy-dev.yml`** (sur `dev` seulement) : construction, puis publication de la version d'essai sur Cloudflare Pages. Sans les deux secrets ci-dessous, il s'arrête avec un avertissement, sans erreur.
 **`db.yml`** (Phase 1) : `supabase start`, application des migrations, tests pgTAP, vérification qu'aucune migration existante n'a été modifiée.
 **Dependabot** : mises à jour hebdomadaires. **Analyse des secrets** de GitHub : activée.

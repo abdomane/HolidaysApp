@@ -4,10 +4,10 @@ L'administrateur (le propriétaire de l'application) choisit le décor, ses date
 version à publier : les tablettes lisent le changement à leur ouverture, ou en une heure environ si l'application est
 déjà ouverte.
 
-| Version          | Page de l'administrateur                        | Base              |
-| ---------------- | ----------------------------------------------- | ----------------- |
-| Essai (`dev`)    | `https://dev.holidaysapp-dev.pages.dev/admin/`  | `HolidaysApp-TST` |
-| Tablettes (main) | `https://abdomane.github.io/HolidaysApp/admin/` | `HolidaysApp-PRD` |
+| Version          | Page de l'administrateur                       | Base              |
+| ---------------- | ---------------------------------------------- | ----------------- |
+| Essai (`dev`)    | `https://dev.holidaysapp-dev.pages.dev/admin/` | `HolidaysApp-TST` |
+| Tablettes (main) | `https://zahrati.app/admin/`                   | `HolidaysApp-PRD` |
 
 ## Une seule fois par projet
 

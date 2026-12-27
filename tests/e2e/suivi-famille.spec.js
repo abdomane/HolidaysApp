@@ -487,7 +487,7 @@ test.describe('application publiée', () => {
       versSupabase.push(route.request().url());
       return route.abort();
     });
-    await page.route('https://abdomane.github.io/**', async route => {
+    await page.route('https://zahrati.app/**', async route => {
       const {pathname} = new URL(route.request().url());
       await route.fulfill({response: await route.fetch({url: baseURL + pathname})});
     });
@@ -499,7 +499,7 @@ test.describe('application publiée', () => {
     baseURL,
   }) => {
     const versSupabase = await publiee(page, baseURL);
-    await page.goto('https://abdomane.github.io/index.html');
+    await page.goto('https://zahrati.app/index.html');
     await expect(page.locator('#accueil')).toBeVisible();
     await expect(page.locator('[data-act="fa-ouvrir"]')).toBeVisible();
     await page.waitForTimeout(5000);
@@ -508,7 +508,7 @@ test.describe('application publiée', () => {
 
   test('une tablette non reliée n’envoie rien, même après des changements', async ({page, baseURL}) => {
     const versSupabase = await publiee(page, baseURL);
-    await page.goto('https://abdomane.github.io/index.html');
+    await page.goto('https://zahrati.app/index.html');
     await creerProfil(page);
     await espaceParent(page);
     await expect(page.locator('#c-suivi')).toBeVisible();
@@ -529,7 +529,7 @@ test.describe('application publiée', () => {
     page.on('request', r => {
       if (r.url().includes('supabase')) demandes.push([r.method(), r.postData(), r.headers().authorization]);
     });
-    await page.goto('https://abdomane.github.io/index.html');
+    await page.goto('https://zahrati.app/index.html');
     await creerProfil(page);
     await page.reload();
     await expect(page.locator('#v-aujourdhui')).toBeVisible();
@@ -545,7 +545,7 @@ test.describe('application publiée', () => {
       localStorage.setItem('mesVacances.parent', url);
       localStorage.setItem('mesVacances.supabase', JSON.stringify({url, acces: 'a', suite: 's', fin: 2e12}));
     });
-    await page.goto('https://abdomane.github.io/index.html');
+    await page.goto('https://zahrati.app/index.html');
     await page.waitForTimeout(3000);
     expect(versSupabase.length).toBeGreaterThan(0);
     for (const adresse of versSupabase) expect(adresse).toContain('bvosethvvzxayzbylsbp.supabase.co');

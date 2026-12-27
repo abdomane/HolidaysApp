@@ -1,5 +1,6 @@
 /* Espace parent. */
 import {lienConfidentialite} from './confidentialite.js';
+import {carteDemenagement} from './demenagement.js';
 import {SAR, SCN, SFR} from '../../data/sourates.js';
 import {JUZ} from '../../data/juz.js';
 import {CCOL} from '../../data/themes.js';
@@ -296,6 +297,7 @@ export function renderParent(P) {
   const neuve = $('#r-pick .pg2');
   if (neuve && defile) neuve.scrollTop = defile;
   if (cadre && window.scrollY !== page) window.scrollTo(0, page);
+  $('#demenagement').innerHTML = carteDemenagement();
   rubriques(rub);
   if (termine(st)) {
     for (const id of ['c-tasks', 'c-sour', 'c-rev', 'c-rec']) {

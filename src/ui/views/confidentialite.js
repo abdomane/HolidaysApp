@@ -25,9 +25,9 @@ const parties = () => [
     L('Sans compte', 'من دون حساب'),
     L(
       'L’application marche sans compte. Le programme de l’enfant reste alors sur sa tablette. L’hébergeur de ' +
-        'l’application (GitHub) enregistre l’adresse IP des visiteurs, et la tablette télécharge les décors de saison ' +
+        'l’application (Cloudflare) enregistre l’adresse IP des visiteurs, et la tablette télécharge les décors de saison ' +
         'chez Supabase, sans rien dire de l’enfant.',
-      'يعمل التطبيق من دون حساب، ويبقى برنامج الطفل عندئذ على لوحته. تسجّل الجهة المستضيفة للتطبيق (GitHub) عنوان IP ' +
+      'يعمل التطبيق من دون حساب، ويبقى برنامج الطفل عندئذ على لوحته. تسجّل الجهة المستضيفة للتطبيق (Cloudflare) عنوان IP ' +
         'للزوار، وتحمّل اللوحة زينة المواسم من Supabase من دون إرسال أي معلومة عن الطفل.',
     ),
   ],
@@ -95,8 +95,8 @@ const parties = () => [
         '<b>Google (Gmail)</b>: بريدكم الإلكتروني ورسائل التطبيق.',
       ),
       L(
-        '<b>GitHub</b> : hébergement de l’application, adresse IP des visiteurs.',
-        '<b>GitHub</b>: استضافة التطبيق، وعنوان IP للزوار.',
+        '<b>Cloudflare</b> : hébergement de l’application, adresse IP des visiteurs.',
+        '<b>Cloudflare</b>: استضافة التطبيق، وعنوان IP للزوار.',
       ),
       L(
         '<b>MyMemory</b> : seulement si vous touchez « Proposer une traduction ». Le texte saisi lui est envoyé et peut être ' +

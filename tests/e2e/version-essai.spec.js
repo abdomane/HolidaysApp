@@ -6,7 +6,7 @@ import {enfant, famille} from '../fixtures/jeux.js';
 import {espaceParent} from '../support/app.js';
 
 const ADRESSE_ESSAI = 'https://dev.exemple.pages.dev';
-const PUBLIEE = 'https://abdomane.github.io';
+const PUBLIEE = 'https://zahrati.app';
 const TYPES = {html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json'};
 const dossier = new URL('../../dist-essai/', import.meta.url);
 const jeu = (plus = {}) => famille([enfant('k1', 'Enfant A')], plus);
@@ -84,14 +84,14 @@ test('la version publiée n’a ni bandeau ni blocage de l’indexation', async 
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
 });
 
-test('un fichier absent donne une vraie erreur sur la version d’essai, sans page gardée hors connexion', async ({
+test('un fichier absent donne une vraie erreur sur Cloudflare, sans page gardée hors connexion', async ({
   request,
 }) => {
   const page = String((await fichier('/404.html')).body);
   expect(page).toContain('Page absente');
   expect(page).toContain('الصفحة غير موجودة');
   expect(String((await fichier('/sw.js')).body)).not.toContain('404.html');
-  expect((await request.get('/404.html')).status()).toBe(404); // rien de plus sur les tablettes
+  expect((await request.get('/404.html')).status()).toBe(200); // la version publiée en a besoin aussi
 });
 
 /* Cloudflare Pages redirige /index.html vers /. Le pire cas : l'accueil rendu pour toute adresse inconnue. */
