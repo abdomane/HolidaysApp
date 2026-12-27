@@ -23,6 +23,7 @@ test('une récompense écrite dans les deux langues suit la langue de l’écran
   await espaceParent(page, 'recompenses');
   await page.click('[data-act="rw-add"]');
   const ligne = page.locator('#c-rw .prw').last();
+  await expect(ligne.locator('[data-lg="t"]')).toBeFocused(); // le curseur s'y place un peu après l'ajout
   await ligne.locator('[data-lg="t"]').fill('Glace');
   await ligne.locator('[data-lg="a"]').fill('مثلجات');
   await expect
@@ -44,6 +45,7 @@ test('une version manquante : on voit l’autre, et rien ne casse', async ({page
   await espaceParent(page, 'recompenses');
   await page.click('[data-act="rw-add"]');
   const ligne = page.locator('#c-rw .prw').last();
+  await expect(ligne.locator('[data-lg="t"]')).toBeFocused(); // le curseur s'y place un peu après l'ajout
   await ligne.locator('[data-lg="a"]').fill('');
   await ligne.locator('[data-lg="t"]').fill('Cinéma');
   await onglet(page, 'aujourdhui');
@@ -58,6 +60,7 @@ test('« Proposer une traduction » remplit l’autre langue, et le parent peut 
   await espaceParent(page, 'recompenses');
   await page.click('[data-act="rw-add"]');
   const ligne = page.locator('#c-rw .prw').last();
+  await expect(ligne.locator('[data-lg="t"]')).toBeFocused(); // le curseur s'y place un peu après l'ajout
   await ligne.locator('[data-lg="a"]').fill('');
   await ligne.locator('[data-lg="t"]').fill('Glace');
   await ligne.locator('[data-act="trad"]').click();
@@ -77,6 +80,7 @@ test('traduction de l’arabe vers le français, et un malus garde ses deux vers
   await page.locator('#mt-pick summary').click();
   await page.click('[data-act="mt-add"]');
   const ligne = page.locator('#mt-pick .prw').last();
+  await expect(ligne.locator('[data-lg="t"]')).toBeFocused(); // le curseur s'y place un peu après l'ajout
   await ligne.locator('[data-lg="t"]').fill('');
   await ligne.locator('[data-lg="a"]').fill('غير مرتب');
   await ligne.locator('[data-act="trad"]').click();
@@ -91,6 +95,7 @@ test('service indisponible : message, aucun nom modifié', async ({page}) => {
   await espaceParent(page, 'recompenses');
   await page.click('[data-act="rw-add"]');
   const ligne = page.locator('#c-rw .prw').last();
+  await expect(ligne.locator('[data-lg="t"]')).toBeFocused(); // le curseur s'y place un peu après l'ajout
   await ligne.locator('[data-lg="a"]').fill('');
   await ligne.locator('[data-lg="t"]').fill('Glace');
   await ligne.locator('[data-act="trad"]').click();
@@ -104,6 +109,7 @@ test('bonne action : la version arabe suit la déclaration jusqu’aux pièces g
   await espaceParent(page, 'recompenses');
   await page.click('[data-act="ba-add"]');
   const ligne = page.locator('#c-ba .prw').last();
+  await expect(ligne.locator('[data-lg="t"]')).toBeFocused(); // le curseur s'y place un peu après l'ajout
   await ligne.locator('[data-lg="t"]').fill('Ranger');
   await ligne.locator('[data-lg="a"]').fill('ترتيب الغرفة');
   await onglet(page, 'aujourdhui');

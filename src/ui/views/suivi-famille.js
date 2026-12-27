@@ -17,7 +17,7 @@ import {choisirPieces} from '../components/pieces-a-donner.js';
 import {$, $$} from '../dom.js';
 import {ic} from '../icones.js';
 import {carteAccord, pageAccord} from './accord.js';
-import {lienConfidentialite} from './confidentialite.js';
+import {contact, lienConfidentialite} from './confidentialite.js';
 import {pageGrandeFamille} from './grande-famille.js';
 import {carteParents} from './inviter.js';
 import {boutonSupprimer, carteAutresParents} from './mon-compte.js';
@@ -123,6 +123,10 @@ function formulaire() {
     'تابعوا برنامج أطفالكم من هذا الجهاز.',
   );
   const retour = L('Retour', 'رجوع');
+  const sansCode = L(
+    `Pas encore de code${NB}? L’application est en essai avec quelques familles. Écrivez à ${contact()}.`,
+    `ليس لديكم رمز بعد؟ التطبيق قيد التجربة مع بعض العائلات. راسلونا على ${contact()}.`,
+  );
   return `<form class="card" id="fa-form"><h2>${L('Se connecter', 'تسجيل الدخول')}</h2>
     <p class="lead2">${aide}</p>
     ${erreur()}
@@ -135,6 +139,7 @@ function formulaire() {
     <button class="lnk" type="button" data-act="fa-retour">${retour}</button>
     <button class="lnk" type="button" data-act="fa-oublie">${L('Mot de passe oublié', 'نسيت كلمة المرور')}</button>
     <button class="btn2" type="button" data-act="inv-entrer">${L('J’ai un code d’invitation', 'لديّ رمز دعوة')}</button>
+    <p class="small sans-code">${sansCode}</p>
     ${lienConfidentialite()}</form>`;
 }
 

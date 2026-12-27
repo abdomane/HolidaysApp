@@ -8,7 +8,7 @@ import {ui} from '../../state/interface.js';
 import {openSheet} from '../components/fenetres.js';
 import {onboard} from '../components/profils.js';
 
-const contact = () => `<a href="mailto:${esc(CONTACT)}" dir="ltr">${esc(CONTACT)}</a>`;
+export const contact = () => `<a href="mailto:${esc(CONTACT)}" dir="ltr">${esc(CONTACT)}</a>`;
 const qui = () =>
   RESPONSABLE
     ? L(`${esc(RESPONSABLE)}, qui gère l’application.`, `إدارة التطبيق: ${esc(RESPONSABLE)}.`)

@@ -12,7 +12,7 @@ bloquent pas une publication.
 
 ## En attente
 
-260 lignes au 2026-12-26. Les textes datés du 2026-12-25 ou avant sont **déjà publiés sur les tablettes** (PR 71) : relire
+261 lignes au 2026-12-26. Les textes datés du 2026-12-25 ou avant sont **déjà publiés sur les tablettes** (PR 71) : relire
 d'abord ceux que lit l'enfant (mot du bonus, « Mon objectif », première page, écran des habitudes, feuille imprimée).
 
 ### Le nom de l'application et les e-mails (2026-12-26)
@@ -31,6 +31,12 @@ Les e-mails sont dans [MODELES-EMAIL.md](MODELES-EMAIL.md).
 | E-mail  | Vous avez demandé un nouveau mot de passe pour l'application Zahrati.                                                       | طلبتم كلمة مرور جديدة لتطبيق «زهرتي».                                                       | ☐    |
 | E-mail  | Choisir un nouveau mot de passe                                                                                             | اختيار كلمة مرور جديدة                                                                      | ☐    |
 | E-mail  | Si vous n'avez rien demandé, ignorez ce message : votre mot de passe ne change pas.                                         | إذا لم تطلبوا شيئًا، فتجاهلوا هذه الرسالة: لن تتغير كلمة المرور.                             | ☐    |
+
+### Connexion sans invitation (2026-12-27)
+
+| Écran     | Français                                                                                     | Arabe                                                                          | Relu |
+| --------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ---- |
+| Connexion | Pas encore de code ? L’application est en essai avec quelques familles. Écrivez à [adresse]. | ليس لديكم رمز بعد؟ التطبيق قيد التجربة مع بعض العائلات. راسلونا على [adresse]. | ☐    |
 
 ### Compte et politique de confidentialité (2026-12-26)
 
