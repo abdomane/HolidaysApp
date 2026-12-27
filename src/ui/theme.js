@@ -26,7 +26,7 @@ export function applyLang() {
     h = document.documentElement;
   h.lang = ar ? 'ar' : 'fr';
   h.dir = ar ? 'rtl' : 'ltr';
-  document.title = L('Zahrati', 'زهرتي');
+  document.title = L('Zahrati - Muslim Kids Routine', 'زهرتي - Muslim Kids Routine');
   showAlert();
   $$('[data-t]').forEach(el => {
     const v = STAT[el.dataset.t];

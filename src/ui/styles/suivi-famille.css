@@ -28,10 +28,10 @@ html[dir='rtl'] .sfm > button > svg {
   gap: 14px;
   margin-bottom: 18px;
 }
-.sfk,
 .sfnav .sfm {
   margin-top: 20px;
 }
+.sfk,
 .sfm {
   border: 0;
   border-radius: 26px;

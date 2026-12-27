@@ -8,10 +8,10 @@ test('le nom est « Zahrati », en français et en arabe', async ({page, request
   expect(manifeste.id).toBe('./');
 
   await page.goto('/index.html');
-  await expect(page).toHaveTitle('Zahrati');
+  await expect(page).toHaveTitle('Zahrati - Muslim Kids Routine');
   await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute('content', 'Zahrati');
   await expect(page.locator('#sht')).toHaveText('Bienvenue dans Zahrati');
   await page.locator('.lsw label', {hasText: 'العربية'}).click();
   await expect(page.locator('#sht')).toHaveText('مرحبًا بكم في «زهرتي»');
-  await expect(page).toHaveTitle('زهرتي');
+  await expect(page).toHaveTitle('زهرتي - Muslim Kids Routine');
 });
