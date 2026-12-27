@@ -22,7 +22,7 @@ Abderrhman LAKEHAL, qui gère l'application. Pour toute question ou demande : he
 ### Sans compte
 
 L'application marche sans compte. Le programme de l'enfant reste alors sur sa tablette. L'hébergeur de l'application
-(GitHub) enregistre l'adresse IP des visiteurs, et la tablette télécharge les décors de saison chez Supabase, sans rien
+(Cloudflare) enregistre l'adresse IP des visiteurs, et la tablette télécharge les décors de saison chez Supabase, sans rien
 dire de l'enfant.
 
 ### Avec un compte parent
@@ -59,7 +59,7 @@ Parlez-en avec votre enfant avant d'accepter, avec des mots de son âge.
     être traités hors de l'Union européenne, notamment à Singapour et aux États-Unis, avec les clauses types de la
     Commission européenne ;
   - **Google (Gmail)** : votre adresse et les messages de l'application ;
-  - **GitHub** : hébergement de l'application, adresse IP des visiteurs ;
+  - **Cloudflare** : hébergement de l'application, adresse IP des visiteurs ;
   - **MyMemory** : seulement si vous touchez « Proposer une traduction ». Le texte saisi lui est envoyé et peut être
     conservé. N'y mettez pas de prénom.
 
@@ -113,7 +113,7 @@ peuvent tout arrêter. »
 
 ### من دون حساب
 
-يعمل التطبيق من دون حساب، ويبقى برنامج الطفل عندئذ على لوحته. تسجّل الجهة المستضيفة للتطبيق (GitHub) عنوان IP للزوار،
+يعمل التطبيق من دون حساب، ويبقى برنامج الطفل عندئذ على لوحته. تسجّل الجهة المستضيفة للتطبيق (Cloudflare) عنوان IP للزوار،
 وتحمّل اللوحة زينة المواسم من Supabase من دون إرسال أي معلومة عن الطفل.
 
 ### مع حساب أحد الوالدين
@@ -147,7 +147,7 @@ peuvent tout arrêter. »
   - **Supabase**: الحسابات وقاعدة البيانات، في فرانكفورت (ألمانيا). قد يُعالَج الدعم الفني وبعض البيانات التقنية خارج
     الاتحاد الأوروبي، ولا سيما في سنغافورة والولايات المتحدة، وفق البنود النموذجية للمفوضية الأوروبية؛
   - **Google (Gmail)**: بريدكم الإلكتروني ورسائل التطبيق؛
-  - **GitHub**: استضافة التطبيق، وعنوان IP للزوار؛
+  - **Cloudflare**: استضافة التطبيق، وعنوان IP للزوار؛
   - **MyMemory**: فقط إذا ضغطتم على زر اقتراح الترجمة. يُرسَل إليها النص المكتوب وقد تحتفظ به. لا تكتبوا فيه اسم
     الطفل.
 

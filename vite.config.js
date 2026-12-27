@@ -37,11 +37,10 @@ const nonIndexee = () => ({
 });
 
 /* Sans page 404, Cloudflare rend l'accueil (statut 200) pour un fichier absent : la page resterait sans style, et le
-   service worker garderait cette fausse réponse. La version d'essai seule en a besoin. */
+   service worker garderait cette fausse réponse. */
 const pageAbsente = () => ({
   name: 'mes-vacances-page-absente',
   generateBundle() {
-    if (projetSupabase() === 'production') return;
     const source =
       '<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="robots" content="noindex">' +
       '<title>Page absente</title><p>Page absente. <a href="/">Ouvrir l’application</a></p>' +
@@ -52,7 +51,7 @@ const pageAbsente = () => ({
 
 export default defineConfig({
   define: definitions(),
-  // Chemins relatifs : l’application est servie sous /HolidaysApp/ et les données suivent cette adresse.
+  // Chemins relatifs : la même construction sert zahrati.app et l’ancienne adresse, sous /HolidaysApp/.
   base: './',
   // Le CSS de la page est conservé tel quel : ni minification, ni réécriture pour d’anciens navigateurs.
   build: {

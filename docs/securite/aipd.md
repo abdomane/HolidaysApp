@@ -19,17 +19,17 @@ pas faite.**
 
 ### Les données
 
-| Donnée                                                                                            | Où                  | Qui la voit                                        | Durée                                                    |
-| ------------------------------------------------------------------------------------------------- | ------------------- | -------------------------------------------------- | -------------------------------------------------------- |
-| E-mail du parent, mot de passe (illisible)                                                        | Supabase, Francfort | le parent ; le créateur d'un code voit l'e-mail 🔧 | jusqu'à la suppression du compte                         |
-| Copie du programme : prénom ou surnom, genre, **sourates**, missions, étoiles, récompenses, malus | Supabase, Francfort | les parents de la famille                          | une seule copie, la dernière                             |
-| Listes et plans modifiables à distance                                                            | Supabase, Francfort | les parents de la famille                          | jusqu'à l'effacement de l'enfant ou du compte            |
-| Réponses aux demandes de l'enfant                                                                 | Supabase, Francfort | les parents de la famille                          | 30 jours 🔧                                              |
-| Prénom ou surnom, thème, journées réussies, défis 🔧                                              | Supabase, Francfort | les familles acceptées de la grande famille        | jusqu'au départ de la grande famille                     |
-| Programme complet                                                                                 | la tablette         | qui tient la tablette                              | jusqu'à « Tout effacer »                                 |
-| Adresse IP                                                                                        | GitHub, Supabase    | ces prestataires                                   | selon leurs règles ; journaux Supabase 365 jours au plus |
+| Donnée                                                                                            | Où                   | Qui la voit                                        | Durée                                                    |
+| ------------------------------------------------------------------------------------------------- | -------------------- | -------------------------------------------------- | -------------------------------------------------------- |
+| E-mail du parent, mot de passe (illisible)                                                        | Supabase, Francfort  | le parent ; le créateur d'un code voit l'e-mail 🔧 | jusqu'à la suppression du compte                         |
+| Copie du programme : prénom ou surnom, genre, **sourates**, missions, étoiles, récompenses, malus | Supabase, Francfort  | les parents de la famille                          | une seule copie, la dernière                             |
+| Listes et plans modifiables à distance                                                            | Supabase, Francfort  | les parents de la famille                          | jusqu'à l'effacement de l'enfant ou du compte            |
+| Réponses aux demandes de l'enfant                                                                 | Supabase, Francfort  | les parents de la famille                          | 30 jours 🔧                                              |
+| Prénom ou surnom, thème, journées réussies, défis 🔧                                              | Supabase, Francfort  | les familles acceptées de la grande famille        | jusqu'au départ de la grande famille                     |
+| Programme complet                                                                                 | la tablette          | qui tient la tablette                              | jusqu'à « Tout effacer »                                 |
+| Adresse IP                                                                                        | Cloudflare, Supabase | ces prestataires                                   | selon leurs règles ; journaux Supabase 365 jours au plus |
 
-Prestataires : Supabase (comptes, base), GitHub (hébergement), Google par un compte Gmail (e-mails 🔧), MyMemory
+Prestataires : Supabase (comptes, base), Cloudflare (hébergement), Google par un compte Gmail (e-mails 🔧), MyMemory
 (traduction, seulement si le parent touche le bouton). Firebase est abandonné ; sa base est vide, d'après le propriétaire.
 
 ### Le trajet
@@ -93,7 +93,7 @@ familles, ou après un incident.
 À remplir par le propriétaire, et par lui seul. Ne pas mettre son nom dans ce dépôt : la version signée se garde ailleurs.
 
 - [ ] J'ai relu cette analyse et les notes de la section 3.
-- [ ] La double authentification est active sur Supabase, GitHub et le compte Gmail de l'application.
+- [ ] La double authentification est active sur Supabase, GitHub, Cloudflare et le compte Gmail de l'application.
 - [ ] J'ai demandé l'avis d'un ou deux parents. Leur avis :
 - [ ] J'accepte les risques restants.
 - Date :

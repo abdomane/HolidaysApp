@@ -5,8 +5,8 @@ import {createHash} from 'node:crypto';
 import {retourPour, traiter} from '../../supabase/functions/accepter-invitation/traiter.js';
 import {PROJETS} from '../../src/sync/supabase/projets.js';
 
-const ORIGINE = 'https://abdomane.github.io';
-const RETOUR = 'https://abdomane.github.io/HolidaysApp/';
+const ORIGINE = 'https://zahrati.app';
+const RETOUR = 'https://zahrati.app/';
 const CODE = 'ABCDEFGHJKMN2345';
 const ADRESSE = 'parent@essai.invalid';
 

@@ -7,8 +7,8 @@ vous reliez plusieurs tablettes (voir la partie 4).
 
 1. Mettre l'application en ligne (une seule fois, sur un ordinateur)
 
-   L'application est publiée par GitHub Pages, après une construction
-   automatique. Dans le dépôt : Settings > Pages > Source : « GitHub Actions ».
+   L'application est publiée à https://zahrati.app par Cloudflare Pages,
+   après une construction automatique (docs/ORGANISATION-DU-REPO.md).
    Chaque modification de la branche main est testée puis publiée.
 
    Pour un autre hébergeur en https (Netlify par exemple) : installez Node.js,

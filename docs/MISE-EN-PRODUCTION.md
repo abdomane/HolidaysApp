@@ -54,7 +54,7 @@ d'e-mails, « J'ai un code d'invitation » et « Mot de passe oublié » répond
        projet de test (2026-12-26 : une invitation est arrivée, dans les indésirables). Reste la production. Textes des
        e-mails : [MODELES-EMAIL.md](MODELES-EMAIL.md). Ces deux mots de passe ne vont ni dans le dépôt, ni dans une conversation.
 2. [ ] 🧑 Dans « Authentication » > « URL Configuration », autoriser seulement l'adresse de la version concernée :
-       `https://dev.holidaysapp-dev.pages.dev/` (test) ou `https://abdomane.github.io/HolidaysApp/` (production).
+       `https://dev.holidaysapp-dev.pages.dev/` (test) ou `https://zahrati.app/` (production).
 3. [x] 🤖 `20261226000013_invitations_parents.sql`, puis la fonction `accepter-invitation`, sur le projet de test
        (2026-12-26). Comme
        `relier-tablette`, elle s'appelle sans session (`--no-verify-jwt`) : c'est le code qui protège.
@@ -70,6 +70,16 @@ deux gestes restent cachés et le reste marche. Aucune fonction du serveur à in
 - [ ] 🧑 Sur le projet de test, avec des comptes d'essai **seulement** : retirer un parent, puis supprimer un compte de
       parent et un compte de propriétaire. Les données en ligne de sa famille partent pour toujours.
 - [ ] 🤖 La même migration en production, avant la fusion dans `main`.
+
+**Passer à zahrati.app** ([ADR 0006](adr/0006-zahrati-app.md)), après les migrations 11 à 14 :
+
+1. [ ] 🤖 Redéployer `relier-tablette` et installer `accepter-invitation` en production : elles contiennent l'adresse.
+2. [ ] 🧑 Supabase, projet de production : « Site URL » et adresse autorisée `https://zahrati.app/`, envoi des e-mails, modèles.
+3. [ ] 🤖 Fusionner dans `main`. La première fois, la publication crée le projet Cloudflare `zahrati`, puis s'arrête en
+       erreur : le domaine n'est pas encore relié. L'ancienne adresse n'a pas changé.
+4. [ ] 🧑 Cloudflare : projet `zahrati` > « Custom domains » > ajouter `zahrati.app`.
+5. [ ] 🤖 Relancer la publication : elle vérifie `zahrati.app`, puis met à jour l'ancienne adresse.
+6. [ ] 🧑 Essayer avec un enfant inventé, puis déménager une vraie tablette, puis les autres.
 
 ## Quand le faire
 
@@ -222,7 +232,7 @@ Pas encore essayé avec un vrai e-mail. À faire **d'abord sur le projet de test
 🧑 Une seule fois par projet, « Authentication » > « URL Configuration » > « Site URL » :
 
 - [x] `HolidaysApp-TST` : `https://dev.holidaysapp-dev.pages.dev/` (réglé le 2026-12-23)
-- [ ] `HolidaysApp-PRD` : `https://abdomane.github.io/HolidaysApp/` (avec la barre à la fin)
+- [ ] `HolidaysApp-PRD` : `https://zahrati.app/` (avec la barre à la fin)
 
 C'est l'adresse que le lien ouvre. Par défaut c'est `http://localhost:3000`, d'où la page inaccessible du premier essai.
 

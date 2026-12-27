@@ -172,11 +172,12 @@ test('une fonction s’appelle avec ou sans session', async () => {
 
 test('seule la version de main, à l’adresse publiée, vise la production, avec des clés publiques', async () => {
   const {PROJETS, projetPour} = await import('../../src/sync/supabase/projets.js');
-  expect(projetPour('abdomane.github.io', 'production')).toBe(PROJETS.production);
-  for (const h of ['localhost', '127.0.0.1', '', 'autre.github.io', 'abdomane.github.io.exemple.invalid'])
+  expect(projetPour('zahrati.app', 'production')).toBe(PROJETS.production);
+  expect(projetPour('abdomane.github.io', 'production')).toBe(PROJETS.production); // l'ancienne adresse
+  for (const h of ['localhost', '127.0.0.1', '', 'autre.github.io', 'zahrati.app.exemple.invalid'])
     expect(projetPour(h, 'production'), h).toBe(PROJETS.test);
   // une version de dev, même servie à l'adresse publiée, reste sur le projet de test
-  for (const v of ['test', '', undefined]) expect(projetPour('abdomane.github.io', v)).toBe(PROJETS.test);
+  for (const v of ['test', '', undefined]) expect(projetPour('zahrati.app', v)).toBe(PROJETS.test);
   expect(PROJETS.test.url).not.toBe(PROJETS.production.url);
   for (const p of Object.values(PROJETS)) expect(p.cle).toMatch(/^sb_publishable_/);
 });
@@ -187,6 +188,8 @@ test('la publication construit pour la production, et ne part que de main', asyn
   expect(publication).toMatch(/npm run build\s+env:\s+PROJET_SUPABASE: production/);
   expect(publication).toMatch(/push:\s+branches: \[main\]\n/);
   expect(publication).toContain("if: github.ref == 'refs/heads/main'");
+  // l'ancienne adresse ne renvoie jamais vers une nouvelle qui ne répond pas
+  expect(publication).toMatch(/ancienne-adresse:\s+needs: publier/);
   expect(await lire('ci.yml')).not.toContain('PROJET_SUPABASE');
 });
 

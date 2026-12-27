@@ -90,7 +90,7 @@ test('la tablette ne demande que ce qui a changé, et garde les derniers décors
 
 test('rien n’est demandé en local, ni par une version servie à la mauvaise adresse', () => {
   expect(decorsOuverts('127.0.0.1', 'production')).toBe(false);
-  expect(decorsOuverts('abdomane.github.io', 'test')).toBe(false);
-  expect(decorsOuverts('abdomane.github.io', 'production')).toBe(true);
+  expect(decorsOuverts('zahrati.app', 'test')).toBe(false);
+  expect(decorsOuverts('zahrati.app', 'production')).toBe(true);
   expect(decorsOuverts('dev.exemple.pages.dev', 'test')).toBe(true);
 });
