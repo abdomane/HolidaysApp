@@ -151,11 +151,13 @@ test('l’adresse #confidentialite ouvre la politique, puis le choix de départ'
 
 test('chaque bouton de traduction de l’espace parent a son avertissement', async ({page}) => {
   await ouvrir(page, enCours());
-  for (const [rubrique, cartes] of [
-    ['recompenses', ['#c-rw', '#c-ha', '#c-ba']],
-    ['defis', ['#c-malus']],
+  for (const [rubrique, carte] of [
+    ['recompenses', '#c-rw'],
+    ['habitudes', '#c-ha'],
+    ['actions', '#c-ba'],
+    ['defis', '#c-malus'],
   ]) {
     await espaceParent(page, rubrique);
-    for (const c of cartes) await expect(page.locator(`${c} .avtr`)).toHaveCount(1);
+    await expect(page.locator(`${carte} .avtr`)).toHaveCount(1);
   }
 });

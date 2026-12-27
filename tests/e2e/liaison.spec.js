@@ -401,6 +401,8 @@ for (const [lang, remplacee, pleine] of [
     await page.click('[data-act="rg-compris"]');
     await expect(carte).not.toContainText(remplacee);
     await expect(carte).toContainText(pleine);
+    await rubrique(page, 'habitudes');
+    await expect(carte).toContainText(pleine); // dit aussi là où la place se libère
     await expect(page.locator('#c-ha .prw')).toHaveCount(9);
 
     // une place se libère : elle part toute seule
