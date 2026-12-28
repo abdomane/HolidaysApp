@@ -8,7 +8,7 @@ import {compte} from '../../sync/supabase/suivi.js';
 import {closeSheet, copy, openSheet, showText, toast} from '../components/fenetres.js';
 import {$, $$} from '../dom.js';
 import {ic} from '../icones.js';
-import {nomGroupe} from './defis-creer.js';
+import {ENFANTS_A_VENIR, nomGroupe} from './defis-creer.js';
 import {actualiserSuivi, remonter, signaler} from './suivi-famille.js';
 
 const lue = () => ui.fa?.lu?.gf;
@@ -45,10 +45,7 @@ function ligneEnfant({gid, nom}, partage) {
 }
 function carteEnfants({partages}) {
   const {enfants} = lue();
-  const vide = L(
-    'Vos enfants apparaîtront ici après la prochaine connexion de leur tablette.',
-    'سيظهر أطفالكم هنا بعد الاتصال القادم للوحتهم.',
-  );
+  const vide = ENFANTS_A_VENIR();
   return `<section class="card sfd" id="c-gf-enfants"><h2>${L('Vos enfants dans ce groupe', 'أطفالكم في هذه المجموعة')}</h2>
     ${enfants.length ? `<ul class="sfl">${enfants.map(e => ligneEnfant(e, partages.includes(e.gid))).join('')}</ul>` : `<p class="small">${vide}</p>`}
     <p class="small">${CE_QUI_SE_VOIT()}</p></section>`;

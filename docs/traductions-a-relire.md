@@ -12,7 +12,7 @@ bloquent pas une publication.
 
 ## En attente
 
-353 lignes au 2026-12-28. Les textes datés du 2026-12-25 ou avant sont **déjà publiés sur les tablettes** (PR 71) : relire
+354 lignes au 2026-12-28. Les textes datés du 2026-12-25 ou avant sont **déjà publiés sur les tablettes** (PR 71) : relire
 d'abord ceux que lit l'enfant (mot du bonus, « Mon objectif », première page, écran des habitudes, feuille imprimée).
 
 ### Plusieurs groupes, et défis sur le téléphone (2026-12-28)
@@ -20,6 +20,7 @@ d'abord ceux que lit l'enfant (mot du bonus, « Mon objectif », première page,
 | Français                                                                                     | Arabe                                                                       | OK  |
 | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | --- |
 | Huit enfants au plus par défi.                                                               | ثمانية أطفال كحد أقصى في كل تحدٍّ.                                            |     |
+| Aucun enfant partagé dans ce groupe. Ouvrez « Groupes » pour en partager.                    | لا يوجد أطفال مشاركون في هذه المجموعة. افتحوا «المجموعات» لإضافتهم.         |     |
 | Pas visible de ce groupe                                                                     | غير ظاهر لهذه المجموعة                                                      |     |
 | Vos enfants dans ce groupe                                                                   | أطفالكم في هذه المجموعة                                                     |     |
 | Quitter ce groupe                                                                            | مغادرة هذه المجموعة                                                         |     |
