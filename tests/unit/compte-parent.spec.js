@@ -45,7 +45,8 @@ async function monter(etat = {}) {
     }
     const relies = (etat.relies || [A, B]).map(g => ({appareil_id: 'ap1', enfant_gid: g}));
     if (table === 'appareil_enfants') return json(200, relies);
-    if (table === 'ma_grande_famille') return json(etat.gf ? 200 : 404, etat.gf || {});
+    if (table === 'mes_defis') return json(etat.dfs ? 200 : 404, etat.dfs || {});
+    if (table === 'mes_groupes') return json(etat.gf ? 200 : 404, etat.gf || {});
     if (table === 'repondre_grande_famille') return json(etat.refus || 200, {message: etat.message});
     if (table === 'creer_code') return json(200, etat.code ?? CODE);
     if (table === 'demandes') {
@@ -180,11 +181,21 @@ test('effacer un enfant en ligne, et un échec n’est pas annoncé comme fait',
   expect(await m.compte.effacerEnfant(A)).toEqual({ok: false, raison: 'reseau'});
 });
 
-test('grande famille : absente si la base ne la connaît pas, et les refus ont leur raison', async () => {
+test('groupes et défis : absents si la base ne la connaît pas, et les refus ont leur raison', async () => {
   const m = await monter();
   await entrer(m);
   expect((await m.compte.lire()).gf).toBeNull();
-  m.etat.gf = {etat: 'aucune', familles: [], demandes: [], enfants: []};
+  expect((await m.compte.lire()).dfs).toBeNull();
+  m.etat.gf = {enfants: [], groupes: []};
+  const d = {ty: 'c', d1: '2026-12-19', d2: '2026-12-28', k: [A, B], u: 1};
+  m.etat.dfs = {
+    enfants: {[A]: {p: {n: 'Enfant A', g: 'f', th: 'rasp'}, j: {}, fa: true, gr: ['g1']}, B: null},
+    defis: {defitest01: {...d, gr: 'g1'}, defitest02: {...d, gr: null}, x: 3},
+  };
+  const {dfs} = await m.compte.lire();
+  expect(Object.keys(dfs.enfants)).toEqual([A]);
+  expect(dfs.enfants[A].gr).toEqual(['g1']);
+  expect(Object.values(dfs.defis).map(x => x.gr)).toEqual(['g1', '']);
   expect((await m.compte.lire()).gf).toEqual(m.etat.gf);
   Object.assign(m.etat, {refus: 400, message: 'grande famille pleine'});
   const accepter = () => m.compte.grandeFamille('repondre_grande_famille', {p_famille: 'f2', p_oui: true});

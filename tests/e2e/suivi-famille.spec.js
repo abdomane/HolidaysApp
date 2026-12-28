@@ -26,7 +26,7 @@ const connecterEtOuvrir = async page => {
 const deborde = page => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
 // des fonctions de la base qui ne font que lire, même appelées en POST
-const LECTURES = ['ma_grande_famille', 'mes_invitations', 'mes_parents'];
+const LECTURES = ['mes_groupes', 'mes_defis', 'mes_invitations', 'mes_parents'];
 
 test('le parent se connecte et voit ses enfants, sans rien écrire', async ({page}) => {
   const recues = await serveurParent(page, {copies: copies()});
@@ -844,7 +844,7 @@ test('le menu d’un enfant : ses rubriques, et le bouton retour du téléphone 
   ]);
   // ce qui ne se fait pas encore d'ici est dit dans sa rubrique
   await ouvrirRubrique(page, 'defis');
-  await expect(page.locator('.sfrub')).toContainText('Donner un malus et gérer les défis : sur la tablette.');
+  await expect(page.locator('.sfrub')).toContainText('Donner un malus : sur la tablette.');
   await page.click('#sf-ret');
 
   await ouvrirRubrique(page, 'recompenses');

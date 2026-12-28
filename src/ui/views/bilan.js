@@ -192,7 +192,11 @@ export function carteBilan(k, {malus, classe, attrs = '', sous = ''}) {
     on
       ? `<h3 class="h3">${title}</h3>${arr.length ? `<ul class="bl">${arr.map(([d, x]) => `<li><b>${esc(dShort(d))}</b> ${esc(x)}</li>`).join('')}</ul>` : `<p class="small">${L('Rien de noté pour l’instant.', 'لا شيء مسجّل بعد.')}</p>`}`
       : '';
-  const stories = B.stories.map(([d, titre, i]) => [d, titre || L(`Histoire ${i + 1}`, `قصة ${i + 1}`)]),
+  /* une ligne par jour, avec toutes ses histoires */
+  const parJour = {};
+  for (const [d, titre, i] of B.stories)
+    (parJour[d] ||= []).push(titre || L(`Histoire ${i + 1}`, `قصة ${i + 1}`));
+  const stories = Object.entries(parJour).map(([d, titres]) => [d, titres.join(L(', ', '، '))]),
     pages = B.pages.map(([d, p, livre]) => [d, `${N(Number(p), 'p')}${livre ? ` (${livre})` : ''}`]),
     eng = B.eng.map(([d, x]) => [d, anglais(x, ' ; ')]);
   const xNotes = libres

@@ -6,7 +6,7 @@ import {obj, safely} from '../../core/outils.js';
 import {PLAN} from '../../core/plans-en-ligne.js';
 import {listeDesMotifs} from '../../core/reglages.js';
 import {VERSION_ACCORD} from '../../data/accord.js';
-import {normStore} from '../../state/schema.js';
+import {normDefi, normEnf, normStore} from '../../state/schema.js';
 import {connexion} from './client.js';
 
 export const CLE_PARENT = 'mesVacances.parent';
@@ -42,13 +42,30 @@ export function lireCopie({enfant_gid: gid, contenu, version_format: version, ma
   return lue || {gid, le, erreur: 'illisible'};
 }
 
+/* Les défis et les enfants que la famille voit, remis d'aplomb. gr : le groupe du défi ('' : la famille), ou les
+   groupes où l'enfant est partagé avec nous. */
+function lireDefis({enfants, defis}) {
+  const lus = {enfants: {}, defis: {}};
+  for (const [g, e] of Object.entries(obj(enfants) ? enfants : {})) {
+    const n = normEnf(e);
+    if (n) lus.enfants[g] = {...n, gr: Array.isArray(e.gr) ? e.gr : []};
+  }
+  for (const [id, d] of Object.entries(obj(defis) ? defis : {})) {
+    const n = normDefi(d, id);
+    if (n) lus.defis[id] = {...n, gr: d.gr || ''};
+  }
+  return lus;
+}
+
 /* Un refus de la base, par la raison qu'elle écrit. */
 const REFUS_DE_LA_BASE = {'liste pleine': 'pleine', 'plan croisé': 'croise', 'plan terminé': 'termine'};
 
 const REFUS_GRANDE_FAMILLE = {
   'code refusé': 'codeFamille',
   'déjà membre': 'dejaMembre',
-  'demande en attente': 'dejaMembre',
+  'trop de groupes': 'tropDeGroupes',
+  'participants refusés': 'participants',
+  'liste pleine': 'defisPleins',
   'trop de codes': 'tropDeCodes',
   'grande famille pleine': 'groupePlein',
   'demande introuvable': 'demandePartie',
@@ -187,7 +204,7 @@ export function compteParent(projet, outils = {}) {
       return r.statut ? echec(r) : {ok: false, raison: 'coupure'};
     },
 
-    /* {ok: true, accord, accordLe, moi, enfants, tablettes, demandes, traces, reglages, gf, inv, sansCopie}, ou
+    /* {ok: true, accord, accordLe, moi, enfants, tablettes, demandes, traces, reglages, gf, dfs, inv, sansCopie}, ou
        {ok: false, raison} : session (à refaire), sansFamille (retiré par le propriétaire), reseau, serveur. Sans accord en cours, les données des enfants ne sont pas téléchargées.
        demandes : les réponses que les tablettes n'ont pas encore appliquées ; traces : celles aux récompenses,
        appliquées depuis moins de 7 jours.
@@ -240,7 +257,7 @@ export function compteParent(projet, outils = {}) {
       const gids = dates.donnees.map(c => c.enfant_gid);
       const nouvelles = dates.donnees.filter(c => lues.get(c.enfant_gid)?.le !== c.maj_le);
       const liste = nouvelles.map(c => c.enfant_gid).join(',');
-      const [copies, reglages, gf, inv] = await Promise.all([
+      const [copies, reglages, gf, defis, inv] = await Promise.all([
         nouvelles.length
           ? client.rest(`copies?select=enfant_gid,contenu,version_format,maj_le&enfant_gid=in.(${liste})`)
           : {ok: true, donnees: []},
@@ -248,15 +265,17 @@ export function compteParent(projet, outils = {}) {
           'reglages?select=enfant_gid,genre,local_id,contenu,actif,version,modifie_le,modifie_depuis' +
             '&order=actif.desc,local_id',
         ),
-        client.rest('rpc/ma_grande_famille', {methode: 'POST', corps: {}}),
+        client.rest('rpc/mes_groupes', {methode: 'POST', corps: {}}),
+        client.rest('rpc/mes_defis', {methode: 'POST', corps: {}}),
         client.rest('rpc/mes_invitations', {methode: 'POST', corps: {}}),
       ]);
       if (!copies.ok || !Array.isArray(copies.donnees)) return echec(copies);
       for (const c of copies.donnees) lues.set(c.enfant_gid, lireCopie(c));
       // une base sans cette table (404) : les listes se lisent dans les copies, sans se modifier
       if (!reglages.ok && reglages.statut !== 404) return echec(reglages);
-      // sans la migration 11 (404), l'écran de la grande famille reste caché ; le reste du suivi marche
+      // sans la migration 15 (404), les écrans des groupes et des défis restent cachés ; le reste du suivi marche
       if (!gf.ok && gf.statut !== 404) return echec(gf);
+      if (!defis.ok && defis.statut !== 404) return echec(defis);
       if (!inv.ok && inv.statut !== 404) return echec(inv); // 404 : sans la migration 13
       const relies = new Set(liens.donnees.map(l => l.enfant_gid));
       return {
@@ -274,7 +293,8 @@ export function compteParent(projet, outils = {}) {
         demandes: demandes.donnees,
         traces: traces.donnees,
         reglages: reglages.ok ? reglages.donnees : null,
-        gf: gf.ok && gf.donnees?.etat ? gf.donnees : null,
+        gf: gf.ok && gf.donnees?.groupes ? gf.donnees : null,
+        dfs: defis.ok && obj(defis.donnees) ? lireDefis(defis.donnees) : null,
         inv: inv.ok && inv.donnees?.codes ? inv.donnees : null,
         sansCopie: [...relies].filter(g => !gids.includes(g)).length,
       };
@@ -318,7 +338,7 @@ export function compteParent(projet, outils = {}) {
       return {ok: false, raison: {400: 'adresse', 422: 'adresse', 429: 'limite'}[r.statut] || panne(r)};
     },
 
-    /* Une fonction de la migration 11. {ok: true, donnees}, ou {ok: false, raison}. */
+    /* Une fonction de la migration 15, pour les groupes et les défis. {ok: true, donnees}, ou {ok: false, raison}. */
     async grandeFamille(nom, corps) {
       const r = await client.rest(`rpc/${nom}`, {methode: 'POST', corps});
       if (r.ok) return {ok: true, donnees: r.donnees};

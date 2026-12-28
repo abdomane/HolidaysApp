@@ -82,8 +82,8 @@ function consequences({proprietaire, autres}, membre) {
     ...(membre
       ? [
           L(
-            'Vous quittez le groupe, et les défis que vous y avez créés disparaissent.',
-            'تغادرون المجموعة، وتختفي التحديات التي أنشأتموها فيها.',
+            'Vous quittez vos groupes, et les défis que vous y avez créés disparaissent.',
+            'تغادرون مجموعاتكم، وتختفي التحديات التي أنشأتموها فيها.',
           ),
         ]
       : []),
@@ -97,7 +97,10 @@ export function ouvrirSuppression() {
   const {moi} = ui.fa.lu || {};
   if (!moi) return;
   openSheet(`<form id="mc-form"><h2 id="sht">${L(`Supprimer mon compte${NB}?`, 'حذف حسابي؟')}</h2>
-    <ul class="mcl">${consequences(moi, ui.fa.lu.gf?.etat === 'membre')
+    <ul class="mcl">${consequences(
+      moi,
+      ui.fa.lu.gf?.groupes.some(g => g.etat === 'membre'),
+    )
       .map(x => `<li>${x}</li>`)
       .join('')}</ul>
     <p class="lead">${L('Personne ne pourra revenir en arrière.', 'لا يمكن لأحد التراجع عن ذلك.')}</p>

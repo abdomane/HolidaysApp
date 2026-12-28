@@ -5,6 +5,7 @@ import * as defis from '../core/defis.js';
 import * as malus from '../core/malus.js';
 import {dShort} from '../i18n/dates.js';
 import {L} from '../i18n/langue.js';
+import {ui} from '../state/interface.js';
 import {st, store} from '../state/store.js';
 import {NB} from '../core/texte.js';
 import {kidName} from '../state/enfant.js';
@@ -14,8 +15,13 @@ const kidAv = (n, th) => ({
   i: (Array.from(String(n || '').trim())[0] || '?').toUpperCase(),
   c: (THEMES[th] || THEMES.rasp).m,
 });
+/* Les enfants et les défis connus d'ici : ceux de la tablette, ou ceux que le téléphone d'un parent a lus en ligne. */
+const connus = () =>
+  ui.fa ? {kids: [], enfants: {}, defis: {}, ...ui.fa.lu?.dfs} : {...store.fam, kids: store.kids};
+export const defisConnus = () => connus().defis;
 export function famKids() {
-  const out = store.kids
+  const {kids, enfants} = connus();
+  const out = kids
     .filter(k => k.ok)
     .map(k => ({
       gid: k.gid,
@@ -24,11 +30,21 @@ export function famKids() {
       th: k.s.theme,
       k,
       fa: 1,
+      gr: [],
       ...kidAv(k.s.name, k.s.theme),
     }));
-  for (const [g, e] of Object.entries(store.fam.enfants))
+  for (const [g, e] of Object.entries(enfants))
     if (!out.some(o => o.gid === g))
-      out.push({gid: g, n: e.p.n || '?', g: e.p.g, th: e.p.th, k: null, fa: e.fa, ...kidAv(e.p.n, e.p.th)});
+      out.push({
+        gid: g,
+        n: e.p.n || '?',
+        g: e.p.g,
+        th: e.p.th,
+        k: null,
+        fa: e.fa,
+        gr: e.gr || [],
+        ...kidAv(e.p.n, e.p.th),
+      });
   return out;
 }
 export const famKid = g =>
@@ -47,7 +63,7 @@ export const upFrom = k =>
     k.s.start,
   );
 /* Ce que les calculs de défis ont besoin de savoir de la famille. */
-const ctx = () => ({kids: store.kids, enfants: store.fam.enfants, nom: g => famKid(g).n});
+const ctx = () => ({...connus(), nom: g => famKid(g).n});
 export const dStats = (g, df) => defis.dStats(g, df, ctx());
 export const standings = df => defis.standings(df, ctx());
 export const {daysOf, enQuantite, ranked, unite} = defis;

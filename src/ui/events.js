@@ -20,7 +20,7 @@ import {memNote} from './views/parent.js';
 import {adresse, bump, buzz, go, render, setLang, show, switchKid, sync} from './render.js';
 import {syncNow} from '../sync/famille.js';
 import {OUVERT, compte, envois} from '../sync/supabase/suivi.js';
-import {dfDraft} from './views/parent-famille.js';
+import {dfDraft} from './views/defis-creer.js';
 import {ouvrirConfidentialite} from './views/confidentialite.js';
 import {envoyerInvitation, envoyerOubli} from './views/inviter.js';
 import {supprimerCompte} from './views/mon-compte.js';
@@ -184,6 +184,10 @@ document.addEventListener('change', e => {
   } else if (t.name === 'df-ty') {
     const D = dfDraft();
     D.ty = t.value === 'e' ? 'e' : 'c';
+    render();
+  } else if (t.name === 'df-gr') {
+    /* d'autres enfants : tout est à choisir de nouveau */
+    Object.assign(dfDraft(), {gr: t.value, k: [], seen: [], o: 0, oT: 0});
     render();
   } else if (t.id === 'df-m') {
     /* l'unité change : l'objectif d'équipe est proposé de nouveau */

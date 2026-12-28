@@ -50,7 +50,7 @@ import {MAL0} from '../data/malus-defaut.js';
 import {traduire} from './traduction.js';
 import {ui} from '../state/interface.js';
 import {day, kidName, retask} from '../state/enfant.js';
-import {dfTitle, dirty, famKid, malName, ranked, standings, unite} from '../regles/famille.js';
+import {defisConnus, dfTitle, dirty, famKid, malName, ranked, standings, unite} from '../regles/famille.js';
 import {PK, learned, mine, plan} from '../core/memorisation.js';
 import {stars} from '../regles/etoiles.js';
 import {afficher, creer, renommer, retirer, verifier} from '../core/plans.js';
@@ -126,15 +126,18 @@ import {
   repondre,
   retirerTablette,
 } from './views/suivi-famille.js';
-import {dfDraft} from './views/parent-famille.js';
+import {dfDraft} from './views/defis-creer.js';
 import {
   avantDepart,
   avantRetraitFamille,
   copierCode,
   creerCodeFamille,
+  demander as demanderEnLigne,
   entrer,
+  nommerGroupe,
   ouvrirCreation,
   ouvrirEntree,
+  ouvrirNom,
   partager,
   quitterGrandeFamille,
   repondreFamille,
@@ -1083,18 +1086,23 @@ export const ACT = {
     D.oT = 1;
     render();
   },
-  'df-add': () => {
+  'df-add': b => {
     const D = dfDraft();
     if (D.k.length < 2) {
       toast(L('Choisissez au moins deux enfants.', 'يُرجى اختيار طفلين على الأقل.'));
+      return;
+    }
+    if (D.k.length > 8) {
+      toast(L('Huit enfants au plus par défi.', 'ثمانية أطفال كحد أقصى في كل تحدٍّ.'));
       return;
     }
     if (!okISO(D.d1) || !okISO(D.d2) || D.d2 < D.d1) {
       toast(L('Vérifiez les dates.', 'يُرجى التحقق من التواريخ.'));
       return;
     }
-    /* un enfant d'une autre tablette ne peut pas être vérifié ici : sans la mission, il reste à 0 */
-    const sans = D.m && store.kids.find(k => D.k.includes(k.gid) && !k.s.tasks.includes(D.m));
+    /* l'enfant d'une autre famille ne peut pas être vérifié ici : sans la mission, il reste à 0 */
+    const enfants = ui.fa ? ui.fa.lu.enfants.map(e => e.kid).filter(Boolean) : store.kids;
+    const sans = D.m && enfants.find(k => D.k.includes(k.gid) && !k.s.tasks.includes(D.m));
     if (sans) {
       const n = kidName(sans);
       toast(
@@ -1107,7 +1115,7 @@ export const ACT = {
     }
     const id = rid(10),
       now = Date.now();
-    store.fam.defis[id] = {
+    const nouveau = {
       id,
       t: D.t.trim().slice(0, 60),
       ty: D.ty,
@@ -1122,20 +1130,26 @@ export const ACT = {
       x: 0,
       fin: null,
     };
+    const lance = () => {
+      ui.df = null;
+      toast(
+        L(
+          'Défi lancé : il apparaît dans l’onglet Défis de chaque enfant.',
+          'تم إطلاق التحدي: يظهر في تبويب التحديات لكل طفل.',
+        ),
+      );
+    };
+    if (ui.fa)
+      return demanderEnLigne(b, 'creer_defi', {p_id: id, p_contenu: nouveau, p_groupe: D.gr || null}, lance);
+    store.fam.defis[id] = nouveau;
     dirty('defis/' + id);
-    ui.df = null;
+    lance();
     sync();
-    toast(
-      L(
-        'Défi lancé : il apparaît dans l’onglet Défis de chaque enfant.',
-        'تم إطلاق التحدي: يظهر في تبويب التحديات لكل طفل.',
-      ),
-    );
   },
   ...confirmee(
     'df-close',
     b => {
-      const df = store.fam.defis[b.dataset.id];
+      const df = defisConnus()[b.dataset.id];
       return (
         df && {
           titre: esc(L(`Clôturer « ${dfTitle(df)} »${NB}?`, `إنهاء «${dfTitle(df)}»؟`)),
@@ -1149,28 +1163,31 @@ export const ACT = {
       );
     },
     b => {
-      const df = store.fam.defis[b.dataset.id];
+      const df = defisConnus()[b.dataset.id];
       if (!df || df.fin) return;
       const S = ranked(standings(df)),
         tot = S.reduce((a, s) => a + s.f, 0);
-      df.fin = {
+      const fin = {
         at: Date.now(),
         ok: tot >= df.o,
         w: S.length && S[0].pct > 0 ? S.filter(s => s.r === 1).map(s => s.g) : [],
         cl: S.map(s => [s.g, Math.round(s.pct * 1000) / 1000, s.f]),
       };
+      const clos = () => toast(L('Défi clôturé', 'تم إنهاء التحدي'));
+      if (ui.fa) return demanderEnLigne(null, 'clore_defi', {p_id: df.id, p_fin: fin}, clos);
+      df.fin = fin;
       df.u = Date.now();
       dirty('defis/' + df.id);
       awardPrizes();
       sync();
       afterFam();
-      toast(L('Défi clôturé', 'تم إنهاء التحدي'));
+      clos();
     },
   ),
   ...confirmee(
     'df-del',
     b => {
-      const df = store.fam.defis[b.dataset.id];
+      const df = defisConnus()[b.dataset.id];
       return (
         df && {
           titre: esc(L(`Supprimer « ${dfTitle(df)} »${NB}?`, `حذف «${dfTitle(df)}»؟`)),
@@ -1185,6 +1202,7 @@ export const ACT = {
       );
     },
     b => {
+      if (ui.fa) return demanderEnLigne(null, 'supprimer_defi', {p_id: b.dataset.id});
       const df = store.fam.defis[b.dataset.id];
       if (!df) return;
       df.x = 1;
@@ -1262,7 +1280,11 @@ export const ACT = {
   'fa-el-c': b => changerValeur(b),
   ...confirmee('fa-el-suppr', avantSuppression, () => supprimerElement()),
   'fa-compte': () => aller({compte: true}),
+  'fa-defis': () => aller({df: true}),
   'gf-ouvrir': () => aller({gf: true}),
+  'gf-un': b => aller({gf: b.dataset.id}),
+  'gf-nommer': () => ouvrirNom(),
+  'gf-nommer-ok': b => nommerGroupe(b),
   'gf-creer': () => ouvrirCreation(),
   'gf-code': b => creerCodeFamille(b),
   'gf-copier': b => copierCode(b),

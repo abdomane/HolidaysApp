@@ -169,7 +169,7 @@ select throws_ok($$select public.creer_invitation_parent('rejoindre')$$, '42501'
 
 -- Un code de grande famille ouvre un compte et une famille vide, sans entrer dans la grande famille.
 select pg_temp.etre(:b1);
-select public.creer_code_grande_famille('Chez B') as grand \gset
+select public.creer_code_grande_famille(null, 'Amis', 'Chez B') as grand \gset
 set local role service_role;
 select public.reserver_invitation(pg_temp.empreinte(:'grand')) as prise \gset
 select is(:'prise'::jsonb ->> 'genre', 'grande', 'le code de grande famille est reconnu');
