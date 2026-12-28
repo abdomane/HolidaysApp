@@ -21,6 +21,18 @@ export const nomGroupe = g => g?.nom || L('Groupe', 'المجموعة');
 const nomDuGroupe = id => nomGroupe(groupes().find(g => g.id === id));
 /* Les enfants qu'un défi peut réunir : ceux de la famille, ou ceux partagés dans le groupe. */
 const candidats = gr => famKids().filter(f => (gr ? f.gr.includes(gr) : f.fa));
+export const ENFANTS_A_VENIR = () =>
+  L(
+    'Vos enfants apparaîtront ici après la prochaine connexion de leur tablette.',
+    'سيظهر أطفالكم هنا بعد الاتصال القادم للوحتهم.',
+  );
+const sansEnfant = gr =>
+  gr
+    ? L(
+        'Aucun enfant partagé dans ce groupe. Ouvrez « Groupes » pour en partager.',
+        'لا يوجد أطفال مشاركون في هذه المجموعة. افتحوا «المجموعات» لإضافتهم.',
+      )
+    : ENFANTS_A_VENIR();
 const SUR_LE_TELEPHONE = () =>
   L(
     'Les défis se créent sur le téléphone des parents : « Je suis un parent », puis « Défis ».',
@@ -128,7 +140,7 @@ const formulaire = (D, fk) => `
     ${D.m ? `<p class="small">${ceQuiCompte(D.m)}</p>` : ''}
     <label class="lab" for="df-t">${L('Nom du défi', 'اسم التحدي')}</label><input class="in" id="df-t" dir="auto" maxlength="60" autocomplete="off" value="${esc(D.t)}" placeholder="${esc(dfTitle({ty: D.ty, m: D.m}))}">
     <div class="two"><div><label class="lab" for="df-d1">${L('Début', 'البداية')}</label><input class="in" type="date" id="df-d1" value="${D.d1}"></div><div><label class="lab" for="df-d2">${L('Fin', 'النهاية')}</label><input class="in" type="date" id="df-d2" value="${D.d2}"></div></div>
-    <p class="lab" id="df-kl">${L('Enfants qui participent', 'الأطفال المشاركون')}</p><div class="chk2" role="group" aria-labelledby="df-kl">${fk.length ? '' : `<p class="small">${L('Aucun enfant pour l’instant.', 'لا يوجد أطفال حاليًا.')}</p>`}${fk.map(f => `<label style="--km:${f.c}"><input type="checkbox" name="df-k" value="${f.gid}" ${D.k.includes(f.gid) ? 'checked' : ''}><span><span class="av">${esc(f.i)}</span>${esc(f.n)}</span></label>`).join('')}</div>
+    <p class="lab" id="df-kl">${L('Enfants qui participent', 'الأطفال المشاركون')}</p><div class="chk2" role="group" aria-labelledby="df-kl">${fk.length ? '' : `<p class="small">${sansEnfant(D.gr)}</p>`}${fk.map(f => `<label style="--km:${f.c}"><input type="checkbox" name="df-k" value="${f.gid}" ${D.k.includes(f.gid) ? 'checked' : ''}><span><span class="av">${esc(f.i)}</span>${esc(f.n)}</span></label>`).join('')}</div>
     <p class="small" style="margin-top:8px">${L('Choisissez des enfants de niveau proche.', 'اختاروا أطفالًا من مستوى متقارب.')}</p>
     ${ui.fa ? '' : `<p class="small" style="margin-top:8px">${L('Les enfants qui ont leur propre tablette apparaîtront ici une fois les tablettes reliées (carte « Suivi à distance »).', 'سيظهر هنا الأطفال الذين لديهم لوحاتهم الخاصة بعد ربط اللوحات (بطاقة «المتابعة عن بُعد»).')}</p>`}
     ${D.ty === 'e' ? stpX('df-o', objectifEnsemble(unite(D)), D.o, 1, 99999) : ''}

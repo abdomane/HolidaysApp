@@ -68,12 +68,27 @@ async function ouvrirDefis(page, {lang = 'fr', defis = {}} = {}) {
   await page.click('[data-act="fa-defis"]');
   return {etat, recues, erreurs};
 }
+const AUCUN = {
+  fr: ['après la prochaine connexion de leur tablette', 'Ouvrez « Groupes » pour en partager'],
+  ar: ['بعد الاتصال القادم للوحتهم', 'افتحوا «المجموعات»'],
+};
 const coches = page => page.locator('[name="df-k"]').evaluateAll(l => l.map(x => [x.value, x.checked]));
 const photo = async (page, nom) =>
   process.env.VUE &&
   page.screenshot({path: `${process.env.VUE}/${nom}.png`, animations: 'disabled', fullPage: true});
 
 for (const lang of ['fr', 'ar']) {
+  test(`sans enfant à choisir, le défi dit quoi faire (${lang})`, async ({page}) => {
+    const {etat, erreurs} = await ouvrirDefis(page, {lang});
+    etat.dfs.enfants = {};
+    await page.click('#sf-lire');
+    await expect(page.locator('#c-defis')).toContainText(AUCUN[lang][0]);
+    await page.locator('label:has([name="df-gr"][value="g1"])').click();
+    await expect(page.locator('#c-defis')).toContainText(AUCUN[lang][1]);
+    await photo(page, `defi-sans-enfant-${lang}`);
+    expect(erreurs).toEqual([]);
+  });
+
   test(`créer un défi pour un seul groupe, sur une mission (${lang})`, async ({page}) => {
     const t = T[lang];
     const {recues, erreurs} = await ouvrirDefis(page, {lang});
