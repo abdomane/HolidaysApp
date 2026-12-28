@@ -61,11 +61,12 @@ Autres clés : `mesVacances.illisible.<horodatage>` (données non lues, mises de
 Tables des migrations 11 et 12, fermées en direct. La tablette passe par `echanger_famille(p_envoi)` :
 
 ```
-envoi   = { enfants: { gid: { p: { n, g, th }, j: { date: [faites, demandées, complète] } } },
-            defis:   { id: { id, t, ty: 'c'|'e', d1, d2, k: [gid], pr, b, o, u, x, fin } },
+envoi   = { enfants: { gid: { p: { n, g, th }, j: { date: [faites, demandées, complète] },
+                              m?: { mission: { date: quantité } } } },   // missions des défis en cours seulement
+            defis:   { id: { id, t, ty: 'c'|'e', m?, d1, d2, k: [gid], pr, b, o, u, x, fin } },
             malus:   { gid: { id: { id, d, k, t, a?, v, r, x, at, u } } },
             retires: [ gid ] }                   // profils supprimés sur la tablette
-réponse = { enfants: { gid: { p, j, fa } },      // fa : de la même famille
+réponse = { enfants: { gid: { p, j, m?, fa } },      // fa : de la même famille
             defis:   { id: { …, au } },          // au : créé par une autre famille
             malus }                              // ceux de la famille seulement
 ```

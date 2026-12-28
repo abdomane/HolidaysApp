@@ -12,8 +12,29 @@ bloquent pas une publication.
 
 ## En attente
 
-288 lignes au 2026-12-27. Les textes datés du 2026-12-25 ou avant sont **déjà publiés sur les tablettes** (PR 71) : relire
+303 lignes au 2026-12-28. Les textes datés du 2026-12-25 ou avant sont **déjà publiés sur les tablettes** (PR 71) : relire
 d'abord ceux que lit l'enfant (mot du bonus, « Mon objectif », première page, écran des habitudes, feuille imprimée).
+
+### Défi sur une mission (2026-12-28)
+
+| Français                                                                                                                                     | Arabe                                                                        |
+| -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Choisissez des enfants de niveau proche.                                                                                                     | اختاروا أطفالًا من مستوى متقارب.                                              |
+| Ce qui compte                                                                                                                                | ما يُحتسب                                                                     |
+| Toutes les missions du jour                                                                                                                  | كل مهام اليوم                                                                |
+| On compte les versets appris pendant le défi. Le plus grand nombre gagne.                                                                    | تُحتسب الآيات المحفوظة خلال التحدي. ويفوز صاحب العدد الأكبر.                  |
+| On compte les versets des sourates révisées. Une sourate révisée deux jours compte deux fois.                                                | تُحتسب آيات السور التي تمت مراجعتها. والسورة التي تُراجع في يومين تُحتسب مرتين. |
+| On compte les histoires lues pendant le défi. Le plus grand nombre gagne.                                                                    | تُحتسب القصص المقروءة خلال التحدي. ويفوز صاحب العدد الأكبر.                   |
+| On compte les jours où cette mission est faite, parmi ceux où elle est demandée.                                                             | تُحتسب الأيام التي أُنجزت فيها هذه المهمة، من بين الأيام التي تُطلب فيها.       |
+| Objectif : versets à réunir ensemble                                                                                                         | الهدف: عدد الآيات المطلوب معًا                                                |
+| Objectif : histoires à lire ensemble                                                                                                         | الهدف: عدد القصص المطلوب معًا                                                 |
+| Objectif : jours réussis à réunir ensemble                                                                                                   | الهدف: عدد الأيام الناجحة المطلوب معًا                                        |
+| Classement                                                                                                                                   | ترتيب                                                                        |
+| Joue avec tes frères et sœurs.                                                                                                               | العبي / العب مع إخوتك.                                                       |
+| Défi : [mission]                                                                                                                             | تحدي [المهمة]                                                                |
+| Encore [n versets] pour atteindre l’objectif ensemble.                                                                                       | بقي [n آيات] لتبلغوا الهدف معًا.                                              |
+| Cette mission n’est pas dans le programme de [prénom]. Ajoutez-la, ou retirez l’enfant du défi.                                              | هذه المهمة ليست في برنامج [الاسم]. أضيفوها، أو أزيلوا الطفل من التحدي.       |
+| Accord et politique : Pour un défi sur une seule mission, elles voient aussi ce qui est fait chaque jour (par exemple le nombre de versets). | وفي تحدٍّ على مهمة واحدة، ترى أيضًا ما أُنجز كل يوم (مثل عدد الآيات).            |
 
 ### La page « supprimer un compte » (2026-12-27)
 

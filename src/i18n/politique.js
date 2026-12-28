@@ -104,10 +104,12 @@ const parties = () => [
     L(
       '<b>Si vous entrez dans une grande famille</b> (plusieurs familles qui font des défis ensemble) : les autres familles ' +
         'acceptées voient, pour les enfants que vous choisissez, le prénom ou surnom, le thème, le nombre de missions par ' +
-        'jour et les défis. Elles ne voient ni les sourates, ni les étoiles, ni les récompenses, ni les malus. Vous pouvez ' +
+        'jour et les défis. Pour un défi sur une seule mission (la mémorisation, par exemple), elles voient aussi ' +
+        'ce qui est fait chaque jour (par exemple le nombre de versets). Elles ne voient ni les sourates, ni les étoiles, ni les récompenses, ni les malus. Vous pouvez ' +
         'la quitter à tout moment.',
       '<b>إذا دخلتم عائلة كبيرة</b> (عدة عائلات تشارك في التحديات معًا): ترى العائلات الأخرى المقبولة، بالنسبة إلى ' +
-        'الأطفال الذين تختارونهم، الاسم أو اللقب، والمظهر، وعدد المهام كل يوم، والتحديات. ولا ترى السور ولا النجوم ولا ' +
+        'الأطفال الذين تختارونهم، الاسم أو اللقب، والمظهر، وعدد المهام كل يوم، والتحديات. وفي تحدٍّ على مهمة ' +
+        'واحدة (الحفظ مثلًا)، ترى أيضًا ما أُنجز كل يوم (مثل عدد الآيات). ولا ترى السور ولا النجوم ولا ' +
         'المكافآت ولا الخصومات. يمكنكم مغادرتها في أي وقت.',
     ),
   ],

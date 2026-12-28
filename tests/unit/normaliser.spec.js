@@ -161,7 +161,8 @@ test('les données abîmées donnent toujours les mêmes données propres', asyn
   // (puis par le coefficient des malus `mco` ; sans lui, ebdcd20cb9872f0c : de même)
   // (puis par la sortie de Firebase : plus de `sync`, ni dans les données ni dans le résultat ; ancien et nouveau code
   // comparés sur les mêmes 4 369 jeux sans `sync` : aucune autre différence)
-  expect(empreinte(sorties)).toBe('dc05bd60c599a581');
+  // (puis par les limites des défis en versets, 999 → 99999 pour l'objectif et les scores ; avec 999, dc05bd60c599a581)
+  expect(empreinte(sorties)).toBe('3dc892eb6647f442');
 });
 
 // Défauts trouvés en écrivant la normalisation commune.

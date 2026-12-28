@@ -4,4 +4,4 @@
 export const RESPONSABLE = 'Abderrhman LAKEHAL';
 export const CONTACT = 'hello.zahrati@gmail.com';
 /* La date du texte, à changer avec lui. Si le sens change, changer aussi `VERSION_ACCORD` (accord.js). */
-export const VERSION_POLITIQUE = '2026-12-26';
+export const VERSION_POLITIQUE = '2026-12-28';
