@@ -27,11 +27,11 @@ const points = () => [
   [
     L('Qui les voit', 'من يراها'),
     L(
-      'les parents de votre famille. Si vous entrez dans une grande famille, les autres familles voient seulement ' +
+      'les parents de votre famille. Si vous entrez dans un groupe, les autres familles, parentes ou non, voient seulement ' +
         'le prénom, le thème, le nombre de missions par jour et les défis des enfants que vous choisissez. Pour un défi ' +
         'sur une seule mission, elles voient aussi ce qui est fait chaque jour (par exemple le nombre de versets). La ' +
         'personne qui gère l’application peut accéder aux données pour la réparer.',
-      'الوالدان في عائلتكم. وإذا دخلتم عائلة كبيرة، فلا ترى العائلات الأخرى إلا اسم الأطفال الذين تختارونهم ومظهرهم ' +
+      'الوالدان في عائلتكم. وإذا دخلتم مجموعة، فلا ترى العائلات الأخرى، من الأقارب أو غيرهم، إلا اسم الأطفال الذين تختارونهم ومظهرهم ' +
         'وعدد مهامهم كل يوم وتحدياتهم. وفي تحدٍّ على مهمة واحدة، ترى أيضًا ما أُنجز كل يوم (مثل عدد الآيات). ويمكن للشخص الذي يدير التطبيق الوصول إلى البيانات لإصلاحه.',
     ),
   ],

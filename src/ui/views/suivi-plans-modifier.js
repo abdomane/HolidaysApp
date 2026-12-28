@@ -102,7 +102,7 @@ function formulaireNeuf(e) {
     'تُضبط السورة والمراجعة بعد ذلك، لكل خطة على حدة.',
   );
   return `<form id="pln-form" novalidate><h2 id="sht" tabindex="-1" data-focus>
-      ${L('Nouveau plan de vacances', 'خطة عطلة جديدة')}</h2>
+      ${L('Nouveau plan', 'خطة جديدة')}</h2>
     <div id="pln-avis" role="alert"></div>
     ${champsNomPlan('pln-t', 'pln-a', '', '')}
     ${champsDates(debut, add(debut, 13))}

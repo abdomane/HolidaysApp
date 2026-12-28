@@ -60,14 +60,14 @@ const corps = page => page.locator('#sf-body');
 
 const T = {
   fr: {
-    titre: 'Grande famille',
+    titre: 'Groupe',
     nom: 'Les cousins',
     autre: 'Chez Tata',
     attend: 'Demandes à valider',
     noms: ['Enfant A', 'Enfant B'],
   },
   ar: {
-    titre: 'العائلة الكبيرة',
+    titre: 'المجموعة',
     nom: 'أبناء العم',
     autre: 'بيت الخالة',
     attend: 'طلبات بانتظار موافقتكم',

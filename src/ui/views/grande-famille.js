@@ -72,7 +72,7 @@ function carteFamilles({familles, creatrice}) {
     <div class="sfrel"><p class="small">${aide}</p>
     ${bouton('gf-code', L('Créer un code', 'إنشاء رمز'), {classe: 'main'})}</div></section>`;
 }
-const QUITTER = () => L('Quitter la grande famille', 'مغادرة العائلة الكبيرة');
+const QUITTER = () => L('Quitter le groupe', 'مغادرة المجموعة');
 const REPRENDRE = () => L('Annuler ma demande', 'إلغاء طلبي');
 
 export function pageGrandeFamille(gf) {
@@ -84,10 +84,10 @@ export function pageGrandeFamille(gf) {
     return `<section class="card" id="c-gf"><h2>${L('Demande envoyée', 'تم إرسال الطلب')}</h2>
       <p class="lead2">${L('La personne qui a créé le code doit l’accepter. En attendant, vous ne voyez aucun enfant des autres familles, et personne ne voit les vôtres.', 'على من أنشأ الرمز أن يقبله. في انتظار ذلك، لا ترون أي طفل من العائلات الأخرى، ولا يرى أحد أطفالكم.')}</p>
       ${bouton('gf-quit', REPRENDRE())}</section>${carteEnfants(gf)}`;
-  return `<section class="card" id="c-gf"><h2>${L('Des défis entre cousins', 'تحديات بين أبناء العائلة')}</h2>
-    <p class="lead2">${L('Une grande famille réunit plusieurs familles pour faire des défis ensemble.', 'تجمع العائلة الكبيرة عدة عائلات لخوض التحديات معًا.')}</p>
+  return `<section class="card" id="c-gf"><h2>${L('Des défis entre familles', 'تحديات بين العائلات')}</h2>
+    <p class="lead2">${L('Un groupe réunit plusieurs familles, parentes ou amies, pour faire des défis ensemble.', 'تجمع المجموعة عدة عائلات، من الأقارب أو الأصدقاء، لخوض التحديات معًا.')}</p>
     <p class="small">${CE_QUI_SE_VOIT()}</p>
-    ${bouton('gf-creer', L('Créer une grande famille', 'إنشاء عائلة كبيرة'), {classe: 'main'})}
+    ${bouton('gf-creer', L('Créer un groupe', 'إنشاء مجموعة'), {classe: 'main'})}
     ${bouton('gf-entrer', L('J’ai reçu un code', 'وصلني رمز'))}</section>`;
 }
 
@@ -99,7 +99,7 @@ const champNom =
 const ANNULER = () => `<button class="lnk" data-act="close">${L('Annuler', 'إلغاء')}</button>`;
 
 export const ouvrirCreation = () =>
-  openSheet(`<h2 id="sht">${L('Créer une grande famille', 'إنشاء عائلة كبيرة')}</h2>${champNom()}
+  openSheet(`<h2 id="sht">${L('Créer un groupe', 'إنشاء مجموعة')}</h2>${champNom()}
     <button class="btn" data-act="gf-code">${L('Créer un code', 'إنشاء رمز')}</button>${ANNULER()}`);
 
 export function ouvrirEntree() {
@@ -110,7 +110,7 @@ export function ouvrirEntree() {
     ? `<p class="lab" id="gf-kl">${L('Vos enfants qui participent', 'أطفالكم المشاركون')}</p>
       <div class="chk2" role="group" aria-labelledby="gf-kl">${enfants.map(enfant).join('')}</div>`
     : '';
-  openSheet(`<h2 id="sht">${L('Rejoindre une grande famille', 'الانضمام إلى عائلة كبيرة')}</h2>
+  openSheet(`<h2 id="sht">${L('Rejoindre un groupe', 'الانضمام إلى مجموعة')}</h2>
     <label class="lab" for="gf-lecode">${L('Code reçu', 'الرمز الذي وصلكم')}</label>
     <input class="in code" id="gf-lecode" dir="ltr" maxlength="24" autocomplete="off" autocapitalize="characters"
       spellcheck="false" placeholder="ABCD-EFGH-JKMN-2345">
@@ -121,11 +121,11 @@ export function ouvrirEntree() {
 function fenetreDuCode(code) {
   const lisible = code.match(/.{4}/g).join('-');
   const suite = L(
-    'Envoyez-le aux autres parents. Sur leur téléphone : « Grande famille », puis « J’ai reçu un code ».',
-    'أرسلوه إلى الآباء الآخرين. على هاتفهم: «العائلة الكبيرة» ثم «وصلني رمز».',
+    'Envoyez-le aux autres parents. Sur leur téléphone : « Groupe », puis « J’ai reçu un code ».',
+    'أرسلوه إلى الآباء الآخرين. على هاتفهم: «المجموعة» ثم «وصلني رمز».',
   );
   openSheet(
-    `<h2 id="sht">${L('Code de la grande famille', 'رمز العائلة الكبيرة')}</h2>
+    `<h2 id="sht">${L('Code du groupe', 'رمز المجموعة')}</h2>
     <p class="fcode" id="gf-lu" dir="ltr">${esc(lisible)}</p>
     <p class="lead">${L('Valable 7 jours, pour 10 demandes au plus. Il ne sera plus affiché.', 'صالح 7 أيام، ولعشرة طلبات كحد أقصى. لن يظهر مرة أخرى.')}</p>
     <p class="lead">${suite}</p>
@@ -137,7 +137,7 @@ function fenetreDuCode(code) {
 }
 export async function copierCode(b) {
   if (await copy(b.dataset.v)) toast(L('Code copié', 'تم نسخ الرمز'));
-  else showText(L('Code de la grande famille', 'رمز العائلة الكبيرة'), b.dataset.v);
+  else showText(L('Code du groupe', 'رمز المجموعة'), b.dataset.v);
 }
 
 /* ——— Actions ——— */

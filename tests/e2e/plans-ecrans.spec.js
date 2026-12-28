@@ -107,10 +107,10 @@ test('en arabe, les badges cumulés et les plans s’accordent correctement', as
   await expect(badges).toContainText('3 سور');
   await expect(badges).not.toContainText('20 ساعات');
   await espaceParent(page, 'plans');
-  await expect(page.locator('#c-plans h2')).toHaveText('خطط العطلة');
+  await expect(page.locator('#c-plans h2')).toHaveText('الخطط');
   await expect(page.locator('#c-plans .plrow')).toHaveCount(2);
   await page.click('[data-act="plan-new"]');
-  await expect(page.locator('#sht')).toHaveText('خطة عطلة جديدة');
+  await expect(page.locator('#sht')).toHaveText('خطة جديدة');
   expect(erreurs).toEqual([]);
 });
 

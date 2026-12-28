@@ -52,7 +52,7 @@ export function plansCard(histoires = '', imprimer = '') {
   const note = termine(st, T)
     ? `<p class="okm">${L('Ce plan est terminé : vous pouvez le relire, plus le modifier.', 'هذه الخطة منتهية: يمكنكم الاطلاع عليها دون تعديلها.')}</p>`
     : '';
-  return `${listesEnLigne()}<div class="card wide" id="c-plans"><h2>${L('Plans de vacances', 'خطط العطلة')}</h2><p class="lead2">${L(
+  return `${listesEnLigne()}<div class="card wide" id="c-plans"><h2>${L('Plans', 'الخطط')}</h2><p class="lead2">${L(
     `Chaque plan a ses dates et ses activités. Les étoiles, les récompenses et les badges de ${esc(who)} se cumulent d’un plan à l’autre.`,
     `لكل خطة تواريخها وأنشطتها. تتراكم النجوم والمكافآت والشارات من خطة إلى أخرى.`,
   )}</p>${note}<ul class="pllist">${rows}</ul>${reglagesDuPlan(
@@ -75,8 +75,8 @@ const reglagesDuPlan = (nom, histoires) =>
 
 /* Les deux versions du nom d'un plan et le bouton de traduction. */
 export const champsNomPlan = (idT, idA, t, a) =>
-  `<label class="lab" for="${idT}">${L('Nom en français (facultatif)', 'الاسم بالفرنسية (اختياري)')}</label><input class="in" id="${idT}" dir="ltr" lang="fr" maxlength="40" autocomplete="off" value="${esc(t)}" placeholder="${L('Par exemple : Vacances de février', 'مثلًا: Vacances de février')}">
-    <label class="lab" for="${idA}">${L('Nom en arabe (facultatif)', 'الاسم بالعربية (اختياري)')}</label><input class="in" id="${idA}" dir="rtl" lang="ar" maxlength="40" autocomplete="off" value="${esc(a)}" placeholder="${L('Par exemple : عطلة الشتاء', 'مثلًا: عطلة الشتاء')}">
+  `<label class="lab" for="${idT}">${L('Nom en français (facultatif)', 'الاسم بالفرنسية (اختياري)')}</label><input class="in" id="${idT}" dir="ltr" lang="fr" maxlength="40" autocomplete="off" value="${esc(t)}" placeholder="${L('Par exemple : Plan de l’école', 'مثلًا: Plan de l’école')}">
+    <label class="lab" for="${idA}">${L('Nom en arabe (facultatif)', 'الاسم بالعربية (اختياري)')}</label><input class="in" id="${idA}" dir="rtl" lang="ar" maxlength="40" autocomplete="off" value="${esc(a)}" placeholder="${L('Par exemple : خطة المدرسة', 'مثلًا: خطة المدرسة')}">
     <button type="button" class="lnk" data-act="trad" data-w="pl" data-ft="#${idT}" data-fa="#${idA}">${L('Proposer une traduction', 'اقتراح ترجمة')}</button>${avisTraduction()}`;
 
 /* La fenêtre pour renommer un plan, ouvert ou non, même terminé. */
@@ -100,7 +100,7 @@ export function planSheet() {
   const enfants = autres.length
     ? `<p class="lab">${L('Créer ce plan aussi pour', 'إنشاء هذه الخطة أيضًا لـ')}</p><div class="chips"><label class="chk"><input type="checkbox" name="pl-kid" value="${esc(st.id)}" checked disabled>${esc(kidName(st))}</label>${autres.map(k => `<label class="chk"><input type="checkbox" name="pl-kid" value="${esc(k.id)}">${esc(kidName(k))}</label>`).join('')}</div><p class="small">${L('Chaque enfant a son propre plan : ses réglages (sourate, révisions, activités libres) ne suivent pas ceux des autres. Une activité libre n’est créée que pour l’enfant qui l’a.', 'لكل طفل خطته الخاصة: لا تتبع إعداداته (السورة والمراجعة والأنشطة الحرة) إعدادات الآخرين. النشاط الحر لا يُنشأ إلا للطفل الذي يملكه.')}</p>`
     : '';
-  return `<h2 id="sht">${L('Nouveau plan de vacances', 'خطة عطلة جديدة')}</h2>
+  return `<h2 id="sht">${L('Nouveau plan', 'خطة جديدة')}</h2>
     ${champsNomPlan('pl-t', 'pl-ta', '', '')}
     <div class="two"><div><label class="lab" for="pl-start">${L('Premier jour', 'اليوم الأول')}</label><input class="in" type="date" id="pl-start" value="${a}"></div><div><label class="lab" for="pl-end">${L('Dernier jour', 'اليوم الأخير')}</label><input class="in" type="date" id="pl-end" value="${b}"></div></div>
     <p class="lab">${L('Activités de ce plan', 'أنشطة هذه الخطة')}</p><div class="chips">${ids

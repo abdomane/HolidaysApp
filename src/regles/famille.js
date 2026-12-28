@@ -74,7 +74,7 @@ export const pctTxt = p => {
 export const dfTitle = df =>
   df.t ||
   (df.m && L(`Défi${NB}: ${tName(df.m)}`, `تحدي ${tName(df.m)}`)) ||
-  (df.ty === 'e' ? L('Défi de la famille', 'تحدي العائلة') : L('Compétition des vacances', 'مسابقة العطلة'));
+  (df.ty === 'e' ? L('Défi de la famille', 'تحدي العائلة') : L('Compétition', 'المسابقة'));
 /* « Classement juste, Révision, du 3 au 9 janvier » */
 export const dfDetail = df =>
   [

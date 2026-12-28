@@ -1335,7 +1335,7 @@ export const ACT = {
   'bilan-copy': async () => {
     const tx = bilanText();
     if (await copy(tx)) toast(L('Bilan copié', 'تم نسخ الحصيلة'));
-    else showText(L('Bilan des vacances', 'حصيلة العطلة'), tx);
+    else showText(L('Bilan', 'الحصيلة'), tx);
   },
   'bk-copy': async () => {
     const tx = exportText();
@@ -1346,7 +1346,7 @@ export const ACT = {
     try {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([exportText()], {type: 'application/json'}));
-      a.download = `sauvegarde-vacances-${today()}.json`;
+      a.download = `sauvegarde-zahrati-${today()}.json`;
       document.body.appendChild(a);
       a.click();
       setTimeout(() => {

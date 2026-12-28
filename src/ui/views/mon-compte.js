@@ -82,8 +82,8 @@ function consequences({proprietaire, autres}, membre) {
     ...(membre
       ? [
           L(
-            'Vous quittez la grande famille, et les défis que vous y avez créés disparaissent.',
-            'تغادرون العائلة الكبيرة، وتختفي التحديات التي أنشأتموها فيها.',
+            'Vous quittez le groupe, et les défis que vous y avez créés disparaissent.',
+            'تغادرون المجموعة، وتختفي التحديات التي أنشأتموها فيها.',
           ),
         ]
       : []),
