@@ -169,7 +169,8 @@ for (const [lang, T] of Object.entries(TEXTES)) {
     const rev = () => ligneDe(base, 'planhiver1').contenu.rev;
     expect(rev()).toMatchObject({t: 'Mes sourates', auto: false, l: [114, 113, 112, 100, 1]});
 
-    // un juz entier, seul, donne son nom
+    // un juz entier, seul, donne son nom ; la relecture en ligne doit être finie avant de rouvrir
+    await expect(page.locator('#sf-lire')).toBeEnabled();
     await ouvrirReglage(page, 'revision');
     await page.click('#sheet details.pick summary');
     await geste(page, 'sourate', '1');

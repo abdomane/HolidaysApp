@@ -71,6 +71,15 @@ deux gestes restent cachés et le reste marche. Aucune fonction du serveur à in
       parent et un compte de propriétaire. Les données en ligne de sa famille partent pour toujours.
 - [ ] 🤖 La même migration en production, avant la fusion dans `main`.
 
+**Migration 15 (plusieurs groupes, défis créés sur le téléphone)**, après la 14, avec un « oui » pour chaque projet. À
+installer **au moment de la publication** : l'ancienne application ne connaît pas les nouvelles fonctions (ses écrans de
+la grande famille se cachent), et la nouvelle cache les groupes et les défis sans elle. Les partages et les défis en
+cours sont repris.
+
+- [ ] 🤖 `20261228000015_plusieurs_groupes.sql` sur le projet de test, à la fusion dans `dev`.
+- [ ] 🧑 Avec des comptes d'essai : deux groupes, un défi dans chacun, et vérifier qu'aucun ne voit l'autre.
+- [ ] 🤖 La même migration en production, à la fusion dans `main`.
+
 **Passer à zahrati.app** ([ADR 0006](adr/0006-zahrati-app.md)), après les migrations 11 à 14 :
 
 1. [ ] 🤖 Redéployer `relier-tablette` et installer `accepter-invitation` en production : elles contiennent l'adresse.

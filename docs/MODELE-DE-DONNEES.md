@@ -56,9 +56,9 @@ Dates calendaires locales `AAAA-MM-JJ` ; horodatages en millisecondes.
 Autres clés : `mesVacances.illisible.<horodatage>` (données non lues, mises de côté) et
 `mesVacances.avantRestauration` (état précédant la dernière restauration).
 
-## En ligne (Supabase) : défis, malus et grande famille
+## En ligne (Supabase) : défis, malus et groupes
 
-Tables des migrations 11 et 12, fermées en direct. La tablette passe par `echanger_famille(p_envoi)` :
+Tables des migrations 11, 12 et 15, fermées en direct. La tablette passe par `echanger_famille(p_envoi)` :
 
 ```
 envoi   = { enfants: { gid: { p: { n, g, th }, j: { date: [faites, demandées, complète] },
@@ -72,7 +72,11 @@ réponse = { enfants: { gid: { p, j, m?, fa } },      // fa : de la même famill
 ```
 
 En cas de conflit, l'entrée au `u` le plus récent l'emporte. `x: 1` marque une suppression. Un enfant que le parent n'a
-pas relié ne part pas. Les autres familles ne voient que les enfants « partagés » par leurs parents.
+pas relié ne part pas. Les autres familles ne voient que les enfants « partagés » par leurs parents, dans un groupe commun.
+
+Le téléphone lit `mes_groupes()` et `mes_defis()`, puis agit par `creer_defi`, `clore_defi`, `supprimer_defi`,
+`partager_enfant`, `renommer_groupe`… (migration 15). Dans `mes_defis()`, `gr` est le groupe d'un défi (rien : la
+famille), ou la liste des groupes où un enfant est partagé.
 
 ## En ligne (Supabase) : les plans de vacances
 

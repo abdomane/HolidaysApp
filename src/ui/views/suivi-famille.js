@@ -15,11 +15,12 @@ import {boutonLangue} from '../components/drapeaux.js';
 import {ill} from '../components/illustrations.js';
 import {contact} from '../../i18n/politique.js';
 import {choisirPieces} from '../components/pieces-a-donner.js';
-import {$, $$} from '../dom.js';
+import {$, $$, focusKey, isTyping} from '../dom.js';
 import {ic} from '../icones.js';
 import {carteAccord, pageAccord} from './accord.js';
 import {lienConfidentialite} from './confidentialite.js';
-import {pageGrandeFamille} from './grande-famille.js';
+import {defisCard} from './defis-creer.js';
+import {groupeOuvert, nomDuGroupeOuvert, pageGrandeFamille} from './grande-famille.js';
 import {carteParents} from './inviter.js';
 import {boutonSupprimer, carteAutresParents} from './mon-compte.js';
 import {quand} from './parent-suivi.js';
@@ -64,6 +65,15 @@ export const ERREURS = {
       'Ce compte n’a plus accès à une famille : un parent l’a retiré, ou la famille a été supprimée.',
       'لم يعد لهذا الحساب عائلة: أزاله أحد الوالدين أو حُذفت العائلة.',
     ),
+  tropDeGroupes: () =>
+    L('Une famille peut être dans 5 groupes au plus.', 'يمكن للعائلة أن تكون في 5 مجموعات كحد أقصى.'),
+  participants: () =>
+    L(
+      'Un enfant n’est plus partagé ici. Actualisez, puis choisissez de nouveau.',
+      'لم يعد أحد الأطفال مشارَكًا هنا. حدّثوا الصفحة ثم اختاروا من جديد.',
+    ),
+  defisPleins: () =>
+    L('Trop de défis. Supprimez-en un ancien d’abord.', 'التحديات كثيرة جدًا. احذفوا تحديًا قديمًا أولًا.'),
   parentParti: () => L('Ce parent n’a déjà plus accès.', 'لم يعد لهذا الوالد حق الدخول.'),
   administrateur: () =>
     L(
@@ -102,8 +112,7 @@ export const ERREURS = {
   famillePleine: () => L('Votre famille a déjà 4 parents.', 'في عائلتكم أربعة حسابات للوالدين.'),
   plusDePlace: () => L('Il n’y a plus de place pour une nouvelle famille.', 'لم يعد هناك مكان لعائلة جديدة.'),
   dejaRattache: () => L('Cette personne a déjà une famille.', 'لهذا الشخص عائلة من قبل.'),
-  dejaMembre: () =>
-    L('Votre famille a déjà un groupe ou une demande.', 'عائلتكم في مجموعة بالفعل أو لديها طلب قائم.'),
+  dejaMembre: () => L('Votre famille est déjà dans ce groupe.', 'عائلتكم في هذه المجموعة بالفعل.'),
   tropDeCodes: () =>
     L(
       'Trois codes sont déjà valables. Attendez la fin de l’un d’eux.',
@@ -205,9 +214,13 @@ function fenetreDuCode(code) {
 
 /* ——— Accueil, menu d'un enfant, rubrique ——— */
 
-/* Où en est le parent : {}, {gid}, {gid, rub}, {gid, rub, pid} (un plan), {compte: true} ou {gf: true}. Chaque pas vers
+/* Où en est le parent : {}, {gid}, {gid, rub}, {gid, rub, pid} (un plan), {compte: true}, {df: true} (les défis),
+   {gf: true} (les groupes) ou {gf: id} (un groupe). Chaque pas vers
    l'intérieur s'ajoute à l'historique : le bouton « retour » du téléphone remonte d'un écran au lieu de quitter. */
-const niveau = ({gid, rub, pid, compte: c, gf}) => (c || gf || (gid && !rub) ? 1 : gid ? (pid ? 3 : 2) : 0);
+const niveau = ({gid, rub, pid, compte: c, gf, df}) => {
+  if (typeof gf === 'string') return 2;
+  return c || gf || df || (gid && !rub) ? 1 : gid ? (pid ? 3 : 2) : 0;
+};
 function placer(ou) {
   ui.fa.ou = ou;
   closeSheet(true);
@@ -223,8 +236,8 @@ export function aller(ou) {
 }
 export function remonter() {
   if (history.state?.pile) return history.back(); // la suite est dans « popstate »
-  const {gid, rub, pid} = ui.fa.ou;
-  aller(pid ? {gid, rub} : rub ? {gid} : {});
+  const {gid, rub, pid, gf} = ui.fa.ou;
+  aller(typeof gf === 'string' ? {gf: true} : pid ? {gid, rub} : rub ? {gid} : {});
 }
 /* Au retour dans l'application, le parent retrouve la page de l'enfant, qui liste ses rubriques. Une fenêtre
    ouverte, avec ce qu'il était en train d'écrire, reste en place. */
@@ -258,8 +271,8 @@ function lisibles() {
 }
 /* L'enfant affiché ; sur grand écran, le premier de la liste si aucun n'est choisi. */
 function ici(vus = lisibles()) {
-  const {gid, compte: c, gf} = ui.fa.ou;
-  return vus.find(v => v.e.gid === gid) || (grand.matches && !c && !gf ? vus[0] : undefined);
+  const {gid, compte: c, gf, df} = ui.fa.ou;
+  return vus.find(v => v.e.gid === gid) || (grand.matches && !c && !gf && !df ? vus[0] : undefined);
 }
 
 function ligneEnfant({e, r, n}, courant) {
@@ -275,14 +288,17 @@ function ligneEnfant({e, r, n}, courant) {
       ${n ? attend : ''}${!n || envoiVieux(e) ? tablette : ''}</span>${ic('right')}</button>`;
 }
 function boutonGrandeFamille(gf, courant) {
-  const n = gf.demandes.length;
+  const n = gf.groupes.reduce((a, g) => a + g.demandes.length, 0);
   const aide = n
     ? `<em class="sfq att">${L('Demandes à valider', 'طلبات بانتظار موافقتكم')} · ${n}</em>`
     : `<small>${L('Des défis avec d’autres familles', 'تحديات مع عائلات أخرى')}</small>`;
   return `<button data-act="gf-ouvrir" ${courant ? 'aria-current="page"' : ''}>
       <i class="sfi" aria-hidden="true">${ic('crown')}</i>
-      <span>${L('Groupe', 'المجموعة')}${aide}</span>${ic('right')}</button>`;
+      <span>${L('Groupes', 'المجموعات')}${aide}</span>${ic('right')}</button>`;
 }
+const boutonDefis = courant => `<button data-act="fa-defis" ${courant ? 'aria-current="page"' : ''}>
+      <i class="sfi" aria-hidden="true">${ic('trophy')}</i>
+      <span>${L('Défis', 'التحديات')}<small>${L('Créer un défi, voir ceux en cours', 'إنشاء تحدٍّ ومتابعة الجارية')}</small></span>${ic('right')}</button>`;
 function sousCompte(inv) {
   const n = inv?.demandes.filter(d => d.verifiee).length;
   return n
@@ -314,7 +330,7 @@ function accueil(vus, courant) {
   return `${combien ? `<p class="okm">${attente}</p>` : ''}${aucun}
     <div class="sfks">${vus.map(v => ligneEnfant(v, v === courant)).join('')}</div>${illisibles.join('')}
     ${lu.tablettes.length || ou.compte ? '' : carteTablettes(lu)}
-    <div class="sfm">${lu.gf ? boutonGrandeFamille(lu.gf, ou.gf) : ''}<button data-act="fa-compte" ${ou.compte ? 'aria-current="page"' : ''}>
+    <div class="sfm">${lu.dfs ? boutonDefis(ou.df) : ''}${lu.gf ? boutonGrandeFamille(lu.gf, ou.gf) : ''}<button data-act="fa-compte" ${ou.compte ? 'aria-current="page"' : ''}>
       <i class="sfi" aria-hidden="true">${ic('lock')}</i>
       <span>${L('Tablettes et compte', 'اللوحات والحساب')}${sousCompte(lu.inv)}</span>
       ${ic('right')}</button></div><p class="small">${aide}</p>`;
@@ -358,24 +374,42 @@ function famille() {
     v = ici(vus),
     nom = v && kidName(v.e.kid);
   const titreCompte = L('Tablettes et compte', 'اللوحات والحساب');
-  const titreGf = L('Groupe', 'المجموعة');
+  const titreGf = nomDuGroupeOuvert() || L('Groupes', 'المجموعات');
+  const titreDf = L('Défis', 'التحديات');
   const titreRubrique = rub => (ou.pid && v && nomPlan(v.e, ou.pid)) || RUBRIQUES_TELEPHONE[rub].nom();
   if (grand.matches) {
     const rub = ou.rub || 'jour';
     const contenu = ou.compte
       ? pageCompte()
       : ou.gf
-        ? pageGrandeFamille(lu.gf)
-        : v && (rub === 'jour' ? resumeEnfant(v) : '') + rubrique(v, rub, ou.pid);
+        ? pageGrandeFamille(lu.gf, groupeOuvert())
+        : ou.df
+          ? defisCard()
+          : v && (rub === 'jour' ? resumeEnfant(v) : '') + rubrique(v, rub, ou.pid);
     return {
-      titre: ou.compte ? titreCompte : ou.gf ? titreGf : v ? `${titreRubrique(rub)} · ${nom}` : titre,
+      titre: ou.compte
+        ? titreCompte
+        : ou.gf
+          ? titreGf
+          : ou.df
+            ? titreDf
+            : v
+              ? `${titreRubrique(rub)} · ${nom}`
+              : titre,
       sous: lecture(),
       corps: `${alerte}<div class="sfdeux"><div>${accueil(vus, v)}${v ? menuEnfant(v, rub) : ''}</div>
         <div>${contenu || ''}</div></div>`,
     };
   }
   if (ou.compte) return {titre: titreCompte, sous: lecture(), corps: alerte + pageCompte(), retour: true};
-  if (ou.gf) return {titre: titreGf, sous: lecture(), corps: alerte + pageGrandeFamille(lu.gf), retour: true};
+  if (ou.gf)
+    return {
+      titre: titreGf,
+      sous: lecture(),
+      corps: alerte + pageGrandeFamille(lu.gf, groupeOuvert()),
+      retour: true,
+    };
+  if (ou.df) return {titre: titreDf, sous: lecture(), corps: alerte + defisCard(), retour: true};
   if (!v) return {titre, sous: lecture(), corps: alerte + accueil(vus)};
   if (ou.rub)
     return {
@@ -411,7 +445,9 @@ export function renderSuiviFamille() {
   lire.disabled = !!ui.fa.occupe;
   lire.innerHTML = ic('relire');
   lire.setAttribute('aria-label', L('Actualiser', 'تحديث'));
+  const avant = $('#sf-body').contains(document.activeElement) && focusKey(document.activeElement);
   $('#sf-body').innerHTML = ecran.corps;
+  if (avant) $('#sf-body').querySelector(avant)?.focus({preventScroll: true});
   // l'écran se redessine à chaque lecture : la case déjà cochée le reste
   if (coche && $('#fa-coche')) $('#fa-coche').checked = true;
 }
@@ -419,6 +455,10 @@ export function renderSuiviFamille() {
 /* ——— Actions ——— */
 
 let minuteur = 0;
+/* La lecture suivante attend que le parent ait fini d'écrire. */
+function programmer() {
+  minuteur = setTimeout(() => (isTyping() ? programmer() : !document.hidden && actualiserSuivi()), RYTHME);
+}
 export async function actualiserSuivi() {
   if (!ui.fa || ui.fa.page || !compte.connecte()) return;
   const fa = ui.fa;
@@ -438,7 +478,7 @@ export async function actualiserSuivi() {
   else if (['session', 'sansFamille'].includes(r.raison)) fa.lu = null;
   renderSuiviFamille();
   if (fa.encore) return actualiserSuivi();
-  minuteur = setTimeout(() => !document.hidden && actualiserSuivi(), RYTHME);
+  programmer();
 }
 export async function connecterParent(email, motDePasse) {
   const fa = ui.fa;

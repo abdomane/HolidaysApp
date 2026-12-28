@@ -12,8 +12,38 @@ bloquent pas une publication.
 
 ## En attente
 
-328 lignes au 2026-12-28. Les textes datés du 2026-12-25 ou avant sont **déjà publiés sur les tablettes** (PR 71) : relire
+353 lignes au 2026-12-28. Les textes datés du 2026-12-25 ou avant sont **déjà publiés sur les tablettes** (PR 71) : relire
 d'abord ceux que lit l'enfant (mot du bonus, « Mon objectif », première page, écran des habitudes, feuille imprimée).
+
+### Plusieurs groupes, et défis sur le téléphone (2026-12-28)
+
+| Français                                                                                     | Arabe                                                                       | OK  |
+| -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | --- |
+| Huit enfants au plus par défi.                                                               | ثمانية أطفال كحد أقصى في كل تحدٍّ.                                            |     |
+| Pas visible de ce groupe                                                                     | غير ظاهر لهذه المجموعة                                                      |     |
+| Vos enfants dans ce groupe                                                                   | أطفالكم في هذه المجموعة                                                     |     |
+| Quitter ce groupe                                                                            | مغادرة هذه المجموعة                                                         |     |
+| Chaque groupe a ses familles, ses enfants et ses défis. Un groupe ne voit jamais les autres. | لكل مجموعة عائلاتها وأطفالها وتحدياتها. ولا ترى أي مجموعة المجموعات الأخرى. |     |
+| Renommer le groupe                                                                           | تغيير اسم المجموعة                                                          |     |
+| Nom du groupe                                                                                | اسم المجموعة                                                                |     |
+| Par exemple : les cousins                                                                    | مثلًا: أبناء العم                                                            |     |
+| Par exemple : la famille de Lyon                                                             | مثلًا: عائلة ليون                                                            |     |
+| Écrivez le nom du groupe.                                                                    | اكتبوا اسم المجموعة.                                                        |     |
+| Autres familles                                                                              | عائلات أخرى                                                                 |     |
+| Créer ou voir les défis                                                                      | إنشاء التحديات أو متابعتها                                                  |     |
+| Donner un malus : sur la tablette.                                                           | إعطاء خصم: على اللوحة.                                                      |     |
+| Une famille peut être dans 5 groupes au plus.                                                | يمكن للعائلة أن تكون في 5 مجموعات كحد أقصى.                                 |     |
+| Un enfant n’est plus partagé ici. Actualisez, puis choisissez de nouveau.                    | لم يعد أحد الأطفال مشارَكًا هنا. حدّثوا الصفحة ثم اختاروا من جديد.             |     |
+| Trop de défis. Supprimez-en un ancien d’abord.                                               | التحديات كثيرة جدًا. احذفوا تحديًا قديمًا أولًا.                                |     |
+| Votre famille est déjà dans ce groupe.                                                       | عائلتكم في هذه المجموعة بالفعل.                                             |     |
+| Groupes                                                                                      | المجموعات                                                                   |     |
+| Créer un défi, voir ceux en cours                                                            | إنشاء تحدٍّ ومتابعة الجارية                                                   |     |
+| Les défis se créent sur le téléphone des parents : « Je suis un parent », puis « Défis ».    | تُنشأ التحديات من هاتف الوالدين: «أنا من الوالدين» ثم «التحديات».            |     |
+| Seules les familles de ce groupe verront ce défi.                                            | لن ترى هذا التحدي إلا عائلات هذه المجموعة.                                  |     |
+| Aucune autre famille ne verra ce défi.                                                       | لن ترى أي عائلة أخرى هذا التحدي.                                            |     |
+| Ma famille seulement                                                                         | عائلتي فقط                                                                  |     |
+| Avec qui                                                                                     | مع من؟                                                                      |     |
+| [n familles]                                                                                 | عائلة واحدة، عائلتان، عائلات                                                |     |
 
 ### Groupe, et plans pour toute l’année (2026-12-28)
 

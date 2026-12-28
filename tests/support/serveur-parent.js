@@ -166,8 +166,9 @@ export async function serveurParent(page, etat) {
       const r = etat.repondreInv(table, q.postDataJSON());
       return r.refus ? repondre(400, {message: r.refus}) : repondre(200, r.donnees ?? null);
     }
-    if (table === 'ma_grande_famille') return etat.gf ? repondre(200, etat.gf) : repondre(404, {});
-    if (etat.gf && /_grande_famille$|^partager_enfant$/.test(table)) {
+    if (table === 'mes_defis') return etat.dfs ? repondre(200, etat.dfs) : repondre(404, {});
+    if (table === 'mes_groupes') return etat.gf ? repondre(200, etat.gf) : repondre(404, {});
+    if (etat.gf && /_grande_famille$|_defi$|^partager_enfant$|^renommer_groupe$/.test(table)) {
       const r = etat.repondreGf(table, q.postDataJSON());
       return r.refus ? repondre(400, {message: r.refus}) : repondre(200, r.donnees ?? null);
     }
