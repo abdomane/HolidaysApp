@@ -5,7 +5,7 @@ export const STAT = {
   maj1: ['Une nouvelle version est prête.', 'نسخة جديدة جاهزة.'],
   maj2: ['Recharger', 'إعادة التحميل'],
   maj3: ['Plus tard', 'لاحقًا'],
-  jt: ['Mon jardin des vacances', 'حديقة عطلتي'],
+  jt: ['Mon jardin', 'حديقتي'],
   js: [
     'Une fleur par jour. Quand toutes les missions sont faites, elle fleurit.',
     'زهرة لكل يوم. عندما تُنجَز كل المهام، تتفتّح.',

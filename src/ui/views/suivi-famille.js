@@ -103,13 +103,13 @@ export const ERREURS = {
   plusDePlace: () => L('Il n’y a plus de place pour une nouvelle famille.', 'لم يعد هناك مكان لعائلة جديدة.'),
   dejaRattache: () => L('Cette personne a déjà une famille.', 'لهذا الشخص عائلة من قبل.'),
   dejaMembre: () =>
-    L('Votre famille a déjà une grande famille ou une demande.', 'لعائلتكم عائلة كبيرة أو طلب من قبل.'),
+    L('Votre famille a déjà un groupe ou une demande.', 'عائلتكم في مجموعة بالفعل أو لديها طلب قائم.'),
   tropDeCodes: () =>
     L(
       'Trois codes sont déjà valables. Attendez la fin de l’un d’eux.',
       'هناك ثلاثة رموز صالحة. انتظروا انتهاء أحدها.',
     ),
-  groupePlein: () => L('La grande famille a déjà 10 familles.', 'بلغت العائلة الكبيرة 10 عائلات.'),
+  groupePlein: () => L('Le groupe a déjà 10 familles.', 'بلغت المجموعة 10 عائلات.'),
   demandePartie: () => L('Cette demande n’existe plus.', 'لم يعد هذا الطلب موجودًا.'),
   traitee: () =>
     L('Trop tard : la tablette a déjà traité cette réponse.', 'فات الأوان: عالجت اللوحة هذا الردّ بالفعل.'),
@@ -278,10 +278,10 @@ function boutonGrandeFamille(gf, courant) {
   const n = gf.demandes.length;
   const aide = n
     ? `<em class="sfq att">${L('Demandes à valider', 'طلبات بانتظار موافقتكم')} · ${n}</em>`
-    : `<small>${L('Des défis avec les cousins', 'تحديات مع أبناء العائلة')}</small>`;
+    : `<small>${L('Des défis avec d’autres familles', 'تحديات مع عائلات أخرى')}</small>`;
   return `<button data-act="gf-ouvrir" ${courant ? 'aria-current="page"' : ''}>
       <i class="sfi" aria-hidden="true">${ic('crown')}</i>
-      <span>${L('Grande famille', 'العائلة الكبيرة')}${aide}</span>${ic('right')}</button>`;
+      <span>${L('Groupe', 'المجموعة')}${aide}</span>${ic('right')}</button>`;
 }
 function sousCompte(inv) {
   const n = inv?.demandes.filter(d => d.verifiee).length;
@@ -358,7 +358,7 @@ function famille() {
     v = ici(vus),
     nom = v && kidName(v.e.kid);
   const titreCompte = L('Tablettes et compte', 'اللوحات والحساب');
-  const titreGf = L('Grande famille', 'العائلة الكبيرة');
+  const titreGf = L('Groupe', 'المجموعة');
   const titreRubrique = rub => (ou.pid && v && nomPlan(v.e, ou.pid)) || RUBRIQUES_TELEPHONE[rub].nom();
   if (grand.matches) {
     const rub = ou.rub || 'jour';

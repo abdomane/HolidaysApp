@@ -81,7 +81,10 @@ test('un défi sur une mission n’envoie que cette mission, et compte ses histo
   await synchroniser(a);
   await synchroniser(b);
   expect(Object.values(serveur.base.defis).map(d => d.contenu.m)).toEqual(['l']);
-  await expect.poll(() => Object.keys(serveur.base.enfants[B].contenu.m || {})).toEqual(['l']);
+  // l'envoi suivant part 4 s après l'arrivée du défi
+  await expect
+    .poll(() => Object.keys(serveur.base.enfants[B].contenu.m || {}), {timeout: 15000})
+    .toEqual(['l']);
   await onglet(b, 'defis');
   await expect(b.locator('#df-body .dfc h2')).toHaveText('Défi : Histoires en arabe');
   await expect(b.locator('#df-body .rk .rp').first()).toContainText('histoire');
@@ -122,7 +125,7 @@ test('grande famille : défi en commun, mais ni malus ni modification chez les a
   await a.click('[data-act="df-add"]');
   await synchroniser(a);
   await synchroniser(b);
-  await expect(b.locator('#c-fam')).toContainText('Grande famille');
+  await expect(b.locator('#c-fam')).toContainText('Groupe');
   await espaceParent(b, 'defis');
   const ligne = b.locator('#c-defis .dfrow');
   await expect(ligne).toContainText('Créé par une autre famille');

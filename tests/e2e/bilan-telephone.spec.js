@@ -57,7 +57,7 @@ test('le bilan du téléphone reprend celui de la tablette, et se copie', async 
   const erreurs = await ouvrirBilan(page, donnees);
   await expect(page.locator('#sf-h')).toHaveText('Bilan');
   await expect(page.locator('#sf-s')).toHaveText('Enfant A');
-  await expect(carte(page).locator('h2')).toHaveText('Bilan des vacances de Enfant A');
+  await expect(carte(page).locator('h2')).toHaveText('Bilan de Enfant A');
   await expect(carte(page)).toContainText('Vacances de Noël · du sam. 19 déc.');
   await expect(carte(page)).toContainText('Motif −3');
   await expect(carte(page).locator('.pf').first()).toContainText('versets mémorisés');
@@ -98,7 +98,7 @@ test('en arabe : le bilan se lit de droite à gauche et se copie', async ({page,
   await ouvrirRubrique(page, 'bilan');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('#sf-h')).toHaveText('الحصيلة');
-  await expect(carte(page).locator('h2')).toHaveText('حصيلة عطلة سلمى');
+  await expect(carte(page).locator('h2')).toHaveText('حصيلة سلمى');
   await expect(carte(page)).toContainText('عطلة الشتاء');
   await expect(carte(page)).not.toContainText(/[a-zà-ÿ]{3,}/i);
   expect(await deborde(page)).toBeLessThanOrEqual(0);

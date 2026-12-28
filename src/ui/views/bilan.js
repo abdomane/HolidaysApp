@@ -89,8 +89,8 @@ export function texteBilan(k, {malus, coef = 1, defis, classement}) {
     a = id => s.tasks.includes(id);
   out.push(
     L(
-      `Bilan des vacances${nm ? ' de ' + nm : ''} (${dShort(s.start)} au ${dShort(s.end)})`,
-      `حصيلة عطلة${nm ? ' ' + nm : ''} (${dShort(s.start)} إلى ${dShort(s.end)})`,
+      `Bilan${nm ? ' de ' + nm : ''} (${dShort(s.start)} au ${dShort(s.end)})`,
+      `${nm ? 'حصيلة' : 'الحصيلة'}${nm ? ' ' + nm : ''} (${dShort(s.start)} إلى ${dShort(s.end)})`,
     ),
   );
   if (a('h'))
@@ -217,7 +217,7 @@ export function carteBilan(k, {malus, classe, attrs = '', sous = ''}) {
     const reste = B.revised.length && B.todo.length ? resteAReviser(k, B.todo.map(sourate)) : '';
     return `<h3 class="h3">${esc(rName(k))}</h3><p class="small">${faites}</p>${reste}`;
   };
-  return `<div class="${classe}" id="c-bil" ${attrs}><h2>${L(`Bilan des vacances de ${who}`, `حصيلة عطلة ${who}`)}</h2>${sous}<div class="pfs">${figs}</div>
+  return `<div class="${classe}" id="c-bil" ${attrs}><h2>${L(`Bilan de ${who}`, `حصيلة ${who}`)}</h2>${sous}<div class="pfs">${figs}</div>
     ${a('j') ? revision() : ''}
     ${lst(L('Histoires en arabe', 'قصص بالعربية'), stories, a('l'))}${lst(L('Écriture', 'الكتابة'), pages, a('e'))}${lst(L('Anglais', 'الإنجليزية'), eng, a('a'))}${xNotes}${lst(
       L('Malus', 'الخصومات'),

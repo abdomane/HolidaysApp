@@ -156,8 +156,8 @@ export function famCard() {
   const titre = `<h2>${L('Défis entre tablettes', 'التحديات بين اللوحات')}</h2>`;
   if (!liee())
     return `<div class="card wide" id="c-fam">${titre}<p class="lead2">${L(
-      'Pour un défi entre enfants qui ont chacun leur tablette, reliez chaque tablette avec un code (carte « Suivi à distance »). Pour jouer avec des cousins, ouvrez « Grande famille » sur votre téléphone.',
-      'لتحدٍّ بين أطفال لكل منهم لوحته، اربطوا كل لوحة برمز (بطاقة «المتابعة عن بُعد»). وللعب مع أبناء العم والخال، افتحوا «العائلة الكبيرة» على هاتفكم.',
+      'Pour un défi entre enfants qui ont chacun leur tablette, reliez chaque tablette avec un code (carte « Suivi à distance »). Pour jouer avec d’autres familles, ouvrez « Groupe » sur votre téléphone.',
+      'لتحدٍّ بين أطفال لكل منهم لوحته، اربطوا كل لوحة برمز (بطاقة «المتابعة عن بُعد»). وللعب مع عائلات أخرى، افتحوا «المجموعة» على هاتفكم.',
     )}</p></div>`;
   const ici = new Set(store.kids.map(k => k.gid));
   const enfant = f =>
@@ -177,7 +177,7 @@ export function famCard() {
       fk.filter(f => f.fa),
     )}
     ${groupe(
-      L('Grande famille', 'العائلة الكبيرة'),
+      L('Groupe', 'المجموعة'),
       fk.filter(f => !f.fa),
     )}
     <button class="btn2" data-act="fam-sync">${L('Synchroniser maintenant', 'مزامنة الآن')}</button></div>`;
