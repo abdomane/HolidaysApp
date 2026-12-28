@@ -50,7 +50,7 @@ import {MAL0} from '../data/malus-defaut.js';
 import {traduire} from './traduction.js';
 import {ui} from '../state/interface.js';
 import {day, kidName, retask} from '../state/enfant.js';
-import {dfTitle, dirty, famKid, malName, ranked, standings} from '../regles/famille.js';
+import {dfTitle, dirty, famKid, malName, ranked, standings, unite} from '../regles/famille.js';
 import {PK, learned, mine, plan} from '../core/memorisation.js';
 import {stars} from '../regles/etoiles.js';
 import {afficher, creer, renommer, retirer, verifier} from '../core/plans.js';
@@ -1079,7 +1079,7 @@ export const ACT = {
   },
   'df-o': b => {
     const D = dfDraft();
-    D.o = int(D.o + Number(b.dataset.v), 1, 999, D.o);
+    D.o = int(D.o + Number(b.dataset.v) * (unite(D) === 'v' ? 10 : 1), 1, 99999, D.o);
     D.oT = 1;
     render();
   },
@@ -1093,12 +1093,25 @@ export const ACT = {
       toast(L('Vérifiez les dates.', 'يُرجى التحقق من التواريخ.'));
       return;
     }
+    /* un enfant d'une autre tablette ne peut pas être vérifié ici : sans la mission, il reste à 0 */
+    const sans = D.m && store.kids.find(k => D.k.includes(k.gid) && !k.s.tasks.includes(D.m));
+    if (sans) {
+      const n = kidName(sans);
+      toast(
+        L(
+          `Cette mission n’est pas dans le programme de ${n}. Ajoutez-la, ou retirez l’enfant du défi.`,
+          `هذه المهمة ليست في برنامج ${n}. أضيفوها، أو أزيلوا الطفل من التحدي.`,
+        ),
+      );
+      return;
+    }
     const id = rid(10),
       now = Date.now();
     store.fam.defis[id] = {
       id,
       t: D.t.trim().slice(0, 60),
       ty: D.ty,
+      ...(D.m ? {m: D.m} : {}),
       d1: D.d1,
       d2: D.d2,
       k: [...D.k],

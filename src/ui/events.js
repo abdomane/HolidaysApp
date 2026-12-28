@@ -185,6 +185,10 @@ document.addEventListener('change', e => {
     const D = dfDraft();
     D.ty = t.value === 'e' ? 'e' : 'c';
     render();
+  } else if (t.id === 'df-m') {
+    /* l'unité change : l'objectif d'équipe est proposé de nouveau */
+    Object.assign(dfDraft(), {m: t.value, o: 0, oT: 0});
+    render();
   } else if (t.id === 'df-d1' || t.id === 'df-d2') {
     const D = dfDraft();
     if (okISO(t.value)) {

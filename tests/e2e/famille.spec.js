@@ -73,6 +73,30 @@ test('un défi créé sur une tablette arrive sur l’autre, avec le classement'
   await expect(b.locator('#df-body .rk')).toHaveCount(2);
 });
 
+test('un défi sur une mission n’envoie que cette mission, et compte ses histoires', async ({browser}) => {
+  const {a, b, serveur} = await relier(browser);
+  await espaceParent(a, 'defis');
+  await a.selectOption('#df-m', 'l');
+  await a.click('[data-act="df-add"]');
+  await synchroniser(a);
+  await synchroniser(b);
+  expect(Object.values(serveur.base.defis).map(d => d.contenu.m)).toEqual(['l']);
+  await expect.poll(() => Object.keys(serveur.base.enfants[B].contenu.m || {})).toEqual(['l']);
+  await onglet(b, 'defis');
+  await expect(b.locator('#df-body .dfc h2')).toHaveText('Défi : Histoires en arabe');
+  await expect(b.locator('#df-body .rk .rp').first()).toContainText('histoire');
+});
+
+test('un enfant sans la mission choisie bloque la création du défi', async ({page}) => {
+  const sans = enfant('k2', 'Enfant B', {reglages: {tasks: ['h', 'j']}});
+  await ouvrir(page, famille([enfant('k1', 'Enfant A'), sans]));
+  await espaceParent(page, 'defis');
+  await page.selectOption('#df-m', 'a');
+  await page.click('[data-act="df-add"]');
+  await expect(page.locator('#toast')).toContainText('programme de Enfant B');
+  expect((await lire(page)).fam.defis).toEqual({});
+});
+
 test('un malus donné sur l’autre tablette de la famille arrive, puis son rattrapage', async ({browser}) => {
   const {a, b} = await relier(browser, {plus: {mco: {c: 1, u: 1}}});
   await espaceParent(a, 'defis');

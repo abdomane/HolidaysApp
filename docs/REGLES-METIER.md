@@ -26,6 +26,9 @@ Ces règles sont figées par `tests/caracterisation/`. Ne les change pas sans ac
 - **Classement** : missions faites ÷ missions demandées, de `d1` à `min(d2, aujourd'hui)`.
   Départage : journées complètes, puis prénom.
 - **Défi d'équipe** : réussi si le total de journées complètes atteint `o`. Chaque participant reçoit `b`.
+- **Défi sur une mission** (`m`, une des cinq missions de base ; absent, toutes comptent). Mémorisation : versets appris.
+  Révision : versets des sourates révisées, chaque jour compté. Lecture : histoires lues. Le plus grand nombre gagne.
+  Écriture et anglais : jours faits ÷ jours demandés. Équipe : l'objectif `o` est dans la même unité.
 - Un prix n'est attribué qu'une fois par défi et par enfant.
 
 ## Badges et limites

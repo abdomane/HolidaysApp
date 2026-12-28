@@ -19,8 +19,8 @@ export function lireCodeFamille(texte) {
 
 const CE_QUI_SE_VOIT = () =>
   L(
-    'Les autres familles voient seulement, pour les enfants que vous choisissez : le prénom ou surnom, fille ou garçon, le thème, le nombre de missions faites chaque jour, et leurs défis. Jamais les sourates, les étoiles, les récompenses ni les malus.',
-    'لا ترى العائلات الأخرى، للأطفال الذين تختارونهم، إلا: الاسم أو اللقب، بنت أو ولد، المظهر، عدد المهام المنجزة كل يوم، وتحدياتهم. ولا ترى أبدًا السور ولا النجوم ولا المكافآت ولا الخصومات.',
+    'Les autres familles voient seulement, pour les enfants que vous choisissez : le prénom ou surnom, fille ou garçon, le thème, le nombre de missions faites chaque jour, et leurs défis. Pour un défi sur une seule mission, elles voient aussi ce qui est fait chaque jour (par exemple le nombre de versets). Jamais les sourates, les étoiles, les récompenses ni les malus.',
+    'لا ترى العائلات الأخرى، للأطفال الذين تختارونهم، إلا: الاسم أو اللقب، بنت أو ولد، المظهر، عدد المهام المنجزة كل يوم، وتحدياتهم. وفي تحدٍّ على مهمة واحدة، ترى أيضًا ما أُنجز كل يوم (مثل عدد الآيات). ولا ترى أبدًا السور ولا النجوم ولا المكافآت ولا الخصومات.',
   );
 const bouton = (act, texte, {classe = '', plus = ''} = {}) =>
   `<button class="btn2${classe ? ` ${classe}` : ''}" data-act="${act}" ${plus}>${texte}</button>`;
