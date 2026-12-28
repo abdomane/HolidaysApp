@@ -315,7 +315,7 @@ const finDeDefi = shape('défi.fin', {
     tableauDe(v)
       .map(tableauDe)
       .filter(c => okId(c[0]))
-      .map(c => [c[0], Math.max(0, Math.min(1, Number(c[1]) || 0)), int(c[2], 0, 999, 0)]),
+      .map(c => [c[0], Math.max(0, Math.min(1, Number(c[1]) || 0)), int(c[2], 0, 99999, 0)]),
 });
 const debutDeDefi = d => (okISO(d.d1) ? d.d1 : today());
 const defi = shape(
@@ -324,12 +324,13 @@ const defi = shape(
     id: (_, __, ctx) => ctx.id,
     t: texte(60),
     ty: choix(['c', 'e'], 'c'),
+    m: facultatif(choix(IDS, '')), // la seule mission qui compte ; absent : toutes
     d1: (_, d) => debutDeDefi(d),
     d2: (v, d) => (okISO(v) && v >= debutDeDefi(d) ? v : debutDeDefi(d)),
     k: v => [...new Set(tableauDe(v).filter(okId))].slice(0, 8),
     pr: texte(80),
     b: entier(0, 100, 0),
-    o: entier(1, 999, 20),
+    o: entier(1, 99999, 20),
     u: nombre,
     x: drapeau,
     au: facultatif(drapeau), // créé par une autre famille : il se lit sans se modifier
@@ -374,10 +375,28 @@ const scoresParJour = v => {
       }
   return j;
 };
+/* pour les défis sur une mission : {mission: {jour: quantité, ou 1 si elle est faite}} */
+const missionsParJour = v => {
+  const m = {};
+  for (const id of IDS)
+    if (obj(v) && obj(v[id]))
+      m[id] = Object.fromEntries(
+        Object.entries(v[id])
+          .filter(([d]) => okISO(d))
+          .map(([d, x]) => [d, int(x, 0, 9999, 0)]),
+      );
+  return Object.keys(m).length ? m : null;
+};
 export const normEnf = shape(
   'enfant',
   /* fa : un enfant de la même famille, à qui on peut donner un malus */
-  {p: v => profilDEnfant(v, {}), j: scoresParJour, u: nombre, fa: facultatif(drapeau)},
+  {
+    p: v => profilDEnfant(v, {}),
+    j: scoresParJour,
+    m: facultatif(missionsParJour),
+    u: nombre,
+    fa: facultatif(drapeau),
+  },
   {refuse: e => !obj(e.p)},
 );
 function normFam(f) {

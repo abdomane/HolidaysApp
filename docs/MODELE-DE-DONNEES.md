@@ -56,22 +56,27 @@ Dates calendaires locales `AAAA-MM-JJ` ; horodatages en millisecondes.
 Autres clés : `mesVacances.illisible.<horodatage>` (données non lues, mises de côté) et
 `mesVacances.avantRestauration` (état précédant la dernière restauration).
 
-## En ligne (Supabase) : défis, malus et grande famille
+## En ligne (Supabase) : défis, malus et groupes
 
-Tables des migrations 11 et 12, fermées en direct. La tablette passe par `echanger_famille(p_envoi)` :
+Tables des migrations 11, 12 et 15, fermées en direct. La tablette passe par `echanger_famille(p_envoi)` :
 
 ```
-envoi   = { enfants: { gid: { p: { n, g, th }, j: { date: [faites, demandées, complète] } } },
-            defis:   { id: { id, t, ty: 'c'|'e', d1, d2, k: [gid], pr, b, o, u, x, fin } },
+envoi   = { enfants: { gid: { p: { n, g, th }, j: { date: [faites, demandées, complète] },
+                              m?: { mission: { date: quantité } } } },   // missions des défis en cours seulement
+            defis:   { id: { id, t, ty: 'c'|'e', m?, d1, d2, k: [gid], pr, b, o, u, x, fin } },
             malus:   { gid: { id: { id, d, k, t, a?, v, r, x, at, u } } },
             retires: [ gid ] }                   // profils supprimés sur la tablette
-réponse = { enfants: { gid: { p, j, fa } },      // fa : de la même famille
+réponse = { enfants: { gid: { p, j, m?, fa } },      // fa : de la même famille
             defis:   { id: { …, au } },          // au : créé par une autre famille
             malus }                              // ceux de la famille seulement
 ```
 
 En cas de conflit, l'entrée au `u` le plus récent l'emporte. `x: 1` marque une suppression. Un enfant que le parent n'a
-pas relié ne part pas. Les autres familles ne voient que les enfants « partagés » par leurs parents.
+pas relié ne part pas. Les autres familles ne voient que les enfants « partagés » par leurs parents, dans un groupe commun.
+
+Le téléphone lit `mes_groupes()` et `mes_defis()`, puis agit par `creer_defi`, `clore_defi`, `supprimer_defi`,
+`partager_enfant`, `renommer_groupe`… (migration 15). Dans `mes_defis()`, `gr` est le groupe d'un défi (rien : la
+famille), ou la liste des groupes où un enfant est partagé.
 
 ## En ligne (Supabase) : les plans de vacances
 

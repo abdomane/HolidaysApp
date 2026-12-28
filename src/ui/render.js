@@ -1,7 +1,7 @@
 /* Rendu général, navigation, changement d’enfant et de langue. */
 import {today} from '../core/dates.js';
 import {safely} from '../core/outils.js';
-import {$, $$} from './dom.js';
+import {$, $$, focusKey} from './dom.js';
 import {st, save, setSt, store} from '../state/store.js';
 import {ui} from '../state/interface.js';
 import {has} from '../state/enfant.js';
@@ -22,15 +22,6 @@ import {renderSuiviFamille} from './views/suivi-famille.js';
 import {gate} from './components/porte.js';
 import {celebrate} from './components/fetes.js';
 
-function focusKey(el) {
-  if (el.id) return '#' + CSS.escape(el.id);
-  const a = el.dataset && el.dataset.act;
-  if (!a) return null;
-  let s = `[data-act="${CSS.escape(a)}"]`;
-  for (const k of ['k', 'n', 'm', 'd', 't', 'i', 'v', 'id'])
-    if (el.dataset[k] != null) s += `[data-${k}="${CSS.escape(el.dataset[k])}"]`;
-  return s;
-}
 /* Les écrans rangés dans « Plus » : la sourate et les défis seulement si l'enfant en a. */
 export const dansPlus = () => [has('h') && 'hashr', myDefis().length && 'defis', 'parent'].filter(Boolean);
 export function render(P = plan(st)) {

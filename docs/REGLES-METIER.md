@@ -26,6 +26,9 @@ Ces règles sont figées par `tests/caracterisation/`. Ne les change pas sans ac
 - **Classement** : missions faites ÷ missions demandées, de `d1` à `min(d2, aujourd'hui)`.
   Départage : journées complètes, puis prénom.
 - **Défi d'équipe** : réussi si le total de journées complètes atteint `o`. Chaque participant reçoit `b`.
+- **Défi sur une mission** (`m`, une des cinq missions de base ; absent, toutes comptent). Mémorisation : versets appris.
+  Révision : versets des sourates révisées, chaque jour compté. Lecture : histoires lues. Le plus grand nombre gagne.
+  Écriture et anglais : jours faits ÷ jours demandés. Équipe : l'objectif `o` est dans la même unité.
 - Un prix n'est attribué qu'une fois par défi et par enfant.
 
 ## Badges et limites
@@ -34,7 +37,10 @@ Ces règles sont figées par `tests/caracterisation/`. Ne les change pas sans ac
 - 8 enfants, programme de 62 jours, 10 tâches, 60 versets, 8 participants par défi, malus de 1 à 50.
 - Identifiants : `/^[A-Za-z0-9]{4,40}$/`.
 - Un malus se donne aux enfants de sa famille ; un défi créé par une autre famille se lit sans se modifier.
-- Grande famille : 10 familles au plus ; un code vaut 7 jours et 10 demandes, 3 codes en cours au plus par famille.
+- Groupes de familles : 5 au plus par famille, 10 familles par groupe ; un code vaut 7 jours et 10 demandes, 3 codes en
+  cours au plus par groupe. Le parent choisit ses enfants groupe par groupe ; aucun ne l'est d'avance.
+- Un défi est pour la famille, ou pour un seul groupe. Il se crée, se clôture et se supprime sur le téléphone du parent ;
+  une tablette sans compte le fait dans son espace parent. Un groupe ne voit ni les autres groupes ni leurs défis.
 
 ## À trancher (figé tel quel en attendant)
 

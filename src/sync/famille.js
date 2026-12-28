@@ -4,7 +4,7 @@ import {okId} from '../core/ids.js';
 import {obj} from '../core/outils.js';
 import {NB} from '../core/texte.js';
 import {L, isoler} from '../i18n/langue.js';
-import {daysOf, dfTitle, malName, malusList, mv, upFrom} from '../regles/famille.js';
+import {daysOf, dfTitle, malName, malusList, missionsDesDefis, mv, upFrom} from '../regles/famille.js';
 import {ui} from '../state/interface.js';
 import {detacher, normDefi, normEnf, normMal} from '../state/schema.js';
 import {saveNow, st, store} from '../state/store.js';
@@ -24,7 +24,14 @@ export function liee() {
 }
 
 const famSig = () => JSON.stringify([store.fam.defis, store.fam.malus, store.fam.enfants]);
-const kidUp = k => ({p: {n: k.s.name.trim(), g: k.s.g, th: k.s.theme}, j: daysOf(k, upFrom(k))});
+function kidUp(k) {
+  const m = missionsDesDefis(k);
+  return {
+    p: {n: k.s.name.trim(), g: k.s.g, th: k.s.theme},
+    j: daysOf(k, upFrom(k)),
+    ...(Object.keys(m).length ? {m} : {}),
+  };
+}
 
 /* L'annonce à l'enfant. À 0,5, le nombre d'étoiles d'un seul malus ne dirait pas ce qui est retiré. */
 function nouveauMalus(e) {
@@ -162,7 +169,11 @@ async function synchroniser() {
   SY.ok = r.ok && obj(r.donnees);
   if (SY.ok) {
     oublierEnvoyes(versions);
+    const demandees = () => JSON.stringify(store.kids.map(k => Object.keys(missionsDesDefis(k)))),
+      avant = demandees();
     recevoir(r.donnees);
+    /* un défi sur une mission vient d'arriver : les autres attendent les résultats d'ici */
+    if (demandees() !== avant) SY.again = true;
     SY.last = Date.now();
   }
   awardPrizes();

@@ -45,6 +45,12 @@ async function relier(browser, {deuxFamilles = false, plus} = {}) {
   await synchroniser(a);
   return {a, b, serveur};
 }
+/* Un défi créé sur le téléphone du parent : il est déjà en ligne quand les tablettes le lisent. */
+const lancer = (serveur, plus) =>
+  (serveur.base.defis.defitest01 = {
+    famille: 'f1',
+    contenu: defi('defitest01', 'c', [A, B], {u: Date.now(), ...plus}),
+  });
 const vus = async p => Object.values((await lire(p)).fam.enfants).map(e => e.p.n);
 
 test('deux tablettes reliées se voient ; seuls prénom, thème et scores partent', async ({browser}) => {
@@ -57,20 +63,42 @@ test('deux tablettes reliées se voient ; seuls prénom, thème et scores parten
   expect(contenu.p).toEqual({n: 'Enfant A', g: 'f', th: 'rasp'});
 });
 
-test('un défi créé sur une tablette arrive sur l’autre, avec le classement', async ({browser}) => {
+test('un défi créé sur le téléphone arrive sur les tablettes, qui ne le modifient pas', async ({browser}) => {
   const {a, b, serveur} = await relier(browser);
+  lancer(serveur, {t: 'Duel'});
+  await synchroniser(a);
   await espaceParent(a, 'defis');
-  await a.fill('#df-t', 'Duel');
-  await a.click('[data-act="df-add"]');
-  // sans « Synchroniser » : l'application attend exprès 4 s après un enregistrement
-  await expect
-    .poll(() => Object.values(serveur.base.defis).map(d => d.contenu.t), {timeout: 15_000})
-    .toEqual(['Duel']);
-  await expect.poll(async () => (await lire(a)).fam.dirty).toEqual({});
+  await expect(a.locator('#c-defis')).toContainText('sur le téléphone des parents');
+  await expect(a.locator('#c-defis .dfrow')).toHaveCount(1);
+  await expect(a.locator('#c-defis button')).toHaveCount(0);
   await synchroniser(b);
   await onglet(b, 'defis');
   await expect(b.locator('#df-body .dfc h2')).toContainText(['Duel']);
   await expect(b.locator('#df-body .rk')).toHaveCount(2);
+});
+
+test('un défi sur une mission n’envoie que cette mission, et compte ses histoires', async ({browser}) => {
+  const {a, b, serveur} = await relier(browser);
+  lancer(serveur, {t: '', m: 'l'});
+  await synchroniser(a);
+  await synchroniser(b);
+  // l'envoi suivant part 4 s après l'arrivée du défi
+  await expect
+    .poll(() => Object.keys(serveur.base.enfants[B].contenu.m || {}), {timeout: 15000})
+    .toEqual(['l']);
+  await onglet(b, 'defis');
+  await expect(b.locator('#df-body .dfc h2')).toHaveText('Défi : Histoires en arabe');
+  await expect(b.locator('#df-body .rk .rp').first()).toContainText('histoire');
+});
+
+test('un enfant sans la mission choisie bloque la création du défi', async ({page}) => {
+  const sans = enfant('k2', 'Enfant B', {reglages: {tasks: ['h', 'j']}});
+  await ouvrir(page, famille([enfant('k1', 'Enfant A'), sans]));
+  await espaceParent(page, 'defis');
+  await page.selectOption('#df-m', 'a');
+  await page.click('[data-act="df-add"]');
+  await expect(page.locator('#toast')).toContainText('programme de Enfant B');
+  expect((await lire(page)).fam.defis).toEqual({});
 });
 
 test('un malus donné sur l’autre tablette de la famille arrive, puis son rattrapage', async ({browser}) => {
@@ -94,11 +122,10 @@ test('grande famille : défi en commun, mais ni malus ni modification chez les a
   const {a, b, serveur} = await relier(browser, {deuxFamilles: true});
   await espaceParent(a, 'defis');
   await expect(a.locator('#c-malus [data-act="mk"]')).toHaveCount(0);
-  await a.fill('#df-t', 'Cousins');
-  await a.click('[data-act="df-add"]');
+  lancer(serveur, {t: 'Cousins'});
   await synchroniser(a);
   await synchroniser(b);
-  await expect(b.locator('#c-fam')).toContainText('Grande famille');
+  await expect(b.locator('#c-fam')).toContainText('Autres familles');
   await espaceParent(b, 'defis');
   const ligne = b.locator('#c-defis .dfrow');
   await expect(ligne).toContainText('Créé par une autre famille');
@@ -130,6 +157,10 @@ test('un enfant que le parent n’a pas relié reste sur la tablette, avec ses m
   expect(Object.keys(serveur.base.malus.f1)).toEqual([A]);
   expect(JSON.stringify(serveur.envois)).not.toContain('Enfant B');
   expect(Object.keys((await lire(page)).fam.malus)).toEqual([A, B]);
+  // le défi resté sur la tablette n'est pas sur le téléphone : il se supprime ici
+  await espaceParent(page, 'defis');
+  await expect(page.locator('[data-act="df-del"]')).toHaveCount(1);
+  await expect(page.locator('[data-act="df-del"]')).toHaveAttribute('data-id', 'defiprive01');
 });
 
 test('après un rechargement sans connexion, la famille et les défis sont toujours là', async ({browser}) => {

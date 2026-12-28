@@ -305,7 +305,8 @@ export function menuEnfant({e, r}, courante = '') {
 }
 
 const surLaTablette = () =>
-  `<p class="small">${L('Donner un malus et gérer les défis : sur la tablette.', 'إعطاء خصم وإدارة التحديات: على اللوحة.')}</p>`;
+  `${ui.fa.lu.dfs ? `<button class="btn2 main" data-act="fa-defis">${L('Créer ou voir les défis', 'إنشاء التحديات أو متابعتها')}</button>` : ''}
+    <p class="small">${L('Donner un malus : sur la tablette.', 'إعطاء خصم: على اللوحة.')}</p>`;
 const ouvrirPlanDe = pid => `data-act="fa-plan" data-pid="${esc(pid)}"`;
 /* pid : le plan ouvert dans « Plans et programme » ; un plan qui n'existe plus ramène à la liste. */
 export function rubrique({e, r}, id, pid = '') {

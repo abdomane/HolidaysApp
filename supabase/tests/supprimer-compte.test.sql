@@ -75,7 +75,7 @@ select throws_ok($$select public.retirer_parent('aaaaaaaa-0000-0000-0000-0000000
   'un autre parent ne retire personne');
 
 -- …a2 invite la famille C dans la grande famille, puis relie une tablette.
-select set_config('essai.code', public.creer_code_grande_famille('Les A'), true);
+select set_config('essai.code', public.creer_code_grande_famille(null, 'Amis', 'Les A'), true);
 select lives_ok($$select public.creer_code()$$, 'un code de tablette en cours');
 select pg_temp.etre(:c1);
 select lives_ok($$select public.demander_grande_famille(current_setting('essai.code'), 'Les C')$$, 'C demande à entrer');

@@ -3,18 +3,25 @@ import {THEMES} from '../data/themes.js';
 import {MAL0} from '../data/malus-defaut.js';
 import * as defis from '../core/defis.js';
 import * as malus from '../core/malus.js';
+import {dShort} from '../i18n/dates.js';
 import {L} from '../i18n/langue.js';
+import {ui} from '../state/interface.js';
 import {st, store} from '../state/store.js';
 import {NB} from '../core/texte.js';
 import {kidName} from '../state/enfant.js';
-import {nomDouble} from './taches.js';
+import {nomDouble, tName} from './taches.js';
 
 const kidAv = (n, th) => ({
   i: (Array.from(String(n || '').trim())[0] || '?').toUpperCase(),
   c: (THEMES[th] || THEMES.rasp).m,
 });
+/* Les enfants et les défis connus d'ici : ceux de la tablette, ou ceux que le téléphone d'un parent a lus en ligne. */
+const connus = () =>
+  ui.fa ? {kids: [], enfants: {}, defis: {}, ...ui.fa.lu?.dfs} : {...store.fam, kids: store.kids};
+export const defisConnus = () => connus().defis;
 export function famKids() {
-  const out = store.kids
+  const {kids, enfants} = connus();
+  const out = kids
     .filter(k => k.ok)
     .map(k => ({
       gid: k.gid,
@@ -23,11 +30,21 @@ export function famKids() {
       th: k.s.theme,
       k,
       fa: 1,
+      gr: [],
       ...kidAv(k.s.name, k.s.theme),
     }));
-  for (const [g, e] of Object.entries(store.fam.enfants))
+  for (const [g, e] of Object.entries(enfants))
     if (!out.some(o => o.gid === g))
-      out.push({gid: g, n: e.p.n || '?', g: e.p.g, th: e.p.th, k: null, fa: e.fa, ...kidAv(e.p.n, e.p.th)});
+      out.push({
+        gid: g,
+        n: e.p.n || '?',
+        g: e.p.g,
+        th: e.p.th,
+        k: null,
+        fa: e.fa,
+        gr: e.gr || [],
+        ...kidAv(e.p.n, e.p.th),
+      });
   return out;
 }
 export const famKid = g =>
@@ -46,10 +63,17 @@ export const upFrom = k =>
     k.s.start,
   );
 /* Ce que les calculs de défis ont besoin de savoir de la famille. */
-const ctx = () => ({kids: store.kids, enfants: store.fam.enfants, nom: g => famKid(g).n});
+const ctx = () => ({...connus(), nom: g => famKid(g).n});
 export const dStats = (g, df) => defis.dStats(g, df, ctx());
 export const standings = df => defis.standings(df, ctx());
-export const {daysOf, ranked} = defis;
+export const {daysOf, enQuantite, ranked, unite} = defis;
+/* Les missions à envoyer pour cet enfant : seulement celles d'un défi en cours où il joue. */
+export const missionsDesDefis = k => {
+  const m = {};
+  for (const d of Object.values(store.fam.defis))
+    if (d.m && !d.x && !d.fin && d.k.includes(k.gid)) m[d.m] ||= defis.joursMission(k, d.m, upFrom(k));
+  return m;
+};
 export const mv = malus.mv;
 export const malusList = g => malus.malusList(store.fam.malus, g);
 export const malusSum = g => malus.malusSum(store.fam.malus, g);
@@ -65,7 +89,24 @@ export const pctTxt = p => {
 };
 export const dfTitle = df =>
   df.t ||
-  (df.ty === 'e' ? L('Défi de la famille', 'تحدي العائلة') : L('Compétition des vacances', 'مسابقة العطلة'));
+  (df.m && L(`Défi${NB}: ${tName(df.m)}`, `تحدي ${tName(df.m)}`)) ||
+  (df.ty === 'e' ? L('Défi de la famille', 'تحدي العائلة') : L('Compétition', 'المسابقة'));
+/* « Classement juste, Révision, du 3 au 9 janvier » */
+export const dfDetail = df =>
+  [
+    df.ty === 'e'
+      ? L('Défi d’équipe', 'تحدي الفريق')
+      : enQuantite(df)
+        ? L('Classement', 'ترتيب')
+        : L('Classement juste', 'ترتيب عادل'),
+    df.m && tName(df.m),
+    L(
+      `du ${dShort(df.d1).toLowerCase()} au ${dShort(df.d2).toLowerCase()}`,
+      `من ${dShort(df.d1)} إلى ${dShort(df.d2)}`,
+    ),
+  ]
+    .filter(Boolean)
+    .join(L(', ', '، '));
 export const malName = m => nomDouble(m, MAL0, L('Malus', 'خصم'));
 export const dirty = (key, v = 1) => {
   store.fam.dirty[key] = v;

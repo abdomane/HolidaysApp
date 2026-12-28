@@ -1,7 +1,7 @@
 // Retouches de l'audit côté parent : « À valider » se distingue de « Validée » et mène à la réponse (10) ; les
 // sourates pas encore révisées se résument à un nombre, avec leur liste à ouvrir (11).
 import {expect, test} from '@playwright/test';
-import {famille} from '../fixtures/jeux.js';
+import {enfant, famille, jour} from '../fixtures/jeux.js';
 import {espaceParent, ouvrir} from '../support/app.js';
 import {
   connecter,
@@ -117,3 +117,18 @@ test('une tablette retirée n’offre pas de réponse', async ({page}) => {
   await expect(page.locator('#sf-body .sfl .attend small')).toHaveText('À valider');
   await expect(page.getByRole('button', {name: 'Répondre', exact: true})).toHaveCount(0);
 });
+
+for (const [lang, ligne] of [
+  ['fr', /23 .*Le lion, La lune$/],
+  ['ar', /23 .*الأسد، القمر$/],
+])
+  test(`bilan : une seule date par jour pour les histoires (${lang})`, async ({page}) => {
+    const titres = lang === 'fr' ? ['Le lion', 'La lune'] : ['الأسد', 'القمر'];
+    const l = titres.map(t => ({t, at: 1}));
+    const jours = {[jour(22)]: {l: [l[0]]}, [jour(23)]: {l}};
+    await ouvrir(page, famille([enfant('k1', 'Enfant A', {jours})], {lang}));
+    await espaceParent(page, 'bilan');
+    const lignes = page.locator('#c-bil .bl').first().locator('li');
+    await expect(lignes).toHaveCount(2);
+    await expect(lignes.nth(1)).toHaveText(ligne);
+  });

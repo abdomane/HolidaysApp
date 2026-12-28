@@ -173,7 +173,7 @@ function pH(d, P, ro) {
       label = L('Bientôt', 'قريبًا');
     } else {
       sub = Lr >= T ? L('Versets appris', 'الآيات محفوظة') : L(`${Lr} versets sur ${T}`, `${Lr} من ${T}`);
-      body = `<p class="msg">${L('Les vacances sont finies. Continue de réciter ta sourate de temps en temps.', G('انتهت العطلة. واصلي مراجعة سورتك من حين لآخر.', 'انتهت العطلة. واصل مراجعة سورتك من حين لآخر.'))}</p>`;
+      body = `<p class="msg">${L('Ce plan est terminé. Continue de réciter ta sourate de temps en temps.', G('انتهت هذه الخطة. واصلي مراجعة سورتك من حين لآخر.', 'انتهت هذه الخطة. واصل مراجعة سورتك من حين لآخر.'))}</p>`;
       label = Lr >= T ? L('Fait', 'تمّ') : L('Fini', 'انتهى');
     }
     return wrap('h', sub, body, false, label);
@@ -287,7 +287,7 @@ function pJ(d, P, ro) {
       ? ''
       : `<button class="btn" data-act="juz">${done ? L('Modifier mes sourates', 'تعديل سوري') : L('Choisir mes sourates', G('اختاري سورك', 'اختر سورك'))}</button>`) +
     cov +
-    `<p class="covt">${L(`Pendant les vacances${NB}: ${nrev} ${pl(nrev, 'sourate révisée', 'sourates révisées')} sur ${Ln}`, `خلال العطلة: راجعتُ ${nrev} من ${Ln}`)}</p>`;
+    `<p class="covt">${L(`Pendant ce plan${NB}: ${nrev} ${pl(nrev, 'sourate révisée', 'sourates révisées')} sur ${Ln}`, `خلال هذه الخطة: راجعتُ ${nrev} من ${Ln}`)}</p>`;
   return wrap('j', sub, body, done);
 }
 function pL(d, P, ro) {

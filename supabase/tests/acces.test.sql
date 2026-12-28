@@ -59,7 +59,7 @@ insert into public.invitations (famille_id, empreinte_code, cree_par, cree_le, e
 select tables_are('public', array[
   'familles', 'parents', 'appareils', 'appareil_enfants', 'invitations', 'copies', 'demandes',
   'decors', 'reglages',
-  'invitations_parents', 'grandes_familles', 'codes_grande_famille', 'grande_famille_membres', 'participants', 'defis', 'malus_notes'
+  'invitations_parents', 'grandes_familles', 'codes_grande_famille', 'grande_famille_membres', 'participants', 'defis', 'malus_notes', 'partages'
 ], '1. les tables du suivi, les décors, les réglages et la grande famille, et elles seules');
 select is_empty(
   $$select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace

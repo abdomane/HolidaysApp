@@ -144,7 +144,7 @@ export function listePlans(e, ouvrir) {
         ${L('Créer un plan', 'إنشاء خطة')}</button>`
     : '';
   return `${alertes(e, vus)}<section class="card sfc mod">
-    <h3 class="sft"><span>${L('Plans de vacances', 'خطط العطلة')}</span><b>${comptePlans(e)}</b></h3>
+    <h3 class="sft"><span>${L('Plans', 'الخطط')}</span><b>${comptePlans(e)}</b></h3>
     <ul class="sfl sfpl">${vus.plans.map(ligne).join('')}</ul><p class="small">${cumul}</p>${creer}</section>`;
 }
 
