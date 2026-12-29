@@ -18,6 +18,7 @@ import {NB, esc, wj} from '../../core/texte.js';
 import {piecesParMission} from '../../core/missions.js';
 import {avisTraduction, champsNom} from '../components/champs-nom.js';
 import {ICONE_DE_DEPART, RW0} from '../../data/recompenses-defaut.js';
+import {champCode} from '../components/porte.js';
 import {boutonLangue} from '../components/drapeaux.js';
 import {ill} from '../components/illustrations.js';
 import {freeCol, rwName, tColor, tIcon, tName, tSub} from '../../regles/taches.js';
@@ -106,6 +107,12 @@ const GROUPES = {
   plans: () => esc(st.s.name.trim()) || L('Votre enfant', 'طفلكم'),
   reglages: () => L('Cet appareil', 'هذا الجهاز'),
 };
+const carteCode =
+  () => `<form class="card" id="cc"><h2>${L('Changer le code parent', 'تغيير رمز الوالدين')}</h2>
+  ${champCode('cc-0', L('Code actuel', 'الرمز الحالي'))}
+  ${champCode('cc-1', L('Nouveau code à 4 chiffres', 'رمز جديد من 4 أرقام'))}
+  ${champCode('cc-2', L('Le même code, encore une fois', 'الرمز نفسه مرة أخرى'))}
+  <button class="btn2 main" type="submit">${L('Changer le code', 'تغيير الرمز')}</button></form>`;
 const large = () => matchMedia('(min-width: 900px)').matches;
 /* Menu vertical : sur grand écran il reste à côté du contenu, sur petit écran il fait office de page d'accueil. */
 function rubriques(rub) {
@@ -282,7 +289,8 @@ export function renderParent(P) {
     bilan: () => [carteBilan(st, {malus: malusList(st.gid), classe: 'card wide'})],
     reglages: () => [
       `<div class="card" id="c-set"><h2>${L('Réglages', 'الإعدادات')}</h2><p class="lab" id="lgl">${L('Langue de l’application', 'لغة التطبيق')}</p><div class="seg2" role="radiogroup" aria-labelledby="lgl"><label><input type="radio" name="p-lang" value="fr" ${AR() ? '' : 'checked'}><span>Français</span></label><label><input type="radio" name="p-lang" value="ar" ${AR() ? 'checked' : ''}><span>العربية</span></label></div>
-      <label class="lab" for="p-pin">${L('Code parent à 4 chiffres (pour toute la famille)', 'رمز الوالدين من 4 أرقام (لكل العائلة)')}</label><div class="row"><input class="in" id="p-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="${store.pin ? L('Nouveau code', 'رمز جديد') : L('Choisir un code', 'اختيار رمز')}"><button class="addb" data-act="pin-save">${L('Enregistrer', 'حفظ')}</button></div>${store.pin ? `<button class="lnk" data-act="pin-del">${L('Supprimer le code', 'حذف الرمز')}</button>` : `<p class="warn">${L('Sans code, un calcul protège l’Espace parent.', 'بدون رمز، تحمي عملية حسابية ركن الوالدين.')}</p>`}<p class="small" id="p-ver">${L('Version de l’application', 'إصدار التطبيق')}${NB}: ${__VERSION__}</p>${lienConfidentialite()}</div>`,
+      <p class="small" id="p-ver">${L('Version de l’application', 'إصدار التطبيق')}${NB}: ${__VERSION__}</p>${lienConfidentialite()}</div>`,
+      carteCode(),
       carteDecor(),
       `<div class="card" id="c-bk"><h2>${L('Sauvegarde', 'النسخ الاحتياطي')}</h2><p class="small">${texteSauvegarde()}</p><button class="btn2 main" data-act="bk-copy">${L('Copier la sauvegarde', 'حفظ نسخة احتياطية')}</button>${framed ? '' : `<button class="btn2" data-act="bk-dl">${L('Télécharger la sauvegarde', 'تنزيل النسخة الاحتياطية')}</button>`}
       <label class="lab" for="bk-in">${L('Restaurer une sauvegarde', 'استرجاع نسخة احتياطية')}</label><textarea class="in ta" id="bk-in" rows="3" placeholder="${L('Collez ici le texte de la sauvegarde', 'ألصق هنا نص النسخة الاحتياطية')}"></textarea><button class="btn2" data-act="bk-load">${L('Restaurer', 'استرجاع')}</button><button class="btn2 danger" data-act="reset">${L('Tout effacer', 'مسح كل شيء')}</button>${backupExtras()}</div>`,

@@ -753,23 +753,6 @@ export const ACT = {
   revt: b => {
     setRev(basculerSourates(st.s.rev.l, [Number(b.dataset.n)]));
   },
-  'pin-save': () => {
-    const v = ($('#p-pin') || {}).value || '';
-    if (!/^\d{4}$/.test(v)) {
-      toast(L('Le code doit avoir 4 chiffres.', 'يجب أن يتكوّن الرمز من 4 أرقام.'));
-      return;
-    }
-    store.pin = v;
-    saveNow();
-    render();
-    toast(L('Code parent enregistré', 'تم حفظ رمز الوالدين'));
-  },
-  'pin-del': () => {
-    store.pin = '';
-    saveNow();
-    render();
-    toast(L('Code parent supprimé', 'تم حذف رمز الوالدين'));
-  },
   'rec-ok': () => {
     const m = st.s.mem;
     st.rec = {d: today(), at: Date.now(), n: m.n, a: m.a, b: m.b};
@@ -1444,7 +1427,9 @@ export const ACT = {
       const x = readLS(UNDO_KEY);
       if (!x) return;
       LS.removeItem(UNDO_KEY);
+      const {pin} = store; // le code a pu changer depuis la restauration : il reste celui d'aujourd'hui
       setStore(normStore(x));
+      store.pin = pin;
       afterRestore();
       toast(L('Restauration annulée', 'تم التراجع عن الاسترجاع'));
     },

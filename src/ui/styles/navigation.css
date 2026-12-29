@@ -176,6 +176,10 @@
   padding: 6px var(--gut) 10px;
   background: #fff;
 }
+.code4 {
+  -webkit-text-security: disc;
+  letter-spacing: 0.3em;
+}
 .dots {
   display: flex;
   gap: 16px;

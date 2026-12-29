@@ -39,7 +39,7 @@ import {
 } from './views/suivi-famille.js';
 import {closeSheet, toast} from './components/fenetres.js';
 import {ficheEnfant, garderBrouillon, obNote, onboard, radioVal} from './components/profils.js';
-import {unlockOk} from './components/porte.js';
+import {changerCode, choisirCode, codeChoisi} from './components/porte.js';
 import {ACT, setDates} from './actions.js';
 import {enregistrerPlan} from './views/suivi-plans-modifier.js';
 import {noterSourate} from './views/suivi-plans-programme.js';
@@ -235,6 +235,8 @@ document.addEventListener('submit', e => {
   else if (f.id === 'mp-form') changerMotDePasse(f);
   else if (f.id === 'lp-form') choisirMotDePasse(f);
   else if (f.id === 'inv-form') envoyerInvitation(f);
+  else if (f.id === 'nc') codeChoisi();
+  else if (f.id === 'cc') changerCode();
   else if (f.id === 'ou-form') envoyerOubli(f);
   else if (f.id === 'mc-form') supprimerCompte(f, () => ACT['fa-retour']());
   else if (f.id === 'ob') {
@@ -321,7 +323,7 @@ document.addEventListener('submit', e => {
   } else if (f.id === 'mg') {
     const gt = ui.gate,
       v = Number(($('#mg-in') || {}).value);
-    if (gt && v === gt.ans) unlockOk();
+    if (gt && v === gt.ans) choisirCode();
     else {
       bump($('#mg-in'), 'shake');
       buzz(90);
