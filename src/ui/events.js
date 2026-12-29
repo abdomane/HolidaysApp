@@ -39,6 +39,7 @@ import {
 } from './views/suivi-famille.js';
 import {closeSheet, toast} from './components/fenetres.js';
 import {ficheEnfant, garderBrouillon, obNote, onboard, radioVal} from './components/profils.js';
+import {verifierCompte} from './components/code-oublie.js';
 import {changerCode, choisirCode, codeChoisi} from './components/porte.js';
 import {partir, revenir, suivreLesGestes} from './verrou.js';
 import {ACT, setDates} from './actions.js';
@@ -239,6 +240,7 @@ document.addEventListener('submit', e => {
   else if (f.id === 'inv-form') envoyerInvitation(f);
   else if (f.id === 'nc') codeChoisi();
   else if (f.id === 'cc') changerCode();
+  else if (f.id === 'co') verifierCompte(f);
   else if (f.id === 'ou-form') envoyerOubli(f);
   else if (f.id === 'mc-form') supprimerCompte(f, () => ACT['fa-retour']());
   else if (f.id === 'ob') {

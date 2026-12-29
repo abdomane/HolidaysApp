@@ -6,6 +6,7 @@ import {decorsEnLigne} from './decors.js';
 import {envoi} from './envoi.js';
 import {liaison} from './liaison.js';
 import {reglagesEnLigne} from './reglages.js';
+import {verifierParent} from './verifier-parent.js';
 import {decorsOuverts, projetPour, suiviOuvert, versionEssai} from './projets.js';
 
 export const OUVERT = suiviOuvert(location.hostname, __PROJET__);
@@ -15,6 +16,7 @@ export const decors = decorsOuverts(location.hostname, __PROJET__) ? decorsEnLig
 export const suivi = liaison(projet);
 export const reglages = reglagesEnLigne(suivi);
 export const compte = compteParent(projet);
+export const parentDeLaTablette = (...compte) => verifierParent(projet, ...compte);
 export const envois = envoi(
   {...suivi, etat: () => (OUVERT && aLaMain() ? suivi.etat() : null)},
   () => store,

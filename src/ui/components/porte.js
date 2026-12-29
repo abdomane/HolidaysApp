@@ -5,9 +5,9 @@ import {aLaMain, saveNow, store} from '../../state/store.js';
 import {NB, esc} from '../../core/texte.js';
 import {ic} from '../icones.js';
 import {ui} from '../../state/interface.js';
-import {essaisRestants, essayer, resteAttente} from '../../state/code.js';
+import {codeChange, essaisRestants, essayer, etatCode, resteAttente} from '../../state/code.js';
 import {$, $$} from '../dom.js';
-import {bump, buzz} from '../render.js';
+import {bump, buzz, render} from '../render.js';
 import {closeSheet, openSheet, toast} from './fenetres.js';
 
 export function gate(next, kind = 'parent') {
@@ -23,8 +23,9 @@ export function gate(next, kind = 'parent') {
   }
   clavier();
 }
-function clavier() {
+export function clavier() {
   const gt = ui.gate;
+  if (!gt) return;
   if (resteAttente()) return patienter();
   gt.v = '';
   openSheet(
@@ -42,7 +43,7 @@ const gateTitle = k =>
         : k === 'famille'
           ? L('Relier la tablette', 'ربط اللوحة')
           : L('Espace parent', 'ركن الوالدين');
-function gateClosed(ok) {
+export function gateClosed(ok) {
   if (!ok) {
     ui.gate = null;
     if (location.hash.slice(1) !== ui.view) location.hash = ui.view;
@@ -78,8 +79,13 @@ export function toucheCode(k) {
   gt.v = k === 'del' ? gt.v.slice(0, -1) : (gt.v + k).slice(0, 4);
   $$('#dots i').forEach((i, n) => i.classList.toggle('y', n < gt.v.length));
   if (gt.v.length < 4) return;
-  const r = essayer(gt.v);
-  if (r === 'ok') return unlockOk();
+  const {dem} = etatCode(),
+    r = essayer(gt.v);
+  if (r === 'ok') {
+    unlockOk();
+    if (dem) toast(L('La demande de nouveau code est annulée.', 'أُلغي طلب الرمز الجديد.'));
+    return;
+  }
   if (r === 'attente') return patienter();
   bump($('#dots'), 'shake');
   buzz(90);
@@ -128,15 +134,16 @@ export function choisirCode() {
     {onClose: gateClosed},
   );
 }
-export function garderCode(v) {
+function garderCode(v, oubli) {
   if (!aLaMain()) return false; // une autre fenêtre a pris la main : elle ne connaîtrait pas ce code
   store.pin = v;
   saveNow();
+  codeChange(oubli);
   return true;
 }
 export function codeChoisi() {
   const v = lireNouveauCode('#nc-1', '#nc-2');
-  if (v && ui.gate && garderCode(v)) unlockOk();
+  if (v && ui.gate && garderCode(v, !!ui.gate.oubli)) unlockOk();
 }
 export function changerCode() {
   const v = lireNouveauCode('#cc-1', '#cc-2');
@@ -150,8 +157,9 @@ export function changerCode() {
     );
     return;
   }
-  if (!garderCode(v)) return;
+  if (!garderCode(v, false)) return;
   $('#cc').reset();
+  render();
   toast(L('Code parent enregistré', 'تم حفظ رمز الوالدين'));
 }
 export function unlockOk() {

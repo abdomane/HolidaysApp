@@ -86,8 +86,8 @@ function etatAccord(famille) {
   return famille.consentement_version === VERSION_ACCORD ? 'donne' : 'nouveau';
 }
 
-const panne = r => (r.statut ? 'serveur' : 'reseau');
-const refusDeConnexion = r => {
+export const panne = r => (r.statut ? 'serveur' : 'reseau');
+export const refusDeConnexion = r => {
   if (r.statut === 429) return 'limite';
   return r.statut >= 400 && r.statut < 500 ? 'identifiants' : panne(r);
 };

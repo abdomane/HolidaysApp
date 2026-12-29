@@ -1,5 +1,5 @@
 /* L'espace parent se ferme seul : après une minute hors de l'application (ou écran éteint), et après cinq minutes sans
-   toucher l'écran. */
+   toucher l'écran. La fenêtre du code aussi : « code oublié » vérifié n'attend pas un enfant. */
 import {$} from './dom.js';
 import {ui} from '../state/interface.js';
 import {closeSheet} from './components/fenetres.js';
@@ -12,7 +12,7 @@ let depart = null,
   minuteur = 0;
 
 function fermer() {
-  if (!ui.unlocked) return;
+  if (!ui.unlocked && !ui.gate) return;
   ui.unlocked = false;
   fermerFiche();
   if (!$('#sheet').hidden) closeSheet(false);

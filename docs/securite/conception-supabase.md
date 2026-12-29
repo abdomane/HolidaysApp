@@ -402,6 +402,8 @@ un autre navigateur que l'application installée, qui a ses propres données : �
   échappe tous ses textes avant de l'afficher.
 
 **Règle** : on ne se connecte jamais avec un compte parent sur une tablette d'enfant ; l'application le refuse.
+**Exception (décidée le 2026-12-29)** : « Code parent oublié » vérifie une fois le mot de passe du compte. La session reste
+en mémoire, est refermée aussitôt, et celle de la tablette n'est pas touchée (`src/sync/supabase/verifier-parent.js`).
 
 ## 5. Les demandes du parent
 

@@ -18,6 +18,7 @@ import {NB, esc, wj} from '../../core/texte.js';
 import {piecesParMission} from '../../core/missions.js';
 import {avisTraduction, champsNom} from '../components/champs-nom.js';
 import {ICONE_DE_DEPART, RW0} from '../../data/recompenses-defaut.js';
+import {avisCodeChange, dernierChangement} from '../components/code-oublie.js';
 import {champCode} from '../components/porte.js';
 import {boutonLangue} from '../components/drapeaux.js';
 import {ill} from '../components/illustrations.js';
@@ -112,7 +113,7 @@ const carteCode =
   ${champCode('cc-0', L('Code actuel', 'الرمز الحالي'))}
   ${champCode('cc-1', L('Nouveau code à 4 chiffres', 'رمز جديد من 4 أرقام'))}
   ${champCode('cc-2', L('Le même code, encore une fois', 'الرمز نفسه مرة أخرى'))}
-  <button class="btn2 main" type="submit">${L('Changer le code', 'تغيير الرمز')}</button></form>`;
+  <button class="btn2 main" type="submit">${L('Changer le code', 'تغيير الرمز')}</button>${dernierChangement()}</form>`;
 const large = () => matchMedia('(min-width: 900px)').matches;
 /* Menu vertical : sur grand écran il reste à côté du contenu, sur petit écran il fait office de page d'accueil. */
 function rubriques(rub) {
@@ -307,6 +308,7 @@ export function renderParent(P) {
   if (neuve && defile) neuve.scrollTop = defile;
   if (cadre && window.scrollY !== page) window.scrollTo(0, page);
   $('#demenagement').innerHTML = carteDemenagement();
+  $('#avis-code').innerHTML = avisCodeChange();
   rubriques(rub);
   if (termine(st)) {
     for (const id of ['c-tasks', 'c-sour', 'c-rev', 'c-rec']) {

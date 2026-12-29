@@ -27,7 +27,7 @@ import {
   st,
   store,
 } from '../state/store.js';
-import {oublierEssais} from '../state/code.js';
+import {avisLu, oublierEssais} from '../state/code.js';
 import {freshStore, int, normStore} from '../state/schema.js';
 import {
   ajouterTache,
@@ -159,7 +159,8 @@ import {ouvrirModeParent} from './views/mode-parent.js';
 import {enfantsChoisis} from './views/parent-suivi.js';
 import {closeSheet, confirmSheet, copy, openSheet, showText, toast} from './components/fenetres.js';
 import {ficheEnfant, kidChooser, kidSheet, onboard} from './components/profils.js';
-import {gate, mathGate, toucheCode} from './components/porte.js';
+import {codeOublie, demanderNouveauCode, parLeDelai} from './components/code-oublie.js';
+import {clavier, gate, toucheCode} from './components/porte.js';
 import {juzSheet} from './components/fetes.js';
 import {TROP_DE_VERSETS, feuilleNouvelleSourate, lireSourate} from './components/sourate-a-memoriser.js';
 import {REFUS_TACHE, lireTacheLibre, proposerIdee, viderTacheLibre} from './components/tache-libre.js';
@@ -647,7 +648,14 @@ export const ACT = {
     sync();
   },
   kp: b => toucheCode(b.dataset.k),
-  forgot: () => mathGate(),
+  forgot: () => codeOublie(),
+  'co-retour': () => clavier(),
+  'co-delai': () => parLeDelai(),
+  'co-demande': () => demanderNouveauCode(),
+  'avis-ok': () => {
+    avisLu();
+    render();
+  },
   'alert-ok': () => {
     setBadData(false);
     showAlert();
