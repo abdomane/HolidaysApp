@@ -501,3 +501,10 @@ Les textes repris tels quels de l’espace parent de la tablette ne sont pas lis
 | Révision           | ☆ Un juz entier donne son nom à la révision.                                                                       | ☆ الجزء الكامل يعطي اسمه للمراجعة.                                    | ☐    |
 | Révision           | Aucune sourate pour l’instant : choisissez-en au moins une.                                                        | لا توجد سورة بعد: يُرجى اختيار سورة واحدة على الأقل.                   | ☐    |
 | Nouvelle sourate ? | les étoiles des missions et le certificat sont gardés. La récitation compte alors comme une ancienne : 10 étoiles. | وتُحفظ نجوم المهام والشهادة. ويُحسب التسميع عندها كتسميع سابق: 10 نجوم. | ☐    |
+
+### Une seule fenêtre à la fois (2026-12-29)
+
+| Écran            | Français                                    | Arabe                       | Relu |
+| ---------------- | ------------------------------------------- | --------------------------- | ---- |
+| Fenêtre en pause | Zahrati est ouverte dans une autre fenêtre. | زهرتي مفتوحة في نافذة أخرى. | ☐    |
+| Fenêtre en pause | Continuer ici                               | المتابعة هنا                | ☐    |

@@ -44,9 +44,21 @@ export const readLS = k => {
   setAside(raw);
   return null;
 };
+/* Une seule fenêtre écrit : la dernière qui a posé son jeton. Le jeton se relit juste avant chaque écriture, pour
+   qu'une fenêtre restée ouverte ailleurs, même gelée par le système, n'écrase rien avec sa vieille copie. */
+export const JETON = 'zahrati.fenetre';
+let jeton = '';
+export function prendreLaMain() {
+  jeton = Date.now().toString(36) + Math.random().toString(36).slice(2);
+  if (!LS) return;
+  /* pas de place : sans jeton posé, personne n'est bloqué */
+  if (!safely(() => LS.setItem(JETON, jeton) ?? true, false)) LS.removeItem(JETON);
+}
+export const aLaMain = () => !!jeton && (!LS || (LS.getItem(JETON) ?? jeton) === jeton);
 let tSave = 0;
 export function saveNow() {
   clearTimeout(tSave);
+  if (!aLaMain()) return;
   if (!LS || readOnly) return showAlert();
   saveFailed = !safely(() => LS.setItem(KEY, JSON.stringify(store)) ?? true, false);
   showAlert();

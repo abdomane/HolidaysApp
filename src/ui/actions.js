@@ -16,6 +16,7 @@ import {
   LS,
   PLANS_KEY,
   UNDO_KEY,
+  aLaMain,
   badKeys,
   readLS,
   save,
@@ -387,6 +388,7 @@ export const ACT = {
   prev: () => moveDay(-1),
   next: () => moveDay(1),
   lang: () => setLang(AR() ? 'fr' : 'ar'),
+  ici: () => location.reload(),
   'maj-ok': () => {
     saveNow();
     location.reload();
@@ -1486,6 +1488,7 @@ async function toutEffacer(suite) {
   wipe(suite);
 }
 function wipe(suite) {
+  if (!aLaMain()) return; // une autre fenêtre a pris la main pendant l'attente du réseau
   if (LS) [UNDO_KEY, PLANS_KEY, KEY1, CLE_AVANT_REGLAGES, ...badKeys()].forEach(k => LS.removeItem(k));
   suivi.delier();
   famReset(); // arrête les échanges prévus

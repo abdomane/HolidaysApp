@@ -290,6 +290,32 @@ test('« Tout effacer » efface aussi la liaison', async ({page}) => {
   expect(restes.filter(k => /liaison|supabase/.test(k))).toEqual([]);
 });
 
+test('deux fenêtres : celle qui n’a plus la main n’envoie rien et n’applique aucune réponse', async ({
+  page,
+  context,
+}) => {
+  const recues = await serveur(page);
+  await ouvrir(page, jeu());
+  await espaceParent(page);
+  await relier(page);
+  await expect(carte(page).locator('.okm')).toBeVisible();
+  await expect.poll(() => recues.filter(r => r.chemin.endsWith('/copies')).length).toBeGreaterThan(0);
+
+  const autre = await context.newPage();
+  await serveur(autre);
+  await ouvrir(autre, undefined);
+  await expect(page.locator('#ailleurs')).toBeVisible();
+  await page.waitForTimeout(500); // une demande déjà partie se termine
+  const avant = recues.length;
+  await page.evaluate(() => dispatchEvent(new Event('online'))); // le réseau revient : envoi immédiat d'habitude
+  await page.waitForTimeout(6000); // plus que les délais d'envoi groupé (4 et 5 s)
+  expect(recues.slice(avant)).toEqual([]);
+
+  // elle reprend la main : les échanges aussi
+  await page.click('[data-act="ici"]');
+  await expect.poll(() => recues.length).toBeGreaterThan(avant);
+});
+
 test('en arabe : la carte se lit de droite à gauche, le code de gauche à droite', async ({page}) => {
   await serveur(page, 403);
   await ouvrir(page, jeu({lang: 'ar'}));

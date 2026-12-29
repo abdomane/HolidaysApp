@@ -7,7 +7,7 @@ import {add, okISO, span, today} from '../core/dates.js';
 import {AR, L} from '../i18n/langue.js';
 import {dShort} from '../i18n/dates.js';
 import {$, isTyping} from './dom.js';
-import {save, saveNow, st, store} from '../state/store.js';
+import {aLaMain, save, saveNow, st, store} from '../state/store.js';
 import {freshKid} from '../state/schema.js';
 import {ui} from '../state/interface.js';
 import {day} from '../state/enfant.js';
@@ -359,6 +359,7 @@ document.addEventListener('visibilitychange', () => {
     ui.hiddenAt = Date.now();
     return;
   }
+  if (!aLaMain()) return; // elle se recharge (fenetre-unique.js)
   if (ui.unlocked && Date.now() - ui.hiddenAt > 120000) {
     ui.unlocked = false;
     if (ui.view === 'parent') show('aujourdhui');
