@@ -40,6 +40,7 @@ import {
 import {closeSheet, toast} from './components/fenetres.js';
 import {ficheEnfant, garderBrouillon, obNote, onboard, radioVal} from './components/profils.js';
 import {changerCode, choisirCode, codeChoisi} from './components/porte.js';
+import {partir, revenir, suivreLesGestes} from './verrou.js';
 import {ACT, setDates} from './actions.js';
 import {enregistrerPlan} from './views/suivi-plans-modifier.js';
 import {noterSourate} from './views/suivi-plans-programme.js';
@@ -50,6 +51,7 @@ import {HA0} from '../data/habitudes-defaut.js';
 import {MAL0} from '../data/malus-defaut.js';
 import {figerNom} from '../regles/taches.js';
 
+suivreLesGestes();
 document.addEventListener('click', e => {
   if (e.target === $('#sheet')) {
     if (!(ui.sheet && ui.sheet.lock)) closeSheet(false);
@@ -358,14 +360,11 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     saveNow();
     envois.maintenant();
-    ui.hiddenAt = Date.now();
+    partir();
     return;
   }
   if (!aLaMain()) return; // elle se recharge (fenetre-unique.js)
-  if (ui.unlocked && Date.now() - ui.hiddenAt > 120000) {
-    ui.unlocked = false;
-    if (ui.view === 'parent') show('aujourdhui');
-  }
+  revenir();
   const t = today();
   if (t !== ui.lastToday) {
     if (ui.day === ui.lastToday) ui.day = t;
