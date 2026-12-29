@@ -1,5 +1,5 @@
 /* Le suivi à distance de cette tablette. */
-import {readOnly, saveFailed, saveNow, store} from '../../state/store.js';
+import {aLaMain, readOnly, saveFailed, saveNow, store} from '../../state/store.js';
 import {isTyping} from '../../ui/dom.js';
 import {compteParent} from './compte-parent.js';
 import {decorsEnLigne} from './decors.js';
@@ -15,11 +15,15 @@ export const decors = decorsOuverts(location.hostname, __PROJET__) ? decorsEnLig
 export const suivi = liaison(projet);
 export const reglages = reglagesEnLigne(suivi);
 export const compte = compteParent(projet);
-export const envois = envoi({...suivi, etat: () => (OUVERT ? suivi.etat() : null)}, () => store, {
-  reglages,
-  saisieEnCours: isTyping,
-  enregistrer() {
-    saveNow();
-    return !readOnly && !saveFailed;
+export const envois = envoi(
+  {...suivi, etat: () => (OUVERT && aLaMain() ? suivi.etat() : null)},
+  () => store,
+  {
+    reglages,
+    saisieEnCours: isTyping,
+    enregistrer() {
+      saveNow();
+      return aLaMain() && !readOnly && !saveFailed;
+    },
   },
-});
+);

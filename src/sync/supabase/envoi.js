@@ -116,6 +116,10 @@ export function envoi(liaison, lireStore, outils = {}) {
         return;
       }
       for (const kid of enfants) {
+        if (active()?.appareil !== appareil) {
+          encore = true; // déliée, ou une autre fenêtre a pris la main
+          return;
+        }
         const statut = await traiter(copieEnfant(kid, store));
         /* le parent voit la copie à jour avant que sa réponse ne soit plus « en attente » ; une confirmation
            perdue est refaite au prochain passage */

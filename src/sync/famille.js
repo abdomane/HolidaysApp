@@ -7,7 +7,7 @@ import {L, isoler} from '../i18n/langue.js';
 import {daysOf, dfTitle, malName, malusList, missionsDesDefis, mv, upFrom} from '../regles/famille.js';
 import {ui} from '../state/interface.js';
 import {detacher, normDefi, normEnf, normMal} from '../state/schema.js';
-import {saveNow, st, store} from '../state/store.js';
+import {aLaMain, saveNow, st, store} from '../state/store.js';
 import {celebrate} from '../ui/components/fetes.js';
 import {toast} from '../ui/components/fenetres.js';
 import {$, isTyping} from '../ui/dom.js';
@@ -19,7 +19,7 @@ export const SY = {enCours: null, again: false, timer: 0, soon: 0, ok: null, las
 
 /* La liaison de cette tablette, ou null si elle ne peut rien échanger. */
 export function liee() {
-  const l = OUVERT ? suivi.etat() : null;
+  const l = OUVERT && aLaMain() ? suivi.etat() : null;
   return l?.valide ? l : null;
 }
 

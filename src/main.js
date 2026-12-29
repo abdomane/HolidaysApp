@@ -9,6 +9,7 @@ import {
   badData,
   copieAvantPlans,
   curKid,
+  prendreLaMain,
   readLS,
   saveNow,
   setSt,
@@ -29,6 +30,7 @@ import {today} from './core/dates.js';
 import {badges, newBadges, stars} from './regles/etoiles.js';
 import {isFramed} from './ui/plateforme.js';
 import {annoncerReponses} from './ui/reponses.js';
+import {quandVisible, surveillerFenetres} from './ui/fenetre-unique.js';
 import {surveillerMiseAJour, verifierRegulierement} from './ui/mise-a-jour.js';
 import {decorer, suivreDecors} from './ui/periode.js';
 import {VIEWS, applyLang, applyTheme} from './ui/theme.js';
@@ -66,6 +68,8 @@ envois.surListes(() => {
 });
 
 function start(data) {
+  prendreLaMain(); // avant de lire : l'ancienne fenêtre n'écrit plus
+  surveillerFenetres();
   const v2 = readLS(KEY),
     v1 = v2 ? null : readLS(KEY1);
   if (v2 && !(Number(v2.v) >= 3)) copieAvantPlans();
@@ -160,4 +164,4 @@ if (import.meta.env.MODE === 'test') {
 }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready(start);
-else start((hot && hot.data) || {});
+else quandVisible(() => start((hot && hot.data) || {}));
