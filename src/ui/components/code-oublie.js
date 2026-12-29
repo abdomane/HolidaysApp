@@ -113,7 +113,7 @@ export async function parLeDelai() {
     'سُجّل الطلب. يمكن اختيار رمز جديد ابتداءً من:',
   )}</p><p class="okm" id="co-fin">${quand(Date.now() + reste)}</p>
   <p class="small">${L(
-    'Revenez alors ici et touchez encore « Code oublié ». Entrer le bon code annule la demande.',
+    `Revenez alors ici et touchez encore «${NB}Code oublié${NB}». Entrer le bon code annule la demande.`,
     'عودوا حينها إلى هنا واضغطوا من جديد على «هل نُسي الرمز؟». إدخال الرمز الصحيح يلغي الطلب.',
   )}</p>`);
 }
@@ -145,7 +145,7 @@ export function avisCodeChange() {
   if (!avis) return '';
   return `<div class="card" id="c-avis"><h2>${L('Le code parent a été changé', 'تغيّر رمز الوالدين')}</h2>
     <p>${L(
-      `Il a été changé avec « Code oublié », ${quand(chg)}. Si ce n’était pas vous, choisissez-en un autre dans ` +
+      `Il a été changé avec «${NB}Code oublié${NB}», ${quand(chg)}. Si ce n’était pas vous, choisissez-en un autre dans ` +
         `«${NB}Réglages et sauvegarde${NB}».`,
       `تغيّر عن طريق «هل نُسي الرمز؟»، ${quand(chg)}. إن لم تكونوا أنتم من غيّره، فاختاروا رمزًا آخر في ` +
         '«الإعدادات والنسخ الاحتياطي».',

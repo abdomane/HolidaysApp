@@ -106,7 +106,7 @@ function patienter() {
     `<h2 id="sht">${L('Trop de codes faux', 'رموز خاطئة كثيرة')}</h2><p class="lead">${L(
       'Vous pourrez réessayer dans',
       'يمكنكم المحاولة من جديد بعد',
-    )}</p><p class="att" id="att" role="timer" dir="ltr">${compteARebours(resteAttente())}</p>
+    )}</p><p class="rebours" id="att" role="timer" dir="ltr">${compteARebours(resteAttente())}</p>
     <button class="lnk" data-act="forgot">${L(`Code oublié${NB}?`, 'هل نُسي الرمز؟')}</button>`,
     {onClose: gateClosed},
   );
