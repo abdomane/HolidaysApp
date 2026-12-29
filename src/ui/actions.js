@@ -27,6 +27,7 @@ import {
   st,
   store,
 } from '../state/store.js';
+import {oublierEssais} from '../state/code.js';
 import {freshStore, int, normStore} from '../state/schema.js';
 import {
   ajouterTache,
@@ -158,7 +159,7 @@ import {ouvrirModeParent} from './views/mode-parent.js';
 import {enfantsChoisis} from './views/parent-suivi.js';
 import {closeSheet, confirmSheet, copy, openSheet, showText, toast} from './components/fenetres.js';
 import {ficheEnfant, kidChooser, kidSheet, onboard} from './components/profils.js';
-import {gate, mathGate, unlockOk} from './components/porte.js';
+import {gate, mathGate, toucheCode} from './components/porte.js';
 import {juzSheet} from './components/fetes.js';
 import {TROP_DE_VERSETS, feuilleNouvelleSourate, lireSourate} from './components/sourate-a-memoriser.js';
 import {REFUS_TACHE, lireTacheLibre, proposerIdee, viderTacheLibre} from './components/tache-libre.js';
@@ -645,22 +646,7 @@ export const ACT = {
     v.at = Date.now();
     sync();
   },
-  kp: b => {
-    const gt = ui.gate;
-    if (!gt) return;
-    const k = b.dataset.k;
-    gt.v = k === 'del' ? (gt.v || '').slice(0, -1) : ((gt.v || '') + k).slice(0, 4);
-    $$('#dots i').forEach((i, n) => i.classList.toggle('y', n < gt.v.length));
-    if (gt.v.length === 4) {
-      if (gt.v === store.pin) unlockOk();
-      else {
-        bump($('#dots'), 'shake');
-        buzz(90);
-        gt.v = '';
-        setTimeout(() => $$('#dots i').forEach(i => i.classList.remove('y')), 350);
-      }
-    }
-  },
+  kp: b => toucheCode(b.dataset.k),
   forgot: () => mathGate(),
   'alert-ok': () => {
     setBadData(false);
@@ -1486,6 +1472,7 @@ function wipe(suite) {
   setSt(store.kids[0]);
   applyTheme();
   ui.unlocked = false;
+  oublierEssais();
   ui.prev = null;
   ui.lastStars = null;
   saveNow();

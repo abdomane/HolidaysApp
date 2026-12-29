@@ -5,7 +5,9 @@ import {aLaMain, saveNow, store} from '../../state/store.js';
 import {NB, esc} from '../../core/texte.js';
 import {ic} from '../icones.js';
 import {ui} from '../../state/interface.js';
-import {$} from '../dom.js';
+import {essaisRestants, essayer, resteAttente} from '../../state/code.js';
+import {$, $$} from '../dom.js';
+import {bump, buzz} from '../render.js';
 import {closeSheet, openSheet, toast} from './fenetres.js';
 
 export function gate(next, kind = 'parent') {
@@ -19,9 +21,14 @@ export function gate(next, kind = 'parent') {
     mathGate();
     return;
   }
-  ui.gate.v = '';
+  clavier();
+}
+function clavier() {
+  const gt = ui.gate;
+  if (resteAttente()) return patienter();
+  gt.v = '';
   openSheet(
-    `<h2 id="sht">${esc(gateTitle(kind))}</h2><p class="lead">${L('Papa ou Maman, entrez votre code.', 'بابا أو ماما، يُرجى إدخال الرمز.')}</p><div class="dots" id="dots">${'<i></i>'.repeat(4)}</div><div class="kp">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map(k => (k === '' ? '<span></span>' : `<button data-act="kp" data-k="${k}" aria-label="${k === 'del' ? L('Effacer', 'مسح') : k}">${k === 'del' ? ic('del') : k}</button>`)).join('')}</div><button class="lnk" data-act="forgot">${L(`Code oublié${NB}?`, 'هل نُسي الرمز؟')}</button>`,
+    `<h2 id="sht">${esc(gateTitle(gt.kind))}</h2><p class="lead">${L('Papa ou Maman, entrez votre code.', 'بابا أو ماما، يُرجى إدخال الرمز.')}</p><div class="dots" id="dots">${'<i></i>'.repeat(4)}</div><p class="note kpn" id="kp-n" role="status"></p><div class="kp">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map(k => (k === '' ? '<span></span>' : `<button data-act="kp" data-k="${k}" aria-label="${k === 'del' ? L('Effacer', 'مسح') : k}">${k === 'del' ? ic('del') : k}</button>`)).join('')}</div><button class="lnk" data-act="forgot">${L(`Code oublié${NB}?`, 'هل نُسي الرمز؟')}</button>`,
     {onClose: gateClosed},
   );
 }
@@ -65,6 +72,49 @@ export function lireNouveauCode(id, encore) {
   else return v;
   return '';
 }
+export function toucheCode(k) {
+  const gt = ui.gate;
+  if (!gt) return;
+  gt.v = k === 'del' ? gt.v.slice(0, -1) : (gt.v + k).slice(0, 4);
+  $$('#dots i').forEach((i, n) => i.classList.toggle('y', n < gt.v.length));
+  if (gt.v.length < 4) return;
+  const r = essayer(gt.v);
+  if (r === 'ok') return unlockOk();
+  if (r === 'attente') return patienter();
+  bump($('#dots'), 'shake');
+  buzz(90);
+  gt.v = '';
+  $('#kp-n').textContent = L(
+    `Code faux. Essais restants${NB}: ${essaisRestants()}`,
+    `الرمز غير صحيح. المحاولات المتبقية: ${essaisRestants()}`,
+  );
+  setTimeout(() => $$('#dots i').forEach((i, n) => i.classList.toggle('y', n < gt.v.length)), 350);
+}
+const compteARebours = ms => {
+  const s = Math.ceil(ms / 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
+/* Trop de codes faux : le clavier revient tout seul à la fin de l'attente. */
+function patienter() {
+  openSheet(
+    `<h2 id="sht">${L('Trop de codes faux', 'رموز خاطئة كثيرة')}</h2><p class="lead">${L(
+      'Vous pourrez réessayer dans',
+      'يمكنكم المحاولة من جديد بعد',
+    )}</p><p class="att" id="att" role="timer" dir="ltr">${compteARebours(resteAttente())}</p>
+    <button class="lnk" data-act="forgot">${L(`Code oublié${NB}?`, 'هل نُسي الرمز؟')}</button>`,
+    {onClose: gateClosed},
+  );
+  const affiche = $('#att');
+  const suivre = setInterval(() => {
+    if (affiche.isConnected && ui.gate) {
+      const reste = resteAttente();
+      affiche.textContent = compteARebours(reste);
+      if (reste) return;
+      clavier();
+    }
+    clearInterval(suivre);
+  }, 500);
+}
 export function choisirCode() {
   openSheet(
     `<form id="nc"><h2 id="sht">${L('Choisissez le code parent', 'اختاروا رمز الوالدين')}</h2>
@@ -91,8 +141,13 @@ export function codeChoisi() {
 export function changerCode() {
   const v = lireNouveauCode('#cc-1', '#cc-2');
   if (!v) return;
-  if ($('#cc-0').value.trim() !== store.pin) {
-    toast(L('L’ancien code est faux.', 'الرمز القديم غير صحيح.'));
+  const r = essayer($('#cc-0').value.trim());
+  if (r !== 'ok') {
+    toast(
+      r === 'faux'
+        ? L('L’ancien code est faux.', 'الرمز القديم غير صحيح.')
+        : L('Trop de codes faux. Attendez 5 minutes.', 'رموز خاطئة كثيرة. انتظروا 5 دقائق.'),
+    );
     return;
   }
   if (!garderCode(v)) return;
