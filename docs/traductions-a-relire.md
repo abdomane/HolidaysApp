@@ -548,3 +548,13 @@ Les textes repris tels quels de l’espace parent de la tablette ne sont pas lis
 | Compte parent | Impossible de vérifier pour l’instant. Réessayez plus tard.                                                                   | تعذّر التحقق حاليًا. أعيدوا المحاولة لاحقًا.                                                                           | ☐    |
 | Avis          | Le code parent a été changé                                                                                                   | تغيّر رمز الوالدين                                                                                                   | ☐    |
 | Avis          | Il a été changé avec « Code oublié », [date]. Si ce n’était pas vous, choisissez-en un autre dans « Réglages et sauvegarde ». | تغيّر عن طريق «هل نُسي الرمز؟»، [date]. إن لم تكونوا أنتم من غيّره، فاختاروا رمزًا آخر في «الإعدادات والنسخ الاحتياطي». | ☐    |
+
+### Bascule enfant / parent (2026-12-29)
+
+| Écran           | Français                       | Arabe                    | Relu |
+| --------------- | ------------------------------ | ------------------------ | ---- |
+| Page de choix   | Qui utilise la tablette ?      | من يستعمل اللوحة؟        | ☐    |
+| Page de choix   | Parent                         | الوالدان                 | ☐    |
+| Page de choix   | Avec le code                   | بالرمز                   | ☐    |
+| Espace parent   | Rendre la tablette aux enfants | إعادة اللوحة إلى الأطفال | ☐    |
+| Lecteur d’écran | [prénom] : changer de personne | [prénom]: تغيير المستخدم | ☐    |

@@ -42,6 +42,7 @@ test('tablette sans code : un calcul, puis le choix du code avant d’entrer', a
   await expect(parent(page)).toBeVisible();
   expect((await lire(page)).pin).toBe('4321');
   await page.reload();
+  await versOnglet(page, 'parent');
   await composer(page, '4321');
   await expect(parent(page)).toBeVisible();
 });
@@ -251,7 +252,7 @@ test('le bon code annule la demande de nouveau code', async ({page}) => {
   await page.click('[data-act="co-retour"]');
   await composer(page);
   await expect(message(page)).toHaveText('La demande de nouveau code est annulée.');
-  await page.click('[data-act="lock"]');
+  await page.click('[data-act="rendre"]');
   await avancer(page, 25 * HEURE);
   await oublie(page);
   await expect(page.locator('[data-act="co-demande"]')).toBeVisible();

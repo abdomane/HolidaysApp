@@ -9,6 +9,7 @@ import {codeChange, essaisRestants, essayer, etatCode, resteAttente} from '../..
 import {$, $$} from '../dom.js';
 import {bump, buzz, render} from '../render.js';
 import {closeSheet, openSheet, toast} from './fenetres.js';
+import {quiUtilise} from './qui.js';
 
 export function gate(next, kind = 'parent') {
   const keep = kind === 'parent';
@@ -43,11 +44,11 @@ const gateTitle = k =>
         : k === 'famille'
           ? L('Relier la tablette', 'ربط اللوحة')
           : L('Espace parent', 'ركن الوالدين');
-export function gateClosed(ok) {
-  if (!ok) {
-    ui.gate = null;
-    if (location.hash.slice(1) !== ui.view) location.hash = ui.view;
-  }
+/* La fenêtre est fermée sans le bon code : on revient à la page de choix, d'où vient le parent. */
+export function gateClosed() {
+  const gt = ui.gate;
+  ui.gate = null;
+  if (gt?.kind === 'parent') quiUtilise();
 }
 export function mathGate() {
   const gt = ui.gate;

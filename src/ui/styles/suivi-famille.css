@@ -3,6 +3,10 @@
 #v-suivi {
   padding-inline-start: 0;
 }
+#v-suivi .band {
+  min-height: calc(150px + env(safe-area-inset-top, 0px));
+  padding-top: calc(16px + env(safe-area-inset-top, 0px));
+}
 #sf-body {
   padding-top: 18px;
 }

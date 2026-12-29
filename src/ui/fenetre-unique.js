@@ -1,6 +1,7 @@
 /* L'application ouverte deux fois sur la même tablette : seule la dernière fenêtre utilisée écrit (state/store.js).
    Une fenêtre qui reprend la main se recharge : elle repart de ce qui est enregistré, jamais de sa vieille copie. */
 import {L} from '../i18n/langue.js';
+import {recharger} from './recharger.js';
 import {JETON, aLaMain} from '../state/store.js';
 
 /* Les deux fenêtres sont visibles : celle-ci se met en pause, et l'enfant choisit. */
@@ -14,7 +15,7 @@ function mettreEnPause() {
     'Zahrati est ouverte dans une autre fenêtre.',
     'زهرتي مفتوحة في نافذة أخرى.',
   )}</p><button type="button" class="btn" data-act="ici">${L('Continuer ici', 'المتابعة هنا')}</button>`;
-  d.addEventListener('close', () => location.reload()); // la touche Échap
+  d.addEventListener('close', recharger); // la touche Échap
   document.body.append(d);
   if (d.showModal) d.showModal();
   else d.setAttribute('open', ''); // anciens navigateurs
@@ -25,7 +26,7 @@ export function surveillerFenetres() {
   });
   /* L'enfant revient à cette fenêtre : elle reprend la main sans rien demander. */
   const revenir = () => {
-    if (!document.hidden && !aLaMain()) location.reload();
+    if (!document.hidden && !aLaMain()) recharger();
   };
   document.addEventListener('visibilitychange', revenir);
   addEventListener('pageshow', e => e.persisted && revenir());

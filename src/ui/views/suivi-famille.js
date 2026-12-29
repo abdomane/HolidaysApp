@@ -423,7 +423,7 @@ function famille() {
 
 export function renderSuiviFamille() {
   $$('.view').forEach(v => (v.hidden = v.id !== 'v-suivi'));
-  $('.tabs').hidden = true;
+  $('.tabs').hidden = $('#barre').hidden = true;
   const coche = $('#fa-coche')?.checked;
   const suivi = !ui.fa.page && compte.connecte();
   const ecran = suivi
@@ -676,6 +676,6 @@ export function quitterSuivi() {
   if (history.state?.fa) history.replaceState(null, '');
   ui.fa = null;
   $('#v-suivi').hidden = true;
-  $('.tabs').hidden = false;
+  $('.tabs').hidden = $('#barre').hidden = false;
   return compte.deconnecter();
 }

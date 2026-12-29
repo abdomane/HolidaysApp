@@ -66,9 +66,9 @@ function parLeCompte() {
     )}</button>
     ${retour()}</form>`,
     {
-      onClose(ok) {
+      onClose() {
         $('#co-mdp').value = ''; // la fenêtre fermée reste dans la page
-        gateClosed(ok);
+        gateClosed();
       },
     },
   );
