@@ -176,6 +176,21 @@
   padding: 6px var(--gut) 10px;
   background: #fff;
 }
+.code4 {
+  -webkit-text-security: disc;
+  letter-spacing: 0.3em;
+}
+.kpn {
+  min-height: 1.4em;
+  margin-bottom: 14px;
+  text-align: center;
+}
+.rebours {
+  font-size: 44px;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
 .dots {
   display: flex;
   gap: 16px;

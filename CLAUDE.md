@@ -40,7 +40,11 @@ accesseur (`setStore`, `setSt`, `setBadData`).
 - Interface : routage par `#hash`, 6 écrans, fenêtres via `openSheet`, actions via `data-act` + table `ACT` (127 actions, dont les paires « demander / `-ok` » fabriquées par `confirmee`). Toute valeur saisie passe par `esc()` avant `innerHTML`.
 - Espace parent : six rubriques (Enfants et famille, Plans et programme, Récompenses, Malus et défis, Bilan, Réglages et sauvegarde) dans un menu vertical ; une seule rubrique est affichée à la fois (`ui.pr`). Sur petit écran le menu est la page d'accueil, avec un bouton « Toutes les rubriques » ; sur grand écran il reste à côté du contenu.
 - Plans de vacances : l'espace parent (carte « Plans de vacances ») crée, affiche et retire des plans ; deux plans d'un même enfant ne se croisent pas (≤ 12). Un plan terminé se relit sans se modifier. Le parent ouvre le plan qu'il veut modifier (même futur) ; en quittant l'espace parent, l'enfant revoit le plan du jour. Les dates et les histoires par jour se règlent dans la carte des plans. Un plan se renomme (nom français `s.t` et arabe `s.ta`, même terminé) ; la fenêtre de création peut créer le même plan pour plusieurs enfants : tout est vérifié avant de créer, un refus pour un enfant annule tout et nomme l'enfant. Une tâche libre peut être rattachée à une langue (`lg`) avec un temps passé par jour (`m`).
-- Espace parent protégé par un PIN et une porte de calcul mental. Le PIN est en clair dans les données (F-10).
+- Espace parent protégé par un code à 4 chiffres, obligatoire (`ui/components/porte.js`) : le changer demande l'ancien, 5 codes
+  faux font attendre 5 minutes. Le calcul mental ne sert plus qu'à une tablette sans code, ou 24 h après une demande « code
+  oublié » ; reliée et en ligne, elle vérifie une fois le mot de passe du compte parent (`code-oublie.js`,
+  `verifier-parent.js`). Essais, demande et date du changement : clé `zahrati.code`, hors sauvegarde. L'espace parent se
+  ferme seul après 1 min dehors ou 5 min sans toucher (`ui/verrou.js`). Le code est en clair dans les données (F-10).
 - Mise à jour : quand une nouvelle version prend le relais, un bandeau « Recharger / Plus tard » s'affiche (jamais de rechargement automatique). L'espace parent indique la version (commit publié, `__VERSION__`). Une tablette laissée ouverte vérifie toutes les 30 min et à chaque retour.
 - Synchronisation **provisoire** : Firebase Realtime Database en REST (`familles/<clé>/{info, enfants/<gid>, defis/<id>, malus/<gid>/<id>}`), règles proposées dans `FB_RULES`, sondage toutes les 60 s, envoi 4 s après chaque `save()`. Elle sera remplacée par Supabase (Phase 4).
 
@@ -123,6 +127,7 @@ Ramadan. L’historique des PR est dans `docs/HISTORIQUE.md`.
 | Espace parent (tablette)            | `npx playwright test famille parent-rubriques confirmations` |
 | Mode parent, suivi à distance       | `npx playwright test mode-parent suivi lien-parent`        |
 | Malus, listes, réponses à distance  | `npx playwright test malus suivi-listes reponses`          |
+| Code parent, fermeture automatique  | `npx playwright test code-parent`                          |
 | Sauvegarde, stockage, mot de passe  | `npx playwright test sauvegarde stockage mot-de-passe`     |
 | Règles (`src/core/`)                | `npx playwright test unit --only-changed=origin/dev`, puis `npx playwright test caracterisation` |
 

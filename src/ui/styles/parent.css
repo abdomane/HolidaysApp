@@ -851,7 +851,7 @@ claude-share {
 .card.jaune p {
   margin: 8px 0;
 }
-#demenagement:not(:empty) {
+:is(#demenagement, #avis-code):not(:empty) {
   max-width: 1240px;
   margin: 0 auto;
   padding: 18px var(--gut) 0;
