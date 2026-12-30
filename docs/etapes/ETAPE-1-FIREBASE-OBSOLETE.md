@@ -25,9 +25,9 @@ temporaires de fixtures Firebase ont été annulés ; aucun de ces changements n
 - `docs/adr/0003-firebase-provisoire.md` — décision initiale ; conserver comme trace historique.
 - `docs/adr/0005-une-seule-base.md` — décision qui remplace la précédente ; garder son contexte.
 - `docs/PHASE-0-AUDIT.md` et `docs/ORGANISATION-DU-REPO.md` — anciennes descriptions et cibles ; leur mise à jour est
-  recensée dans `docs/ETAPE-3-DOCUMENTATION.md`.
+  recensée dans `docs/etapes/ETAPE-3-DOCUMENTATION.md`.
 - Les plans de transition et documents de confidentialité concernés sont recensés dans
-  `docs/ETAPE-3-DOCUMENTATION.md`, sections 4 et 5. Les corriger selon l’état confirmé, sans effacer leur historique.
+  `docs/etapes/ETAPE-3-DOCUMENTATION.md`, sections 4 et 5. Les corriger selon l’état confirmé, sans effacer leur historique.
 
 ## Ordre suggéré
 

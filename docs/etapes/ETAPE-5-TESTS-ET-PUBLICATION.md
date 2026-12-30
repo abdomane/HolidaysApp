@@ -48,7 +48,7 @@ npx playwright test famille liaison suivi-listes plans-telephone plans-telephone
 - `docs/MISE-EN-PRODUCTION.md` contient la checklist des migrations test et production. Confirmer l’état réel dans
   chacun des projets avant de cocher ou de publier.
 - `supabase/README.md` indique encore un état des migrations 1 à 10 ; voir aussi
-  `docs/ETAPE-3-DOCUMENTATION.md`.
+  `docs/etapes/ETAPE-3-DOCUMENTATION.md`.
 - Le dépôt contient 15 fichiers SQL sous `supabase/migrations/`. La présence d’un fichier n’établit pas que la migration
   est installée sur test ou production.
 

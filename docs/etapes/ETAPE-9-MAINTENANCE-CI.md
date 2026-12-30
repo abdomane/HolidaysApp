@@ -8,7 +8,7 @@ Inventaire à vérifier manuellement. Aucun workflow, réglage GitHub ou fichier
   il est aussi appelé avant les publications.
 - `.github/workflows/db.yml` — teste les migrations et règles Supabase sur une base jetable, après les changements
   `supabase/**`, sur `main`/`dev`, ou manuellement. Ce n’est pas un contrôle des projets distants ; voir
-  `docs/ETAPE-5-TESTS-ET-PUBLICATION.md`.
+  `docs/etapes/ETAPE-5-TESTS-ET-PUBLICATION.md`.
 - `.github/workflows/deploy-dev.yml` — après un push sur `dev`, vérifie puis publie la version d’essai, si les secrets
   Cloudflare requis sont configurés.
 - `.github/workflows/deploy.yml` — après un push sur `main`, vérifie puis publie sur Cloudflare et, si la nouvelle

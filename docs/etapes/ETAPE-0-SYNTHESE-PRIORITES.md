@@ -7,7 +7,7 @@ autorisation de publier ni une demande de modifier les sources.
 
 ### 1. Confirmer les faits avant toute ouverture hors de la famille
 
-Commencer par `docs/ETAPE-7-CONFIDENTIALITE.md` : le propriétaire confirme l’état réel des services, des migrations,
+Commencer par `docs/etapes/ETAPE-7-CONFIDENTIALITE.md` : le propriétaire confirme l’état réel des services, des migrations,
 des textes, des procédures de retrait et de suppression, puis relit l’AIPD et décide des risques restants. Tant que ces
 points ne sont pas confirmés, ne pas interpréter les anciennes cases ou dates comme un feu vert.
 
@@ -16,23 +16,23 @@ La vérification dépend de faits et décisions du propriétaire ; elle ne se re
 ### 2. Vérifier les réglages GitHub et mettre les documents à jour
 
 - Dans GitHub, confirmer les protections de branches, les checks requis, les secrets de publication et la gestion des
-  mises à jour de dépendances, comme recensé dans `docs/ETAPE-9-MAINTENANCE-CI.md`.
-- Après confirmation, actualiser les descriptions historiques visées dans `docs/ETAPE-3-DOCUMENTATION.md` et
-  `docs/ETAPE-9-MAINTENANCE-CI.md`. Conserver les constats anciens comme historiques, ne pas les réécrire en faits
+  mises à jour de dépendances, comme recensé dans `docs/etapes/ETAPE-9-MAINTENANCE-CI.md`.
+- Après confirmation, actualiser les descriptions historiques visées dans `docs/etapes/ETAPE-3-DOCUMENTATION.md` et
+  `docs/etapes/ETAPE-9-MAINTENANCE-CI.md`. Conserver les constats anciens comme historiques, ne pas les réécrire en faits
   actuels.
 
 ### 3. Traiter les améliorations de code par petites PR indépendantes
 
-- `docs/ETAPE-2-TRADUCTIONS.md` — appliquer seulement les propositions retenues, après relecture arabophone et avec
+- `docs/etapes/ETAPE-2-TRADUCTIONS.md` — appliquer seulement les propositions retenues, après relecture arabophone et avec
   tests français/arabe.
-- `docs/ETAPE-4-ARCHITECTURE.md` — découpler les frontières une par une ; commencer par le cycle `state` ↔ `ui`, puis
+- `docs/etapes/ETAPE-4-ARCHITECTURE.md` — découpler les frontières une par une ; commencer par le cycle `state` ↔ `ui`, puis
   les liens entre `sync` et `ui`. Garder les comportements inchangés.
-- `docs/ETAPE-5-TESTS-ET-PUBLICATION.md` — ajouter le test de réponses réseau retardées/réordonnées uniquement s’il
+- `docs/etapes/ETAPE-5-TESTS-ET-PUBLICATION.md` — ajouter le test de réponses réseau retardées/réordonnées uniquement s’il
   couvre toujours une lacune réelle.
-- `docs/ETAPE-8-PERFORMANCES.md` — mesurer sur la version actuelle avant d’optimiser. L’optimisation L6 reste après
+- `docs/etapes/ETAPE-8-PERFORMANCES.md` — mesurer sur la version actuelle avant d’optimiser. L’optimisation L6 reste après
   Ramadan ; le registre L5 reste prioritaire sur L6 selon le plan du dépôt.
 
-Les contrôles de parcours de `docs/ETAPE-6-PARCOURS-ACCESSIBILITE.md` sont une vérification récurrente, en particulier
+Les contrôles de parcours de `docs/etapes/ETAPE-6-PARCOURS-ACCESSIBILITE.md` sont une vérification récurrente, en particulier
 pour l’arabe RTL et les appareils utilisés par la famille, et non une raison de refaire les écrans déjà couverts.
 
 ## Viser une note technique de 9/10

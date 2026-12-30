@@ -13,7 +13,7 @@ déduire l’état distant des seuls fichiers du dépôt :
 - `docs/securite/rgpd-dossier.md` et `docs/securite/ouverture-beta.md` gardent le calendrier de transition du 31 décembre
   2026 et des cases non cochées ; ce calendrier est à actualiser, pas à considérer comme preuve d’achèvement.
 - `docs/MISE-EN-PRODUCTION.md` et `supabase/README.md` sont les références pour les migrations ; leur état en ligne
-  reste à confirmer projet par projet. Voir aussi `docs/ETAPE-3-DOCUMENTATION.md`.
+  reste à confirmer projet par projet. Voir aussi `docs/etapes/ETAPE-3-DOCUMENTATION.md`.
 - `docs/securite/conception-invitations.md` et `docs/securite/conception-grandes-familles.md` distinguent les fonctions
   codées, les migrations à installer et les vérifications réelles encore nécessaires.
 
