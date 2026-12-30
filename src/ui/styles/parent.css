@@ -333,6 +333,11 @@ html[dir='rtl'] .pback svg {
 .preq span {
   flex: 1 1 200px;
 }
+@media (max-width: 480px) {
+  .preq span {
+    flex-basis: 100%; /* les deux réponses côte à côte, sous la demande */
+  }
+}
 .preq small {
   display: block;
   color: var(--ink-2);
@@ -848,7 +853,7 @@ claude-share {
 .card.jaune p {
   margin: 8px 0;
 }
-:is(#demenagement, #avis-code):not(:empty) {
+:is(#demenagement, #avis-code, #attend):not(:empty) {
   max-width: 1240px;
   margin: 0 auto;
   padding: 18px var(--gut) 0;

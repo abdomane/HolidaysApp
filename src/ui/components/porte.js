@@ -35,15 +35,11 @@ export function clavier() {
   );
 }
 const gateTitle = k =>
-  k === 'bonne'
-    ? L('Valider la bonne action', 'تأكيد العمل الطيب')
-    : k === 'recit'
-      ? L('Valider la récitation', 'تأكيد التسميع')
-      : k === 'reward'
-        ? L('Valider la récompense', 'تأكيد المكافأة')
-        : k === 'famille'
-          ? L('Relier la tablette', 'ربط اللوحة')
-          : L('Espace parent', 'ركن الوالدين');
+  k === 'recit'
+    ? L('Valider la récitation', 'تأكيد التسميع')
+    : k === 'famille'
+      ? L('Relier la tablette', 'ربط اللوحة')
+      : L('Espace parent', 'ركن الوالدين');
 /* La fenêtre est fermée sans le bon code : on revient à la page de choix, d'où vient le parent. */
 export function gateClosed() {
   const gt = ui.gate;

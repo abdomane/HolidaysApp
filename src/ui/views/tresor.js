@@ -157,7 +157,7 @@ export function renderTresor(P) {
             can = S.avail >= r.c,
             pct = Math.min(100, Math.round((S.avail / r.c) * 100));
           const act = pend
-            ? `<p class="pend">${L('Demande envoyée à Papa ou Maman', 'أُرسل الطلب إلى بابا أو ماما')}</p><button class="btn gold" data-act="rw-ok" data-id="${esc(pend.id)}">${L('Papa ou Maman valide', 'بابا أو ماما يوافق')}</button><button class="lnk" data-act="rw-cancel" data-id="${esc(pend.id)}">${L('Annuler ma demande', 'إلغاء طلبي')}</button>`
+            ? `<p class="pend">${L('En attente de Papa ou Maman', 'بانتظار بابا أو ماما')}</p><button class="lnk" data-act="rw-cancel" data-id="${esc(pend.id)}">${L('Annuler ma demande', 'إلغاء طلبي')}</button>`
             : can
               ? `<button class="btn" data-act="rw-ask" data-id="${esc(r.id)}">${L('Je la demande', 'أطلبها')}</button>`
               : `<p class="need">${L(`Encore ${N(r.c - S.avail, 'st')}`, `بقي ${N(r.c - S.avail, 'st')}`)}</p>`;

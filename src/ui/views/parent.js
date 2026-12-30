@@ -42,7 +42,14 @@ import {carteObjectif} from './objectif.js';
 import {bilanDuTelephone, carteBilan, texteBilan} from './bilan.js';
 import {plansCard} from './parent-plans.js';
 import {carteDecor} from '../periode.js';
-import {catalogueBonnesActions, catalogueHabitudes, demandesActions, demandesHabitudes} from './pieces.js';
+import {
+  catalogueBonnesActions,
+  catalogueHabitudes,
+  attendReponse,
+  demandesActions,
+  lignesRecompenses,
+  demandesHabitudes,
+} from './pieces.js';
 import {RUBRIQUES_ENFANT} from './rubriques.js';
 import {enAttente} from '../../core/habitudes.js';
 import {liste, termine} from '../../core/plans.js';
@@ -199,12 +206,7 @@ export function renderParent(P) {
         `<button class="kch${k.id === st.id ? ' on' : ''}" data-act="pkid" data-id="${esc(k.id)}" style="--km:${kidColor(k)}" aria-pressed="${k.id === st.id}"><span class="av">${esc(initial(k))}</span>${esc(kidName(k))}</button>`,
     )
     .join('');
-  const reqs = st.rw.req
-    .map(
-      q =>
-        `<div class="preq"><span><b>${esc(rwName(q))}</b><small>${L(`${N(q.c, 'st')}, demandée ${dLow(iso(new Date(q.at)))}`, `${N(q.c, 'st')}، طُلبت يوم ${dLow(iso(new Date(q.at)))}`)}</small></span><button class="btn2 main" data-act="rw-grant" data-id="${esc(q.id)}">${L('Accorder', 'موافقة')}</button><button class="btn2" data-act="rw-refuse" data-id="${esc(q.id)}">${L('Refuser', 'رفض')}</button></div>`,
-    )
-    .join('');
+  const reqs = lignesRecompenses(st);
   const rwl = st.rw.list
     .map(
       r =>
@@ -309,6 +311,8 @@ export function renderParent(P) {
   if (cadre && window.scrollY !== page) window.scrollTo(0, page);
   $('#demenagement').innerHTML = carteDemenagement();
   $('#avis-code').innerHTML = avisCodeChange();
+  /* à l'ouverture seulement : ailleurs, chaque rubrique montre ses demandes */
+  $('#attend').innerHTML = !ui.pr || ui.pr === 'enfants' ? attendReponse() : '';
   rubriques(rub);
   if (termine(st)) {
     for (const id of ['c-tasks', 'c-sour', 'c-rev', 'c-rec']) {
