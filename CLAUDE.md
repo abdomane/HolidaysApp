@@ -44,8 +44,8 @@ accesseur (`setStore`, `setSt`, `setBadData`).
   « Rendre la tablette aux enfants ». L'espace parent ne s'ouvre que par cette page, jamais par l'adresse `#parent` ni
   par l'historique. Démarrage : page de choix à plusieurs enfants, missions s'il est seul. Tout rechargement voulu par
   l'application passe par `recharger()` (`ui/recharger.js`), qui garde l'enfant et son écran.
-- Dernier onglet de la barre du bas (`majOnglets`, `ui/render.js`) : « Plus » si l'enfant a la sourate et des défis,
-  l'onglet de la seule rubrique s'il n'en a qu'une, rien s'il n'en a aucune.
+- Barre du bas : Missions, Habitudes, Jardin, Résultats, et Défis si l'enfant en a. La sourate (`#hashr`) s'ouvre depuis
+  le Jardin, par le sélecteur `#duo` commun aux deux écrans, absent si l'enfant n'a pas de sourate (`majOnglets`).
 - Plans de vacances : l'espace parent (carte « Plans de vacances ») crée, affiche et retire des plans ; deux plans d'un même enfant ne se croisent pas (≤ 12). Un plan terminé se relit sans se modifier. Le parent ouvre le plan qu'il veut modifier (même futur) ; en quittant l'espace parent, l'enfant revoit le plan du jour. Les dates et les histoires par jour se règlent dans la carte des plans. Un plan se renomme (nom français `s.t` et arabe `s.ta`, même terminé) ; la fenêtre de création peut créer le même plan pour plusieurs enfants : tout est vérifié avant de créer, un refus pour un enfant annule tout et nomme l'enfant. Une tâche libre peut être rattachée à une langue (`lg`) avec un temps passé par jour (`m`).
 - Espace parent protégé par un code à 4 chiffres, obligatoire (`ui/components/porte.js`) : le changer demande l'ancien, 5 codes
   faux font attendre 5 minutes. Le calcul mental ne sert plus qu'à une tablette sans code, ou 24 h après une demande « code

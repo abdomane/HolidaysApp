@@ -86,22 +86,7 @@ import {bilanText} from './views/parent.js';
 import {afterRestore, restore} from './restauration.js';
 import {ajouterMot, effacerMot, motLu} from './views/mots.js';
 import {ecrireObjectif} from './views/objectif.js';
-import {STAT} from '../i18n/textes-fixes.js';
-import {ic} from './icones.js';
-import {
-  AUTRES,
-  adresse,
-  bump,
-  buzz,
-  dansPlus,
-  go,
-  plier,
-  render,
-  setLang,
-  show,
-  switchKid,
-  sync,
-} from './render.js';
+import {adresse, bump, buzz, go, plier, render, setLang, show, switchKid, sync} from './render.js';
 import {
   SY,
   afterFam,
@@ -386,19 +371,7 @@ export const ACT = {
   },
   saut: () => $('#contenu').focus(), // un lien changerait l'adresse, donc l'écran
   tab(b) {
-    closeSheet(true); // ouvert depuis « Plus »
     go(b.dataset.v);
-  },
-  plus() {
-    const tuile = v => {
-      const [nom, icone] = AUTRES[v],
-        [fr, ar] = STAT[nom];
-      return `<button class="kid${v === ui.view ? ' on' : ''}" data-act="tab" data-v="${v}" style="--km:var(--rasp)">
-        <span class="av">${ic(icone)}</span>${L(fr, ar)}</button>`;
-    };
-    openSheet(
-      `<h2 id="sht">${L('Plus', 'المزيد')}</h2><div class="kids">${dansPlus().map(tuile).join('')}</div>`,
-    );
   },
   close: () => closeSheet(true),
   prev: () => moveDay(-1),

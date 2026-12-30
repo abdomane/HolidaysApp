@@ -236,7 +236,7 @@ test('ni sourate ni défi : quatre onglets', async ({page}) => {
   const d = jeu(1);
   d.kids[0].s.tasks = ['l', 'e'];
   await ouvrir(page, d);
-  await expect(page.locator('#t5')).toBeHidden();
+  await expect(page.locator('.tabs button:visible')).toHaveCount(4);
   await entrer(page);
 });
 

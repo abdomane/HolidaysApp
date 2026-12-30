@@ -9,9 +9,6 @@ import {myDefis} from '../regles/famille.js';
 import {dayStat, plan} from '../core/memorisation.js';
 import {afficher, planDuJour} from '../core/plans.js';
 import {newBadges} from '../regles/etoiles.js';
-import {AR} from '../i18n/langue.js';
-import {STAT} from '../i18n/textes-fixes.js';
-import {ic} from './icones.js';
 import {decorer} from './periode.js';
 import {ONGLETS, VIEWS, applyLang, applyTheme} from './theme.js';
 import {deplier, refresh, renderToday, suivreOuvertes} from './views/aujourdhui.js';
@@ -26,33 +23,21 @@ import {gate} from './components/porte.js';
 import {majBarre} from './components/qui.js';
 import {celebrate} from './components/fetes.js';
 
-/* La sourate et les défis, seulement si l'enfant en a : rangés dans « Plus » s'il a les deux, sinon un simple onglet. */
-export const dansPlus = () => [has('h') && 'hashr', myDefis().length && 'defis'].filter(Boolean);
-/* Le nom et l'icône du dernier onglet. */
-export const AUTRES = {hashr: ['n2', 'neck'], defis: ['n6', 'trophy'], plus: ['n8', 'plus']};
+const actif = (b, oui) => (oui ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+/* L'onglet Défis seulement si l'enfant en a. La sourate est dans le Jardin : un sélecteur passe de l'un à l'autre. */
 function majOnglets() {
-  const l = dansPlus(),
-    b = $('#t5'),
-    v = l.length === 1 ? l[0] : 'plus';
-  b.hidden = !l.length;
-  if (b.dataset.v !== v) {
-    const [nom, icone] = AUTRES[v];
-    b.dataset.v = v;
-    b.dataset.act = v === 'plus' ? v : 'tab';
-    b.innerHTML = `${ic(icone)}<span data-t="${nom}">${STAT[nom][AR() ? 1 : 0]}</span>`;
-  }
-  b.ariaHasPopup = v === 'plus' ? 'dialog' : null;
-  $$('.tabs button').forEach(x => {
-    if (x.dataset.v === ui.view || (x === b && l.includes(ui.view))) x.setAttribute('aria-current', 'page');
-    else x.removeAttribute('aria-current');
-  });
+  const jardin = ['jardin', 'hashr'].includes(ui.view);
+  $('.tabs [data-v="defis"]').hidden = !myDefis().length;
+  $('#duo').hidden = !jardin || !has('h');
+  $$('.tabs button').forEach(b => actif(b, b.dataset.v === (jardin ? 'jardin' : ui.view)));
+  $$('#duo button').forEach(b => actif(b, b.dataset.v === ui.view));
 }
 export function render(P = plan(st)) {
   if (ui.fa) return renderSuiviFamille();
   decorer();
   majBarre();
   majOnglets();
-  if (['hashr', 'defis'].includes(ui.view) && !dansPlus().includes(ui.view)) {
+  if ((ui.view === 'hashr' && !has('h')) || (ui.view === 'defis' && !myDefis().length)) {
     show('aujourdhui', true);
     return;
   }

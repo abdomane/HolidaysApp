@@ -423,7 +423,7 @@ function famille() {
 
 export function renderSuiviFamille() {
   $$('.view').forEach(v => (v.hidden = v.id !== 'v-suivi'));
-  $('.tabs').hidden = $('#barre').hidden = true;
+  $('.tabs').hidden = $('#barre').hidden = $('#duo').hidden = true;
   const coche = $('#fa-coche')?.checked;
   const suivi = !ui.fa.page && compte.connecte();
   const ecran = suivi

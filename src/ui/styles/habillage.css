@@ -677,7 +677,8 @@ body {
   .view {
     padding-inline-start: 124px;
   }
-  .barre {
+  .barre,
+  .duo {
     margin-inline-start: 124px;
   }
   body {

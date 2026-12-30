@@ -3,7 +3,7 @@ import {enCours} from '../fixtures/jeux.js';
 import {fermer, ouvrir} from '../support/app.js';
 
 for (const lang of ['fr', 'ar'])
-  test(`le hibou guide vers la mission à faire, en tête, et les cinq onglets sont alignés (${lang})`, async ({
+  test(`le hibou guide vers la mission à faire, en tête, et les onglets sont alignés (${lang})`, async ({
     page,
   }) => {
     const erreurs = await ouvrir(page, {...enCours(), lang});
@@ -25,9 +25,9 @@ for (const lang of ['fr', 'ar'])
       pastille.y < hibou.y + hibou.height;
     expect(croise).toBe(false);
     const icones = await page
-      .locator('.tabs svg')
+      .locator('.tabs button:visible svg')
       .evaluateAll(l => l.map(e => e.getBoundingClientRect()).map(r => [Math.round(r.y), r.width]));
-    expect(icones).toHaveLength(5);
+    expect(icones).toHaveLength(4);
     expect(new Set(icones.map(String)).size).toBe(1);
     expect(erreurs).toEqual([]);
   });

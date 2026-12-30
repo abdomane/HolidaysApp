@@ -26,7 +26,6 @@ export const STAT = {
   n4: ['Résultats', 'نتائجي'],
   n6: ['Défis', 'تحدياتي'],
   n7: ['Habitudes', 'عاداتي'],
-  n8: ['Plus', 'المزيد'],
   ht: ['Mes habitudes', 'عاداتي الطيبة'],
   dt: ['Mes défis', 'تحدياتي'],
 };

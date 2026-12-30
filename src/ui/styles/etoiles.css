@@ -134,9 +134,20 @@
   color: var(--rasp-d);
   font: 700 16px/1.1 var(--fd);
 }
+.ong [aria-current],
 .ong [aria-selected='true'] {
   background: #fff;
   box-shadow: 0 2px 8px var(--ombre);
+}
+/* Jardin ou Sourate : le même sélecteur, à la même place, sous la barre du haut */
+.duo {
+  margin-bottom: -1px;
+  padding: 2px var(--gut) 8px;
+  background: var(--per-h, var(--rasp-l));
+}
+.duo .ong {
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 0;
 }
 .dtl,
 .dtb {
