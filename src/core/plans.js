@@ -9,13 +9,21 @@ import {rid} from './ids.js';
 export const vues = k => [k, ...(k.pl || []).map(p => ({...k, s: p.s, d: p.d, rec: p.rec, old: p.old}))];
 
 const recitees = k => vues(k).flatMap(v => (v.rec ? [v.rec] : []).concat(v.old));
+const entiere = r => r.a === 1 && r.b === SCN[r.n - 1];
+/* Une ligne par sourate récitée, tous plans confondus : les entières (acquises) d'abord, puis celles récitées en
+   partie, la plus récente en premier. r : ses récitations, de la plus récente à la plus ancienne. */
+export function parSourate(k) {
+  const lignes = new Map();
+  for (const r of recitees(k).sort((a, b) => (a.d < b.d ? 1 : -1))) {
+    const s = lignes.get(r.n) || {n: r.n, acquise: false, r: []};
+    s.acquise ||= entiere(r);
+    s.r.push(r);
+    lignes.set(r.n, s);
+  }
+  return [...lignes.values()].sort((a, b) => b.acquise - a.acquise);
+}
 /* Sourates entières récitées, chacune comptée une fois. */
-export const sourates = k =>
-  new Set(
-    recitees(k)
-      .filter(r => r.a === 1 && r.b === SCN[r.n - 1])
-      .map(r => r.n),
-  ).size;
+export const sourates = k => parSourate(k).filter(s => s.acquise).length;
 /* Sourates différentes révisées, tous plans confondus. */
 export function revisees(k) {
   const s = new Set();

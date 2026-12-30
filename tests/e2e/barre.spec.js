@@ -115,7 +115,7 @@ for (const lang of ['fr', 'ar'])
         await expect
           .poll(async () => Math.abs((await boite('#neck2 svg')).width - (await boite('#neck2')).width))
           .toBeLessThanOrEqual(1);
-        await expect(page.locator('#hs-ar')).toBeVisible({visible: lang === 'fr'});
+        await expect(page.locator('#hs-ar')).toBeVisible();
         // le sélecteur reste sur une ligne
         for (const t of await duo(page).locator('button').all())
           expect(await t.evaluate(e => e.scrollWidth <= e.clientWidth && e.clientHeight < 60)).toBe(true);

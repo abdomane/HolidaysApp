@@ -551,13 +551,17 @@ Les textes repris tels quels de l’espace parent de la tablette ne sont pas lis
 
 ### Bascule enfant / parent (2026-12-29)
 
-| Écran           | Français                       | Arabe                     | Relu |
-| --------------- | ------------------------------ | ------------------------- | ---- |
-| Page de choix   | Qui utilise la tablette ?      | من يستعمل اللوحة؟         | ☐    |
-| Page de choix   | Parent                         | الوالدان                  | ☐    |
-| Page de choix   | Avec le code                   | بالرمز                    | ☐    |
-| Espace parent   | Rendre la tablette aux enfants | إعادة اللوحة إلى الأطفال  | ☐    |
-| Lecteur d’écran | [prénom] : changer de personne | [prénom]: تغيير المستخدم  | ☐    |
-| Jardin          | Mes fleurs                     | أزهاري                    | ☐    |
-| Espace parent   | Attend votre réponse           | بانتظار ردّكم              | ☐    |
-| Espace parent   | Récompense accordée            | تمت الموافقة على المكافأة | ☐    |
+| Écran           | Français                           | Arabe                         | Relu |
+| --------------- | ---------------------------------- | ----------------------------- | ---- |
+| Page de choix   | Qui utilise la tablette ?          | من يستعمل اللوحة؟             | ☐    |
+| Page de choix   | Parent                             | الوالدان                      | ☐    |
+| Page de choix   | Avec le code                       | بالرمز                        | ☐    |
+| Espace parent   | Rendre la tablette aux enfants     | إعادة اللوحة إلى الأطفال      | ☐    |
+| Lecteur d’écran | [prénom] : changer de personne     | [prénom]: تغيير المستخدم      | ☐    |
+| Jardin          | Mes fleurs                         | أزهاري                        | ☐    |
+| Espace parent   | Attend votre réponse               | بانتظار ردّكم                  | ☐    |
+| Espace parent   | Récompense accordée                | تمت الموافقة على المكافأة     | ☐    |
+| Sourate         | Mes sourates                       | سوري                          | ☐    |
+| Sourate         | Acquise                            | محفوظة                        | ☐    |
+| Sourate         | En cours : 11 versets sur 24       | قيد الحفظ: 11 من 24           | ☐    |
+| Sourate         | Récitée en partie : Versets 1 à 10 | سُمّع جزء منها: الآيات 1 إلى 10 | ☐    |

@@ -143,6 +143,7 @@ import {
   repondreFamille,
   retirerFamille,
 } from './views/grande-famille.js';
+import {ouvrirSourate} from './views/sourate.js';
 import {ouvrirConfidentialite} from './views/confidentialite.js';
 import {avantRetraitParent, ouvrirSuppression, retirerParent} from './views/mon-compte.js';
 import {
@@ -780,6 +781,7 @@ export const ACT = {
     refuserRecompense(st, b.dataset.id);
     sync();
   },
+  sou: b => ouvrirSourate(Number(b.dataset.n)),
   'rw-grant': grant,
   /* Bonnes actions et pièces d'or */
   'ba-ask': b => {
