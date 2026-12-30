@@ -770,7 +770,7 @@ body {
 }
 
 /* Image à la demande pas encore là : un disque doux derrière elle ; sans elle, son émoji (voir repli()) */
-.ill.raster[data-repli] {
+.ill.raster[data-repli]:not(.net) {
   background: radial-gradient(circle at 50% 55%, rgba(255, 255, 255, 0.7) 0 38%, transparent 40%);
 }
 .ill.repli {

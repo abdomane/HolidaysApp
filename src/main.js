@@ -21,7 +21,7 @@ import {
 import {freshStore, migrate, normDefi, normKid, normMal, normStore} from './state/schema.js';
 import {showAlert} from './ui/alerte.js';
 import {ic} from './ui/icones.js';
-import {SPRITE, ill, repli} from './ui/components/illustrations.js';
+import {SPRITE, garderImages, ill, repli} from './ui/components/illustrations.js';
 import {ui} from './state/interface.js';
 import {daysOf, ranked, standings} from './regles/famille.js';
 import {dayStat, plan, totals} from './core/memorisation.js';
@@ -131,6 +131,10 @@ function start(data) {
   showAlert();
   if ('serviceWorker' in navigator && !isFramed()) {
     surveillerMiseAJour();
+    /* l'application installée et affichée, on attend qu'elle soit au repos */
+    navigator.serviceWorker.ready.then(() =>
+      (window.requestIdleCallback || setTimeout)(() => garderImages().catch(() => {})),
+    );
     if (location.protocol === 'https:')
       navigator.serviceWorker
         .register('sw.js')
