@@ -32,7 +32,7 @@ async function entrer(page) {
 
 const TEXTES = {
   fr: ['Qui utilise la tablette ?', 'Parent', 'Avec le code', 'Rendre la tablette aux enfants'],
-  ar: ['من يستعمل اللوحة؟', 'الوالدان', 'بالرمز', 'إعادة اللوحة إلى الأطفال'],
+  ar: ['من يستعمل اللوحة؟', 'أحد الوالدين', 'بالرمز', 'إعادة اللوحة إلى الأطفال'],
 };
 for (const lang of ['fr', 'ar'])
   test(`l’enfant, la page de choix, le parent, puis le retour (${lang})`, async ({page}) => {

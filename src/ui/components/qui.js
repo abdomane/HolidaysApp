@@ -37,7 +37,7 @@ export function quiUtilise(rond = false) {
     <h2 id="sht" tabindex="-1" data-focus>${L(`Qui utilise la tablette${NB}?`, 'من يستعمل اللوحة؟')}</h2>
     <div class="kids">${store.kids.map(k => carte(k, rond)).join('')}</div>
     <button class="qpar" data-act="parent"><i aria-hidden="true">${ic('lock')}</i>
-      <span><b>${L('Parent', 'الوالدان')}</b> <small>${L('Avec le code', 'بالرمز')}</small></span></button></div>`,
+      <span><b>${L('Parent', 'أحد الوالدين')}</b> <small>${L('Avec le code', 'بالرمز')}</small></span></button></div>`,
     {choix: true, sansCroix: !rond, rond, onClose: () => rond && $('#havb').focus({preventScroll: true})},
   );
 }

@@ -148,7 +148,7 @@ const parties = () => [
       L(`Par message : ${contact()}. Réponse sous un mois.`, `برسالة إلى: ${contact()}. نرد خلال شهر.`),
       L(
         'L’autre parent peut aussi s’opposer, à la même adresse, même sans compte.',
-        'يمكن للوالد الآخر أيضًا أن يعترض على العنوان نفسه، حتى من دون حساب.',
+        'يمكن للوالد الآخر أيضًا أن يعترض عبر البريد الإلكتروني نفسه، حتى من دون حساب.',
       ),
       L(
         'Vous pouvez faire une réclamation à la CNIL : www.cnil.fr.',
