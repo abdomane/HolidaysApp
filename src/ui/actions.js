@@ -88,7 +88,20 @@ import {ajouterMot, effacerMot, motLu} from './views/mots.js';
 import {ecrireObjectif} from './views/objectif.js';
 import {STAT} from '../i18n/textes-fixes.js';
 import {ic} from './icones.js';
-import {adresse, bump, buzz, dansPlus, go, plier, render, setLang, show, switchKid, sync} from './render.js';
+import {
+  AUTRES,
+  adresse,
+  bump,
+  buzz,
+  dansPlus,
+  go,
+  plier,
+  render,
+  setLang,
+  show,
+  switchKid,
+  sync,
+} from './render.js';
 import {
   SY,
   afterFam,
@@ -377,9 +390,8 @@ export const ACT = {
     go(b.dataset.v);
   },
   plus() {
-    const noms = {hashr: ['n2', 'neck'], defis: ['n6', 'trophy']};
     const tuile = v => {
-      const [nom, icone] = noms[v],
+      const [nom, icone] = AUTRES[v],
         [fr, ar] = STAT[nom];
       return `<button class="kid${v === ui.view ? ' on' : ''}" data-act="tab" data-v="${v}" style="--km:var(--rasp)">
         <span class="av">${ic(icone)}</span>${L(fr, ar)}</button>`;

@@ -56,7 +56,7 @@ export async function fermer(page) {
   }
 }
 
-// La sourate et les défis sont rangés dans « Plus » ; l'espace parent s'ouvre par le rond, puis « Parent ».
+// La sourate et les défis sont rangés dans « Plus » si l'enfant a les deux ; l'espace parent s'ouvre par le rond, puis « Parent ».
 export async function versOnglet(page, vue) {
   if (vue === 'parent') {
     if (await page.locator('#v-parent').isVisible()) return; // on y est déjà
@@ -64,8 +64,10 @@ export async function versOnglet(page, vue) {
     await page.click('.qui [data-act="parent"]');
     return;
   }
-  if (['hashr', 'defis'].includes(vue)) await page.click('.tabs [data-v="plus"]');
-  await page.click(`:is(.tabs, #shc) [data-v="${vue}"]`);
+  const direct = page.locator(`.tabs [data-v="${vue}"]`);
+  if (await direct.count()) return direct.click();
+  await page.click('.tabs [data-v="plus"]');
+  await page.click(`#shc [data-v="${vue}"]`);
 }
 
 export const onglet = async (page, vue) => {

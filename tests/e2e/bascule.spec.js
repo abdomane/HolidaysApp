@@ -232,11 +232,11 @@ test('au clavier : le rond, le titre annoncé, puis Échap rend la main au rond'
   await expect(page.locator('main')).not.toHaveAttribute('inert', '');
 });
 
-test('« Plus » disparaît quand il ne contient rien', async ({page}) => {
+test('ni sourate ni défi : quatre onglets', async ({page}) => {
   const d = jeu(1);
   d.kids[0].s.tasks = ['l', 'e'];
   await ouvrir(page, d);
-  await expect(page.locator('.tabs [data-v="plus"]')).toBeHidden();
+  await expect(page.locator('#t5')).toBeHidden();
   await entrer(page);
 });
 
