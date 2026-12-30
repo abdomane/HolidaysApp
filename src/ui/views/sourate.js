@@ -35,8 +35,16 @@ const enPartie = r => L(`Récitée en partie : ${vv(r.a, r.b)}`, `سُمّع ج�
 /* Les sourates récitées, une fois chacune : le badge ouvre ses certificats. */
 function mesSourates() {
   const badges = parSourate(st)
-    .map(({n, acquise, r}) => {
-      const etat = acquise ? L('Acquise', 'محفوظة') : enPartie(r[0]);
+    .map(({n, acquise, connue, r}) => {
+      const etat = connue
+        ? L('Déjà connue', 'محفوظة من قبل')
+        : acquise
+          ? L('Acquise', 'محفوظة')
+          : enPartie(r[0]);
+      /* jamais récitée ici : pas de certificat, donc rien à ouvrir */
+      if (!r.length)
+        return `<li><div class="sou">
+        ${badge({ok: true, col: 'gold', icn: 'crown'}, 68)}<b>${esc(sName(n))}</b><small>${etat}</small></div></li>`;
       return `<li><button class="sou" data-act="sou" data-n="${n}" aria-haspopup="dialog">
         ${badge({ok: acquise, col: 'gold', icn: 'crown'}, 68)}<b>${esc(sName(n))}</b><small>${etat}</small></button></li>`;
     })

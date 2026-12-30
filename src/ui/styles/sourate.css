@@ -211,6 +211,7 @@
   background: color-mix(in srgb, var(--rasp) 6%, #fff);
   color: var(--ink);
   font: 700 17px/1.2 var(--fd);
+  text-align: center;
 }
 .sou svg {
   display: block;

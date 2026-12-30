@@ -53,6 +53,7 @@ import {
 import {RUBRIQUES_ENFANT} from './rubriques.js';
 import {enAttente} from '../../core/habitudes.js';
 import {liste, termine} from '../../core/plans.js';
+import {carteConnues} from './sourates-connues.js';
 
 export function bilanText() {
   if (ui.fa) return bilanDuTelephone();
@@ -271,6 +272,7 @@ export function renderParent(P) {
       <div class="rgl"><label>${L('De', 'من')}<select class="in" id="rg-a">${SFR.map((f, i) => `<option value="${i + 1}"${i + 1 === ui.rgA ? ' selected' : ''}>${i + 1}. ${esc(L(wj(f), SAR[i]))}</option>`).join('')}</select></label><label>${L('à', 'إلى')}<select class="in" id="rg-b">${SFR.map((f, i) => `<option value="${i + 1}"${i + 1 === ui.rgB ? ' selected' : ''}>${i + 1}. ${esc(L(wj(f), SAR[i]))}</option>`).join('')}</select></label><button class="btn2 main" data-act="rg-add">${L('Ajouter la plage', 'إضافة المجموعة')}</button><button class="btn2" data-act="rg-del">${L('Retirer la plage', 'إزالة المجموعة')}</button></div>
       <div class="pg2">${SFR.map((f, i) => `<button class="sp${inL.has(i + 1) ? ' on' : ''}" data-act="revt" data-n="${i + 1}" aria-pressed="${inL.has(i + 1)}"><b>${i + 1}</b>${esc(L(f, SAR[i]))}</button>`).join('')}</div></details></div>`
         : '',
+      carteConnues(who),
       has('h')
         ? `<div class="card" id="c-rec"><h2>${L('Récitation finale', 'التسميع الأخير')}</h2>${st.rec ? `<p class="okm">${L(`Récitation validée ${esc(dLow(st.rec.d))}.`, `تمّ تأكيد التسميع يوم ${esc(dLow(st.rec.d))}.`)}</p><button class="btn2" data-act="rec-undo">${L('Annuler la validation', 'إلغاء التأكيد')}</button>` : `<p class="small">${L(`${P.rec.length ? `Prévue ${P.rec.length > 1 ? 'le week-\u2060end du ' : 'le '}${esc(dLow(P.rec[0]))}. ` : ''}Quand ${who} a récité ${esc(mWhat())}, validez ici ou depuis sa mission du jour.`, `${P.rec.length ? `مقرّر يوم ${esc(dLow(P.rec[0]))}. ` : ''}عندما ${G('تسمّع', 'يسمّع')} ${who} ${esc(mWhat())}، يُرجى التأكيد هنا أو من مهمة اليوم.`)}</p><button class="btn2 main" data-act="rec-ok">${L('Valider la récitation', 'تأكيد التسميع')}</button>`}</div>`
         : '',
@@ -301,14 +303,12 @@ export function renderParent(P) {
     ],
   };
   const rub = ui.pr in RUBRIQUES ? ui.pr : '';
-  /* la liste des sourates défile dans son cadre : on retient sa position, sinon elle remonte à chaque choix */
-  const cadre = $('#r-pick .pg2'),
-    defile = cadre ? cadre.scrollTop : 0,
+  /* chaque liste de sourates défile dans son cadre : on retient sa position, sinon elle remonte à chaque choix */
+  const cadres = ['#r-pick .pg2', '#k-pick .pg2'].map(q => [q, $(q)?.scrollTop]),
     page = window.scrollY;
   $('#pbody').innerHTML = rub ? parts[rub]().join('') : '';
-  const neuve = $('#r-pick .pg2');
-  if (neuve && defile) neuve.scrollTop = defile;
-  if (cadre && window.scrollY !== page) window.scrollTo(0, page);
+  for (const [q, haut] of cadres) if (haut && $(q)) $(q).scrollTop = haut;
+  if (cadres.some(c => c[1] !== undefined) && window.scrollY !== page) window.scrollTo(0, page);
   $('#demenagement').innerHTML = carteDemenagement();
   $('#avis-code').innerHTML = avisCodeChange();
   /* à l'ouverture seulement : ailleurs, chaque rubrique montre ses demandes */

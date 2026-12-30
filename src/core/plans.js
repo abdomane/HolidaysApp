@@ -20,9 +20,19 @@ export function parSourate(k) {
     s.r.push(r);
     lignes.set(r.n, s);
   }
+  /* connue : acquise parce que le parent l'a cochée, et non récitée en entier ici */
+  for (const n of k.conn || []) {
+    const s = lignes.get(n) || {n, acquise: false, r: []};
+    if (!s.acquise) lignes.set(n, {...s, acquise: true, connue: true});
+  }
   return [...lignes.values()].sort((a, b) => b.acquise - a.acquise);
 }
-/* Sourates entières récitées, chacune comptée une fois. */
+/* Les sourates déjà connues de l'enfant, cochées par le parent : à lui, et non à un plan. */
+export function changerConnues(k, list) {
+  k.conn = [...new Set(list)].sort((a, b) => b - a);
+  if (!k.conn.length) delete k.conn;
+}
+/* Sourates acquises, récitées en entier ou déjà connues, chacune comptée une fois. */
 export const sourates = k => parSourate(k).filter(s => s.acquise).length;
 /* Sourates différentes révisées, tous plans confondus. */
 export function revisees(k) {

@@ -54,8 +54,8 @@ import {ui} from '../state/interface.js';
 import {day, kidName, retask} from '../state/enfant.js';
 import {defisConnus, dfTitle, dirty, famKid, malName, ranked, standings, unite} from '../regles/famille.js';
 import {PK, learned, mine, plan} from '../core/memorisation.js';
-import {stars} from '../regles/etoiles.js';
-import {afficher, creer, renommer, retirer, verifier} from '../core/plans.js';
+import {newBadges, stars} from '../regles/etoiles.js';
+import {afficher, changerConnues, creer, parSourate, renommer, retirer, verifier} from '../core/plans.js';
 import {accorderRecompense, refuserRecompense} from '../core/recompenses.js';
 import {
   accorderConversion,
@@ -261,6 +261,12 @@ export function setDates() {
 }
 function setRev(list) {
   reglerPlan(k => changerRevision(k.s, list));
+}
+/* Les badges atteints ainsi sont notés sans fête : l'enfant n'a rien récité à l'instant. */
+function setConnues(list) {
+  changerConnues(st, list);
+  newBadges(st, plan(st));
+  sync();
 }
 const LISTES = {
   rw: () => [st.rw.list, RW0],
@@ -736,6 +742,19 @@ export const ACT = {
     const J = JUZ.find(j => String(j[0]) === b.dataset.k);
     if (J) setRev(basculerSourates(st.s.rev.l, rng(J[3], J[4])));
   },
+  conn: b => setConnues(basculerSourates(st.conn || [], [Number(b.dataset.n)])),
+  connj: b => {
+    const J = JUZ.find(j => String(j[0]) === b.dataset.k),
+      recitees = new Set(parSourate(st).flatMap(s => (s.acquise && !s.connue ? [s.n] : [])));
+    if (J)
+      setConnues(
+        basculerSourates(
+          st.conn || [],
+          rng(J[3], J[4]).filter(n => !recitees.has(n)),
+        ),
+      );
+  },
+  'conn-rev': () => setRev(basculerSourates(st.s.rev.l, st.conn || [], true)),
   /* proposition de traduction du nom d'une récompense, d'une bonne action ou d'un malus */
   trad: b => proposerTraduction(b),
   /* une plage de sourates d'un coup, par exemple d'Al-Ikhlas (112) à An-Nas (114) */
