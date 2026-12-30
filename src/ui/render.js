@@ -23,14 +23,21 @@ import {gate} from './components/porte.js';
 import {majBarre} from './components/qui.js';
 import {celebrate} from './components/fetes.js';
 
-/* Les écrans rangés dans « Plus » : la sourate et les défis seulement si l'enfant en a. */
-export const dansPlus = () => [has('h') && 'hashr', myDefis().length && 'defis'].filter(Boolean);
+const actif = (b, oui) => (oui ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+/* L'onglet Défis seulement si l'enfant en a. La sourate est dans le Jardin : un sélecteur passe de l'un à l'autre. */
+function majOnglets() {
+  const jardin = ['jardin', 'hashr'].includes(ui.view);
+  $('.tabs [data-v="defis"]').hidden = !myDefis().length;
+  $('#duo').hidden = !jardin || !has('h');
+  $$('.tabs button').forEach(b => actif(b, b.dataset.v === (jardin ? 'jardin' : ui.view)));
+  $$('#duo button').forEach(b => actif(b, b.dataset.v === ui.view));
+}
 export function render(P = plan(st)) {
   if (ui.fa) return renderSuiviFamille();
   decorer();
   majBarre();
-  $('.tabs [data-v="plus"]').hidden = !dansPlus().length;
-  if (['hashr', 'defis'].includes(ui.view) && !dansPlus().includes(ui.view)) {
+  majOnglets();
+  if ((ui.view === 'hashr' && !has('h')) || (ui.view === 'defis' && !myDefis().length)) {
     show('aujourdhui', true);
     return;
   }
@@ -126,10 +133,6 @@ export function show(adr, replace) {
   VIEWS.forEach(x => {
     const el = $('#v-' + x);
     if (el) el.hidden = x !== v;
-  });
-  $$('.tabs button').forEach(b => {
-    if (b.dataset.v === (['hashr', 'defis'].includes(v) ? 'plus' : v)) b.setAttribute('aria-current', 'page');
-    else b.removeAttribute('aria-current');
   });
   ecrireAdresse(replace);
   render();

@@ -1,19 +1,20 @@
-// La barre du bas : cinq onglets, et le reste dans « Plus ».
+// La barre du bas : cinq onglets ; la sourate est dans le Jardin.
 import {expect, test} from '@playwright/test';
-import {enCours, enfant, famille} from '../fixtures/jeux.js';
-import {espaceParent, fermer, onglet, ouvrir} from '../support/app.js';
+import {defi, enCours, enfant, famille} from '../fixtures/jeux.js';
+import {fermer, onglet, ouvrir} from '../support/app.js';
 
+const DUEL = {defitest01: defi('defitest01', 'c', ['GIDTEST000k1', 'GIDTEST000k2'])};
 const actif = page => page.locator('.tabs [aria-current="page"]');
 
 for (const lang of ['fr', 'ar'])
   test(`cinq onglets lisibles, même sur un petit téléphone (${lang})`, async ({page}) => {
-    await ouvrir(page, {...enCours(), lang});
+    await ouvrir(page, {...enCours(), lang, fam: {defis: DUEL}});
     await fermer(page);
     await page.setViewportSize({width: 320, height: 640});
     const attendus =
       lang === 'fr'
-        ? ['Missions', 'Habitudes', 'Jardin', 'Résultats', 'Plus']
-        : ['مهامي', 'عاداتي', 'حديقتي', 'نتائجي', 'المزيد'];
+        ? ['Missions', 'Habitudes', 'Jardin', 'Résultats', 'Défis']
+        : ['مهامي', 'عاداتي', 'حديقتي', 'نتائجي', 'تحدياتي'];
     await expect(page.locator('.tabs span')).toHaveText(attendus);
     const boites = await page
       .locator('.tabs button')
@@ -28,32 +29,83 @@ for (const lang of ['fr', 'ar'])
     expect(fond).toBe('rgb(255, 255, 255)');
   });
 
-test('« Plus » mène à la sourate et reste l’onglet actif ; l’espace parent n’y est plus', async ({page}) => {
-  const erreurs = await ouvrir(page, enCours());
-  await onglet(page, 'hashr');
-  await expect(actif(page)).toHaveAttribute('data-v', 'plus');
-  await expect(page.locator('#sheet')).toBeHidden();
-  await page.click('.tabs [data-v="plus"]');
-  await expect(page.locator('#shc [data-v="hashr"]')).toHaveClass(/on/);
-  await expect(page.locator('#shc [data-v="parent"]')).toHaveCount(0);
-  await espaceParent(page, null);
-  await expect(actif(page)).toHaveCount(0);
+const visibles = page => page.locator('.tabs button:visible');
+const duo = page => page.locator('#duo');
+const choix = (page, vue) => page.locator(`#duo [data-v="${vue}"]`);
+const photo = async (page, nom) =>
+  process.env.VUE && page.screenshot({path: `${process.env.VUE}/${nom}.png`, animations: 'disabled'});
+
+for (const [lang, noms] of [
+  ['fr', ['Jardin', 'Sourate']],
+  ['ar', ['حديقتي', 'سورتي']],
+])
+  test(`le Jardin et la Sourate : un sélecteur commun, dans les deux sens (${lang})`, async ({page}) => {
+    const erreurs = await ouvrir(page, famille([enfant('k1', 'Enfant A')], {lang}));
+    await expect(duo(page)).toBeHidden();
+    await visibles(page).nth(2).click();
+    await expect(duo(page).locator('button')).toHaveText(noms);
+    await expect(choix(page, 'jardin')).toHaveAttribute('aria-current', 'page');
+    const place = await duo(page).boundingBox();
+    await photo(page, `duo-jardin-${lang}`);
+    await choix(page, 'hashr').click();
+    await expect(page.locator('#v-hashr')).toBeVisible();
+    await expect(page).toHaveURL(/#hashr$/);
+    await expect(choix(page, 'hashr')).toHaveAttribute('aria-current', 'page');
+    await expect(choix(page, 'jardin')).not.toHaveAttribute('aria-current');
+    await expect(actif(page)).toHaveText(noms[0]);
+    expect(await duo(page).boundingBox()).toEqual(place);
+    for (const b of await duo(page).locator('button').all())
+      expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await photo(page, `duo-sourate-${lang}`);
+    await page.setViewportSize({width: 1024, height: 768});
+    await photo(page, `duo-tablette-${lang}`);
+    // « retour » du navigateur, puis l'onglet du bas : le Jardin
+    await page.goBack();
+    await expect(page.locator('#v-jardin')).toBeVisible();
+    await page.goForward();
+    await expect(page.locator('#v-hashr')).toBeVisible();
+    await choix(page, 'jardin').click();
+    await expect(page.locator('#v-jardin')).toBeVisible();
+    await choix(page, 'hashr').click();
+    await actif(page).click();
+    await expect(page.locator('#v-jardin')).toBeVisible();
+    await visibles(page).first().click();
+    await expect(duo(page)).toBeHidden();
+    expect(erreurs).toEqual([]);
+  });
+
+test('enfant sans sourate : le Jardin sans sélecteur', async ({page}) => {
+  const sans = enfant('k1', 'Enfant A', {reglages: {tasks: ['l', 'e']}});
+  await ouvrir(page, famille([sans]), {hash: '#hashr'});
+  await expect(page.locator('#v-aujourdhui')).toBeVisible();
   await onglet(page, 'jardin');
-  await expect(actif(page)).toHaveAttribute('data-v', 'jardin');
-  expect(erreurs).toEqual([]);
+  await expect(duo(page)).toBeHidden();
 });
 
-test('« Plus » ne propose pas les défis à un enfant qui n’en a pas', async ({page}) => {
-  await ouvrir(page, famille([enfant('k1', 'Enfant A')], {lang: 'ar'}));
-  await fermer(page);
-  await page.click('.tabs [data-v="plus"]');
-  await expect(page.locator('#shc [data-v="parent"]')).toHaveCount(0);
-  await expect(page.locator('#shc [data-v="hashr"]')).toHaveText('سورتي');
-  await expect(page.locator('#shc [data-v="defis"]')).toHaveCount(0);
-});
+for (const [lang, nom] of [
+  ['fr', 'Défis'],
+  ['ar', 'تحدياتي'],
+])
+  test(`l’onglet Défis apparaît avec le premier défi, et suit l’enfant affiché (${lang})`, async ({page}) => {
+    await ouvrir(page, famille([enfant('k1', 'Enfant A'), enfant('k3', 'Enfant B')], {lang}));
+    await page.locator('.kid').first().click();
+    await expect(visibles(page)).toHaveCount(4);
+    await page.evaluate(x => {
+      window.__mv.store.fam.defis = x;
+    }, DUEL);
+    await onglet(page, 'jardin');
+    await expect(visibles(page)).toHaveCount(5);
+    await visibles(page).last().click();
+    await expect(page.locator('#v-defis')).toBeVisible();
+    await expect(actif(page)).toHaveText(nom);
+    await photo(page, `defis-${lang}`);
+    await page.click('#havb');
+    await page.locator('.kid').nth(1).click();
+    await expect(visibles(page)).toHaveCount(4);
+  });
 
 test('sur tablette, le rail de côté a les mêmes cinq entrées', async ({page}) => {
-  await ouvrir(page, enCours());
+  await ouvrir(page, {...enCours(), fam: {defis: DUEL}});
   await fermer(page);
   await page.setViewportSize({width: 1100, height: 800});
   const y = await page.locator('.tabs button').evaluateAll(l => l.map(e => e.getBoundingClientRect().y));
