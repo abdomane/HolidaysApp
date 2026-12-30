@@ -21,7 +21,7 @@
   width: 26px;
   height: 26px;
 }
-.rond .drap {
+.drap {
   width: 38px;
   height: 25px;
   border-radius: 4px;
@@ -333,6 +333,11 @@ html[dir='rtl'] .pback svg {
 .preq span {
   flex: 1 1 200px;
 }
+@media (max-width: 480px) {
+  .preq span {
+    flex-basis: 100%; /* les deux réponses côte à côte, sous la demande */
+  }
+}
 .preq small {
   display: block;
   color: var(--ink-2);
@@ -452,6 +457,24 @@ html[dir='rtl'] .pback svg {
 }
 .sp.on b {
   color: #fff;
+}
+.sp span {
+  flex: 1;
+}
+.sp:disabled {
+  opacity: 1; /* « Récitée ici » se lit, même si la case ne se touche pas */
+}
+.sp small {
+  display: block;
+  font-size: 14px;
+}
+.sp svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+#k-nb {
+  margin-top: 10px;
 }
 .tkl {
   display: grid;
@@ -848,7 +871,7 @@ claude-share {
 .card.jaune p {
   margin: 8px 0;
 }
-:is(#demenagement, #avis-code):not(:empty) {
+:is(#demenagement, #avis-code, #attend):not(:empty) {
   max-width: 1240px;
   margin: 0 auto;
   padding: 18px var(--gut) 0;

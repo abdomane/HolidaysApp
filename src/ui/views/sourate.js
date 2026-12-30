@@ -1,10 +1,11 @@
 /* Écran Ma sourate. */
 import {SAR, SCN, SFR} from '../../data/sourates.js';
 import {today} from '../../core/dates.js';
-import {AR, G, L} from '../../i18n/langue.js';
+import {G, L} from '../../i18n/langue.js';
 import {N, pl} from '../../i18n/nombres.js';
 import {dLong, dLow, fmt} from '../../i18n/dates.js';
-import {$} from '../dom.js';
+import {$, $$} from '../dom.js';
+import {has} from '../../state/enfant.js';
 import {st} from '../../state/store.js';
 import {ui} from '../../state/interface.js';
 import {NB, esc, wj} from '../../core/texte.js';
@@ -13,6 +14,9 @@ import {ic} from '../icones.js';
 import {mTitle, vv} from '../../regles/libelles.js';
 import {TT, learned, mFull, mine} from '../../core/memorisation.js';
 import {necklace} from '../components/dessins.js';
+import {badge} from '../components/badge.js';
+import {openSheet} from '../components/fenetres.js';
+import {parSourate} from '../../core/plans.js';
 
 function certHTML(r, main) {
   const c = SCN[r.n - 1],
@@ -27,6 +31,34 @@ function certHTML(r, main) {
   );
   return `<div class="cert"${main ? ' id="cert"' : ''}><div class="crn">${ic('crown')}</div><p class="ar" lang="ar">سورة ${SAR[r.n - 1]}</p><h3>${L('Certificat de mémorisation', 'شهادة حفظ')}</h3><p>${txt}</p><p class="mash">${L(`Machallah, bravo${NB}!`, 'ما شاء الله، تبارك الله!')}</p></div>`;
 }
+const enPartie = r => L(`Récitée en partie : ${vv(r.a, r.b)}`, `سُمّع جزء منها: ${vv(r.a, r.b)}`);
+/* Les sourates récitées, une fois chacune : le badge ouvre ses certificats. */
+function mesSourates() {
+  const badges = parSourate(st)
+    .map(({n, acquise, connue, r}) => {
+      const etat = connue
+        ? L('Déjà connue', 'محفوظة من قبل')
+        : acquise
+          ? L('Acquise', 'محفوظة')
+          : enPartie(r[0]);
+      /* jamais récitée ici : pas de certificat, donc rien à ouvrir */
+      if (!r.length)
+        return `<li><div class="sou">
+        ${badge({ok: true, col: 'gold', icn: 'crown'}, 68)}<b>${esc(sName(n))}</b><small>${etat}</small></div></li>`;
+      return `<li><button class="sou" data-act="sou" data-n="${n}" aria-haspopup="dialog">
+        ${badge({ok: acquise, col: 'gold', icn: 'crown'}, 68)}<b>${esc(sName(n))}</b><small>${etat}</small></button></li>`;
+    })
+    .join('');
+  return (
+    badges && `<div class="card"><h2>${L('Mes sourates', 'سوري')}</h2><ul class="mes">${badges}</ul></div>`
+  );
+}
+export function ouvrirSourate(n) {
+  const s = parSourate(st).find(x => x.n === n);
+  if (s)
+    openSheet(`<h2 id="sht">${L('Sourate ', 'سورة ')}${esc(sName(n))}</h2>
+      <div class="side">${s.r.map(r => certHTML(r)).join('')}</div>`);
+}
 function boutonPlanning(jours) {
   const texte = ui.plOuvert
     ? L('Réduire le planning', 'عرض أقل')
@@ -34,19 +66,38 @@ function boutonPlanning(jours) {
   return `<button class="btn2" data-act="pl-tout" aria-controls="hs-tl"
     aria-expanded="${ui.plOuvert}">${texte}</button>`;
 }
-export function renderHashr(P) {
-  const Lr = learned(st),
-    T = TT(st),
-    m = st.s.mem,
-    Td = today();
-  const ha = $('#hs-ar');
-  ha.textContent = 'سورة ' + SAR[m.n - 1];
-  ha.hidden = AR();
+/* Le titre et la phrase, dans le bandeau. Le Jardin et la Sourate gardent la même hauteur : chacun réserve aussi, sans
+   le montrer, la place des textes de l'autre. */
+export function titresJumeaux() {
+  const m = st.s.mem,
+    T = TT(st);
   $('#hs-t').textContent = mTitle();
   $('#hs-sub').textContent = L(
     (mFull(st) ? `${T} versets` : `Versets ${m.a} à ${m.b}`) + `${NB}: une perle par verset appris.`,
     (mFull(st) ? N(T, 'v') : `الآيات ${m.a} إلى ${m.b}`) + ': لؤلؤة لكل آية محفوظة.',
   );
+  const bandes = $$('.jum');
+  bandes.forEach((bande, i) =>
+    [...bandes[1 - i].firstElementChild.children].forEach((texte, j) => {
+      bande.lastElementChild.children[j].textContent = has('h') ? texte.textContent : '';
+    }),
+  );
+}
+export function renderHashr(P) {
+  const Lr = learned(st),
+    T = TT(st),
+    m = st.s.mem,
+    Td = today();
+  $('#hs-ar').textContent = 'سورة ' + SAR[m.n - 1];
+  /* le collier est le badge de la sourate du plan */
+  const recitee = st.rec && st.rec.a === 1 && st.rec.b === SCN[m.n - 1];
+  $('#hs-etat').innerHTML = recitee
+    ? `${ic('check')}${L('Acquise', 'محفوظة')}`
+    : st.rec
+      ? enPartie(st.rec)
+      : L(`En cours : ${N(Lr, 'v')} sur ${T}`, `قيد الحفظ: ${Lr} من ${T}`);
+  $('#hs-mes').innerHTML = mesSourates();
+  titresJumeaux();
   necklace($('#neck2'), true);
   const left = P.rows.filter(r => r.planned && r.kind === 'learn').length;
   $('#hs-figs').innerHTML =
@@ -88,15 +139,7 @@ export function renderHashr(P) {
     P.left > 0
       ? `<p class="warn">${L(`Il reste ${N(P.left, 'v')} sans jour prévu avant la récitation. Papa ou Maman peut ajuster le planning dans l’Espace parent.`, `بقي ${N(P.left, 'v')} بلا يوم مخطط قبل التسميع. يمكن لبابا أو ماما تعديل البرنامج في ركن الوالدين.`)}</p>`
       : '';
-  const olds = st.old
-    .slice()
-    .reverse()
-    .map(
-      r =>
-        `<div class="cold">${ic('crown')}<span><b>${L('Sourate ', 'سورة ')}${esc(sName(r.n))}</b><small>${r.a === 1 && r.b === SCN[r.n - 1] ? L('Toute la sourate', 'السورة كاملة') : vv(r.a, r.b)}${L(', récitée ', '، سُمّعت يوم ')}${esc(dLow(r.d))}</small></span></div>`,
-    )
-    .join('');
   const how = `<div class="card"><h2>${L(`Comment ça marche${NB}?`, 'كيف يعمل؟')}</h2><ol class="steps2"><li>${L(`Chaque jour, apprends tes nouveaux versets${NB}: ils s’allument en perles.`, G('كل يوم، احفظي آياتك الجديدة: تضيء لآلئ.', 'كل يوم، احفظ آياتك الجديدة: تضيء لآلئ.'))}</li><li>${L('Les jours de centre de loisirs, tu en apprends moins, ou on décale au lendemain.', G('في أيام مركز الترفيه، تحفظين أقل، أو نؤجّل إلى الغد.', 'في أيام مركز الترفيه، تحفظ أقل، أو نؤجّل إلى الغد.'))}</li><li>${L(`Quand les ${T} perles brillent, tu révises tous tes versets chaque jour.`, G(`عندما تلمع كل اللآلئ (${T})، تراجعين كل آياتك يوميًا.`, `عندما تلمع كل اللآلئ (${T})، تراجع كل آياتك يوميًا.`))}</li><li>${L('Le dernier week-\u2060end, tu récites ta sourate à Papa ou Maman et tu gagnes ta couronne.', G('في آخر عطلة نهاية أسبوع، تسمّعين سورتك لبابا أو ماما وتربحين تاجك.', 'في آخر عطلة نهاية أسبوع، تسمّع سورتك لبابا أو ماما وتربح تاجك.'))}</li></ol></div>`;
   $('#hs-body').innerHTML =
-    `<div class="hsg"><div class="card"><h2>${L('Mon planning', 'برنامجي')}</h2>${warn}<ol class="tl" id="hs-tl">${items}</ol>${P.rows.length > 1 ? boutonPlanning(N(P.rows.length, 'd')) : ''}</div><div class="side">${st.rec ? certHTML(st.rec, true) : ''}${olds ? `<div class="card"><h2>${L('Mes certificats', 'شهاداتي')}</h2><div class="side" style="gap:10px">${olds}</div></div>` : ''}${how}</div></div>`;
+    `<div class="hsg"><div class="card"><h2>${L('Mon planning', 'برنامجي')}</h2>${warn}<ol class="tl" id="hs-tl">${items}</ol>${P.rows.length > 1 ? boutonPlanning(N(P.rows.length, 'd')) : ''}</div><div class="side">${st.rec ? certHTML(st.rec, true) : ''}${how}</div></div>`;
 }

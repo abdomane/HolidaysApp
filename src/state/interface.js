@@ -18,6 +18,7 @@ export const ui = {
   sheet: null,
   gate: null,
   pickOpen: false,
+  connOpen: false,
   reste: '',
   gains: '',
   rgA: 112,

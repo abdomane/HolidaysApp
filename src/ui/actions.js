@@ -54,8 +54,8 @@ import {ui} from '../state/interface.js';
 import {day, kidName, retask} from '../state/enfant.js';
 import {defisConnus, dfTitle, dirty, famKid, malName, ranked, standings, unite} from '../regles/famille.js';
 import {PK, learned, mine, plan} from '../core/memorisation.js';
-import {stars} from '../regles/etoiles.js';
-import {afficher, creer, renommer, retirer, verifier} from '../core/plans.js';
+import {newBadges, stars} from '../regles/etoiles.js';
+import {afficher, changerConnues, creer, parSourate, renommer, retirer, verifier} from '../core/plans.js';
 import {accorderRecompense, refuserRecompense} from '../core/recompenses.js';
 import {
   accorderConversion,
@@ -143,6 +143,7 @@ import {
   repondreFamille,
   retirerFamille,
 } from './views/grande-famille.js';
+import {ouvrirSourate} from './views/sourate.js';
 import {ouvrirConfidentialite} from './views/confidentialite.js';
 import {avantRetraitParent, ouvrirSuppression, retirerParent} from './views/mon-compte.js';
 import {
@@ -197,21 +198,31 @@ function declare(t, cle, c, a) {
   sync();
   toast(L('Envoyée à Papa ou Maman', 'أُرسل إلى بابا أو ماما'));
 }
-function baSheet(id) {
-  const q = st.ba.req.find(x => x.id === id);
-  if (q) choisirPieces(q, n => `data-act="ba-grant" data-id="${esc(id)}" data-n="${n}"`);
+/* L'enfant d'une demande : le parent répond aussi pour ceux qui ne sont pas affichés. */
+const enfantDe = b => (b.dataset.kid ? store.kids.find(k => k.id === b.dataset.kid) : st);
+function baSheet(b) {
+  const k = enfantDe(b),
+    q = k?.ba.req.find(x => x.id === b.dataset.id);
+  if (q)
+    choisirPieces(q, n => `data-act="ba-grant" data-kid="${esc(k.id)}" data-id="${esc(q.id)}" data-n="${n}"`);
 }
 /* Le parent accorde la conversion : les pièces deviennent des étoiles. */
-function convert(id) {
-  const q = st.ba.creq.find(x => x.id === id),
-    r = accorderConversion(st, id, Date.now());
+function convert(b) {
+  const k = enfantDe(b),
+    q = k?.ba.creq.find(x => x.id === b.dataset.id);
+  if (!q) return;
+  const r = accorderConversion(k, q.id, Date.now());
   if (r.refus) return toast(L('Pas assez de pièces d’or.', 'لا تكفي العملات الذهبية.'));
   sync();
   toast(L(`+${N(q.p / PIECES_PAR_ETOILE, 'st')}`, `+${N(q.p / PIECES_PAR_ETOILE, 'st')}`));
 }
-function grant(qid) {
-  const q = accorderRecompense(st, qid, Date.now());
-  if (q) sync(true, {gift: rwName(q)});
+function grant(b) {
+  const k = enfantDe(b),
+    q = k && accorderRecompense(k, b.dataset.id, Date.now());
+  if (!q) return;
+  if (k === st) return sync(true, {gift: rwName(q)});
+  sync();
+  toast(L('Récompense accordée', 'تمت الموافقة على المكافأة'));
 }
 const REFUS_PLAN = {
   ...REFUS_TACHE,
@@ -250,6 +261,12 @@ export function setDates() {
 }
 function setRev(list) {
   reglerPlan(k => changerRevision(k.s, list));
+}
+/* Les badges atteints ainsi sont notés sans fête : l'enfant n'a rien récité à l'instant. */
+function setConnues(list) {
+  changerConnues(st, list);
+  newBadges(st, plan(st));
+  sync();
 }
 const LISTES = {
   rw: () => [st.rw.list, RW0],
@@ -725,6 +742,19 @@ export const ACT = {
     const J = JUZ.find(j => String(j[0]) === b.dataset.k);
     if (J) setRev(basculerSourates(st.s.rev.l, rng(J[3], J[4])));
   },
+  conn: b => setConnues(basculerSourates(st.conn || [], [Number(b.dataset.n)])),
+  connj: b => {
+    const J = JUZ.find(j => String(j[0]) === b.dataset.k),
+      recitees = new Set(parSourate(st).flatMap(s => (s.acquise && !s.connue ? [s.n] : [])));
+    if (J)
+      setConnues(
+        basculerSourates(
+          st.conn || [],
+          rng(J[3], J[4]).filter(n => !recitees.has(n)),
+        ),
+      );
+  },
+  'conn-rev': () => setRev(basculerSourates(st.s.rev.l, st.conn || [], true)),
   /* proposition de traduction du nom d'une récompense, d'une bonne action ou d'un malus */
   trad: b => proposerTraduction(b),
   /* une plage de sourates d'un coup, par exemple d'Al-Ikhlas (112) à An-Nas (114) */
@@ -770,11 +800,8 @@ export const ACT = {
     refuserRecompense(st, b.dataset.id);
     sync();
   },
-  'rw-ok': b => {
-    const id = b.dataset.id;
-    gate(() => grant(id), 'reward');
-  },
-  'rw-grant': b => grant(b.dataset.id),
+  sou: b => ouvrirSourate(Number(b.dataset.n)),
+  'rw-grant': grant,
   /* Bonnes actions et pièces d'or */
   'ba-ask': b => {
     const r = st.ba.list.find(x => x.id === b.dataset.id);
@@ -789,11 +816,12 @@ export const ACT = {
     st.ba.req = st.ba.req.filter(q => q.id !== b.dataset.id);
     sync();
   },
-  'ba-ok': b => gate(() => baSheet(b.dataset.id), 'bonne'),
-  'ba-valid': b => baSheet(b.dataset.id),
+  'ba-valid': baSheet,
   'ba-grant': b => {
-    const n = Number(b.dataset.n);
-    valider(st, b.dataset.id, n, Date.now());
+    const n = Number(b.dataset.n),
+      k = enfantDe(b);
+    if (!k) return;
+    valider(k, b.dataset.id, n, Date.now());
     closeSheet(true);
     sync();
     toast(n > 0 ? L(`+${N(n, 'pc')}`, `+${N(n, 'pc')}`) : L('Bonne action refusée', 'رُفض العمل الطيب'));
@@ -839,21 +867,24 @@ export const ACT = {
     if (etat(st, id, jour)) toast(L('Bravo ! Papa ou Maman va valider.', 'أحسنت! سيؤكّد بابا أو ماما.'));
   },
   'ha-valid': b => {
-    const q = st.ba.req.find(x => x.id === b.dataset.id && x.h);
+    const k = enfantDe(b),
+      q = k?.ba.req.find(x => x.id === b.dataset.id && x.h);
     if (!q) return;
-    validerHabitude(st, q.id, Date.now());
+    validerHabitude(k, q.id, Date.now());
     sync();
     toast(q.c ? L(`+${N(q.c, 'pc')}`, `+${N(q.c, 'pc')}`) : L('Habitude validée', 'تم تأكيد العادة'));
   },
   'ha-refuse': b => {
-    if (!st.ba.req.some(x => x.id === b.dataset.id && x.h)) return;
-    valider(st, b.dataset.id, 0, Date.now());
+    const k = enfantDe(b);
+    if (!k?.ba.req.some(x => x.id === b.dataset.id && x.h)) return;
+    valider(k, b.dataset.id, 0, Date.now());
     sync();
   },
-  'ha-valid-all': () => {
-    const avant = st.ba.got.length;
-    if (!validerTout(st, Date.now())) return;
-    const gain = st.ba.got.slice(avant).reduce((t, x) => t + x.n, 0);
+  'ha-valid-all': b => {
+    const k = enfantDe(b),
+      avant = k?.ba.got.length;
+    if (!k || !validerTout(k, Date.now())) return;
+    const gain = k.ba.got.slice(avant).reduce((t, x) => t + x.n, 0);
     sync();
     toast(gain ? L(`+${N(gain, 'pc')}`, `+${N(gain, 'pc')}`) : L('Habitudes validées', 'تم تأكيد العادات'));
   },
@@ -894,15 +925,18 @@ export const ACT = {
     annulerConversion(st, b.dataset.id);
     sync();
   },
-  'pc-ok': b => gate(() => convert(b.dataset.id), 'reward'),
-  'pc-grant': b => convert(b.dataset.id),
+  'pc-grant': convert,
   'pc-refuse': b => {
-    annulerConversion(st, b.dataset.id);
+    const k = enfantDe(b);
+    if (!k) return;
+    annulerConversion(k, b.dataset.id);
     sync();
     toast(L('Demande refusée', 'رُفض الطلب'));
   },
   'rw-refuse': b => {
-    refuserRecompense(st, b.dataset.id);
+    const k = enfantDe(b);
+    if (!k) return;
+    refuserRecompense(k, b.dataset.id);
     sync();
     toast(L('Demande refusée', 'رُفض الطلب'));
   },

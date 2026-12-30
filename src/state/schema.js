@@ -229,6 +229,10 @@ const valeursDeKid = shape('enfant', {
   bonus: entier(0, 999, 0),
   obj: facultatif(texte(MAX_OBJ)),
   seen: v => (Array.isArray(v) ? v : null),
+  conn: v =>
+    [...new Set(Array.isArray(v) ? v : [])]
+      .filter(n => Number.isInteger(n) && n >= 1 && n <= 114)
+      .sort((a, b) => b - a),
 });
 function normProfil(x, id) {
   const f = freshKid(id);
@@ -299,6 +303,7 @@ function normProfil(x, id) {
     bonus: simples.bonus,
     ...(mots.length ? {mots} : {}),
     ...(simples.obj ? {obj: simples.obj} : {}), // « Mon objectif » : une phrase, à l'enfant et non à un plan
+    ...(simples.conn.length ? {conn: simples.conn} : {}), // sourates déjà connues, à l'enfant et non à un plan
     seen: simples.seen,
     rw: {list: Array.isArray(rw.list) ? lst(rw.list) : f.rw.list, req: lst(rw.req), got: lst(rw.got)},
     ba: normBa(x.ba, f.ba),

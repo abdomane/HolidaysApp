@@ -164,6 +164,7 @@ export function switchKid(id) {
   ui.hEdit = null;
   ui.lDraft = '';
   ui.pickOpen = false;
+  ui.connOpen = false;
   afficher(st, planDuJour(st));
   newBadges(st, plan(st));
   save();

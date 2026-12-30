@@ -1,6 +1,6 @@
 /* Éléments partagés : bandeau festonné, boutons bonbon, champs, puces */
-/* L'en-tête de tous les écrans, de la même hauteur. Missions et Sourate y gardent le collier ou la médaille
-   et sont donc plus hauts. Les compteurs vont dessous, dans une .scene de la même couleur. */
+/* L'en-tête de tous les écrans, de la même hauteur. Missions y garde le collier ou la médaille
+   et est donc plus haut. Les compteurs vont dessous, dans une .scene de la même couleur. */
 .band,
 .scene {
   position: relative;
@@ -29,16 +29,9 @@
   border-radius: inherit;
   pointer-events: none;
   background:
-    radial-gradient(circle at 94% 8%, rgba(255, 255, 255, 0.2) 0 44px, transparent 45px),
+    radial-gradient(circle at 94% 54px, rgba(255, 255, 255, 0.2) 0 44px, transparent 45px),
     radial-gradient(circle at 4% 72%, rgba(255, 255, 255, 0.13) 0 60px, transparent 61px),
     radial-gradient(circle at 76% 58%, rgba(255, 255, 255, 0.09) 0 30px, transparent 31px);
-}
-.band:has(.neck) .mascotte {
-  top: 14px;
-  bottom: auto;
-}
-.band:has(.neck):has(.mascotte) .hrow {
-  min-height: 94px; /* le dessin commence sous l'image */
 }
 .band:has(.mascotte) .hrow {
   padding-inline-end: 104px;
@@ -55,6 +48,17 @@
   gap: 12px;
   max-width: 1240px;
   margin: 0 auto;
+}
+/* Jardin et Sourate : les textes de l'autre écran, cachés, donnent la même hauteur aux deux bandeaux */
+.jum {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+.jum > div {
+  grid-area: 1 / 1;
+}
+.jumeau {
+  visibility: hidden;
 }
 .hi {
   font-size: clamp(28px, 4.4vw, 44px);
@@ -152,15 +156,16 @@
 }
 .lgb {
   flex: none;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.55);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
   background: transparent;
-  color: #fff;
-  font: 800 19px/1 var(--fd);
   display: grid;
   place-items: center;
+}
+.lgb .drap {
+  box-shadow: 0 0 0 2px #fff;
 }
 .spill {
   position: relative;

@@ -80,7 +80,7 @@ export function necklace(box, big) {
   const full = !!st.rec || Lr >= T,
     gold = '#FFC23D',
     id = big ? 'b' : 's',
-    thread = 'rgba(255,255,255,.7)';
+    thread = big ? 'var(--ink-2)' : 'rgba(255,255,255,.7)';
   let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(L(`${T} perles, ${Lr} versets appris`, `${T} لؤلؤة، ${Lr} محفوظة`))}"><defs><mask id="mk${id}"><circle cx="${f1(cx)}" cy="${f1(pcy)}" r="${f1(R)}" fill="#fff"/><circle cx="${f1(cx + R * 0.42)}" cy="${f1(pcy - R * 0.3)}" r="${f1(R * 0.8)}" fill="#000"/></mask></defs>`;
   s += [
     [0.5, 0.1, 8],
@@ -89,12 +89,14 @@ export function necklace(box, big) {
     [0.06, 0.84, 9],
     [0.94, 0.8, 7],
   ]
-    .map(([fx, fy, z]) => spk(W * fx, H * fy, z * (narrow ? 0.8 : 1.2), 'rgba(255,255,255,.5)'))
+    .map(([fx, fy, z]) =>
+      spk(W * fx, H * fy, z * (narrow ? 0.8 : 1.2), big ? 'var(--pink-2)' : 'rgba(255,255,255,.5)'),
+    )
     .join('');
   s += `<path d="M${x0} ${top}Q${f1(cx)} ${f1(cy)} ${x1} ${top}" fill="none" stroke="${thread}" stroke-width="2"/>`;
   s += `<line x1="${f1(cx)}" y1="${f1(low)}" x2="${f1(cx)}" y2="${f1(pcy - R)}" stroke="${full ? gold : thread}" stroke-width="2"/><circle cx="${f1(cx)}" cy="${f1(pcy - R - 2)}" r="4" fill="none" stroke="${gold}" stroke-width="2.4"/>`;
   s +=
-    `<circle cx="${f1(cx)}" cy="${f1(pcy)}" r="${f1(R)}" fill="${full ? 'url(#gGold)' : 'url(#gPearl)'}" mask="url(#mk${id})"/>` +
+    `<circle cx="${f1(cx)}" cy="${f1(pcy)}" r="${f1(R)}" fill="${full ? 'url(#gGold)' : big ? 'var(--rasp)' : 'url(#gPearl)'}" mask="url(#mk${id})"/>` +
     spk(cx + R * 0.5, pcy - R * 0.12, R * 0.24, gold);
   s += `<circle cx="${x0}" cy="${top}" r="5" fill="${gold}"/><circle cx="${x1}" cy="${top}" r="5" fill="${gold}"/>`;
   for (let i = 0; i < T; i++) {

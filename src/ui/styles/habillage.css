@@ -547,6 +547,24 @@ body {
     height: 26px;
   }
 }
+@media (max-width: 360px) {
+  .barre,
+  .hgrp {
+    gap: 4px;
+  }
+  .barre .spill {
+    padding-inline: 6px 10px;
+  }
+  .avb {
+    min-width: 52px;
+    padding-inline-end: 4px;
+  }
+  /* le prénom est écrit juste dessous */
+  .barre[data-vue='aujourdhui'] .avb b,
+  .avb svg {
+    display: none;
+  }
+}
 
 /* Fleurs : reflets sur les pétales faits, ombre douce, sourire quand la journée est complète */
 .fl .ph {
@@ -752,7 +770,7 @@ body {
 }
 
 /* Image à la demande pas encore là : un disque doux derrière elle ; sans elle, son émoji (voir repli()) */
-.ill.raster[data-repli] {
+.ill.raster[data-repli]:not(.net) {
   background: radial-gradient(circle at 50% 55%, rgba(255, 255, 255, 0.7) 0 38%, transparent 40%);
 }
 .ill.repli {

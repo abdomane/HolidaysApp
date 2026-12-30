@@ -1,7 +1,7 @@
 // Pièces d'or : bonnes actions validées par le parent, conversion demandée dans les récompenses (4 pour 1).
 import {expect, test} from '@playwright/test';
 import {enfant, famille, jour, journee} from '../fixtures/jeux.js';
-import {composer, espaceParent, fermer, lire, onglet, ouvrir} from '../support/app.js';
+import {espaceParent, fermer, lire, onglet, ouvrir} from '../support/app.js';
 
 const gain = (n, i = 0) => ({id: `gain${i}aaaa`, t: 'Lire le Coran', k: 'coran', n, at: 1});
 const unEnfant = (...pieces) => {
@@ -17,10 +17,10 @@ test('une bonne action déclarée, validée par le parent, donne des pièces d�
   await expect(page.locator('#tr-pc .pcn b')).toHaveText('0');
   await page.click('#tr-ba [data-act="ba-ask"]:has-text("Coran")');
   await expect(page.locator('#tr-ba .pending')).toContainText('Lire le Coran');
-  // le parent valide depuis l'écran de l'enfant, avec son code
-  await page.click('#tr-ba [data-act="ba-ok"]');
-  await composer(page);
-  await page.click('[data-act="ba-grant"][data-n="3"]');
+  await espaceParent(page, 'actions');
+  await page.click('#c-pcreq [data-act="ba-valid"]');
+  await page.click('#shc [data-act="ba-grant"][data-n="3"]');
+  await onglet(page, 'tresor');
   await expect(page.locator('#tr-pc .pcn b')).toHaveText('3');
   await expect(page.locator('#tr-ba')).toContainText('+3');
   await expect(async () => expect((await lire(page)).kids[0].ba.got[0].n).toBe(3)).toPass();

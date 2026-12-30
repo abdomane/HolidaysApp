@@ -1,6 +1,6 @@
 // La barre du bas : cinq onglets ; la sourate est dans le Jardin.
 import {expect, test} from '@playwright/test';
-import {defi, enCours, enfant, famille} from '../fixtures/jeux.js';
+import {defi, enCours, enfant, famille, jour, journee} from '../fixtures/jeux.js';
 import {fermer, onglet, ouvrir} from '../support/app.js';
 
 const DUEL = {defitest01: defi('defitest01', 'c', ['GIDTEST000k1', 'GIDTEST000k2'])};
@@ -35,9 +35,9 @@ const choix = (page, vue) => page.locator(`#duo [data-v="${vue}"]`);
 const photo = async (page, nom) =>
   process.env.VUE && page.screenshot({path: `${process.env.VUE}/${nom}.png`, animations: 'disabled'});
 
-for (const [lang, noms] of [
-  ['fr', ['Jardin', 'Sourate']],
-  ['ar', ['حديقتي', 'سورتي']],
+for (const [lang, noms, jardin] of [
+  ['fr', ['Mes fleurs', 'Ma sourate'], 'Jardin'],
+  ['ar', ['أزهاري', 'سورتي'], 'حديقتي'],
 ])
   test(`le Jardin et la Sourate : un sélecteur commun, dans les deux sens (${lang})`, async ({page}) => {
     const erreurs = await ouvrir(page, famille([enfant('k1', 'Enfant A')], {lang}));
@@ -52,7 +52,7 @@ for (const [lang, noms] of [
     await expect(page).toHaveURL(/#hashr$/);
     await expect(choix(page, 'hashr')).toHaveAttribute('aria-current', 'page');
     await expect(choix(page, 'jardin')).not.toHaveAttribute('aria-current');
-    await expect(actif(page)).toHaveText(noms[0]);
+    await expect(actif(page)).toHaveText(jardin);
     expect(await duo(page).boundingBox()).toEqual(place);
     for (const b of await duo(page).locator('button').all())
       expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
@@ -73,6 +73,56 @@ for (const [lang, noms] of [
     await expect(duo(page)).toBeHidden();
     expect(erreurs).toEqual([]);
   });
+
+/* D'un écran à l'autre, rien ne bouge : même bandeau, et la carte des chiffres au même endroit. */
+for (const lang of ['fr', 'ar'])
+  for (const [g, b] of [
+    ['f', 3],
+    ['f', 60],
+    ['m', 60],
+  ])
+    test(`Jardin et Sourate : même bandeau, le dessin dans une carte (${lang}, ${g}, ${b} versets)`, async ({
+      page,
+    }) => {
+      const k = enfant('k1', 'Enfant A', {
+        reglages: {g, mem: {n: 2, a: 1, b}},
+        jours: {[jour(22)]: journee({versets: 2})},
+      });
+      const erreurs = await ouvrir(page, famille([k], {lang}));
+      await visibles(page).nth(2).click();
+      const boite = s => page.locator(s).boundingBox();
+      for (const [largeur, hauteur] of [
+        [320, 640],
+        [390, 844],
+        [1024, 768],
+      ]) {
+        await page.setViewportSize({width: largeur, height: hauteur});
+        await choix(page, 'jardin').click();
+        const avant = [await boite('#duo'), await boite('#v-jardin .band'), await boite('#jfigs')];
+        const fleurs = await boite('#garden');
+        await photo(page, `carte-fleurs-${lang}-${g}-${b}-${largeur}`);
+        await choix(page, 'hashr').click();
+        const apres = [await boite('#duo'), await boite('#v-hashr .band'), await boite('#hs-figs')];
+        expect(apres.slice(0, 2)).toEqual(avant.slice(0, 2));
+        for (const cote of ['x', 'y', 'width']) expect(apres[2][cote]).toBe(avant[2][cote]);
+        // le dessin a pris la place des fleurs, à la largeur de sa carte
+        await expect(page.locator('#v-hashr .band .neck')).toHaveCount(0);
+        const chiffres = apres[2],
+          carte = await boite('.collier');
+        expect(carte.y).toBeGreaterThanOrEqual(chiffres.y + chiffres.height);
+        expect(carte.width).toBe(fleurs.width);
+        await expect(page.locator('#neck2 .pe')).toHaveCount(b);
+        await expect
+          .poll(async () => Math.abs((await boite('#neck2 svg')).width - (await boite('#neck2')).width))
+          .toBeLessThanOrEqual(1);
+        await expect(page.locator('#hs-ar')).toBeVisible();
+        // le sélecteur reste sur une ligne
+        for (const t of await duo(page).locator('button').all())
+          expect(await t.evaluate(e => e.scrollWidth <= e.clientWidth && e.clientHeight < 60)).toBe(true);
+        await photo(page, `carte-sourate-${lang}-${g}-${b}-${largeur}`);
+      }
+      expect(erreurs).toEqual([]);
+    });
 
 test('enfant sans sourate : le Jardin sans sélecteur', async ({page}) => {
   const sans = enfant('k1', 'Enfant A', {reglages: {tasks: ['l', 'e']}});

@@ -5,9 +5,10 @@ import {G, L, isoler} from '../../i18n/langue.js';
 import {N, enPieces} from '../../i18n/nombres.js';
 import {dLow} from '../../i18n/dates.js';
 import {$} from '../dom.js';
-import {st} from '../../state/store.js';
+import {st, store} from '../../state/store.js';
+import {kidName} from '../../state/enfant.js';
 import {esc} from '../../core/texte.js';
-import {baName, nomAction} from '../../regles/taches.js';
+import {baName, nomAction, rwName} from '../../regles/taches.js';
 import {avisTraduction, champsNom} from '../components/champs-nom.js';
 import {BA0} from '../../data/bonnes-actions-defaut.js';
 import {HA0} from '../../data/habitudes-defaut.js';
@@ -26,7 +27,7 @@ export function renderPieces() {
   const demandes = b.creq
     .map(
       q =>
-        `<p class="pend">${L(`Demande envoyée à Papa ou Maman : ${N(q.p, 'pc')} contre ${N(q.p / TAUX, 'st')}`, `أُرسل الطلب إلى بابا أو ماما: ${N(q.p, 'pc')} مقابل ${N(q.p / TAUX, 'st')}`)}</p><button class="btn gold" data-act="pc-ok" data-id="${esc(q.id)}">${L('Papa ou Maman valide', 'بابا أو ماما يؤكّد')}</button><button class="lnk" data-act="pc-cancel" data-id="${esc(q.id)}">${L('Annuler la demande', 'إلغاء الطلب')}</button>`,
+        `<p class="pend">${L(`En attente de Papa ou Maman : ${N(q.p, 'pc')} contre ${N(q.p / TAUX, 'st')}`, `بانتظار بابا أو ماما: ${N(q.p, 'pc')} مقابل ${N(q.p / TAUX, 'st')}`)}</p><button class="lnk" data-act="pc-cancel" data-id="${esc(q.id)}">${L('Annuler la demande', 'إلغاء الطلب')}</button>`,
     )
     .join('');
   const action =
@@ -46,7 +47,7 @@ export function renderPieces() {
     .filter(q => !q.h)
     .map(
       q =>
-        `<li class="pending"><span><b>${esc(nomAction(q))}</b><small>${L('En attente de Papa ou Maman', 'بانتظار بابا أو ماما')}</small></span><button class="btn gold" data-act="ba-ok" data-id="${esc(q.id)}">${L('Papa ou Maman valide', 'بابا أو ماما يؤكّد')}</button><button class="lnk" data-act="ba-cancel" data-id="${esc(q.id)}">${L('Annuler', 'إلغاء')}</button></li>`,
+        `<li class="pending"><span><b>${esc(nomAction(q))}</b><small>${L('En attente de Papa ou Maman', 'بانتظار بابا أو ماما')}</small></span><button class="lnk" data-act="ba-cancel" data-id="${esc(q.id)}">${L('Annuler', 'إلغاء')}</button></li>`,
     )
     .join('');
   const faites = b.got
@@ -62,45 +63,84 @@ export function renderPieces() {
     `<p class="small">${L('Tu as fait une bonne action ? Dis-le : Papa ou Maman la valide et te donne des pièces d’or.', G('هل قمتِ بعمل طيب؟ أخبري بابا أو ماما ليؤكّدا ذلك ويمنحاكِ عملات ذهبية.', 'هل قمتَ بعمل طيب؟ أخبر بابا أو ماما ليؤكّدا ذلك ويمنحاك عملات ذهبية.'))}</p><div class="chips">${catalogue}</div><div class="row"><input class="in" id="ba-t" dir="auto" maxlength="60" autocomplete="off" placeholder="${L('Une autre bonne action…', 'عمل طيب آخر…')}"><button class="addb" data-act="ba-other">${L('Envoyer', 'إرسال')}</button></div>${attente ? `<ul class="got">${attente}</ul>` : ''}${faites ? `<h3 class="h3">${L('Mes dernières bonnes actions', 'آخر أعمالي الطيبة')}</h3><ul class="got">${faites}</ul>` : ''}`;
 }
 
-/* Espace parent : ce qui attend une réponse, dans la rubrique concernée. */
+/* Espace parent : ce qui attend une réponse, dans la rubrique concernée et, pour tous les enfants, à l'ouverture.
+   Chaque bouton porte son enfant : la réponse ne dépend pas de celui qui est affiché. */
 const aValider = (titre, lignes) =>
   lignes ? `<div class="card wide" id="c-pcreq"><h2>${titre}</h2>${lignes}</div>` : '';
+const bouton = (k, act, id, texte, plus = '') =>
+  `<button class="btn2${plus}" data-act="${act}" data-kid="${esc(k.id)}" data-id="${esc(id)}">${texte}</button>`;
+const refuser = (k, act, id) => bouton(k, act, id, L('Refuser', 'رفض'));
+const accorder = (k, act, id) => bouton(k, act, id, L('Accorder', 'موافقة'), ' main');
+const valide = (k, act, id) => bouton(k, act, id, L('Valider', 'تأكيد'), ' main');
+const ligne = (titre, detail, boutons) =>
+  `<div class="preq"><span><b>${titre}</b><small>${detail}</small></span>${boutons}</div>`;
 
-export function demandesActions() {
-  const b = st.ba;
-  const rows = b.req
+export const lignesRecompenses = k =>
+  k.rw.req
+    .map(q =>
+      ligne(
+        esc(rwName(q)),
+        L(`${N(q.c, 'st')}, demandée ${quand(q.at)}`, `${N(q.c, 'st')}، طُلبت يوم ${quand(q.at)}`),
+        accorder(k, 'rw-grant', q.id) + refuser(k, 'rw-refuse', q.id),
+      ),
+    )
+    .join('');
+const lignesActions = k =>
+  k.ba.req
     .filter(q => !q.h)
-    .map(
-      q =>
-        `<div class="preq"><span><b>${esc(baName(q))}</b><small>${L(`Bonne action déclarée ${quand(q.at)}`, `عمل طيب أُعلن عنه يوم ${quand(q.at)}`)}${q.note ? `, ${esc(q.note)}` : ''}</small></span><button class="btn2 main" data-act="ba-valid" data-id="${esc(q.id)}">${L('Valider', 'تأكيد')}</button></div>`,
+    .map(q =>
+      ligne(
+        esc(baName(q)),
+        L(`Bonne action déclarée ${quand(q.at)}`, `عمل طيب أُعلن عنه يوم ${quand(q.at)}`) +
+          (q.note ? `, ${esc(q.note)}` : ''),
+        valide(k, 'ba-valid', q.id) + refuser(k, 'ba-grant', q.id).replace('data-act', 'data-n="0" data-act'),
+      ),
+    )
+    .join('') +
+  k.ba.creq
+    .map(q =>
+      ligne(
+        L(
+          `Conversion : ${N(q.p, 'pc')} contre ${N(q.p / TAUX, 'st')}`,
+          `تحويل: ${N(q.p, 'pc')} مقابل ${N(q.p / TAUX, 'st')}`,
+        ),
+        L(`Demandée ${quand(q.at)}`, `طُلب يوم ${quand(q.at)}`),
+        accorder(k, 'pc-grant', q.id) + refuser(k, 'pc-refuse', q.id),
+      ),
     )
     .join('');
-  const conv = b.creq
-    .map(
-      q =>
-        `<div class="preq"><span><b>${L(`Conversion : ${N(q.p, 'pc')} contre ${N(q.p / TAUX, 'st')}`, `تحويل: ${N(q.p, 'pc')} مقابل ${N(q.p / TAUX, 'st')}`)}</b><small>${L(`Demandée ${quand(q.at)}`, `طُلب يوم ${quand(q.at)}`)}</small></span><button class="btn2 main" data-act="pc-grant" data-id="${esc(q.id)}">${L('Accorder', 'قبول')}</button><button class="btn2" data-act="pc-refuse" data-id="${esc(q.id)}">${L('Refuser', 'رفض')}</button></div>`,
-    )
-    .join('');
-  return aValider(L('Pièces d’or à valider', 'عملات ذهبية بانتظار التأكيد'), rows + conv);
-}
-
-export function demandesHabitudes() {
-  const hab = enAttente(st),
-    habitudes = hab
-      .map(
-        q =>
-          `<div class="preq"><span><b>${esc(haIcone(q))} ${esc(nomAction(q))}</b><small>${L(`Habitude du ${quand(q.at)} : ${enPieces(q.c)}`, `عادة يوم ${quand(q.at)}: ${enPieces(q.c)}`)}</small></span><button class="btn2 main" data-act="ha-valid" data-id="${esc(q.id)}">${L('Valider', 'تأكيد')}</button><button class="btn2" data-act="ha-refuse" data-id="${esc(q.id)}">${L('Refuser', 'رفض')}</button></div>`,
+function lignesHabitudes(k) {
+  const hab = enAttente(k);
+  /* le dessin d'une habitude cochée : celui du catalogue, s'il existe encore */
+  const icone = q => (k.ha.list.find(h => h.id === q.h) || {}).i || '⭐';
+  const tout = L(`Valider les ${hab.length} habitudes`, `تأكيد العادات (${hab.length})`);
+  return (
+    (hab.length > 1 ? bouton(k, 'ha-valid-all', '', tout, ' main') : '') +
+    hab
+      .map(q =>
+        ligne(
+          `${esc(icone(q))} ${esc(nomAction(q))}`,
+          L(`Habitude du ${quand(q.at)} : ${enPieces(q.c)}`, `عادة يوم ${quand(q.at)}: ${enPieces(q.c)}`),
+          valide(k, 'ha-valid', q.id) + refuser(k, 'ha-refuse', q.id),
+        ),
       )
-      .join(''),
-    toutes =
-      hab.length > 1
-        ? `<button class="btn2 main" data-act="ha-valid-all">${L(`Valider les ${hab.length} habitudes`, `تأكيد العادات (${hab.length})`)}</button>`
-        : '';
-  return aValider(L('Habitudes à valider', 'عادات بانتظار التأكيد'), toutes + habitudes);
+      .join('')
+  );
 }
-
-/* Le dessin d'une habitude cochée : celui du catalogue, s'il existe encore. */
-const haIcone = q => (st.ha.list.find(h => h.id === q.h) || {}).i || '⭐';
+export const demandesActions = () =>
+  aValider(L('Pièces d’or à valider', 'عملات ذهبية بانتظار التأكيد'), lignesActions(st));
+export const demandesHabitudes = () =>
+  aValider(L('Habitudes à valider', 'عادات بانتظار التأكيد'), lignesHabitudes(st));
+/* Tout ce qui attend, enfant par enfant. */
+export function attendReponse() {
+  const enfants = store.kids
+    .map(k => {
+      const lignes = lignesRecompenses(k) + lignesActions(k) + lignesHabitudes(k);
+      return lignes && `<h3 class="h3"><bdi>${esc(kidName(k))}</bdi></h3>${lignes}`;
+    })
+    .join('');
+  return enfants && `<div class="card"><h2>${L('Attend votre réponse', 'بانتظار ردّكم')}</h2>${enfants}</div>`;
+}
 
 /* Espace parent : les habitudes de chaque jour (nom dans les deux langues, dessin, pièces d'or). */
 export function catalogueHabitudes() {
