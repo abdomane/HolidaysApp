@@ -12,8 +12,10 @@ import {chiffreLibre} from '../../regles/libelles.js';
 import {TT, dayStat, totals} from '../../core/memorisation.js';
 import {flower} from '../components/dessins.js';
 import {ill} from '../components/illustrations.js';
+import {titresJumeaux} from './sourate.js';
 
 export function renderJardin(P) {
+  titresJumeaux();
   const t = totals(st, P),
     T = today();
   const figs = [

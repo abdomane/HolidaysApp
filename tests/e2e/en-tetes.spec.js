@@ -1,4 +1,4 @@
-// Un seul gabarit d'en-tête : la même hauteur partout, sauf Missions et Sourate, qui gardent le collier ou la médaille.
+// Un seul gabarit d'en-tête : la même hauteur partout, sauf Missions, qui garde le collier ou la médaille.
 import {expect, test} from '@playwright/test';
 import {grandeFamille} from '../fixtures/jeux.js';
 import {creerProfil, espaceParent, fermer, onglet, ouvrir} from '../support/app.js';
@@ -30,13 +30,9 @@ for (const lang of ['fr', 'ar'])
       expect((await boite('#havb')).x < etoiles.x).toBe(lang === 'fr');
 
       await onglet(page, 'hashr');
-      const sourate = await boite('#v-hashr .band');
-      expect(sourate.height).toBeLessThanOrEqual(400);
-      dedans(await boite('#neck2 svg'), sourate);
-      expect(croisent(await boite('#v-hashr .mascotte'), await boite('#neck2 svg'))).toBe(false);
 
       const hauteurs = {};
-      const vues = ['habitudes', 'jardin', 'tresor', 'defis'];
+      const vues = ['habitudes', 'jardin', 'hashr', 'tresor', 'defis'];
       for (const vue of vues) {
         await onglet(page, vue);
         hauteurs[vue] = (await boite(`#v-${vue} .band`)).height;

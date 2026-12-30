@@ -38,15 +38,15 @@ export function medaille(box, big, W, {T, A, appris, tf, tt, anim, sens}) {
     [0.07, 0.8, 7],
     [0.93, 0.78, 9],
   ]
-    .map(([fx, fy, z]) => spk(W * fx, H * fy, z, 'rgba(255,255,255,.5)'))
+    .map(([fx, fy, z]) => spk(W * fx, H * fy, z, big ? 'var(--pink-2)' : 'rgba(255,255,255,.5)'))
     .join('');
   /* les deux pans du ruban */
   const haut = cy - R - 2;
   for (const c of [-1, 1]) {
-    s += `<path d="M${f1(cx + c * R * 0.92)} 0L${f1(cx + c * R * 0.52)} 0L${f1(cx - c * 4)} ${f1(haut)}L${f1(cx + c * 26)} ${f1(haut)}Z" fill="${c < 0 ? '#fff' : OR}" opacity=".92"/>`;
+    s += `<path d="M${f1(cx + c * R * 0.92)} 0L${f1(cx + c * R * 0.52)} 0L${f1(cx - c * 4)} ${f1(haut)}L${f1(cx + c * 26)} ${f1(haut)}Z" fill="${c > 0 ? OR : big ? 'var(--rasp)' : '#fff'}" opacity=".92"/>`;
   }
   s += `<circle cx="${f1(cx)}" cy="${f1(haut)}" r="9" fill="none" stroke="${OR}" stroke-width="4"/>`;
-  s += `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(R)}" fill="rgba(0,0,0,.18)" stroke="${OR}" stroke-width="5"/>`;
+  s += `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(R)}" fill="${big ? 'var(--rasp-d)' : 'rgba(0,0,0,.18)'}" stroke="${OR}" stroke-width="5"/>`;
   s += `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(face)}" fill="${finie ? 'url(#gGold)' : '#fff'}" stroke="${OR_FONCE}" stroke-width="3"/>`;
   /* sur la petite médaille, le nom seul reste lisible */
   if (!petit)

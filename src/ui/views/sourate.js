@@ -4,7 +4,8 @@ import {today} from '../../core/dates.js';
 import {AR, G, L} from '../../i18n/langue.js';
 import {N, pl} from '../../i18n/nombres.js';
 import {dLong, dLow, fmt} from '../../i18n/dates.js';
-import {$} from '../dom.js';
+import {$, $$} from '../dom.js';
+import {has} from '../../state/enfant.js';
 import {st} from '../../state/store.js';
 import {ui} from '../../state/interface.js';
 import {NB, esc, wj} from '../../core/texte.js';
@@ -34,6 +35,23 @@ function boutonPlanning(jours) {
   return `<button class="btn2" data-act="pl-tout" aria-controls="hs-tl"
     aria-expanded="${ui.plOuvert}">${texte}</button>`;
 }
+/* Le titre et la phrase, dans le bandeau. Le Jardin et la Sourate gardent la même hauteur : chacun réserve aussi, sans
+   le montrer, la place des textes de l'autre. */
+export function titresJumeaux() {
+  const m = st.s.mem,
+    T = TT(st);
+  $('#hs-t').textContent = mTitle();
+  $('#hs-sub').textContent = L(
+    (mFull(st) ? `${T} versets` : `Versets ${m.a} à ${m.b}`) + `${NB}: une perle par verset appris.`,
+    (mFull(st) ? N(T, 'v') : `الآيات ${m.a} إلى ${m.b}`) + ': لؤلؤة لكل آية محفوظة.',
+  );
+  const bandes = $$('.jum');
+  bandes.forEach((bande, i) =>
+    [...bandes[1 - i].firstElementChild.children].forEach((texte, j) => {
+      bande.lastElementChild.children[j].textContent = has('h') ? texte.textContent : '';
+    }),
+  );
+}
 export function renderHashr(P) {
   const Lr = learned(st),
     T = TT(st),
@@ -42,11 +60,7 @@ export function renderHashr(P) {
   const ha = $('#hs-ar');
   ha.textContent = 'سورة ' + SAR[m.n - 1];
   ha.hidden = AR();
-  $('#hs-t').textContent = mTitle();
-  $('#hs-sub').textContent = L(
-    (mFull(st) ? `${T} versets` : `Versets ${m.a} à ${m.b}`) + `${NB}: une perle par verset appris.`,
-    (mFull(st) ? N(T, 'v') : `الآيات ${m.a} إلى ${m.b}`) + ': لؤلؤة لكل آية محفوظة.',
-  );
+  titresJumeaux();
   necklace($('#neck2'), true);
   const left = P.rows.filter(r => r.planned && r.kind === 'learn').length;
   $('#hs-figs').innerHTML =

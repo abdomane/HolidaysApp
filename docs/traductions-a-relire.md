@@ -558,3 +558,4 @@ Les textes repris tels quels de l’espace parent de la tablette ne sont pas lis
 | Page de choix   | Avec le code                   | بالرمز                   | ☐    |
 | Espace parent   | Rendre la tablette aux enfants | إعادة اللوحة إلى الأطفال | ☐    |
 | Lecteur d’écran | [prénom] : changer de personne | [prénom]: تغيير المستخدم | ☐    |
+| Jardin          | Mes fleurs                     | أزهاري                   | ☐    |

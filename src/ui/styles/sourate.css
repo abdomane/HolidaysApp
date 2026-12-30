@@ -1,4 +1,30 @@
 /* Ma sourate : planning en étapes, certificats */
+/* Le collier sur fond clair ; la médaille a son propre disque foncé */
+.collier {
+  margin-bottom: 26px;
+  text-align: center;
+}
+.collier svg:not(.med) .pb {
+  fill: #fff;
+  stroke: color-mix(in srgb, var(--ink-2) 75%, #fff);
+}
+.collier svg:not(.med) .pn {
+  fill: var(--ink-2);
+}
+.collier svg:not(.med) .tg .pb {
+  fill: #ffe9a8;
+  stroke: var(--gold-text);
+}
+.collier svg:not(.med) .tg .pn {
+  fill: var(--ink);
+}
+.collier svg:not(.med) .has .pb {
+  fill: var(--rasp);
+  stroke: var(--rasp-d);
+}
+.collier svg:not(.med) .has .pn {
+  fill: #fff;
+}
 .arh {
   font-size: clamp(26px, 5vw, 34px);
   line-height: 1.2;
