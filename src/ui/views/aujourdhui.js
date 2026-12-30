@@ -1,4 +1,5 @@
 /* Écran Missions. */
+import {boutonLangue} from '../components/drapeaux.js';
 import {SAR, SCN, SFR} from '../../data/sourates.js';
 import {EN, IDS, MINS} from '../../data/programme.js';
 import {today} from '../../core/dates.js';
@@ -84,9 +85,7 @@ export function renderToday(P) {
     dLong(T).replace(/ /g, NB) + (ti >= 0 ? `, jour${NB}${ti + 1} sur${NB}${P.all.length}` : ''),
     dLong(T) + (ti >= 0 ? `، اليوم ${ti + 1} من ${P.all.length}` : ''),
   );
-  const lg = $('#lgb');
-  lg.textContent = L('ع', 'Fr');
-  lg.setAttribute('aria-label', L('Passer l’application en arabe', 'التبديل إلى الفرنسية'));
+  boutonLangue($('#lgb'));
   $('#hcap').innerHTML = has('h')
     ? L(
         `<b>${Lr}</b> ${pl(Lr, 'verset appris', 'versets appris')} sur ${TT(st)}`,

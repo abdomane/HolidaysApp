@@ -23,13 +23,11 @@ for (const lang of ['fr', 'ar'])
         expect(dessin.y + dessin.height).toBeLessThanOrEqual(bande.y + bande.height);
       };
       dedans(await boite('#neck1 svg'), accueil);
-      // le rond, les pastilles et le nom ne se touchent pas ; le rond est du côté opposé aux étoiles, la langue plus bas
+      // le rond, les pastilles et le nom ne se touchent pas ; le rond est du côté opposé aux étoiles
       expect(croisent(await boite('#barre'), await boite('#hi'))).toBe(false);
       expect(croisent(await boite('#havb'), await boite('#barre .hgrp'))).toBe(false);
-      const langue = await boite('#lgb');
       const etoiles = await boite('#barre .spill:not(.cpill)');
       expect((await boite('#havb')).x < etoiles.x).toBe(lang === 'fr');
-      expect(langue.y).toBeGreaterThanOrEqual(etoiles.y + etoiles.height);
 
       await onglet(page, 'hashr');
       const sourate = await boite('#v-hashr .band');
@@ -91,6 +89,47 @@ for (const lang of ['fr', 'ar'])
     };
     const [collier, medaille] = await Promise.all([mesurer('f'), mesurer('m')]);
     expect(medaille).toEqual(collier);
+  });
+
+/* Le drapeau est sur la même ligne que les pièces et les étoiles, même avec de grands nombres. */
+for (const lang of ['fr', 'ar'])
+  test(`Missions : le drapeau est aligné avec les pièces et les étoiles (${lang})`, async ({page}) => {
+    const erreurs = await ouvrir(page, {...grandeFamille(), lang});
+    await fermer(page);
+    const bouton = page.locator('#barre #lgb');
+    await expect(bouton).toBeVisible();
+    const boite = s => page.locator(s).boundingBox();
+    const milieu = b => b.y + b.height / 2;
+    for (const [largeur, hauteur] of [
+      [320, 640],
+      [390, 844],
+      [1024, 768],
+    ]) {
+      await page.setViewportSize({width: largeur, height: hauteur});
+      await page.evaluate(() => {
+        document.querySelector('#hcoins').textContent = '128';
+        document.querySelector('#hstars').textContent = '1240';
+      });
+      if (process.env.VUE) await page.screenshot({path: `${process.env.VUE}/langue-${lang}-${largeur}.png`});
+      const [rond, langue, pieces, etoiles] = await Promise.all(
+        ['#havb', '#lgb', '#barre .cpill', '#barre .spill:not(.cpill)'].map(boite),
+      );
+      for (const b of [pieces, etoiles]) expect(Math.abs(milieu(b) - milieu(langue))).toBeLessThanOrEqual(1);
+      const ligne = [rond, langue, pieces, etoiles];
+      if (lang === 'ar') ligne.reverse();
+      for (let i = 1; i < 4; i++)
+        expect(ligne[i].x).toBeGreaterThanOrEqual(ligne[i - 1].x + ligne[i - 1].width);
+      expect(ligne[0].x).toBeGreaterThanOrEqual(0);
+      expect(ligne[3].x + ligne[3].width).toBeLessThanOrEqual(largeur);
+      expect(rond.width).toBeGreaterThanOrEqual(48);
+      expect(Math.min(langue.width, langue.height)).toBeGreaterThanOrEqual(44);
+    }
+    await expect(bouton.locator('svg.drap')).toBeVisible();
+    await expect(bouton).toHaveAccessibleName(lang === 'fr' ? 'العربية' : 'Français');
+    await bouton.click();
+    await expect(page.locator('html')).toHaveAttribute('dir', lang === 'fr' ? 'rtl' : 'ltr');
+    await expect(bouton).toHaveAccessibleName(lang === 'fr' ? 'Français' : 'العربية');
+    expect(erreurs).toEqual([]);
   });
 
 test('le décor de période reste dans l’en-tête', async ({page}) => {
