@@ -272,6 +272,89 @@
   border-color: var(--km);
   box-shadow: 0 5px 0 var(--km);
 }
+/* « Qui utilise la tablette ? » : une page entière, les enfants en haut, le parent à part en bas */
+.sh:has(.qui) {
+  background: var(--pink);
+}
+.qui {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--gut) calc(18px + env(safe-area-inset-bottom, 0px));
+}
+.qh .ill {
+  display: block;
+  width: min(140px, 18vh);
+  height: min(140px, 18vh);
+  margin: 0 auto;
+}
+.sh .qui h2 {
+  margin: 8px 0 18px;
+  padding: 0;
+  text-align: center;
+  outline: 0;
+}
+.qui .kids {
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 44%), 1fr));
+  margin: 0 0 18px;
+}
+.qui .kid {
+  font-size: 22px;
+}
+.qnom {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.qui.serre .qh {
+  display: none;
+}
+.qui.serre .kid {
+  gap: 6px;
+  padding: 12px 8px;
+  font-size: 19px;
+}
+.qui.serre .av {
+  width: 72px;
+  height: 72px;
+  font-size: 34px;
+}
+.qpar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: auto;
+  padding: 14px 20px;
+  border: 0;
+  border-radius: 28px;
+  background: #26242b;
+  color: #fff;
+  text-align: start;
+}
+.qpar i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #fff;
+  color: #26242b;
+}
+.qpar svg {
+  width: 28px;
+  height: 28px;
+}
+.qpar b,
+.qpar small {
+  display: block;
+  font: 800 23px/1.2 var(--fd);
+}
+.qpar small {
+  color: #d9d6de;
+  font: 400 16px/1.3 var(--fb);
+}
 .cel {
   text-align: center;
 }

@@ -3,7 +3,7 @@
 import {$} from './dom.js';
 import {ui} from '../state/interface.js';
 import {closeSheet} from './components/fenetres.js';
-import {show} from './render.js';
+import {rendreLaTablette} from './components/qui.js';
 import {fermerFiche} from './views/fiche.js';
 
 const HORS = 60000,
@@ -13,10 +13,12 @@ let depart = null,
 
 function fermer() {
   if (!ui.unlocked && !ui.gate) return;
+  const chezLeParent = ui.view === 'parent' || ui.gate?.kind === 'parent';
   ui.unlocked = false;
+  ui.gate = null;
   fermerFiche();
   if (!$('#sheet').hidden) closeSheet(false);
-  if (ui.view === 'parent') show('aujourdhui');
+  if (chezLeParent) rendreLaTablette();
 }
 function toucher() {
   clearTimeout(minuteur);

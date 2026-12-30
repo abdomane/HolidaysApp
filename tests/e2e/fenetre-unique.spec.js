@@ -1,7 +1,7 @@
 // L'application ouverte deux fois sur la même tablette : une seule fenêtre écrit, rien de noté ne se perd.
 import {expect, test} from '@playwright/test';
 import {enfant, famille} from '../fixtures/jeux.js';
-import {composer, espaceParent, lire, onglet, ouvrir, versOnglet} from '../support/app.js';
+import {espaceParent, lire, onglet, ouvrir, versOnglet} from '../support/app.js';
 
 const jeu = lang => ({...famille([enfant('k1', 'Enfant A')]), lang});
 const cocher = (page, i) => page.locator('#ha-body .hr').nth(i).locator('.hk').click();
@@ -142,8 +142,8 @@ test('espace parent : ce qui est saisi avant de changer de fenêtre est gardé',
   await expect.poll(() => cochees(autre)).toEqual(['ha1']);
   await masquer(autre);
   await revenir(page);
-  // l'espace parent redemande le code, puis montre la demande de l'enfant
-  await composer(page);
+  // la tablette repart côté enfant ; l'espace parent, rouvert avec le code, montre la demande de l'enfant
+  await expect(page.locator('#v-parent')).toBeHidden();
   await espaceParent(page, 'habitudes');
   await expect(page.locator('#c-pcreq [data-act="ha-valid"]')).toHaveCount(1);
 });

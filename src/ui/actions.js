@@ -158,7 +158,9 @@ import {
 import {ouvrirModeParent} from './views/mode-parent.js';
 import {enfantsChoisis} from './views/parent-suivi.js';
 import {closeSheet, confirmSheet, copy, openSheet, showText, toast} from './components/fenetres.js';
-import {ficheEnfant, kidChooser, kidSheet, onboard} from './components/profils.js';
+import {ficheEnfant, kidSheet, onboard} from './components/profils.js';
+import {quiUtilise, rendreLaTablette} from './components/qui.js';
+import {recharger} from './recharger.js';
 import {codeOublie, demanderNouveauCode, parLeDelai} from './components/code-oublie.js';
 import {clavier, gate, toucheCode} from './components/porte.js';
 import {juzSheet} from './components/fetes.js';
@@ -375,7 +377,7 @@ export const ACT = {
     go(b.dataset.v);
   },
   plus() {
-    const noms = {hashr: ['n2', 'neck'], defis: ['n6', 'trophy'], parent: ['n5', 'lock']};
+    const noms = {hashr: ['n2', 'neck'], defis: ['n6', 'trophy']};
     const tuile = v => {
       const [nom, icone] = noms[v],
         [fr, ar] = STAT[nom];
@@ -390,10 +392,10 @@ export const ACT = {
   prev: () => moveDay(-1),
   next: () => moveDay(1),
   lang: () => setLang(AR() ? 'fr' : 'ar'),
-  ici: () => location.reload(),
+  ici: recharger,
   'maj-ok': () => {
     saveNow();
-    location.reload();
+    recharger();
   },
   'maj-later': () => {
     $('#maj').hidden = true;
@@ -403,11 +405,14 @@ export const ACT = {
     render();
     window.scrollTo(0, 0);
   },
-  who: () => kidChooser(),
+  who: () => quiUtilise(true),
+  parent: () => go('parent'),
+  rendre: rendreLaTablette,
   kid: b => {
     switchKid(b.dataset.id);
     closeSheet(true);
     show('aujourdhui');
+    $('#contenu').focus({preventScroll: true});
   },
   pkid: b => {
     switchKid(b.dataset.id);
@@ -666,10 +671,6 @@ export const ACT = {
       .join('\n');
     if (await copy(tx)) toast(L('Contenu copié', 'تم النسخ'));
     else showText(L('Données illisibles', 'بيانات غير مقروءة'), tx);
-  },
-  lock: () => {
-    ui.unlocked = false;
-    show('aujourdhui');
   },
   type: b => {
     reglerPlan(k => changerTypeJour(k.s, b.dataset.d, b.dataset.t));

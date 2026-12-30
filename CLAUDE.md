@@ -39,6 +39,11 @@ accesseur (`setStore`, `setSt`, `setBadData`).
   la main se recharge. Toute nouvelle écriture directe des données vérifie `aLaMain()`.
 - Interface : routage par `#hash`, 6 écrans, fenêtres via `openSheet`, actions via `data-act` + table `ACT` (127 actions, dont les paires « demander / `-ok` » fabriquées par `confirmee`). Toute valeur saisie passe par `esc()` avant `innerHTML`.
 - Espace parent : six rubriques (Enfants et famille, Plans et programme, Récompenses, Malus et défis, Bilan, Réglages et sauvegarde) dans un menu vertical ; une seule rubrique est affichée à la fois (`ui.pr`). Sur petit écran le menu est la page d'accueil, avec un bouton « Toutes les rubriques » ; sur grand écran il reste à côté du contenu.
+- Bascule enfant / parent (`ui/components/qui.js`) : la barre du haut, qui ne défile pas, porte le rond de l'enfant ; il
+  ouvre « Qui utilise la tablette ? » (les enfants sans code, « Parent » avec le code). Chez le parent, elle porte
+  « Rendre la tablette aux enfants ». L'espace parent ne s'ouvre que par cette page, jamais par l'adresse `#parent` ni
+  par l'historique. Démarrage : page de choix à plusieurs enfants, missions s'il est seul. Tout rechargement voulu par
+  l'application passe par `recharger()` (`ui/recharger.js`), qui garde l'enfant et son écran.
 - Plans de vacances : l'espace parent (carte « Plans de vacances ») crée, affiche et retire des plans ; deux plans d'un même enfant ne se croisent pas (≤ 12). Un plan terminé se relit sans se modifier. Le parent ouvre le plan qu'il veut modifier (même futur) ; en quittant l'espace parent, l'enfant revoit le plan du jour. Les dates et les histoires par jour se règlent dans la carte des plans. Un plan se renomme (nom français `s.t` et arabe `s.ta`, même terminé) ; la fenêtre de création peut créer le même plan pour plusieurs enfants : tout est vérifié avant de créer, un refus pour un enfant annule tout et nomme l'enfant. Une tâche libre peut être rattachée à une langue (`lg`) avec un temps passé par jour (`m`).
 - Espace parent protégé par un code à 4 chiffres, obligatoire (`ui/components/porte.js`) : le changer demande l'ancien, 5 codes
   faux font attendre 5 minutes. Le calcul mental ne sert plus qu'à une tablette sans code, ou 24 h après une demande « code

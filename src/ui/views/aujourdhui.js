@@ -8,12 +8,12 @@ import {N, pl} from '../../i18n/nombres.js';
 import {dLong, dLow, dShort} from '../../i18n/dates.js';
 import {$} from '../dom.js';
 import {rng} from '../../core/outils.js';
-import {st, store} from '../../state/store.js';
+import {st} from '../../state/store.js';
 import {NB, esc, wj} from '../../core/texte.js';
 import {enL, tIcon, tStyle} from '../../regles/taches.js';
 import {ic} from '../icones.js';
 import {ui} from '../../state/interface.js';
-import {has, initial} from '../../state/enfant.js';
+import {has} from '../../state/enfant.js';
 import {NAMEX, mWhat, vv} from '../../regles/libelles.js';
 import {TT, dayStat, isDone, juzCount, learned, mFull, mine, objectif} from '../../core/memorisation.js';
 import {termine} from '../../core/plans.js';
@@ -87,10 +87,6 @@ export function renderToday(P) {
   const lg = $('#lgb');
   lg.textContent = L('ع', 'Fr');
   lg.setAttribute('aria-label', L('Passer l’application en arabe', 'التبديل إلى الفرنسية'));
-  const av = $('#havb');
-  av.hidden = store.kids.length < 2;
-  av.textContent = initial(st);
-  av.setAttribute('aria-label', L(`${nm || 'Profil'} : changer d’enfant`, `${nm || 'الملف'}: تغيير الطفل`));
   $('#hcap').innerHTML = has('h')
     ? L(
         `<b>${Lr}</b> ${pl(Lr, 'verset appris', 'versets appris')} sur ${TT(st)}`,

@@ -20,13 +20,16 @@ import {renderParent} from './views/parent.js';
 import {renderDefis} from './views/defis.js';
 import {renderSuiviFamille} from './views/suivi-famille.js';
 import {gate} from './components/porte.js';
+import {majBarre} from './components/qui.js';
 import {celebrate} from './components/fetes.js';
 
 /* Les écrans rangés dans « Plus » : la sourate et les défis seulement si l'enfant en a. */
-export const dansPlus = () => [has('h') && 'hashr', myDefis().length && 'defis', 'parent'].filter(Boolean);
+export const dansPlus = () => [has('h') && 'hashr', myDefis().length && 'defis'].filter(Boolean);
 export function render(P = plan(st)) {
   if (ui.fa) return renderSuiviFamille();
   decorer();
+  majBarre();
+  $('.tabs [data-v="plus"]').hidden = !dansPlus().length;
   if (['hashr', 'defis'].includes(ui.view) && !dansPlus().includes(ui.view)) {
     show('aujourdhui', true);
     return;
@@ -105,6 +108,7 @@ export function show(adr, replace) {
   const [v, o] = adr.split('/');
   if (ui.view === 'parent' && v !== 'parent') {
     ui.unlocked = false;
+    replace = true; // le « retour » du navigateur ne doit pas retrouver l'espace parent
     ui.pr = ''; // au retour, la liste des rubriques et non la dernière ouverte
     /* le parent a pu ouvrir un autre plan pour le modifier : l'enfant revoit le plan du jour */
     if (afficher(st, planDuJour(st))) {
@@ -124,8 +128,7 @@ export function show(adr, replace) {
     if (el) el.hidden = x !== v;
   });
   $$('.tabs button').forEach(b => {
-    if (b.dataset.v === (['hashr', 'defis', 'parent'].includes(v) ? 'plus' : v))
-      b.setAttribute('aria-current', 'page');
+    if (b.dataset.v === (['hashr', 'defis'].includes(v) ? 'plus' : v)) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
   });
   ecrireAdresse(replace);

@@ -1,7 +1,4 @@
 /* Espace parent */
-.pbtn {
-  min-height: 44px;
-}
 /* Un bouton rond de la bande du haut : retour, actualiser, langue */
 .rond {
   display: grid;
@@ -133,7 +130,7 @@ html[dir='rtl'] .pback svg {
   }
   .pnav {
     position: sticky;
-    top: 16px;
+    top: 84px; /* sous la barre du haut */
   }
   .pback {
     display: none;

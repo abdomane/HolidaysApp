@@ -41,6 +41,7 @@
   min-width: 0;
 }
 html {
+  scroll-padding-top: 84px; /* rien ne s'arrête sous la barre du haut */
   -webkit-text-size-adjust: 100%;
 }
 body {

@@ -1,7 +1,7 @@
 // La barre du bas : cinq onglets, et le reste dans « Plus ».
 import {expect, test} from '@playwright/test';
 import {enCours, enfant, famille} from '../fixtures/jeux.js';
-import {composer, fermer, onglet, ouvrir} from '../support/app.js';
+import {espaceParent, fermer, onglet, ouvrir} from '../support/app.js';
 
 const actif = page => page.locator('.tabs [aria-current="page"]');
 
@@ -28,17 +28,16 @@ for (const lang of ['fr', 'ar'])
     expect(fond).toBe('rgb(255, 255, 255)');
   });
 
-test('« Plus » mène à la sourate et à l’espace parent, et reste l’onglet actif', async ({page}) => {
+test('« Plus » mène à la sourate et reste l’onglet actif ; l’espace parent n’y est plus', async ({page}) => {
   const erreurs = await ouvrir(page, enCours());
   await onglet(page, 'hashr');
   await expect(actif(page)).toHaveAttribute('data-v', 'plus');
   await expect(page.locator('#sheet')).toBeHidden();
   await page.click('.tabs [data-v="plus"]');
   await expect(page.locator('#shc [data-v="hashr"]')).toHaveClass(/on/);
-  await page.click('#shc [data-v="parent"]');
-  await composer(page);
-  await expect(page.locator('#v-parent')).toBeVisible();
-  await expect(actif(page)).toHaveAttribute('data-v', 'plus');
+  await expect(page.locator('#shc [data-v="parent"]')).toHaveCount(0);
+  await espaceParent(page, null);
+  await expect(actif(page)).toHaveCount(0);
   await onglet(page, 'jardin');
   await expect(actif(page)).toHaveAttribute('data-v', 'jardin');
   expect(erreurs).toEqual([]);
@@ -48,7 +47,8 @@ test('« Plus » ne propose pas les défis à un enfant qui n’en a pas', async
   await ouvrir(page, famille([enfant('k1', 'Enfant A')], {lang: 'ar'}));
   await fermer(page);
   await page.click('.tabs [data-v="plus"]');
-  await expect(page.locator('#shc [data-v="parent"]')).toHaveText('الوالدان');
+  await expect(page.locator('#shc [data-v="parent"]')).toHaveCount(0);
+  await expect(page.locator('#shc [data-v="hashr"]')).toHaveText('سورتي');
   await expect(page.locator('#shc [data-v="defis"]')).toHaveCount(0);
 });
 

@@ -35,7 +35,7 @@ import {surveillerMiseAJour, verifierRegulierement} from './ui/mise-a-jour.js';
 import {decorer, suivreDecors} from './ui/periode.js';
 import {VIEWS, applyLang, applyTheme} from './ui/theme.js';
 import {necklace} from './ui/components/dessins.js';
-import {ecran, go, show} from './ui/render.js';
+import {ecran, show} from './ui/render.js';
 import {awardPrizes, liee, softRender, syncNow, syncSoon} from './sync/famille.js';
 import {ESSAI, OUVERT, compte, envois} from './sync/supabase/suivi.js';
 import {majSuivi} from './ui/views/parent-suivi.js';
@@ -43,7 +43,9 @@ import {DEMENAGE, partir} from './ui/views/demenagement.js';
 import {ouvrirConfidentialite} from './ui/views/confidentialite.js';
 import {lienRecu, recevoirLien} from './ui/views/lien-parent.js';
 import {ouvrirSuivi} from './ui/views/suivi-famille.js';
-import {kidChooser, onboard} from './ui/components/profils.js';
+import {onboard} from './ui/components/profils.js';
+import {quiUtilise} from './ui/components/qui.js';
+import {reprendre} from './ui/recharger.js';
 import './ui/events.js';
 
 brancherLangue(
@@ -79,6 +81,7 @@ function start(data) {
   );
   if (anomalies.length) console.warn('[données]', resume(anomalies), anomalies);
   setStore(valeur);
+  const repris = reprendre();
   setSt(curKid());
   if (DEMENAGE && !badData && !store.kids.some(k => k.ok)) return partir();
   applyTheme();
@@ -102,12 +105,11 @@ function start(data) {
     v0 = (data && data.view) || h;
   const lien = lienRecu();
   show(VIEWS.includes(ecran(v0)) && ecran(v0) !== 'parent' ? v0 : 'aujourdhui', true);
-  if (h === 'parent') go('parent');
   /* jamais sur la tablette d'un enfant : le téléphone du parent n'a aucun profil */
   if (lien) recevoirLien(lien);
   else if (!st.ok && OUVERT && compte.actif()) ouvrirSuivi();
   else if (!st.ok) onboard();
-  else if (store.kids.length > 1 && h !== 'parent') kidChooser();
+  else if (store.kids.length > 1 && !repris) quiUtilise();
   if (h === 'confidentialite' && !lien) ouvrirConfidentialite(); // une adresse à donner à qui n'a pas l'application
   if (liee()) {
     awardPrizes();

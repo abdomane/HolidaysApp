@@ -23,11 +23,13 @@ for (const lang of ['fr', 'ar'])
         expect(dessin.y + dessin.height).toBeLessThanOrEqual(bande.y + bande.height);
       };
       dedans(await boite('#neck1 svg'), accueil);
-      // les pastilles et le nom ne se touchent pas ; la langue est du côté opposé aux étoiles
-      expect(croisent(await boite('#v-aujourdhui .hgrp'), await boite('#hi'))).toBe(false);
+      // le rond, les pastilles et le nom ne se touchent pas ; le rond est du côté opposé aux étoiles, la langue plus bas
+      expect(croisent(await boite('#barre'), await boite('#hi'))).toBe(false);
+      expect(croisent(await boite('#havb'), await boite('#barre .hgrp'))).toBe(false);
       const langue = await boite('#lgb');
-      const etoiles = await boite('#v-aujourdhui .spill:not(.cpill)');
-      expect(langue.x < etoiles.x).toBe(lang === 'fr');
+      const etoiles = await boite('#barre .spill:not(.cpill)');
+      expect((await boite('#havb')).x < etoiles.x).toBe(lang === 'fr');
+      expect(langue.y).toBeGreaterThanOrEqual(etoiles.y + etoiles.height);
 
       await onglet(page, 'hashr');
       const sourate = await boite('#v-hashr .band');
@@ -44,8 +46,8 @@ for (const lang of ['fr', 'ar'])
       await espaceParent(page, '');
       hauteurs.parent = (await boite('#v-parent .band')).height;
       for (const [vue, h] of Object.entries(hauteurs)) {
-        expect(h, vue).toBeGreaterThanOrEqual(150);
-        expect(h, vue).toBeLessThanOrEqual(180);
+        expect(h, vue).toBeGreaterThanOrEqual(118);
+        expect(h, vue).toBeLessThanOrEqual(150);
       }
       expect(erreurs).toEqual([]);
     });

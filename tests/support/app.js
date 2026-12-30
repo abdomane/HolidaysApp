@@ -56,9 +56,15 @@ export async function fermer(page) {
   }
 }
 
-// La sourate, les défis et l'espace parent sont rangés dans « Plus ».
+// La sourate et les défis sont rangés dans « Plus » ; l'espace parent s'ouvre par le rond, puis « Parent ».
 export async function versOnglet(page, vue) {
-  if (['hashr', 'defis', 'parent'].includes(vue)) await page.click('.tabs [data-v="plus"]');
+  if (vue === 'parent') {
+    if (await page.locator('#v-parent').isVisible()) return; // on y est déjà
+    if (!(await page.locator('.qui').isVisible())) await page.click('#havb');
+    await page.click('.qui [data-act="parent"]');
+    return;
+  }
+  if (['hashr', 'defis'].includes(vue)) await page.click('.tabs [data-v="plus"]');
   await page.click(`:is(.tabs, #shc) [data-v="${vue}"]`);
 }
 

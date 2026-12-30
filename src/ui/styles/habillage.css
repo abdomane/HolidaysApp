@@ -535,23 +535,16 @@ body {
   background: linear-gradient(90deg, var(--gold), var(--gold-d));
 }
 
-/* Petits écrans : les pastilles passent au-dessus, le prénom et la date ont toute la largeur */
+/* Petits écrans : les pastilles laissent la place au prénom, dans la barre du haut */
 @media (max-width: 480px) {
-  #v-aujourdhui .hrow {
-    flex-wrap: wrap;
-    row-gap: 2px;
+  .barre .spill {
+    min-height: 44px;
+    padding-inline: 8px 12px;
+    font-size: 20px;
   }
-  #v-aujourdhui .hrow > div:first-child {
-    order: 2;
-    flex: 1 1 100%;
-  }
-  #v-aujourdhui .hgrp {
-    order: 1;
-    width: 100%;
-    justify-content: flex-end;
-  }
-  #v-aujourdhui .hgrp .lgb {
-    margin-inline-end: auto;
+  .barre .spill svg {
+    width: 26px;
+    height: 26px;
   }
 }
 
@@ -683,6 +676,9 @@ body {
 @media (min-width: 1024px) {
   .view {
     padding-inline-start: 124px;
+  }
+  .barre {
+    margin-inline-start: 124px;
   }
   body {
     padding-bottom: 32px;

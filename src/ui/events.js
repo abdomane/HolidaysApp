@@ -356,7 +356,11 @@ addEventListener('hashchange', () => {
   if (lien) return recevoirLien(lien);
   const v = location.hash.slice(1);
   if (v === 'confidentialite') return ouvrirConfidentialite();
-  if (v && v !== adresse()) go(v);
+  if (!v || v === adresse()) return;
+  /* l'espace parent ne s'ouvre que par la page de choix, jamais par l'adresse ni par « suivant » */
+  if (v === 'parent') return ui.fa || location.replace('#' + adresse());
+  if (ui.sheet?.rond) closeSheet(false);
+  go(v);
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
