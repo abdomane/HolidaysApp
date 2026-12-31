@@ -1,5 +1,4 @@
 /* Écran Missions. */
-import {boutonLangue} from '../components/drapeaux.js';
 import {SAR, SCN, SFR} from '../../data/sourates.js';
 import {EN, IDS, MINS} from '../../data/programme.js';
 import {today} from '../../core/dates.js';
@@ -86,7 +85,6 @@ export function titreMissions(P) {
 export function renderToday(P) {
   const d = ui.day,
     T = today();
-  boutonLangue($('#lgb'));
   starPill(P);
   const ds = dayStat(st, d, P),
     isT = d === T,

@@ -155,19 +155,6 @@
   color: var(--rasp-d);
   font: 800 18px/1.2 var(--fd);
 }
-.lgb {
-  flex: none;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  display: grid;
-  place-items: center;
-}
-.lgb .drap {
-  box-shadow: 0 0 0 2px #fff;
-}
 .spill {
   position: relative;
   flex: none;

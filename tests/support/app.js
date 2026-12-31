@@ -74,6 +74,15 @@ export const onglet = async (page, vue) => {
   await expect(page.locator(`#v-${vue}`)).toBeVisible();
 };
 
+/* La langue se choisit dans la page « Qui utilise la tablette ? », ouverte par le rond de l'enfant. */
+export async function changerLangue(page, langue) {
+  await page.click('#havb');
+  await page.click(`.qui [data-act="qlang"][data-v="${langue}"]`);
+  await expect(page.locator('html')).toHaveAttribute('lang', langue);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#sheet')).toBeHidden();
+}
+
 // Les félicitations s'ouvrent avec un léger délai : on les attend avant de fermer.
 export async function fermerFelicitations(page) {
   await expect(page.locator('#sheet')).toBeVisible();

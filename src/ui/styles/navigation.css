@@ -355,6 +355,33 @@
   color: #d9d6de;
   font: 400 16px/1.3 var(--fb);
 }
+/* Le choix de la langue, chacune dans sa propre langue */
+.qlg {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.qlg button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 10px;
+  border: 3px solid transparent;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--ink);
+  font: 700 18px/1.2 var(--fd);
+}
+.qlg [aria-pressed='true'] {
+  border-color: var(--rasp);
+  color: var(--rasp-d);
+}
+.qlg .drap {
+  flex: none;
+}
 .cel {
   text-align: center;
 }

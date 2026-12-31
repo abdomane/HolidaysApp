@@ -561,8 +561,7 @@ body {
     padding-inline-end: 4px;
   }
   /* le prénom est écrit juste dessous */
-  .barre[data-vue='aujourdhui'] .avb b,
-  .avb svg {
+  .barre[data-vue='aujourdhui'] .avb b {
     display: none;
   }
 }

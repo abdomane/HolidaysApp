@@ -158,7 +158,7 @@ import {ouvrirModeParent} from './views/mode-parent.js';
 import {enfantsChoisis} from './views/parent-suivi.js';
 import {closeSheet, confirmSheet, copy, openSheet, showText, toast} from './components/fenetres.js';
 import {ficheEnfant, kidSheet, onboard} from './components/profils.js';
-import {quiUtilise, rendreLaTablette} from './components/qui.js';
+import {changerLangue, quiUtilise, rendreLaTablette} from './components/qui.js';
 import {recharger} from './recharger.js';
 import {codeOublie, demanderNouveauCode, parLeDelai} from './components/code-oublie.js';
 import {clavier, gate, toucheCode} from './components/porte.js';
@@ -408,6 +408,7 @@ export const ACT = {
     window.scrollTo(0, 0);
   },
   who: () => quiUtilise(true),
+  qlang: b => changerLangue(b.dataset.v),
   parent: () => go('parent'),
   rendre: rendreLaTablette,
   kid: b => {

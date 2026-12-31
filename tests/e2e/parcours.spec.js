@@ -2,6 +2,7 @@
 import {expect, test} from '@playwright/test';
 import {AUJOURDHUI, enfant, famille, jour, journee} from '../fixtures/jeux.js';
 import {
+  changerLangue,
   CLE,
   composer,
   creerProfil,
@@ -132,7 +133,7 @@ test('une sauvegarde invalide ne change rien', async ({page}) => {
 
 test('interface arabe : de droite à gauche, et le choix est conservé', async ({page}) => {
   const erreurs = await ouvrir(page, unEnfant());
-  await page.click('#lgb');
+  await changerLangue(page, 'ar');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect.poll(async () => (await lire(page)).lang).toBe('ar');
   await page.reload();

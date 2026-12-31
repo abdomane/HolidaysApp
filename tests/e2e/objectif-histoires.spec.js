@@ -1,7 +1,16 @@
 // Chaque journée garde son objectif d'histoires : le changer ne recalcule pas les jours passés.
 import {expect, test} from '@playwright/test';
 import {enfant, famille, jour, journee} from '../fixtures/jeux.js';
-import {CLE, espaceParent, fermer, lire, malgreLApercu, onglet, ouvrir} from '../support/app.js';
+import {
+  changerLangue,
+  CLE,
+  espaceParent,
+  fermer,
+  lire,
+  malgreLApercu,
+  onglet,
+  ouvrir,
+} from '../support/app.js';
 
 /* Des données d'avant la mise à jour : aucune journée ne porte d'objectif.
    Le 19 n'a que 2 histoires sur 3 (4 étoiles) ; du 20 au 24, journées complètes (7 étoiles chacune). */
@@ -30,7 +39,7 @@ test('la mise à jour ne change aucune étoile et range l’objectif du moment d
 }) => {
   const erreurs = await ouvrir(page, ancien());
   await expect(etoiles(page)).toContainText(String(ETOILES));
-  await page.click('#lgb'); // un simple enregistrement
+  await changerLangue(page, 'ar'); // un simple enregistrement
   await expect(async () => expect(await objectifs(page)).toEqual({...passes(3), 24: 3})).toPass();
   await expect(etoiles(page)).toContainText(String(ETOILES));
   expect(erreurs).toEqual([]);
