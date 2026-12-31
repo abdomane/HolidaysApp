@@ -8,10 +8,15 @@ elle seule. Claude ne demande et ne reçoit jamais un mot de passe.
 
 ## Où on en est
 
+**Au 2026-12-31.** Le dépôt contient 15 migrations. D'après les notes du projet (relève du 2026-12-29), **les 15 sont
+en production**, et la version du 2026-12-28 (PR 92) est publiée sur `https://zahrati.app/`. Ce n'est pas contrôlé
+dans Supabase : les cases plus bas restent vides tant que le propriétaire ou Claude ne l'a pas vu dans chaque projet
+(« Database » > « Migrations »). Une migration installée ne veut pas dire que son essai est fait.
+
 |                           | Test (`HolidaysApp-TST`)          | Production (`HolidaysApp-PRD`) |
 | ------------------------- | --------------------------------- | ------------------------------ |
 | Inscription publique      | fermée                            | fermée                         |
-| Tables et règles d'accès  | migrations 1 à 10                 | migrations 1 à 10              |
+| Tables et règles d'accès  | 1 à 14 ; la 15 est à contrôler    | 1 à 15, à contrôler            |
 | Fonction de liaison       | installée                         | installée                      |
 | Compte parent et famille  | un compte d'essai                 | compte du propriétaire         |
 | Écrans dans l'application | visibles sur l'ordinateur de dév. | publiés et visibles            |
@@ -80,7 +85,8 @@ cours sont repris.
 - [ ] 🧑 Avec des comptes d'essai : deux groupes, un défi dans chacun, et vérifier qu'aucun ne voit l'autre.
 - [ ] 🤖 La même migration en production, à la fusion dans `main`.
 
-**Passer à zahrati.app** ([ADR 0006](adr/0006-zahrati-app.md)), après les migrations 11 à 14 :
+**Passer à zahrati.app** ([ADR 0006](adr/0006-zahrati-app.md)), après les migrations 11 à 14 (la 15 est venue ensuite,
+avec la publication du 2026-12-28). L'adresse répond : contrôlé le 2026-12-31. Les autres étapes sont à confirmer :
 
 1. [ ] 🤖 Redéployer `relier-tablette` et installer `accepter-invitation` en production : elles contiennent l'adresse.
 2. [ ] 🧑 Supabase, projet de production : « Site URL » et adresse autorisée `https://zahrati.app/`, envoi des e-mails, modèles.
@@ -284,6 +290,6 @@ gratuite n'a pas de sauvegarde automatique.
 
 ## Pas encore prêt, et accepté pour la famille seulement
 
-- L'effacement automatique après 24 mois et la suppression du compte par le parent.
+- L'effacement automatique après 24 mois. La suppression du compte par le parent est codée (migration 14), pas essayée.
 - L'effacement après une demande de retrait se fait à la main : à regarder souvent, le délai légal est d'un mois.
 - Aucun e-mail n'est envoyé : personne n'est prévenu d'une demande de retrait.

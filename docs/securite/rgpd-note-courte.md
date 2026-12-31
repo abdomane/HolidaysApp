@@ -1,5 +1,10 @@
 # Données personnelles : note courte
 
+> **État au 2026-12-31**, ajouté sans toucher au texte ni aux cases. Les comptes parents sont codés et publiés.
+> L'application n'envoie plus rien à Firebase depuis la sortie décidée le 2026-12-26
+> ([ADR 0005](../adr/0005-une-seule-base.md)) ; la suppression du projet Firebase est à confirmer par le propriétaire. La
+> migration 14 (supprimer son compte) est en production d'après les notes du projet, à contrôler.
+
 **Note du 2026-12-22, choix validés par le propriétaire.** Elle prépare les comptes parents (Supabase), qui ne sont
 pas encore codés. Ce n'est pas un avis juridique.
 

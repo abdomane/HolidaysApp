@@ -1,5 +1,9 @@
 # Conception de sécurité : suivi parent sur Supabase
 
+> **Document historique (2026-12-31).** Firebase est abandonné : défis et malus passent par Supabase depuis les
+> migrations 11 et 12 ([ADR 0005](../adr/0005-une-seule-base.md)). Les phrases qui les laissent sur Firebase sont
+> dépassées. Les règles d'accès et les choix T1 à T10 restent la référence.
+
 **Validé par le propriétaire le 2026-12-22** : les tables, les choix T1 à T10 et les décisions 1 à 12, avec la
 recommandation de chaque ligne. Aucune clé ni mot de passe ici.
 

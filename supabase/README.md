@@ -1,15 +1,16 @@
 # Base de données du suivi parent
 
-La conception est dans [docs/securite/conception-supabase.md](../docs/securite/conception-supabase.md). Les
-migrations 1 à 10 et `relier-tablette` sont appliquées aux deux projets (test et production). Les étapes sont dans [docs/MISE-EN-PRODUCTION.md](../docs/MISE-EN-PRODUCTION.md).
+La conception est dans [docs/securite/conception-supabase.md](../docs/securite/conception-supabase.md). Le dépôt
+contient 15 migrations. D'après les notes du projet (2026-12-29), les 15 sont en production : à contrôler dans
+Supabase. Les étapes et l'état de chaque projet sont dans [docs/MISE-EN-PRODUCTION.md](../docs/MISE-EN-PRODUCTION.md).
 
-| Dossier ou fichier | Contenu                                                                                                        |
-| ------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `migrations/`      | les 10 tables, leurs règles d'accès (RLS), l'appairage, l'accord, les décors, les récompenses, listes et plans |
-| `functions/`       | `relier-tablette` et `accepter-invitation` : le compte d'une tablette, ou d'un parent, contre un code          |
-| `tests/`           | tests pgTAP des règles et de l'appairage, sur des données fabriquées                                           |
-| `outils/`          | à lancer à la main : créer une famille ou rejoindre l'existante, essai de l'envoi                              |
-| `config.jsonc`     | réglages de la base **locale** (inscription fermée, comme en ligne)                                            |
+| Dossier ou fichier | Contenu                                                                                                           |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `migrations/`      | 15 fichiers, 18 tables : suivi, accord, décors, listes, plans, défis, malus, groupes, et les règles d'accès (RLS) |
+| `functions/`       | `relier-tablette` et `accepter-invitation` : le compte d'une tablette, ou d'un parent, contre un code             |
+| `tests/`           | tests pgTAP des règles et de l'appairage, sur des données fabriquées                                              |
+| `outils/`          | à lancer à la main : créer une famille ou rejoindre l'existante, essai de l'envoi                                 |
+| `config.jsonc`     | réglages de la base **locale** (inscription fermée, comme en ligne)                                               |
 
 ## Tester en local
 

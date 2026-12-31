@@ -1,5 +1,17 @@
 # Zahrati — Organisation du dépôt
 
+> **État au 2026-12-31.** Les sections 6 (environnements), 7 (intégration continue) et 8 (conventions) servent encore.
+> Les autres sont la **cible imaginée le 20 décembre 2026**, gardée comme trace. Ce qui diffère dans le code :
+>
+> - Playwright est le seul outil de test (pas de Vitest) ; le code est en JavaScript, sans TypeScript ;
+> - pas de dossier `src/features/` : comptes, familles et groupes sont dans `src/sync/supabase/` et `src/ui/views/` ;
+> - `ui/` importe `sync/` directement, et `state/` et `sync/` importent `ui/` : à séparer
+>   ([étape 4](etapes/ETAPE-4-ARCHITECTURE.md)) ;
+> - pas de `LICENSE`, de modèles d'issues ni de `dependabot.yml`.
+>
+> La suite de l'architecture est dans [l'ADR 0007](adr/0007-architecture-par-paliers.md), l'ordre de travail dans
+> [CLAUDE.md](../CLAUDE.md).
+
 Date : 20 décembre 2026
 Complète `PHASE-0-AUDIT.md`. Objectif : une structure qui accueille toutes les évolutions de la feuille de route (Supabase, familles, migration, synchronisation, freemium, communauté) **sans réécriture** à chaque phase, et qui permette de passer du fichier unique actuel à des modules **sans jamais casser les tablettes en service**.
 
@@ -191,14 +203,15 @@ Notes :
 
 **`ci.yml`** (à chaque *pull request* vers `dev` ou `main`, et avant chaque publication) :
 1. Installation (`npm ci`), ESLint, Prettier en vérification, contrôle de parité français/arabe des textes.
-2. Tests unitaires et de caractérisation (Vitest).
-3. Construction (`vite build`) et **budget de taille** à fixer au lot L0 (mesure actuelle : 225 Ko compressés pour les 8 fichiers servis, icônes comprises, dont 167 Ko pour la page et les polices ; le client Supabase s'y ajoutera).
-4. Tests de bout en bout (Playwright) contre le faux serveur.
+2. Construction (`vite build`) et **budgets de taille** (`npm run taille`) : 360 Ko pour le noyau, 1500 Ko pour les
+   images à la demande.
+3. Tests Playwright : unitaires, de caractérisation, et de bout en bout contre un faux serveur.
 
 **`deploy.yml`** (sur `main` seulement) : construction, publication sur Cloudflare Pages (`zahrati.app`), puis sur l'ancienne adresse GitHub Pages si la nouvelle répond.
 **`deploy-dev.yml`** (sur `dev` seulement) : construction, puis publication de la version d'essai sur Cloudflare Pages. Sans les deux secrets ci-dessous, il s'arrête avec un avertissement, sans erreur.
-**`db.yml`** (Phase 1) : `supabase start`, application des migrations, tests pgTAP, vérification qu'aucune migration existante n'a été modifiée.
-**Dependabot** : mises à jour hebdomadaires. **Analyse des secrets** de GitHub : activée.
+**`db.yml`** : base Supabase locale, application des migrations, tests pgTAP et contrôle du SQL. Il ne
+regarde pas les projets en ligne.
+**Dependabot** : prévu, pas en place. **Analyse des secrets** de GitHub : à vérifier dans les réglages du dépôt.
 
 **Mettre en place la version d'essai** (une seule fois, par le propriétaire ; aucune valeur secrète ne va dans le dépôt ni dans une conversation) :
 
