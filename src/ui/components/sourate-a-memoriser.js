@@ -5,7 +5,6 @@ import {SAR, SCN, SFR} from '../../data/sourates.js';
 import {int} from '../../core/outils.js';
 import {NB, esc, wj} from '../../core/texte.js';
 import {L} from '../../i18n/langue.js';
-import {N} from '../../i18n/nombres.js';
 import {$} from '../dom.js';
 
 export const TROP_DE_VERSETS = () =>
@@ -41,12 +40,8 @@ export function feuilleNouvelleSourate({prenom, avant, apres: {n, a, b}, certifi
     `Les versets déjà notés pour ${esc(wj(SFR[avant.n - 1]))} restent dans l’historique`,
     `تبقى الآيات المسجّلة لسورة ${SAR[avant.n - 1]} في السجل`,
   );
-  /* une récitation rangée avec les anciennes vaut 10 étoiles, sans les 2 par jour suivant */
   const garde = certificat
-    ? L(
-        `les étoiles des missions et le certificat sont gardés. La récitation compte alors comme une ancienne${NB}: ${N(10, 'st')}.`,
-        `وتُحفظ نجوم المهام والشهادة. ويُحسب التسميع عندها كتسميع سابق: ${N(10, 'st')}.`,
-      )
+    ? L('les étoiles gagnées et le certificat sont gardés.', 'وتُحفظ النجوم المكتسبة والشهادة.')
     : L('les étoiles gagnées sont gardées.', 'وتُحفظ النجوم المكتسبة.');
   const texte = `${neuve} ${ancienne}${L(', ', '، ')}${garde}`;
   return `<h2 id="sht">${L(`Nouvelle sourate${NB}?`, 'سورة جديدة؟')}</h2><p class="lead">${texte}</p>

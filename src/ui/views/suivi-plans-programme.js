@@ -160,7 +160,7 @@ export const FENETRES_PROGRAMME = {
     titre: () => L('Planning des journées', 'برنامج الأيام'),
     note: s =>
       s.start < today()
-        ? L('En rose, les jours passés : étoiles recalculées', 'بالوردي الأيام الماضية: يُعاد حساب نجومها')
+        ? L('En rose, les jours passés : leurs étoiles sont gardées', 'بالوردي الأيام الماضية: نجومها محفوظة')
         : L('Le planning se recalcule tout seul.', 'يُعاد حساب البرنامج تلقائيًا.'),
     vif: planning,
   },

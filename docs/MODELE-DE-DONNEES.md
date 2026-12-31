@@ -6,7 +6,7 @@ L'ancienne clé `mesVacances.v1` est migrée au démarrage si `v2` est absente.
 
 ```
 store = {
-  v: 3,                                   // 3 : plans de vacances (kid.pl)
+  v: 4,                                   // 3 : plans de vacances (kid.pl) ; 4 : passé acquis (journée.g)
   lang: 'fr' | 'ar',
   pin: '1234' | '',                        // code parent en clair (F-10)
   cur: identifiant du profil affiché,
@@ -30,7 +30,7 @@ kid = {
        mem: { n, a, b },                   // sourate, versets a à b
        rev: { t, auto, j, l: [ n° de sourates ] } },
   d: { 'AAAA-MM-JJ': journée },
-  rec: { d, at, n, a, b } | null,          // récitation en cours
+  rec: { d, at, n, a, b, s } | null,       // récitation en cours ; s : jours suivants, à 2 étoiles
   old: [ récitations ],
   bonus, seen: [ badges vus ],
   rw: { list, req, got }                   // catalogue, demandes, obtenues ; chaque nom : t (français), a (arabe, facultatif)
@@ -42,6 +42,7 @@ kid = {
 journée = {
   tk: [ tâches de ce jour-là ],
   goal: 1..6,                              // histoires demandées ce jour-là
+  g: { e: {tâche: 1}, p: {tâche: pièces}, f: 1 },  // jour passé : ce qu'il a rapporté, acquis
   h: { n, at, p, r },                      // mémorisation
   j: [ n° de sourates révisées ],
   l: [ { t, at } ],                        // histoires
@@ -53,8 +54,10 @@ journée = {
 
 Dates calendaires locales `AAAA-MM-JJ` ; horodatages en millisecondes.
 
-Autres clés : `mesVacances.illisible.<horodatage>` (données non lues, mises de côté) et
-`mesVacances.avantRestauration` (état précédant la dernière restauration).
+Autres clés : `mesVacances.illisible.<horodatage>` (données non lues, mises de côté),
+`mesVacances.avantRestauration` (état précédant la dernière restauration), `mesVacances.avantPlans` et
+`mesVacances.avantAcquis` (données d'avant les versions 3 et 4). La dernière est retirée si la place manque pour
+enregistrer.
 
 ## En ligne (Supabase) : défis, malus et groupes
 

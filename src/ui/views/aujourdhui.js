@@ -72,6 +72,15 @@ export function deplier(id, oui) {
   if (oui) ouvertes().add(id);
   else ouvertes().delete(id);
 }
+/* Un jour passé : on peut encore noter, sans rien gagner ni perdre (core/acquis.js). */
+const jourAcquis = () =>
+  `<p class="msg" id="acquis">${L(
+    'Cette journée est finie : ce que tu as gagné est à toi. Tu peux encore noter, mais cela ne rapporte plus rien.',
+    G(
+      'انتهى هذا اليوم: ما ربحتِه فهو لكِ. يمكنكِ أن تسجّلي المزيد، لكن دون ربح جديد.',
+      'انتهى هذا اليوم: ما ربحتَه فهو لك. يمكنك أن تسجّل المزيد، لكن دون ربح جديد.',
+    ),
+  )}</p>`;
 export function titreMissions(P) {
   const T = today(),
     nm = st.s.name.trim(),
@@ -95,7 +104,7 @@ export function renderToday(P) {
   const ro = d > T || termine(st);
   afficherMot();
   afficherObjectif();
-  $('#focus').innerHTML = isT && !ro ? carteFocus(ds, P, T) : '';
+  $('#focus').innerHTML = ro ? '' : isT ? carteFocus(ds, P, T) : jourAcquis();
   $('#panels').innerHTML = ds.on.map(id => (PAN[id] || pX)(d, P, ro, id)).join('');
   const li = $('#l-in');
   if (li && ui.lDraft) li.value = ui.lDraft;

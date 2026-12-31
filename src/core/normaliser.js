@@ -19,6 +19,8 @@ export const date = df => v => (okISO(v) ? v : df());
 /* La valeur n'est écrite que si elle n'est pas vide (un nom en arabe facultatif, par exemple). */
 const ABSENT = Symbol('absent');
 export const facultatif = regle => (v, e, ctx) => regle(v, e, ctx) || ABSENT;
+/* La valeur n'est écrite que si elle était là, même à 0. */
+export const siPresent = regle => (v, e, ctx) => (v === undefined ? ABSENT : regle(v, e, ctx));
 
 /* ── Le rapport ───────────────────────────────────────────────────────────────────────────── */
 let rapport = null;

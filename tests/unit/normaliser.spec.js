@@ -166,7 +166,10 @@ test('les données abîmées donnent toujours les mêmes données propres', asyn
   // (puis par la sortie de Firebase : plus de `sync`, ni dans les données ni dans le résultat ; ancien et nouveau code
   // comparés sur les mêmes 4 369 jeux sans `sync` : aucune autre différence)
   // (puis par les limites des défis en versets, 999 → 99999 pour l'objectif et les scores ; avec 999, dc05bd60c599a581)
-  expect(empreinte(sorties)).toBe('3dc892eb6647f442');
+  // (puis par le passé acquis, version 4 : `g` d'une journée passée, `s` d'une récitation, et les jours de récitation
+  // passés sans rien de noté ; ancien et nouveau code comparés sur les 4 369 jeux, sans ces champs : aucune autre
+  // différence. Avant : 3dc892eb6647f442)
+  expect(empreinte(sorties)).toBe('1b6e75951919a8d8');
 });
 
 // Défauts trouvés en écrivant la normalisation commune.

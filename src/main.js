@@ -7,7 +7,7 @@ import {
   KEY,
   KEY1,
   badData,
-  copieAvantPlans,
+  copieDeSecours,
   curKid,
   prendreLaMain,
   readLS,
@@ -18,6 +18,7 @@ import {
   store,
   surEnregistrement,
 } from './state/store.js';
+import {figerLePasse} from './state/acquis.js';
 import {freshStore, migrate, normDefi, normKid, normMal, normStore} from './state/schema.js';
 import {showAlert} from './ui/alerte.js';
 import {ic} from './ui/icones.js';
@@ -52,6 +53,9 @@ brancherLangue(
   () => store.lang,
   () => st.s.g,
 );
+/* avant tout geste, et avant que l'écran ne se redessine au retour */
+for (const geste of ['click', 'input', 'change', 'submit', 'keydown', 'visibilitychange'])
+  document.addEventListener(geste, figerLePasse, true);
 surEnregistrement(() => {
   syncSoon();
   envois.bientot();
@@ -74,7 +78,7 @@ function start(data) {
   surveillerFenetres();
   const v2 = readLS(KEY),
     v1 = v2 ? null : readLS(KEY1);
-  if (v2 && !(Number(v2.v) >= 3)) copieAvantPlans();
+  if (v2 && !(Number(v2.v) >= 4)) copieDeSecours(Number(v2.v));
   /* des valeurs corrigées à la lecture ne bloquent rien : on les signale dans la console, pour qui cherche */
   const {valeur, anomalies} = avecRapport(() =>
     v2 ? normStore(v2) : v1 ? migrate(v1) : data && data.store ? normStore(data.store) : freshStore(),

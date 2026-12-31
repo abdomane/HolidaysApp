@@ -50,9 +50,9 @@ accesseur (`setStore`, `setSt`, `setBadData`). `state/` et `sync/` importent enc
 - État global : `store` (tout le stockage), `st` (enfant affiché, lu seulement par les écrans et les libellés, jamais
   par `core/`), `ui`, `SY` (synchronisation).
 - Stockage : `localStorage`, clé `mesVacances.v2` (ancienne `mesVacances.v1`, migrée) ; le format interne est la
-  version 3 (`store.v`) : un enfant a son plan affiché (`s`, `d`, `rec`, `old`) et ses autres plans dans `pl`. Copies
+  version 4 (`store.v`) : un enfant a son plan affiché (`s`, `d`, `rec`, `old`) et ses autres plans dans `pl`. Copies
   de secours, effacées par « Tout effacer » : `mesVacances.illisible.<horodatage>`, `mesVacances.avantRestauration`,
-  `mesVacances.avantPlans`.
+  `mesVacances.avantPlans`, `mesVacances.avantAcquis` (données d'avant la version 4, si la place le permet).
 - Une seule fenêtre écrit (`aLaMain()` dans `state/store.js`, `ui/fenetre-unique.js`) : la dernière ouverte pose un
   jeton dans `zahrati.fenetre`, relu juste avant chaque écriture, envoi ou réponse appliquée. Une fenêtre qui reprend
   la main se recharge. Toute nouvelle écriture directe des données vérifie `aLaMain()`.
@@ -104,7 +104,7 @@ accesseur (`setStore`, `setSt`, `setBadData`). `state/` et `sync/` importent enc
 Les « tests de caractérisation » du lot L0 existent pour figer ces règles avant tout découpage. Si tu penses qu'une règle est fausse, **signale-le et demande** : ne la corrige pas en silence.
 
 - **Étoiles gagnées** = missions faites (+1 chacune, **sur la liste de tâches du jour** seulement) + 2 par journée complète + récitations + bonus + somme des prix de défis + pièces d'or converties ÷ 4. Récitation en cours : 10 étoiles le premier jour, puis 2 par jour suivant du plan, sans l'étoile de la mission « mémorisation » de ces jours (1 jour = 10, 2 jours = 12, 3 jours = 14) ; chaque ancienne récitation vaut 10.
-- **Objectif d'histoires** : chaque journée garde le sien (`goal`, comme sa liste de tâches `tk`). Le changer ne vaut que pour aujourd'hui et les jours à venir : un jour passé n'est plus recalculé, à la hausse comme à la baisse. Les journées d'avant cette règle ont pris l'objectif en vigueur à la mise à jour. Les dates, le type de journée et les pièces par tâche recalculent toujours le passé.
+- **Le passé est acquis** (décision du 2026-12-26, `src/core/acquis.js`) : à minuit, chaque journée garde ce qu'elle a rapporté (`x.g` : étoiles, pièces, journée complète). Ni un réglage (dates, type de journée, pièces par tâche, sourate, objectif), ni une saisie faite après coup ne le change : une mission oubliée hier se note encore, mais ne rapporte rien. Les jours suivants d'une récitation sont retenus à sa validation (`rec.s`) et ne se perdent plus ; elle ne s'annule que le jour même. À la mise à jour, les journées passées ont gardé leur total du moment. Restent possibles sur un jour passé : la saisie des habitudes par le parent, le bonus et les malus.
 - **Pièces d'or** : gagnées par les bonnes actions que le parent valide, et par les missions faites **hors de la liste du jour** (1 pièce par mission par défaut, 0 à 10 réglable par tâche dans `s.pcm` ; calculées, pas enregistrées). Bonnes actions : (1 à 20 pièces chacune, ≤ 12 actions au catalogue, ≤ 5 déclarations par jour, ≤ 10 en attente). Elles sont à l'enfant, pas à un plan. L'enfant demande de convertir des blocs de 4 pièces contre 1 étoile ; les pièces demandées sont réservées jusqu'à la réponse du parent. Jamais plus de pièces converties que de pièces gagnées. Pas de classement, de malus ni de défi sur les pièces. Locales à la tablette (non synchronisées) pour l'instant.
 - **Habitudes du jour** (`src/core/habitudes.js`, catalogue `k.ha`, ≤ 8, 4 au départ : lit, dents, eau, lecture) : l'enfant coche, une fois par jour et seulement aujourd'hui ; le parent valide (une par une ou « tout valider ») ; chaque habitude validée rapporte les pièces d'or de son catalogue (0 à 20, 1 par défaut ; à 0, elle se coche et se valide sans rien rapporter, affichée « sans pièce »). Elles passent par `ba` : cochée, elle attend dans `ba.req` avec `h` (habitude) et `jr` (jour), validée elle devient une ligne de `ba.got`. Elles ne comptent pas dans les limites des bonnes actions libres (5 par jour, 10 en attente). Rien n'est gagné avant la validation. `ba.got` garde les 3000 dernières lignes (était 500).
 - **Étoiles disponibles** = max(0, gagnées − dépensées (récompenses obtenues) − réservées (demandes en attente) − malus retirés). **Dette** = ce que les malus retirent au-delà : max(0, malus retirés − max(0, gagnées − dépensées − réservées)). Les malus étant soustraits du cumul des étoiles gagnées, la dette se rembourse toute seule avec les étoiles gagnées ensuite, et s'efface si le parent supprime le malus ou baisse le coefficient. Affichée « dette de N étoiles ».
@@ -124,7 +124,9 @@ Les « tests de caractérisation » du lot L0 existent pour figer ces règles av
   Jardin à deux onglets, sourates déjà connues, « Attend votre réponse », même bande sur toutes les pages.
 - **Bases** : 15 migrations dans le dépôt. Les 15 sont en production d'après les notes du projet (2026-12-29) : à
   contrôler dans Supabase avant une publication qui en dépend.
-- **Lots de l'audit** : L0 à L4 et L7 sont publiés. Restent L5 (journal des étoiles) et L6 (optimisation légère).
+- **Lots de l'audit** : L0 à L4 et L7 sont publiés. L5 : le passé acquis (données en version 4) est dans `dev`, pas
+  encore sur les tablettes ; le journal des étoiles suit (`docs/conception-journal-etoiles.md`). Reste L6 (optimisation
+  légère).
 - **Défauts de l'audit** : restent F-08 (identité du parent sur la tablette) et F-10 (code parent en clair). Les
   autres sont corrigés, avec un test chacun dans `tests/e2e/`.
 - « Mon objectif » et le mot du bonus restent sur la tablette : ils ne sont pas envoyés au téléphone.
