@@ -11,6 +11,7 @@ import {recit} from '../../core/memorisation.js';
 import {openSheet} from './fenetres.js';
 import {ill} from './illustrations.js';
 import {OUVERT} from '../../sync/supabase/suivi.js';
+import {champCode} from './porte.js';
 
 function kidFields(s, p) {
   return `<label class="lab" for="${p}-name">${L('Prénom de l’enfant', 'اسم الطفل')}</label><input class="in" id="${p}-name" dir="auto" maxlength="30" autocomplete="off" value="${esc(s.name)}" placeholder="${L('Son prénom', 'الاسم')}" data-focus>
@@ -51,17 +52,17 @@ export function onboard() {
     'enfant',
     'ac-enfant',
     `<i aria-hidden="true">${ill('owl')}</i>`,
-    L('Je suis un enfant', 'أنا طفل'),
-    L('Touche ici', 'المس هنا'),
+    L('Mes enfants', 'أطفالي'),
+    L('Ils notent ici leurs missions et gagnent des étoiles', 'يسجّلون هنا مهامهم ويكسبون النجوم'),
   );
   const parent = moitie(
     'parent',
     'fa-ouvrir',
     '<i aria-hidden="true">👨‍👩‍👧</i>',
-    L('Je suis un parent', 'أنا من الوالدين'),
-    L('Suivre mes enfants', 'متابعة أطفالي'),
+    L('Moi, le parent', 'لي أنا، ولي الأمر'),
+    L('Suivre mes enfants à distance', 'متابعة أطفالي عن بُعد'),
   );
-  const titre = L('Bienvenue dans Zahrati', 'مرحبًا بكم في «زهرتي»');
+  const titre = L('Cet appareil est pour…', 'هذا الجهاز لـ…');
   openSheet(
     `${choixLangue()}<h2 id="sht" class="choix-t" tabindex="-1" data-focus>${titre}</h2>
     <div class="choix-z" id="accueil">${enfant}${parent}</div>`,
@@ -78,6 +79,7 @@ export function garderBrouillon() {
     start: $('#ob-start').value,
     end: $('#ob-end').value,
     pin: $('#ob-pin').value,
+    pin2: $('#ob-pin2').value,
   };
 }
 
@@ -93,11 +95,15 @@ export function ficheEnfant() {
     <form id="ob">${kidFields(s, 'ob')}
     <div class="two"><div><label class="lab" for="ob-start">${L('Premier jour', 'اليوم الأول')}</label><input class="in" type="date" id="ob-start" value="${esc(s.start)}"></div><div><label class="lab" for="ob-end">${L('Dernier jour', 'اليوم الأخير')}</label><input class="in" type="date" id="ob-end" value="${esc(s.end)}"></div></div>
     <p class="note" id="ob-note"></p>
-    <label class="lab" for="ob-pin">${L('Code parent à 4 chiffres', 'رمز الوالدين من 4 أرقام')}</label><input class="in" id="ob-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="${L('Facultatif', 'اختياري')}" value="${esc(dft.pin || '')}">
-    <p class="note">${L('Le code protège l’Espace parent, la validation de la récitation et les récompenses. La sourate à mémoriser (Al-\u2060Hashr par défaut), les sourates à réviser (Juz Amma par défaut), les tâches, les jours de centre de loisirs et les récompenses se règlent ensuite dans l’Espace parent.', 'يحمي الرمز ركن الوالدين وتأكيد التسميع والمكافآت. تُضبط لاحقًا في ركن الوالدين: السورة المراد حفظها (الحشر افتراضيًا)، وسور المراجعة (جزء عمّ افتراضيًا)، والمهام، وأيام مركز الترفيه، والمكافآت.')}</p>
+    ${champCode('ob-pin', L('Code parent à 4 chiffres', 'رمز الوالدين من 4 أرقام'))}
+    ${champCode('ob-pin2', L('Le même code, encore une fois', 'الرمز نفسه مرة أخرى'))}
+    <p class="note">${L('Il ouvre l’Espace parent. Ne le donnez pas aux enfants.', 'يفتح هذا الرمز ركن الوالدين. لا تعطوه للأطفال.')}</p>
+    <p class="note">${L('La sourate à mémoriser, les révisions, les tâches et les récompenses se règlent ensuite dans l’Espace parent.', 'تُضبط لاحقًا في ركن الوالدين: السورة المراد حفظها وسور المراجعة والمهام والمكافآت.')}</p>
     <button class="btn" type="submit">${L(`C’est parti${NB}!`, 'هيا بنا!')}</button></form>`,
     {lock: true},
   );
+  $('#ob-pin').value = dft.pin || '';
+  $('#ob-pin2').value = dft.pin2 || '';
   ui.obDraft = null;
   obNote();
 }

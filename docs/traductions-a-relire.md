@@ -39,7 +39,7 @@ d'abord ceux que lit l'enfant (mot du bonus, « Mon objectif », première page,
 | Votre famille est déjà dans ce groupe.                                                       | عائلتكم في هذه المجموعة بالفعل.                                             |     |
 | Groupes                                                                                      | المجموعات                                                                   |     |
 | Créer un défi, voir ceux en cours                                                            | إنشاء تحدٍّ والاطّلاع على التحديات الجارية                                     |     |
-| Les défis se créent sur le téléphone des parents : « Je suis un parent », puis « Défis ».    | تُنشأ التحديات من هاتف الوالدين: «أنا من الوالدين» ثم «التحديات».            |     |
+| Les défis se créent sur le téléphone des parents : « Moi, le parent », puis « Défis ».       | تُنشأ التحديات من هاتف الوالدين: «لي أنا، ولي الأمر» ثم «التحديات».          |     |
 | Seules les familles de ce groupe verront ce défi.                                            | لن ترى هذا التحدي إلا عائلات هذه المجموعة.                                  |     |
 | Aucune autre famille ne verra ce défi.                                                       | لن ترى أي عائلة أخرى هذا التحدي.                                            |     |
 | Ma famille seulement                                                                         | عائلتي فقط                                                                  |     |
@@ -105,7 +105,7 @@ Lue par les parents et par Google, sans ouvrir l’application.
 | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- | --- |
 | Supprimer un compte Zahrati                                                                                                          | حذف حساب في تطبيق زهرتي                                                                            |     |
 | Dans l’application                                                                                                                   | داخل التطبيق                                                                                       |     |
-| Ouvrez zahrati.app, choisissez « Je suis un parent » et connectez-vous.                                                              | افتحوا zahrati.app، واختاروا «أنا من الوالدين»، ثم سجّلوا الدخول.                                   |     |
+| Ouvrez zahrati.app, choisissez « Moi, le parent » et connectez-vous.                                                                 | افتحوا zahrati.app، واختاروا «لي أنا، ولي الأمر»، ثم سجّلوا الدخول.                                 |     |
 | Touchez « Tablettes et compte », puis « Supprimer mon compte ».                                                                      | اضغطوا على «اللوحات والحساب»، ثم على «حذف حسابي».                                                  |     |
 | Confirmez avec votre mot de passe. La suppression est immédiate et définitive.                                                       | أكّدوا بكلمة المرور. يتم الحذف فورًا، ولا يمكن التراجع عنه.                                          |     |
 | Sans l’application                                                                                                                   | من دون التطبيق                                                                                     |     |
@@ -247,7 +247,7 @@ Les e-mails sont dans [MODELES-EMAIL.md](MODELES-EMAIL.md).
 | Invitation | Code valable jusqu’au [date]                                                                                                    | الرمز صالح حتى [date]                                                                         | ☐    |
 | Invitation | L’autre parent verra tous vos enfants, une fois que vous aurez confirmé son adresse.                                            | سيرى الوالد الآخر كل أطفالكم بعد أن تؤكدوا عنوانه.                                            | ☐    |
 | Invitation | Inviter un parent                                                                                                               | دعوة أحد الوالدين                                                                             | ☐    |
-| Invitation | Donnez-le à cette personne seulement. Sur son téléphone : « Je suis un parent », puis « J’ai un code d’invitation ».            | أعطوه لهذا الشخص فقط. على هاتفه: «أنا من الوالدين» ثم «لديّ رمز دعوة».                         | ☐    |
+| Invitation | Donnez-le à cette personne seulement. Sur son téléphone : « Moi, le parent », puis « J’ai un code d’invitation ».               | أعطوه لهذا الشخص فقط. على هاتفه: «لي أنا، ولي الأمر» ثم «لديّ رمز دعوة».                       | ☐    |
 | Invitation | Code d’invitation                                                                                                               | رمز الدعوة                                                                                    | ☐    |
 | Invitation | Valable 24 heures, une seule fois. Il ne sera plus affiché.                                                                     | صالح 24 ساعة، ولمرة واحدة. لن يظهر مرة أخرى.                                                  | ☐    |
 | Invitation | Invitation annulée                                                                                                              | أُلغيت الدعوة                                                                                  | ☐    |
@@ -263,7 +263,7 @@ Les e-mails sont dans [MODELES-EMAIL.md](MODELES-EMAIL.md).
 | Invitation | Rien reçu après quelques minutes ? Regardez aussi dans les indésirables.                                                        | لم يصلكم شيء بعد دقائق؟ تفقدوا أيضًا البريد غير المرغوب فيه.                                   | ☐    |
 | Invitation | Si cette adresse peut être utilisée, un message vient de partir. Vous avez déjà un compte ? Connectez-vous.                     | إذا كان من الممكن استعمال هذا العنوان، فقد أُرسلت إليه رسالة. لديكم حساب بالفعل؟ سجّلوا الدخول. | ☐    |
 | Invitation | Si un compte existe avec cette adresse, un message vient de partir.                                                             | إذا كان هناك حساب بهذا العنوان، فقد أُرسلت إليه رسالة.                                         | ☐    |
-| Groupe     | Pas encore de compte : « Je suis un parent », puis « J’ai un code d’invitation », avec ce même code.                            | بلا حساب بعد: «أنا من الوالدين» ثم «لديّ رمز دعوة»، بالرمز نفسه.                               | ☐    |
+| Groupe     | Pas encore de compte : « Moi, le parent », puis « J’ai un code d’invitation », avec ce même code.                               | بلا حساب بعد: «لي أنا، ولي الأمر» ثم «لديّ رمز دعوة»، بالرمز نفسه.                             | ☐    |
 | Connexion  | Ce compte n’a pas encore accès à une famille. La personne qui vous a invité doit confirmer votre adresse.                       | ليس لهذا الحساب بعدُ عائلة. على من دعاكم أن يؤكد عنوانكم.                                      | ☐    |
 | Connexion  | Ce code n’est pas valable. Demandez-en un nouveau à la personne qui vous a invité.                                              | هذا الرمز غير صالح. اطلبوا رمزًا جديدًا ممن دعاكم.                                              | ☐    |
 | Connexion  | Vérifiez l’adresse e-mail.                                                                                                      | تحققوا من البريد الإلكتروني.                                                                  | ☐    |
@@ -381,12 +381,12 @@ Les e-mails sont dans [MODELES-EMAIL.md](MODELES-EMAIL.md).
 
 ### Première page : enfant ou parent (2026-12-25)
 
-| Écran | Français           | Arabe           | Relu |
-| ----- | ------------------ | --------------- | ---- |
-| Choix | Je suis un enfant  | أنا طفل         | ☐    |
-| Choix | Touche ici         | المس هنا        | ☐    |
-| Choix | Je suis un parent  | أنا من الوالدين | ☐    |
-| Choix | Suivre mes enfants | متابعة أطفالي   | ☐    |
+| Écran | Français           | Arabe             | Relu |
+| ----- | ------------------ | ----------------- | ---- |
+| Choix | Je suis un enfant  | أنا طفل           | ☐    |
+| Choix | Touche ici         | المس هنا          | ☐    |
+| Choix | Moi, le parent     | لي أنا، ولي الأمر | ☑    |
+| Choix | Suivre mes enfants | متابعة أطفالي     | ☐    |
 
 ### Fiche à imprimer en noir et blanc (2026-12-25)
 
@@ -616,3 +616,18 @@ Les textes repris tels quels de l’espace parent de la tablette ne sont pas lis
 | Parent, message bref | Récitation confirmée : [prénom] verra son certificat.                                                       | تم تأكيد التسميع: ستظهر الشهادة لـ [prénom].                                                                          | ☐    |
 | Parent, message bref | Votre enfant pourra redemander.                                                                             | يمكن لطفلكم أن يطلب مرة أخرى.                                                                                         | ☐    |
 | Récitation finale    | … validez ici. Votre enfant peut aussi vous le demander avec « J’ai récité ».                               | … يُرجى التأكيد هنا. ويمكن لطفلكم أن يطلب ذلك بزر «لقد سمّعتُ».                                                          | ☐    |
+
+### Premier lancement et transformation de l’appareil (2026-12-31)
+
+| Écran                 | Français                                                                                                      | Arabe                                                                            | Relu |
+| --------------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ---- |
+| Choix, titre          | Cet appareil est pour…                                                                                        | هذا الجهاز لـ…                                                                   | ☐    |
+| Choix, haut           | Mes enfants                                                                                                   | أطفالي                                                                           | ☐    |
+| Choix, haut           | Ils notent ici leurs missions et gagnent des étoiles                                                          | يسجّلون هنا مهامهم ويكسبون النجوم                                                 | ☐    |
+| Choix, bas            | Moi, le parent                                                                                                | لي أنا، ولي الأمر                                                                | ☑    |
+| Choix, bas            | Suivre mes enfants à distance                                                                                 | متابعة أطفالي عن بُعد                                                             | ☐    |
+| Fiche                 | La sourate à mémoriser, les révisions, les tâches et les récompenses se règlent ensuite dans l’Espace parent. | تُضبط لاحقًا في ركن الوالدين: السورة المراد حفظها وسور المراجعة والمهام والمكافآت. | ☐    |
+| Fiche, message        | Choisissez un code parent à 4 chiffres.                                                                       | اختاروا رمز الوالدين من 4 أرقام.                                                 | ☐    |
+| Réglages, bouton      | Transformer cet appareil en téléphone de parent                                                               | تحويل هذا الجهاز إلى هاتف أحد الوالدين                                           | ☐    |
+| Avertissement, titre  | Transformer cet appareil en téléphone de parent ?                                                             | تحويل هذا الجهاز إلى هاتف أحد الوالدين؟                                          | ☐    |
+| Avertissement, bouton | Effacer et transformer l’appareil                                                                             | المسح وتحويل الجهاز                                                              | ☐    |

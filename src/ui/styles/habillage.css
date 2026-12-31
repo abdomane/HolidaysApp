@@ -628,12 +628,16 @@ body {
 .sheet.choix .lsw {
   margin-inline: var(--gut);
 }
-.choix-t {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+/* cet écran n'a pas de bouton « fermer » : le titre ne lui réserve pas de place, il reste centré */
+.sh h2.choix-t {
+  padding-inline-end: 0;
+  margin: 2px var(--gut) 14px;
+  text-align: center;
+  color: var(--ink);
+}
+/* le titre reçoit le curseur à l'ouverture : il n'est pas un bouton, pas de cadre */
+.choix-t:focus-visible {
+  outline: 0;
 }
 .choix-z {
   flex: 1;
@@ -666,6 +670,10 @@ body {
   outline: 4px solid var(--gold);
   outline-offset: -8px;
 }
+.choix-b span {
+  text-align: center;
+  text-wrap: balance;
+}
 .choix-b b {
   font: 800 clamp(28px, 8vw, 36px)/1.2 var(--fd);
 }
@@ -685,6 +693,19 @@ body {
 .choix-b.enfant i > * {
   width: 86%;
   height: 86%;
+}
+/* petit écran : les deux moitiés tiennent sans défiler */
+@media (max-height: 640px) {
+  .choix-b {
+    gap: 2px;
+    padding-block: 10px;
+  }
+  .choix-b i {
+    font-size: 38px;
+  }
+  .choix-b.enfant i {
+    width: 22vh;
+  }
 }
 .choix-r {
   width: auto;

@@ -1,7 +1,7 @@
 // Passer un appareil d'enfant en téléphone de parent : avertir, sauvegarder, effacer, puis ouvrir la connexion.
 import {expect, test} from '@playwright/test';
 import {enfant, famille} from '../fixtures/jeux.js';
-import {creerProfil, espaceParent, lire, ouvrir} from '../support/app.js';
+import {creerProfil, espaceParent, lire, ouvrir, rubrique} from '../support/app.js';
 import {serveurParent} from '../support/serveur-parent.js';
 
 const jeu = (plus = {}) => famille([enfant('k1', 'Enfant A', {bonus: 3}), enfant('k2', 'Enfant B')], plus);
@@ -17,7 +17,7 @@ const LIAISON = {
 async function demander(page, donnees = jeu()) {
   const recues = await serveurParent(page, {copies: []});
   const erreurs = await ouvrir(page, donnees);
-  await espaceParent(page);
+  await espaceParent(page, 'reglages');
   await page.click('[data-act="md-parent"]');
   await expect(fenetre(page)).toBeVisible();
   return {recues, erreurs};
@@ -41,7 +41,7 @@ test('avertit, puis efface les profils et ouvre la connexion du parent', async (
   expect(JSON.stringify(await lire(page))).not.toMatch(/Enfant [AB]/);
   expect(recues).toEqual([]);
 
-  // rechargé avant de se connecter : le premier lancement, où « Je suis parent » reste proposé
+  // rechargé avant de se connecter : le premier lancement, où « Moi, le parent » reste proposé
   await page.reload();
   await expect(page.locator('[data-act="fa-ouvrir"]')).toBeVisible();
   expect(erreurs).toEqual([]);
@@ -75,7 +75,7 @@ test('annuler ne change rien', async ({page}) => {
   await page.check('#md-coche');
   await fenetre(page).locator('[data-act="close"]').click();
   await expect(page.locator('#sheet')).toBeHidden();
-  await expect(page.locator('#c-suivi')).toBeVisible();
+  await expect(page.locator('#c-tel')).toBeVisible();
   expect(await lire(page)).toEqual(avant);
 });
 
@@ -89,8 +89,45 @@ test('une tablette reliée est celle d’un enfant : la bascule n’est pas prop
   await ouvrir(page, jeu());
   await espaceParent(page);
   await expect(page.locator('#c-suivi .okm')).toBeVisible();
+  await rubrique(page, 'reglages');
+  await expect(page.locator('#c-bk')).toBeVisible();
   await expect(page.locator('[data-act="md-parent"]')).toHaveCount(0);
 });
+
+test('le bouton est la dernière carte des réglages, plus dans « Suivi à distance »', async ({page}) => {
+  await serveurParent(page, {copies: []});
+  await ouvrir(page, jeu());
+  await espaceParent(page);
+  await expect(page.locator('#c-suivi')).toBeVisible();
+  await expect(page.locator('[data-act="md-parent"]')).toHaveCount(0);
+  await rubrique(page, 'reglages');
+  await expect(page.locator('#pbody > :last-child')).toHaveAttribute('id', 'c-tel');
+  await expect(page.locator('[data-act="md-parent"]')).toHaveText(
+    'Transformer cet appareil en téléphone de parent',
+  );
+});
+
+for (const lang of ['fr', 'ar'])
+  test(`« mode parent » ne s’affiche plus (${lang})`, async ({page}) => {
+    await serveurParent(page, {copies: []});
+    await ouvrir(page, famille([enfant('k1', 'Enfant A')], {lang}));
+    const sansMode = async () =>
+      expect(await page.locator('body').innerText()).not.toMatch(/mode parent|وضع الوالدين/i);
+    await espaceParent(page);
+    await sansMode();
+    await rubrique(page, 'reglages');
+    await sansMode();
+    await page.click('[data-act="md-parent"]');
+    await expect(fenetre(page).locator('.warn')).toBeVisible();
+    await sansMode();
+    await page.check('#md-coche');
+    await page.click('[data-act="md-parent-ok"]');
+    await expect(page.locator('#fa-form')).toBeVisible();
+    await sansMode();
+    await page.click('#fa-form [data-act="fa-retour"]');
+    await expect(page.locator('#accueil')).toBeVisible();
+    await sansMode();
+  });
 
 test('en arabe : avertissement complet, de droite à gauche', async ({page}) => {
   const arabe = famille([enfant('k1', 'سلمى'), enfant('k2', 'يونس')], {lang: 'ar'});

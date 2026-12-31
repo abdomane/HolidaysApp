@@ -28,9 +28,12 @@ enfants y restent : elles ne partent en ligne que si vous reliez la tablette
 
 3. Premier lancement
 
-   Créez le profil de votre enfant (prénom, fille ou garçon, couleur), les dates
-   des vacances et un code parent à 4 chiffres (commun à toute la famille).
-   Dans l'Espace parent (onglet Parent), vous pouvez ensuite :
+   « Cet appareil est pour… » : choisissez « Mes enfants » (« Moi, le parent »
+   sert à votre propre téléphone). Créez le profil de votre enfant (prénom,
+   fille ou garçon, couleur), les dates des vacances et un code parent à
+   4 chiffres, saisi deux fois (commun à toute la famille).
+   Dans l'Espace parent (touchez le rond de l'enfant, en haut, puis « Parent »),
+   vous pouvez ensuite :
    - ajouter d'autres enfants : chacun a son programme, ses étoiles et ses
      récompenses, et l'appli demande « Qui es-tu ? » au lancement ;
    - choisir la sourate à mémoriser (et la plage de versets) et la liste des
@@ -47,7 +50,7 @@ enfants y restent : elles ne partent en ligne que si vous reliez la tablette
 
 4. Compétitions entre enfants, malus et tablettes reliées
 
-   Tout se règle dans l'Espace parent (onglet Parent).
+   Tout se règle dans l'Espace parent.
 
    Malus (carte « Malus »)
    - Choisissez l'enfant, puis touchez un motif : prière oubliée, comportement

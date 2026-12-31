@@ -1,16 +1,28 @@
-// Premier lancement : l'écran coupé en deux, « enfant » en haut, « parent » en bas.
+// Premier lancement : « Cet appareil est pour… », les enfants en haut, le parent en bas, puis la fiche et son code.
 import {expect, test} from '@playwright/test';
 import {debutante} from '../fixtures/jeux.js';
-import {creerProfil, lire, ouvrir} from '../support/app.js';
+import {composer, creerProfil, lire, onglet, ouvrir, versOnglet} from '../support/app.js';
 import {connecter, enfants, ligne, serveurParent} from '../support/serveur-parent.js';
 
 const TEXTES = {
   fr: {
-    enfant: /Je suis un enfant\s*Touche ici/,
-    parent: /Je suis un parent\s*Suivre mes enfants/,
+    titre: 'Cet appareil est pour…',
+    enfant: /Mes enfants\s*Ils notent ici leurs missions et gagnent des étoiles/,
+    parent: /Moi, le parent\s*Suivre mes enfants à distance/,
     retour: 'Retour',
+    manque: 'Choisissez un code parent à 4 chiffres.',
+    court: 'Le code doit avoir 4 chiffres.',
+    differents: 'Les deux codes ne sont pas identiques.',
   },
-  ar: {enfant: /أنا طفل\s*المس هنا/, parent: /أنا من الوالدين\s*متابعة أطفالي/, retour: 'رجوع'},
+  ar: {
+    titre: 'هذا الجهاز لـ…',
+    enfant: /أطفالي\s*يسجّلون هنا مهامهم ويكسبون النجوم/,
+    parent: /لي أنا، ولي الأمر\s*متابعة أطفالي عن بُعد/,
+    retour: 'رجوع',
+    manque: 'اختاروا رمز الوالدين من 4 أرقام.',
+    court: 'يجب أن يتكوّن الرمز من 4 أرقام.',
+    differents: 'الرمزان غير متطابقين.',
+  },
 };
 const enfant = page => page.locator('[data-act="ac-enfant"]');
 const parent = page => page.locator('#accueil [data-act="fa-ouvrir"]');
@@ -34,6 +46,7 @@ for (const langue of ['fr', 'ar'])
     test('deux grands boutons : l’enfant sur deux tiers, le parent sur un tiers', async ({page}) => {
       const erreurs = await premier(page, langue);
       await expect(page.locator('html')).toHaveAttribute('dir', langue === 'ar' ? 'rtl' : 'ltr');
+      await expect(page.getByRole('heading', {name: t.titre})).toBeVisible();
       await expect(enfant(page)).toHaveText(t.enfant);
       await expect(parent(page)).toHaveText(t.parent);
       // la fenêtre monte en s'ouvrant : on mesure une fois arrivée
@@ -44,6 +57,13 @@ for (const langue of ['fr', 'ar'])
       expect(h.height / b.height).toBeGreaterThan(1.6);
       expect(b.y + b.height).toBeCloseTo(844, 0);
       expect(await deborde(page)).toBeLessThanOrEqual(0);
+      const milieu = await page.locator('#sht').evaluate(el => {
+        const texte = document.createRange();
+        texte.selectNodeContents(el);
+        const {left, right} = texte.getBoundingClientRect();
+        return (left + right) / 2;
+      });
+      expect(Math.abs(milieu - 195)).toBeLessThanOrEqual(1);
       await expect(page.locator('#shx')).toBeHidden();
       await page.keyboard.press('Escape');
       await auChoix(page);
@@ -66,6 +86,40 @@ for (const langue of ['fr', 'ar'])
       await auChoix(page);
       await page.goForward();
       await expect(page.locator('#ob-name')).toHaveValue('Enfant A');
+    });
+
+    test('fiche : sans les 4 chiffres saisis deux fois, rien ne s’enregistre et rien ne s’efface', async ({
+      page,
+    }) => {
+      await premier(page, langue);
+      await enfant(page).click();
+      await page.fill('#ob-name', 'Enfant A');
+      const valider = () => page.click('#ob button[type=submit]');
+      const refus = async (message, champ) => {
+        await valider();
+        await expect(page.locator('#toast')).toHaveText(message);
+        await expect(page.locator(champ)).toBeFocused();
+        await expect(page.locator('#ob-name')).toHaveValue('Enfant A');
+        expect(await lire(page)).toBeNull();
+      };
+      await refus(t.manque, '#ob-pin');
+      await page.fill('#ob-pin', '12');
+      await refus(t.court, '#ob-pin');
+      await page.fill('#ob-pin', '4821');
+      await refus(t.differents, '#ob-pin2');
+      await page.fill('#ob-pin2', '4812');
+      await refus(t.differents, '#ob-pin2');
+      await expect(page.locator('#ob-pin')).toHaveValue('4821');
+      await expect(page.locator('#ob-pin2')).toHaveValue('4812');
+      expect(await deborde(page)).toBeLessThanOrEqual(0);
+      await page.fill('#ob-pin2', '4821');
+      await valider();
+      await expect(page.locator('#sheet')).toBeHidden();
+      await onglet(page, 'aujourdhui');
+      await versOnglet(page, 'parent');
+      await composer(page, '4821');
+      await expect(page.locator('#v-parent')).toBeVisible();
+      expect((await lire(page)).pin).toBe('4821');
     });
 
     test('parent : la connexion, « Retour » et le retour du téléphone ramènent au choix', async ({page}) => {

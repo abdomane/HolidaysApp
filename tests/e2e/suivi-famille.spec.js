@@ -1,4 +1,4 @@
-// Le téléphone du parent : « Je suis parent » au premier lancement, connexion, puis suivi en lecture seule.
+// Le téléphone du parent : « Moi, le parent » au premier lancement, connexion, puis suivi en lecture seule.
 import {expect, test} from '@playwright/test';
 import {enfant, famille} from '../fixtures/jeux.js';
 import {creerProfil, espaceParent, ouvrir, rubrique} from '../support/app.js';
@@ -80,7 +80,7 @@ test('en arabe : textes, noms et sens de lecture', async ({page}) => {
   await serveurParent(page, {copies: copies(['سلمى', 'يونس'])});
   await ouvrir(page);
   await page.locator('label:has([name="ob-lang"][value="ar"])').click();
-  await expect(page.locator('[data-act="fa-ouvrir"]')).toContainText('أنا من الوالدين');
+  await expect(page.locator('[data-act="fa-ouvrir"]')).toContainText('لي أنا، ولي الأمر');
   await connecter(page);
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('#v-suivi h1')).toHaveText('أطفالكم');
@@ -496,7 +496,7 @@ test.describe('application publiée', () => {
     return versSupabase;
   }
 
-  test('« Je suis parent » s’affiche au premier lancement, et rien ne part vers Supabase', async ({
+  test('« Moi, le parent » s’affiche au premier lancement, et rien ne part vers Supabase', async ({
     page,
     baseURL,
   }) => {
