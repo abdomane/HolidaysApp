@@ -113,7 +113,7 @@ HolidaysApp/
 │  ├─ unit/                     Vitest : core, state, sync
 │  ├─ caracterisation/          Résultats actuels figés (étoiles, badges, plan, défis)
 │  ├─ e2e/                      Playwright : parcours de la section 14 de l'audit
-│  ├─ faux-serveur/             Faux Firebase (existant), puis faux Supabase si utile
+│  ├─ support/                  Faux serveurs (Supabase) et aides des tests
 │  └─ fixtures/                 Jeux JSON anonymisés + script de génération
 │
 ├─ scripts/                     anonymiser.mjs, mesurer.mjs (taille, ESLint, doublons)
@@ -123,7 +123,7 @@ HolidaysApp/
 │  ├─ MODELE-DE-DONNEES.md  REGLES-METIER.md  PARCOURS-UTILISATEUR.md
 │  ├─ adr/                      Décisions d'architecture, une page chacune
 │  ├─ securite/                 Analyse RGPD, matrice de permissions (Phases 1 et 7)
-│  └─ utilisateur/              LISEZMOI parent, guide Firebase puis guide famille
+│  └─ utilisateur/              LISEZMOI parent, guide famille
 │
 └─ .github/
    ├─ workflows/                ci.yml  deploy.yml  (db.yml à la Phase 1)

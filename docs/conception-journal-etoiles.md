@@ -1,5 +1,8 @@
 # Conception : le journal des étoiles (lot L5)
 
+> **2026-12-31** : Firebase est abandonné (ADR 0005). Ce qui le cite ici, dont le dossier `sync/firebase/`, décrit
+> l'état d'alors.
+
 **Statut : validé par le propriétaire le 2026-12-26, avec deux changements.** Le reste du document décrit l'état d'avant
 ces décisions (`dev` à `574c7d8`).
 

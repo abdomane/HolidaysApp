@@ -25,7 +25,7 @@ function tablette() {
     pin: 'SENTINELLE-pin',
     cur: 'k1',
     kids: [moi, soeur],
-    sync: {url: 'https://SENTINELLE-base.firebaseio.com', fam: 'SENTINELLEclefamille1234', last: 1},
+    sync: {url: 'https://SENTINELLE-base.exemple.invalid', fam: 'SENTINELLEclefamille1234', last: 1},
     mty: [{id: 'm1', k: '', t: 'Motif de la famille', v: 2}],
     fam: {
       malus: {

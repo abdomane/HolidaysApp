@@ -1,5 +1,8 @@
 # Étape 7 — Confidentialité et préparation de la bêta
 
+> **2026-12-31** : l'application, ses tests et ses guides ne portent plus de reste de Firebase. La suppression du
+> projet Firebase en ligne reste à faire par le propriétaire.
+
 Inventaire à vérifier et appliquer manuellement. Aucun changement de code ni aucune décision juridique n’est fait ici.
 Les documents cités sont des instantanés datés : leurs cases et leurs dates ne prouvent pas l’état actuel.
 

@@ -97,8 +97,8 @@ accesseur (`setStore`, `setSt`, `setBadData`). `state/` et `sync/` importent enc
   pièces et journées ne viennent jamais d'en ligne.
 - Le téléphone du parent (compte e-mail) suit les enfants, répond aux demandes, règle listes et plans, crée les défis,
   invite un autre parent et gère les groupes de familles.
-- **Firebase est abandonné** : l'application ne lui parle plus. Il reste des tests, des outils (`tests/legacy/`), une
-  partie de `LISEZMOI.txt` et la lecture d'anciennes données, à retirer dans une PR à part.
+- **Firebase est abandonné** : l'application ne lui parle plus, et les derniers restes sont retirés (2026-12-31). Des
+  données d'une tablette qui portent encore son ancien champ `sync` perdent ce seul champ à la lecture.
 
 ## Règles métier à ne jamais modifier sans accord explicite
 
@@ -109,10 +109,9 @@ Les « tests de caractérisation » du lot L0 existent pour figer ces règles av
 - **Pièces d'or** : gagnées par les bonnes actions que le parent valide, et par les missions faites **hors de la liste du jour** (1 pièce par mission par défaut, 0 à 10 réglable par tâche dans `s.pcm` ; calculées, pas enregistrées). Bonnes actions : (1 à 20 pièces chacune, ≤ 12 actions au catalogue, ≤ 5 déclarations par jour, ≤ 10 en attente). Elles sont à l'enfant, pas à un plan. L'enfant demande de convertir des blocs de 4 pièces contre 1 étoile ; les pièces demandées sont réservées jusqu'à la réponse du parent. Jamais plus de pièces converties que de pièces gagnées. Pas de classement, de malus ni de défi sur les pièces. Locales à la tablette (non synchronisées) pour l'instant.
 - **Habitudes du jour** (`src/core/habitudes.js`, catalogue `k.ha`, ≤ 8, 4 au départ : lit, dents, eau, lecture) : l'enfant coche, une fois par jour et seulement aujourd'hui ; le parent valide (une par une ou « tout valider ») ; chaque habitude validée rapporte les pièces d'or de son catalogue (0 à 20, 1 par défaut ; à 0, elle se coche et se valide sans rien rapporter, affichée « sans pièce »). Elles passent par `ba` : cochée, elle attend dans `ba.req` avec `h` (habitude) et `jr` (jour), validée elle devient une ligne de `ba.got`. Elles ne comptent pas dans les limites des bonnes actions libres (5 par jour, 10 en attente). Rien n'est gagné avant la validation. `ba.got` garde les 3000 dernières lignes (était 500).
 - **Étoiles disponibles** = max(0, gagnées − dépensées (récompenses obtenues) − réservées (demandes en attente) − malus retirés). **Dette** = ce que les malus retirent au-delà : max(0, malus retirés − max(0, gagnées − dépensées − réservées)). Les malus étant soustraits du cumul des étoiles gagnées, la dette se rembourse toute seule avec les étoiles gagnées ensuite, et s'efface si le parent supprime le malus ou baisse le coefficient. Affichée « dette de N étoiles ».
-- **Malus** : valeur `v`, ou `floor(v/2)` si le malus est marqué « racheté ». **Malus retirés** = `floor(somme de ces valeurs × coefficient)`. Le coefficient vaut pour toute la famille : 0, 0,5 ou 1, **0 par défaut** (`store.mco`). Il s'applique à tous les malus notés, anciens compris, et les données des malus ne sont jamais effacées. Tant qu'il vaut 0, l'enfant ne voit aucun malus ; au-dessus, il les revoit. Le parent le règle à côté de la liste des malus, sur la tablette ou sur le téléphone ; il voyage par Firebase (`coef`), par la copie vers le téléphone (`coefMalus`) et par Supabase (ligne `reglages` de genre `coef`, migration 10).
+- **Malus** : valeur `v`, ou `floor(v/2)` si le malus est marqué « racheté ». **Malus retirés** = `floor(somme de ces valeurs × coefficient)`. Le coefficient vaut pour toute la famille : 0, 0,5 ou 1, **0 par défaut** (`store.mco`). Il s'applique à tous les malus notés, anciens compris, et les données des malus ne sont jamais effacées. Tant qu'il vaut 0, l'enfant ne voit aucun malus ; au-dessus, il les revoit. Le parent le règle à côté de la liste des malus, sur la tablette ou sur le téléphone ; il voyage par la copie vers le téléphone (`coefMalus`) et par Supabase (ligne `reglages` de genre `coef`, migration 10).
 - **Classement équitable** : réussi / requis, de d1 à min(d2, aujourd'hui). **Défi d'équipe** réussi si le total de journées complètes atteint `o`, le bonus `b` va aux participants. Les prix sont idempotents (`prix.some(id)`).
 - 13 badges de plan, plus des badges cumulés sur tous les plans : sourates mémorisées (3, 5, 10 sourates entières, récitées ou cochées « déjà connues » par le parent, chacune comptée une fois ; cocher ne donne ni étoile ni pièce, liste `k.conn` de l’enfant, sur la tablette seulement), sourates révisées (20, 37, 80 distinctes), heures par langue (2, 5, 10, 20 h ; anglais, français, arabe), visibles si l'enfant a l'activité. Étoiles, récompenses, bonus et badges se cumulent d'un plan à l'autre. Limites : 8 enfants, programme ≤ 62 jours, ≤ 10 tâches (`MAXT`), ≤ 60 versets (`MAXV`), défi ≤ 8 participants, malus de 1 à 50. Identifiants : `/^[A-Za-z0-9]{4,40}$/`.
-- Clé de famille : 20 à 40 caractères alphanumériques (24 générés). Adresse de base : seulement `https://…firebaseio.com`, `https://…firebasedatabase.app`, ou `http://127.0.0.1` depuis une page locale (`okUrl`).
 
 ## Où on en est (2026-12-31)
 
@@ -192,11 +191,11 @@ L6 (optimisation légère) vient après le Ramadan. Chaque étape doit rester d�
 
 ## Confidentialité et sécurité (le dépôt sera public)
 
-- **Aucune donnée réelle** dans le dépôt : ni prénoms d'enfants, ni sauvegarde exportée, ni capture d'écran montrant une clé de famille ou une adresse de base.
+- **Aucune donnée réelle** dans le dépôt : ni prénoms d'enfants, ni sauvegarde exportée, ni capture d'écran montrant un code de liaison ou d'invitation.
 - Aucun secret : ni mot de passe, ni jeton, ni clé `service_role`. Les clés « anon » de Supabase sont publiques par conception, rien d'autre ne l'est.
 - Les jeux de test sont **fabriqués** (voir `tests/legacy/test6.py` pour des constructeurs de données).
 - Le PIN parent d'une tablette permet de créer des malus ou des défis pour tous les enfants de la famille : c'est connu, à traiter avec les comptes (Phase 2).
-- Le lien d'invitation et la clé de famille ne doivent aller que vers les appareils du parent.
+- Un code de liaison ou d'invitation ne doit aller que vers les appareils du parent ou la personne invitée.
 - Les enfants sont mineurs et les données ont un caractère religieux : le cadrage RGPD (issue PH0-26) est à faire avant toute ouverture au-delà de la famille.
 
 ## Lancer l'application et les tests aujourd'hui

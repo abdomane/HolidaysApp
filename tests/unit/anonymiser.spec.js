@@ -4,7 +4,7 @@ import {enCours} from '../fixtures/jeux.js';
 
 test('anonymisation : ni texte libre, ni code parent, ni famille', () => {
   const jeu = enCours();
-  jeu.sync = {url: 'https://secret.firebasedatabase.app', fam: 'CleSecrete0000000000', last: 1};
+  jeu.sync = {url: 'https://secret.exemple.invalid', fam: 'CleSecrete0000000000', last: 1};
   const k = jeu.kids[0];
   k.s.name = 'PrenomSecret';
   k.s.cust.csport.t = 'TacheSecrete';

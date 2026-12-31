@@ -1,5 +1,8 @@
 # Ouvrir la bêta : conditions et calendrier
 
+> **Mention du 2026-12-31**, sans toucher au texte ni aux cases : l'application n'utilise plus Firebase
+> ([ADR 0005](../adr/0005-une-seule-base.md)). La suppression du projet reste à faire par le propriétaire.
+
 **Mis à jour le 2026-12-26 avec les réponses du propriétaire : tout finir avant la fin de l'année.** Détails :
 [familles et grandes familles](conception-grandes-familles.md), [invitations](conception-invitations.md),
 [comparatif des bases](comparatif-bases.md) et [dossier RGPD](rgpd-dossier.md). 🧑 le propriétaire, 🤖 Claude.

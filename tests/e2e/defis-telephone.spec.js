@@ -65,6 +65,8 @@ async function ouvrirDefis(page, {lang = 'fr', defis = {}} = {}) {
   const erreurs = await ouvrir(page);
   if (lang === 'ar') await page.locator('label:has([name="ob-lang"][value="ar"])').click();
   await connecter(page);
+  const sousTitre = {fr: 'Créer un défi, voir ceux en cours', ar: 'إنشاء تحدٍّ والاطّلاع على التحديات الجارية'};
+  await expect(page.locator('[data-act="fa-defis"] small')).toHaveText(sousTitre[lang]);
   await page.click('[data-act="fa-defis"]');
   return {etat, recues, erreurs};
 }

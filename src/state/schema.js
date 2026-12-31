@@ -537,12 +537,7 @@ export function normStore(x) {
     pin: tablette.pin,
     cur: tablette.cur,
     kids,
-    fam: obj(x.sync)
-      ? detacher(
-          fam,
-          kids.map(k => k.gid),
-        )
-      : fam, // x.sync : l'ancienne famille Firebase, quittée
+    fam,
     mty: normMty(x.mty),
     mco: normCoef(x.mco),
   };

@@ -38,7 +38,7 @@ d'abord ceux que lit l'enfant (mot du bonus, « Mon objectif », première page,
 | Trop de défis. Supprimez-en un ancien d’abord.                                               | التحديات كثيرة جدًا. احذفوا تحديًا قديمًا أولًا.                                |     |
 | Votre famille est déjà dans ce groupe.                                                       | عائلتكم في هذه المجموعة بالفعل.                                             |     |
 | Groupes                                                                                      | المجموعات                                                                   |     |
-| Créer un défi, voir ceux en cours                                                            | إنشاء تحدٍّ ومتابعة الجارية                                                   |     |
+| Créer un défi, voir ceux en cours                                                            | إنشاء تحدٍّ والاطّلاع على التحديات الجارية                                     |     |
 | Les défis se créent sur le téléphone des parents : « Je suis un parent », puis « Défis ».    | تُنشأ التحديات من هاتف الوالدين: «أنا من الوالدين» ثم «التحديات».            |     |
 | Seules les familles de ce groupe verront ce défi.                                            | لن ترى هذا التحدي إلا عائلات هذه المجموعة.                                  |     |
 | Aucune autre famille ne verra ce défi.                                                       | لن ترى أي عائلة أخرى هذا التحدي.                                            |     |
