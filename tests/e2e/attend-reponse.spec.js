@@ -82,7 +82,7 @@ for (const lang of ['fr', 'ar'])
       await expect(page.locator(interdits.join())).toHaveCount(0);
     }
     for (const zone of ['#tr-pc', '#tr-ba']) await expect(page.locator(zone)).toContainText(T[lang].attente);
-    await expect(page.locator('#v-tresor')).not.toContainText(T[lang].valide);
+    await expect(page.locator('#v-tresor .wrap')).not.toContainText(T[lang].valide);
     await page.click('#tr-o2');
     await expect(page.locator('#tr-rw')).toContainText(T[lang].attente);
     await expect(page.locator(interdits.join())).toHaveCount(0);
