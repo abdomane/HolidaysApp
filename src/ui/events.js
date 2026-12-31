@@ -18,7 +18,7 @@ import {applyLang, applyTheme} from './theme.js';
 import {dayLine} from './views/bilan.js';
 import {memNote} from './views/parent.js';
 import {adresse, bump, buzz, go, render, setLang, show, switchKid, sync} from './render.js';
-import {syncNow} from '../sync/famille.js';
+import {syncCache, syncRetour} from '../sync/famille.js';
 import {OUVERT, compte, envois} from '../sync/supabase/suivi.js';
 import {dfDraft} from './views/defis-creer.js';
 import {ouvrirConfidentialite} from './views/confidentialite.js';
@@ -366,7 +366,8 @@ addEventListener('hashchange', () => {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     saveNow();
-    envois.maintenant();
+    envois.cacher();
+    syncCache();
     partir();
     return;
   }
@@ -379,12 +380,15 @@ document.addEventListener('visibilitychange', () => {
     ui.prev = null;
     render();
   }
-  syncNow();
-  envois.maintenant();
+  syncRetour();
+  envois.retour();
   revenirAuxRubriques(); // téléphone du parent
   actualiserSuivi();
 });
-addEventListener('online', () => envois.maintenant());
+addEventListener('online', () => {
+  syncRetour({reseau: true});
+  envois.retour({reseau: true});
+});
 addEventListener('pagehide', saveNow);
 addEventListener('claude:export', e => {
   safely(() =>
