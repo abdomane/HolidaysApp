@@ -7,7 +7,7 @@
 }
 html {
   min-height: 100%;
-  scrollbar-gutter: stable; /* sur ordinateur, rien ne bouge quand la barre de défilement apparaît */
+  overflow-y: scroll; /* sur ordinateur, rien ne bouge quand la barre de défilement apparaît */
   background:
     linear-gradient(180deg, var(--pink) 0%, #fff 420px) no-repeat,
     #fff;

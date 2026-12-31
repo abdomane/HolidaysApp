@@ -150,6 +150,12 @@ export function compteParent(projet, outils = {}) {
       return {ok: false, raison: client.connecte() ? refusDeChangement(r) : 'session'};
     },
 
+    /* L'adresse du compte connecté, ou '' si elle n'a pas pu être lue. */
+    async adresse() {
+      const r = await client.monCompte();
+      return (r.ok && r.donnees?.email) || '';
+    },
+
     /* Le lien d'un e-mail, {acces, suite} : à qui est ce compte ? {ok: true, email}, ou {ok: false, raison} :
        lien (utilisé, trop vieux), limite, reseau, serveur. */
     async compteDuLien(lien) {

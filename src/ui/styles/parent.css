@@ -32,6 +32,35 @@
   justify-content: flex-end;
   gap: 8px;
 }
+/* Le bas de page des parents */
+.pied {
+  max-width: 1240px;
+  margin: 28px auto 0;
+  padding: 14px var(--gut) 20px;
+  border-top: 2px solid var(--pink-2);
+  font: 600 15px/1.3 var(--fd);
+}
+.pied p,
+.pied ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pied .lnk {
+  min-height: 48px;
+  margin: 0;
+}
+.pied a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--rasp-d);
+}
 /* Menu vertical des rubriques : à côté du contenu sur grand écran, page d'accueil sur petit écran. */
 .pshell {
   display: grid;

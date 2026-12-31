@@ -106,7 +106,7 @@
   background: #fff;
   box-shadow: 0 2px 8px var(--ombre);
 }
-/* Jardin ou Sourate : le même sélecteur, à la même place, sous la barre du haut */
+/* Jardin ou Sourate : le même sélecteur que les onglets des Résultats, à la même place, sous la bande bleue */
 .duo .ong {
   grid-template-columns: 1fr 1fr;
 }

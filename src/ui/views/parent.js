@@ -1,5 +1,5 @@
 /* Espace parent. */
-import {lienConfidentialite} from './confidentialite.js';
+import {poserPied} from './confidentialite.js';
 import {carteDemenagement} from './demenagement.js';
 import {SAR, SCN, SFR} from '../../data/sourates.js';
 import {JUZ} from '../../data/juz.js';
@@ -173,6 +173,7 @@ export function renderParent(P) {
             'الأطفال، المهام، السور، البرنامج، المكافآت والحصيلة.',
           );
   boutonLangue($('#plg'));
+  poserPied($('#p-pied'));
   const stp = (k, lab, lo, hi) =>
     `<div class="kv"><span>${lab}</span><div class="stp"><button data-act="st" data-k="${k}" data-v="-1" aria-label="${L('Moins', 'أقل')}" ${s[k] <= lo ? 'disabled' : ''}>−</button><output>${s[k]}</output><button data-act="st" data-k="${k}" data-v="1" aria-label="${L('Plus', 'أكثر')}" ${s[k] >= hi ? 'disabled' : ''}>+</button></div></div>`;
   const prow = P.all
@@ -294,7 +295,7 @@ export function renderParent(P) {
     bilan: () => [carteBilan(st, {malus: malusList(st.gid), classe: 'card wide'})],
     reglages: () => [
       `<div class="card" id="c-set"><h2>${L('Réglages', 'الإعدادات')}</h2><p class="lab" id="lgl">${L('Langue de l’application', 'لغة التطبيق')}</p><div class="seg2" role="radiogroup" aria-labelledby="lgl"><label><input type="radio" name="p-lang" value="fr" ${AR() ? '' : 'checked'}><span>Français</span></label><label><input type="radio" name="p-lang" value="ar" ${AR() ? 'checked' : ''}><span>العربية</span></label></div>
-      <p class="small" id="p-ver">${L('Version de l’application', 'إصدار التطبيق')}${NB}: ${__VERSION__}</p>${lienConfidentialite()}</div>`,
+      <p class="small" id="p-ver">${L('Version de l’application', 'إصدار التطبيق')}${NB}: ${__VERSION__}</p></div>`,
       carteCode(),
       carteDecor(),
       `<div class="card" id="c-bk"><h2>${L('Sauvegarde', 'النسخ الاحتياطي')}</h2><p class="small">${texteSauvegarde()}</p><button class="btn2 main" data-act="bk-copy">${L('Copier la sauvegarde', 'حفظ نسخة احتياطية')}</button>${framed ? '' : `<button class="btn2" data-act="bk-dl">${L('Télécharger la sauvegarde', 'تنزيل النسخة الاحتياطية')}</button>`}

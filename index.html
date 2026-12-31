@@ -91,15 +91,15 @@
     <div class="hrow"><div><h1 class="hi" data-t="et">Mes résultats</h1><p class="date" id="tr-lead"></p></div></div>
   </header>
   <div class="wrap">
-    <div class="scene trs">
-      <div class="trbig"><span class="trimg" data-ill="star" aria-hidden="true"></span><div><b id="tr-n">0</b><span id="tr-sub"></span></div></div>
-      <div class="trbig tco"><span class="trimg" data-ill="coin" aria-hidden="true"></span><div><b id="tr-c">0</b><span id="tr-csub"></span></div></div>
-      <div class="trbig tma"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4" fill="currentColor"/><path fill="#fff" d="M7 10.8h10v2.4H7z"/></svg><div><b id="tr-m">0</b><span id="tr-msub"></span></div></div>
-    </div>
     <div class="ong" role="tablist" data-ta="et">
       <button role="tab" id="tr-o1" aria-controls="tr-p1" data-act="tr-o" data-v="" data-t="o1">Résultats</button>
       <button role="tab" id="tr-o2" aria-controls="tr-p2" data-act="tr-o" data-v="recompenses" data-t="o2">Récompenses</button>
       <button role="tab" id="tr-o3" aria-controls="tr-p3" data-act="tr-o" data-v="badges" data-t="o3">Badges</button>
+    </div>
+    <div class="scene trs">
+      <div class="trbig"><span class="trimg" data-ill="star" aria-hidden="true"></span><div><b id="tr-n">0</b><span id="tr-sub"></span></div></div>
+      <div class="trbig tco"><span class="trimg" data-ill="coin" aria-hidden="true"></span><div><b id="tr-c">0</b><span id="tr-csub"></span></div></div>
+      <div class="trbig tma"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4" fill="currentColor"/><path fill="#fff" d="M7 10.8h10v2.4H7z"/></svg><div><b id="tr-m">0</b><span id="tr-msub"></span></div></div>
     </div>
     <div id="tr-p1" role="tabpanel" aria-labelledby="tr-o1">
     <div id="tr-lvl"></div>
@@ -137,13 +137,15 @@
       <div class="pgrid" id="pbody"></div>
     </div>
   </div>
+  <footer class="pied" id="p-pied"></footer>
 </section>
 
 <section id="v-suivi" class="view" hidden>
   <header class="band">
-    <div class="hrow"><button class="rond" id="sf-ret" data-act="fa-haut" hidden></button><div><h1 class="hi" id="sf-h" tabindex="-1"></h1><p class="date" id="sf-s"></p></div><div class="pact"><button class="rond" id="sf-lire" data-act="fa-lire" hidden></button><button class="rond" id="sf-lang" data-act="lang"></button></div></div>
+    <div class="hrow"><button class="rond" id="sf-ret" data-act="fa-haut" hidden></button><div><h1 class="hi" id="sf-h" tabindex="-1"></h1><p class="date" id="sf-s"></p></div><div class="pact"><button class="rond" id="sf-lire" data-act="fa-lire" hidden></button><button class="rond" id="sf-lang" data-act="lang"></button><button class="rond" id="sf-moi" data-act="mc-moi" aria-haspopup="dialog" hidden></button></div></div>
   </header>
   <div class="wrap" id="sf-body"></div>
+  <footer class="pied" id="sf-pied"></footer>
 </section>
 </main>
 

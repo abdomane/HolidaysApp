@@ -58,6 +58,35 @@ for (const lang of ['fr', 'ar'])
     });
 
 for (const lang of ['fr', 'ar'])
+  test(`les onglets du Jardin et des Résultats sont au même endroit (${lang})`, async ({page}) => {
+    await ouvrir(page, {...grandeFamille(), lang});
+    await fermer(page);
+    for (const [largeur, hauteur] of LARGEURS) {
+      await page.setViewportSize({width: largeur, height: hauteur});
+      let modele;
+      for (const vue of ['jardin', 'hashr', 'tresor']) {
+        await onglet(page, vue);
+        await page.evaluate(() => scrollTo(0, 0));
+        const barre = page.locator(`#v-${vue} .ong`);
+        const style = await barre.evaluate(e => {
+          const b = getComputedStyle(e.querySelector('button'));
+          return [getComputedStyle(e).backgroundColor, b.font, b.color, b.minHeight].join('|');
+        });
+        const b = await barre.boundingBox();
+        const bande = await page.locator(`#v-${vue} .band`).boundingBox();
+        expect(b.y).toBeGreaterThanOrEqual(bande.y + bande.height);
+        modele ??= {b, style};
+        expect(style).toBe(modele.style);
+        for (const c of ['x', 'y', 'width', 'height'])
+          expect(Math.abs(b[c] - modele.b[c]), `${vue}, ${largeur} px, ${c}`).toBeLessThanOrEqual(1);
+      }
+      // la bande des étoiles vient ensuite
+      const trs = await page.locator('.trs').boundingBox();
+      expect(trs.y).toBeGreaterThanOrEqual(modele.b.y + modele.b.height);
+    }
+  });
+
+for (const lang of ['fr', 'ar'])
   test(`le collier et la médaille : la même bande, et seulement dans Ma sourate (${lang})`, async ({
     browser,
   }) => {
