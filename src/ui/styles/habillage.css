@@ -628,7 +628,9 @@ body {
 .sheet.choix .lsw {
   margin-inline: var(--gut);
 }
-.choix-t {
+/* cet écran n'a pas de bouton « fermer » : le titre ne lui réserve pas de place, il reste centré */
+.sh h2.choix-t {
+  padding-inline-end: 0;
   margin: 2px var(--gut) 14px;
   text-align: center;
   color: var(--ink);

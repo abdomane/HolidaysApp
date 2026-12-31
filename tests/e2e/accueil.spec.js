@@ -57,6 +57,13 @@ for (const langue of ['fr', 'ar'])
       expect(h.height / b.height).toBeGreaterThan(1.6);
       expect(b.y + b.height).toBeCloseTo(844, 0);
       expect(await deborde(page)).toBeLessThanOrEqual(0);
+      const milieu = await page.locator('#sht').evaluate(el => {
+        const texte = document.createRange();
+        texte.selectNodeContents(el);
+        const {left, right} = texte.getBoundingClientRect();
+        return (left + right) / 2;
+      });
+      expect(Math.abs(milieu - 195)).toBeLessThanOrEqual(1);
       await expect(page.locator('#shx')).toBeHidden();
       await page.keyboard.press('Escape');
       await auChoix(page);
