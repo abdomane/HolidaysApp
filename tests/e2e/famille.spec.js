@@ -1,6 +1,6 @@
 // Défis et malus partagés entre deux tablettes reliées, contre un serveur simulé.
 import {expect, test} from '@playwright/test';
-import {defi, enfant, famille, jour, malus} from '../fixtures/jeux.js';
+import {defi, enfant, famille, malus} from '../fixtures/jeux.js';
 import {espaceParent, lire, onglet, ouvrir} from '../support/app.js';
 import {fausseFamille} from '../support/faux-famille.js';
 
@@ -216,27 +216,4 @@ test('F-06 : sans connexion, « Tout effacer » prévient avant de continuer', a
   expect((await lire(b)).kids[0].s.name).toBe('Enfant B');
   await b.click('[data-act="reset-force"]');
   await expect(b.locator('#accueil')).toBeVisible();
-});
-
-test('une tablette encore à l’ancienne base Firebase la quitte, sans rien perdre des siens', async ({
-  page,
-}) => {
-  const ailleurs = 'GIDAILLEURS1';
-  const demandes = [];
-  page.on('request', r => /firebase/.test(r.url()) && demandes.push(r.url()));
-  const fam = {
-    enfants: {[ailleurs]: {p: {n: 'Cousin', g: 'm', th: 'ocean'}, j: {[jour(20)]: [1, 5, 0]}, u: 1}},
-    malus: {[A]: {mal0000001: malus('mal0000001', 3)}},
-    defis: {defiavec01: defi('defiavec01', 'c', [A, ailleurs]), defisien01: defi('defisien01', 'c', [A])},
-  };
-  const sync = {url: 'https://exemple.firebasedatabase.app', fam: 'CleDeFamilleFabriquee000', last: 0};
-  erreurs.push(await ouvrir(page, famille([enfant('k1', 'Enfant A')], {fam, sync})));
-  await expect.poll(async () => (await lire(page)).sync).toBeUndefined();
-  const apres = (await lire(page)).fam;
-  expect([apres.enfants, Object.keys(apres.defis), Object.keys(apres.malus)]).toEqual([
-    {},
-    ['defisien01'],
-    [A],
-  ]);
-  expect(demandes).toEqual([]);
 });

@@ -10,7 +10,7 @@ Cherche dans le diff (`git diff main...HEAD`, ou les fichiers indiqués) :
 
 1. **Données réelles** : prénoms d'enfants ou de membres de la famille, sauvegardes exportées (`sauvegarde*.json`), captures d'écran qui montrent une clé de famille ou une adresse de base.
 2. **Secrets** : mots de passe, jetons, clés `service_role` de Supabase, clés d'API. Les clés « anon » de Supabase sont publiques par conception : ne les signale pas.
-3. **Clé de famille et PIN** : une clé de 20 à 40 caractères alphanumériques ou une adresse `firebaseio.com` / `firebasedatabase.app` réelle dans un test, un exemple ou la documentation. Les jeux de test doivent être fabriqués.
+3. **Codes et PIN** : un code de liaison ou d'invitation, un jeton de session ou un code parent réel dans un test, un exemple ou la documentation. Les jeux de test doivent être fabriqués.
 4. **Liens d'invitation** vers des appareils qui ne sont pas ceux du parent.
 5. **Injection** : une valeur saisie qui arrive dans `innerHTML` sans passer par `esc()`.
 

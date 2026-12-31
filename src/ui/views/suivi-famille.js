@@ -297,7 +297,7 @@ function boutonGrandeFamille(gf, courant) {
 }
 const boutonDefis = courant => `<button data-act="fa-defis" ${courant ? 'aria-current="page"' : ''}>
       <i class="sfi" aria-hidden="true">${ic('trophy')}</i>
-      <span>${L('Défis', 'التحديات')}<small>${L('Créer un défi, voir ceux en cours', 'إنشاء تحدٍّ ومتابعة الجارية')}</small></span>${ic('right')}</button>`;
+      <span>${L('Défis', 'التحديات')}<small>${L('Créer un défi, voir ceux en cours', 'إنشاء تحدٍّ والاطّلاع على التحديات الجارية')}</small></span>${ic('right')}</button>`;
 function sousCompte(inv) {
   const n = inv?.demandes.filter(d => d.verifiee).length;
   return n

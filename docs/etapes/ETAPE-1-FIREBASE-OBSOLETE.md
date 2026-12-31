@@ -1,5 +1,8 @@
 # Étape 1 — Repères pour le nettoyage Firebase
 
+> **Fait le 2026-12-31** (branche `chore/retrait-firebase`) : le champ `sync` n'est plus traité à part, les tests et
+> les guides sont à jour. Ce qui suit est l'inventaire d'avant.
+
 Cet inventaire garde la trace de l’étape sans appliquer de nettoyage. Le propriétaire a indiqué que Firebase est
 obsolète, que Supabase est la base utilisée et que le nettoyage général est déjà dans son backlog. Les changements
 temporaires de fixtures Firebase ont été annulés ; aucun de ces changements n’est conservé.

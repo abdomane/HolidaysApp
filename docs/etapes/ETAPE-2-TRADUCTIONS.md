@@ -1,5 +1,7 @@
 # Étape 2 — Endroits à modifier
 
+> **2026-12-31** : les restes de Firebase, laissés de côté ici, sont retirés.
+
 Cette liste est un aide-mémoire : les corrections décrites ci-dessous ne sont pas appliquées au code. Amira est fictive.
 Les modifications Firebase prévues dans le backlog sont laissées de côté.
 

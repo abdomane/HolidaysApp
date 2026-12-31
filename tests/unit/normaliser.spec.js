@@ -1,7 +1,7 @@
 // Normalisation commune : les règles, le rapport d'anomalies, et les données abîmées fabriquées.
 import {isDeepStrictEqual} from 'node:util';
 import {expect, test} from '@playwright/test';
-import {AUJOURDHUI, JEUX} from '../fixtures/jeux.js';
+import {AUJOURDHUI, JEUX, defi, jour, malus} from '../fixtures/jeux.js';
 import {empreinte, riche, variantes} from '../support/mutations.js';
 
 const Reelle = Date;
@@ -170,6 +170,31 @@ test('les données abîmées donnent toujours les mêmes données propres', asyn
   // passés sans rien de noté ; ancien et nouveau code comparés sur les 4 369 jeux, sans ces champs : aucune autre
   // différence. Avant : 3dc892eb6647f442)
   expect(empreinte(sorties)).toBe('1b6e75951919a8d8');
+});
+
+test('des données qui ont encore `sync` ne perdent rien : seul ce champ disparaît', async () => {
+  const {S} = await normaliser();
+  const donnees = structuredClone(JEUX.enCours());
+  const [k] = donnees.kids,
+    ailleurs = 'GIDAILLEURS1';
+  k.ba = {got: [{id: 'action01', t: 'Aider', n: 8, at: fixe}]}; // des pièces d'or
+  donnees.fam.defis = {
+    defisien01: defi('defisien01', 'c', [k.gid]),
+    defiavec01: defi('defiavec01', 'c', [k.gid, ailleurs]),
+  };
+  donnees.fam.malus[ailleurs] = {mal0000009: malus('mal0000009', 2)};
+  donnees.fam.enfants = {
+    [ailleurs]: {p: {n: 'Cousin', g: 'm', th: 'ocean'}, j: {[jour(20)]: [1, 5, 0]}, u: 1},
+  };
+  donnees.fam.dirty = {['malus/' + k.gid + '/mal0000001']: 1};
+  const avant = sansHasard(() => S.normStore(structuredClone(donnees)));
+  const sync = {url: 'https://exemple.invalid', fam: 'CleFabriquee00000000', last: 0};
+  const apres = sansHasard(() => S.normStore({...donnees, sync}));
+  expect(apres).toEqual(avant);
+  expect(apres).not.toHaveProperty('sync');
+  expect(Object.keys(apres.fam.defis)).toEqual(['defisien01', 'defiavec01']);
+  expect(Object.keys(apres.fam.malus)).toEqual([k.gid, ailleurs]);
+  expect(Object.keys(apres.fam.enfants)).toEqual([ailleurs]);
 });
 
 // Défauts trouvés en écrivant la normalisation commune.
