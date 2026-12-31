@@ -1103,6 +1103,10 @@ html[dir='rtl'] .pnav .pkc > svg {
   #v-parent.accueil:has(#attend:not(:empty)) > * {
     grid-column: 1/-1;
   }
+  /* une marge automatique réduirait la carte à son contenu, au milieu de sa colonne */
+  #v-parent.accueil:has(#attend:not(:empty)) > :is(#demenagement, #avis-code, #attend) {
+    margin-inline: 0;
+  }
   #v-parent.accueil:has(#attend:not(:empty)) > #attend {
     grid-column: 1;
     padding-inline-end: 0;
