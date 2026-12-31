@@ -83,7 +83,7 @@ trace.
 - **Premier passage :** si rien n'existe en ligne pour cet enfant, la tablette envoie ses listes. Aucune étape
   « reprendre les listes » n'est nécessaire.
 - **Avant la première réception,** la tablette met ses anciennes listes de côté une fois (copie de secours).
-- **Quand :** après chaque enregistrement (environ 4 s, comme la copie), toutes les 60 s et au retour dans
+- **Quand :** après chaque enregistrement (environ 4 s, comme la copie), toutes les 15 minutes (`src/sync/rythme.js`) et au retour dans
   l'application. **Hors ligne,** la tablette travaille comme aujourd'hui et envoie à la reconnexion.
 
 ## 5. Côté téléphone du parent

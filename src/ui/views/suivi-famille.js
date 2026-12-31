@@ -9,6 +9,7 @@ import {L} from '../../i18n/langue.js';
 import {N} from '../../i18n/nombres.js';
 import {initial, kidColor, kidName} from '../../state/enfant.js';
 import {ui} from '../../state/interface.js';
+import {ECART, RYTHME, aRefaire, etale, reprise} from '../../sync/rythme.js';
 import {OUVERT, compte} from '../../sync/supabase/suivi.js';
 import {closeSheet, openSheet, toast} from '../components/fenetres.js';
 import {boutonLangue} from '../components/drapeaux.js';
@@ -43,7 +44,6 @@ import {jourCourt} from './suivi-dates.js';
 import {nomPlan} from './suivi-plans.js';
 import {oublierCeux, oublierNoms, retenirNom} from './suivi-noms.js';
 
-const RYTHME = 60000;
 const DUREE_CODE = 10 * 60000; // comme `invitations.expire_le` dans la base
 
 export const ERREURS = {
@@ -435,6 +435,7 @@ export function renderSuiviFamille() {
   $('#sf-ret').innerHTML = ic('left');
   $('#sf-ret').setAttribute('aria-label', L('Retour', 'رجوع'));
   const lire = $('#sf-lire');
+  $('#sf-s').dataset.lu = suivi && ecran.sous === lecture() ? '1' : '';
   lire.hidden = !suivi || (ui.fa.lu && ui.fa.lu.accord !== 'donne');
   lire.disabled = !!ui.fa.occupe;
   lire.innerHTML = ic('relire');
@@ -454,10 +455,32 @@ export function renderSuiviFamille() {
 
 /* ——— Actions ——— */
 
-let minuteur = 0;
-/* La lecture suivante attend que le parent ait fini d'écrire. */
-function programmer() {
-  minuteur = setTimeout(() => (isTyping() ? programmer() : !document.hidden && actualiserSuivi()), RYTHME);
+let minuteur = 0,
+  horloge = 0;
+/* « il y a N minutes » avance entre deux lectures, sans rien demander au serveur. */
+function dater() {
+  const ligne = $('#sf-s');
+  if (ui.fa && ligne.dataset.lu) ligne.textContent = lecture();
+}
+/* La lecture suivante : au rythme commun, ou plus tôt après un échec. */
+function programmer(ms) {
+  clearTimeout(minuteur);
+  minuteur = setTimeout(lireAuCalme, ms ?? (ui.fa.echecs ? reprise(ui.fa.echecs) : etale(RYTHME)));
+}
+/* Elle attend que le parent ait fini d'écrire : on regarde de nouveau peu après. */
+function lireAuCalme() {
+  if (document.hidden) return; // « suiviRetour » reprendra
+  if (isTyping()) return programmer(ECART);
+  actualiserSuivi();
+}
+/* Retour dans l'application (reseau : le réseau revient). Trop tôt après la dernière lecture : on attend la suivante. */
+export function suiviRetour({reseau = false} = {}) {
+  const fa = ui.fa;
+  if (document.hidden || !fa || fa.page || !compte.connecte()) return;
+  const {essai, echecs} = fa;
+  if (aRefaire({essai, attente: false, echecs}, Date.now(), reseau)) return actualiserSuivi();
+  dater();
+  if (!fa.occupe) programmer(Math.max(0, essai + RYTHME - Date.now()));
 }
 export async function actualiserSuivi() {
   if (!ui.fa || ui.fa.page || !compte.connecte()) return;
@@ -469,11 +492,14 @@ export async function actualiserSuivi() {
   clearTimeout(minuteur);
   fa.occupe = true;
   fa.encore = false;
+  fa.essai = Date.now();
+  horloge ||= setInterval(dater, 15000);
   renderSuiviFamille();
   const r = await compte.lire();
   if (ui.fa !== fa) return; // déconnecté entre-temps
   fa.occupe = false;
   fa.erreur = r.ok ? '' : r.raison;
+  fa.echecs = r.ok ? 0 : fa.echecs + 1;
   if (r.ok) Object.assign(fa, {lu: r, luLe: Date.now()});
   else if (['session', 'sansFamille'].includes(r.raison)) fa.lu = null;
   renderSuiviFamille();
@@ -665,6 +691,7 @@ export function ouvrirSuivi({email = '', erreur: raison = ''} = {}) {
   if (!OUVERT) return;
   const ou = history.state?.fa || {};
   ui.fa = {email, erreur: raison, occupe: false, lu: null, luLe: 0, envois: new Map(), ou};
+  Object.assign(ui.fa, {essai: 0, echecs: 0}); // l'heure de la dernière lecture tentée, les échecs de suite
   closeSheet(true);
   renderSuiviFamille();
   revenirAuxRubriques(); // l'application rouverte
@@ -672,6 +699,8 @@ export function ouvrirSuivi({email = '', erreur: raison = ''} = {}) {
 }
 export function quitterSuivi() {
   clearTimeout(minuteur);
+  clearInterval(horloge);
+  horloge = 0;
   oublierNoms();
   if (history.state?.fa) history.replaceState(null, '');
   ui.fa = null;

@@ -31,7 +31,7 @@ import {afficherJour} from './views/saisie-habitudes.js';
 import {enregistrerElement, reglerCoefficient} from './views/suivi-modifier.js';
 import {changerMotDePasse} from './views/mot-de-passe.js';
 import {
-  actualiserSuivi,
+  suiviRetour,
   connecterParent,
   ouvrirSuivi,
   quitterSuivi,
@@ -383,11 +383,12 @@ document.addEventListener('visibilitychange', () => {
   syncRetour();
   envois.retour();
   revenirAuxRubriques(); // téléphone du parent
-  actualiserSuivi();
+  suiviRetour();
 });
 addEventListener('online', () => {
   syncRetour({reseau: true});
   envois.retour({reseau: true});
+  suiviRetour({reseau: true});
 });
 addEventListener('pagehide', saveNow);
 addEventListener('claude:export', e => {
