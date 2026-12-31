@@ -1,4 +1,5 @@
 // Normalisation commune : les règles, le rapport d'anomalies, et les données abîmées fabriquées.
+import {isDeepStrictEqual} from 'node:util';
 import {expect, test} from '@playwright/test';
 import {AUJOURDHUI, JEUX} from '../fixtures/jeux.js';
 import {empreinte, riche, variantes} from '../support/mutations.js';
@@ -136,7 +137,9 @@ test('une fois normalisées, les données ne bougent plus, quelle que soit la va
     const deux = sansHasard(() => S.normStore(structuredClone(une)));
     const trois = sansHasard(() => S.normStore(structuredClone(deux)));
     n++;
-    expect(trois, `${v.chemin} = ${JSON.stringify(v.valeur)}`).toEqual(deux);
+    // Des milliers de cas : expect, que Playwright enregistre comme une étape, n'est appelé que s'il y a un écart.
+    if (!isDeepStrictEqual(trois, deux))
+      expect(trois, `${v.chemin} = ${JSON.stringify(v.valeur)}`).toEqual(deux);
   }
   expect(n).toBeGreaterThan(4000);
 });
@@ -151,7 +154,8 @@ test('les données abîmées donnent toujours les mêmes données propres', asyn
   const sorties = [];
   for (const v of variantes()) {
     const {deco, ...reste} = sansHasard(() => S.normStore(v.donnees));
-    expect(deco).toBe('auto'); // le décor de la période, ajouté à la tablette : le reste n'a pas bougé
+    // le décor de la période, ajouté à la tablette : le reste n'a pas bougé
+    if (deco !== 'auto') expect(deco, v.chemin).toBe('auto');
     sorties.push(JSON.stringify(reste, tri));
   }
   expect(sorties.length).toBeGreaterThan(4000);
@@ -162,7 +166,10 @@ test('les données abîmées donnent toujours les mêmes données propres', asyn
   // (puis par la sortie de Firebase : plus de `sync`, ni dans les données ni dans le résultat ; ancien et nouveau code
   // comparés sur les mêmes 4 369 jeux sans `sync` : aucune autre différence)
   // (puis par les limites des défis en versets, 999 → 99999 pour l'objectif et les scores ; avec 999, dc05bd60c599a581)
-  expect(empreinte(sorties)).toBe('3dc892eb6647f442');
+  // (puis par le passé acquis, version 4 : `g` d'une journée passée, `s` d'une récitation, et les jours de récitation
+  // passés sans rien de noté ; ancien et nouveau code comparés sur les 4 369 jeux, sans ces champs : aucune autre
+  // différence. Avant : 3dc892eb6647f442)
+  expect(empreinte(sorties)).toBe('1b6e75951919a8d8');
 });
 
 // Défauts trouvés en écrivant la normalisation commune.

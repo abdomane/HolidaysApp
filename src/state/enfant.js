@@ -6,9 +6,11 @@ import {st} from './store.js';
 import {ui} from './interface.js';
 
 export const day = d => {
-  const x = (st.d[d] ||= {});
+  /* une journée passée qu'on commence à noter après coup ne rapporte rien (core/acquis.js) */
+  const x = (st.d[d] ||= d < today() ? {g: {}} : {});
   if (!Array.isArray(x.tk) || d >= today()) x.tk = [...st.s.tasks];
   if (!x.goal || d >= today()) x.goal = st.s.goal;
+  if (d >= today()) delete x.g; // figée trop tôt par une horloge en avance : elle reste à gagner
   return x;
 };
 /* La journée d'aujourd'hui retient la liste des tâches et l'objectif d'histoires en vigueur. */
@@ -17,6 +19,7 @@ export const retask = () => {
   if (x) {
     x.tk = [...st.s.tasks];
     x.goal = st.s.goal;
+    delete x.g;
   }
   ui.prev = null;
 };
