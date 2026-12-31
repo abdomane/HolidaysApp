@@ -1,4 +1,4 @@
-/* Plans de vacances : l'enfant porte son plan affiché (s, d, rec, old) et les autres dans pl.
+/* Plans de vacances : l'enfant porte son plan affiché (s, d, rec, old, dem) et les autres dans pl.
    Les étoiles, récompenses, bonus et badges obtenus sont à l'enfant : ils se cumulent d'un plan à l'autre. */
 import {SCN} from '../data/sourates.js';
 import {IDS, LANGUES, MAXP, MAXT} from '../data/programme.js';
@@ -6,7 +6,10 @@ import {span, today} from './dates.js';
 import {rid} from './ids.js';
 
 /* L'enfant vu plan par plan : le plan affiché d'abord, puis les autres. */
-export const vues = k => [k, ...(k.pl || []).map(p => ({...k, s: p.s, d: p.d, rec: p.rec, old: p.old}))];
+export const vues = k => [
+  k,
+  ...(k.pl || []).map(p => ({...k, s: p.s, d: p.d, rec: p.rec, old: p.old, dem: p.dem})),
+];
 
 const recitees = k => vues(k).flatMap(v => (v.rec ? [v.rec] : []).concat(v.old));
 const entiere = r => r.a === 1 && r.b === SCN[r.n - 1];
@@ -75,14 +78,17 @@ export const liste = k =>
   vues(k).sort((a, b) => (a.s.start < b.s.start ? -1 : a.s.start > b.s.start ? 1 : 0));
 export const chevauche = (k, a, b, pid) =>
   vues(k).some(v => v.s.pid !== pid && a <= v.s.end && b >= v.s.start);
-export const vide = v => !Object.keys(v.d).length && !v.rec && !v.old.length;
+export const vide = v => !Object.keys(v.d).length && !v.rec && !v.old.length && !v.dem;
 /* Échange le plan affiché avec le plan pid. */
 export function afficher(k, pid) {
   const i = (k.pl || []).findIndex(p => p.s.pid === pid);
   if (i < 0) return false;
   const p = k.pl[i];
-  k.pl[i] = {s: k.s, d: k.d, rec: k.rec, old: k.old};
+  const {dem} = k;
+  k.pl[i] = {s: k.s, d: k.d, rec: k.rec, old: k.old, ...(dem && {dem})};
   Object.assign(k, {s: p.s, d: p.d, rec: p.rec, old: p.old});
+  if (p.dem) k.dem = p.dem;
+  else delete k.dem;
   return true;
 }
 /* Le plan à montrer aujourd'hui : celui en cours, sinon le prochain, sinon le dernier terminé. */

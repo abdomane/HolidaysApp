@@ -4,7 +4,6 @@ import {AUJOURDHUI, enfant, famille, jour, journee} from '../fixtures/jeux.js';
 import {
   changerLangue,
   CLE,
-  composer,
   creerProfil,
   espaceParent,
   fermer,
@@ -51,14 +50,15 @@ test('journée de l’enfant : toutes les missions rapportent 7 étoiles et surv
   expect(erreurs).toEqual([]);
 });
 
-test('récitation : validée seulement avec le code parent', async ({page}) => {
+test('récitation : déclarée par l’enfant, confirmée seulement dans l’espace parent', async ({page}) => {
   // Programme fini aujourd'hui et tous les versets appris : c'est le jour de la récitation.
   const jours = {[jour(19)]: journee({versets: 24})};
   await ouvrir(page, unEnfant({reglages: {end: AUJOURDHUI}, jours}));
   await page.click('[data-act="recite"]');
-  await composer(page, '0000');
+  await expect.poll(async () => (await lire(page)).kids[0].dem).toMatchObject({n: 59, a: 1, b: 24});
   expect((await lire(page)).kids[0].rec).toBeNull();
-  await composer(page);
+  await espaceParent(page, '');
+  await page.click('#attend [data-act="rec-conf"]');
   await expect.poll(async () => (await lire(page)).kids[0].rec).toMatchObject({d: AUJOURDHUI, n: 59});
 });
 

@@ -52,7 +52,7 @@ accesseur (`setStore`, `setSt`, `setBadData`). `state/` et `sync/` n'importent p
 - État global : `store` (tout le stockage), `st` (enfant affiché, lu seulement par les écrans et les libellés, jamais
   par `core/`), `ui`, `SY` (synchronisation).
 - Stockage : `localStorage`, clé `mesVacances.v2` (ancienne `mesVacances.v1`, migrée) ; le format interne est la
-  version 4 (`store.v`) : un enfant a son plan affiché (`s`, `d`, `rec`, `old`) et ses autres plans dans `pl`. Copies
+  version 4 (`store.v`) : un enfant a son plan affiché (`s`, `d`, `rec`, `old`, `dem`) et ses autres plans dans `pl`. Copies
   de secours, effacées par « Tout effacer » : `mesVacances.illisible.<horodatage>`, `mesVacances.avantRestauration`,
   `mesVacances.avantPlans`, `mesVacances.avantAcquis` (données d'avant la version 4, si la place le permet).
 - Une seule fenêtre écrit (`aLaMain()` dans `state/store.js`, `ui/fenetre-unique.js`) : la dernière ouverte pose un
@@ -71,6 +71,10 @@ accesseur (`setStore`, `setSt`, `setBadData`). `state/` et `sync/` n'importent p
   (`#duo`) : « Mes fleurs » et « Ma sourate » (`#hashr`), absents si l'enfant n'a pas de sourate (`majOnglets`). « Ma
   sourate » montre le collier de la sourate en cours, puis « Mes sourates » : un badge par sourate acquise ou en
   partie.
+- Récitation : l'enfant touche « J'ai récité », les jours de récitation ; le parent répond « Confirmer » ou « Pas
+  encore » dans « Attend votre réponse », même si le plan est fini. La fête et le certificat attendent que l'enfant
+  reprenne la tablette (`ui/views/recitation.js`, `feterRecitation`). Il ne reste aucun bouton du parent chez
+  l'enfant. La déclaration n'est pas envoyée au téléphone.
 - Sourates déjà connues : le parent les coche dans « Plans et programme » (`k.conn`). Aucune étoile ni pièce ; elles
   comptent dans les badges 3, 5 et 10 sourates.
 - Espace parent, sur la tablette : un espace à part, en plein écran (`data-espace` sur `<html>` : couleurs fixes, ni
@@ -108,7 +112,7 @@ accesseur (`setStore`, `setSt`, `setBadData`). `state/` et `sync/` n'importent p
 Les « tests de caractérisation » du lot L0 existent pour figer ces règles avant tout découpage. Si tu penses qu'une règle est fausse, **signale-le et demande** : ne la corrige pas en silence.
 
 - **Étoiles gagnées** = missions faites (+1 chacune, **sur la liste de tâches du jour** seulement) + 2 par journée complète + récitations + bonus + somme des prix de défis + pièces d'or converties ÷ 4. Récitation en cours : 10 étoiles le premier jour, puis 2 par jour suivant du plan, sans l'étoile de la mission « mémorisation » de ces jours (1 jour = 10, 2 jours = 12, 3 jours = 14) ; chaque ancienne récitation vaut 10.
-- **Le passé est acquis** (décision du 2026-12-26, `src/core/acquis.js`) : à minuit, chaque journée garde ce qu'elle a rapporté (`x.g` : étoiles, pièces, journée complète). Ni un réglage (dates, type de journée, pièces par tâche, sourate, objectif), ni une saisie faite après coup ne le change : une mission oubliée hier se note encore, mais ne rapporte rien. Les jours suivants d'une récitation sont retenus à sa validation (`rec.s`) et ne se perdent plus ; elle ne s'annule que le jour même. À la mise à jour, les journées passées ont gardé leur total du moment. Restent possibles sur un jour passé : la saisie des habitudes par le parent, le bonus et les malus.
+- **Le passé est acquis** (décision du 2026-12-26, `src/core/acquis.js`) : à minuit, chaque journée garde ce qu'elle a rapporté (`x.g` : étoiles, pièces, journée complète). Ni un réglage (dates, type de journée, pièces par tâche, sourate, objectif), ni une saisie faite après coup ne le change : une mission oubliée hier se note encore, mais ne rapporte rien. Les jours suivants d'une récitation sont retenus à sa validation (`rec.s`) et ne se perdent plus ; elle ne s'annule que le jour même. **Une seule exception** (décision du 2026-12-31, `src/core/declaration.js`) : la récitation que l'enfant a déclarée (« J'ai récité », champ `dem` du plan) et que le parent confirme plus tard compte comme si elle avait été confirmée le jour de la déclaration. À minuit, la fleur qu'elle aurait complétée est mise de côté (`dem.f`) et rendue à la confirmation, alors définitive. Rien d'autre du passé ne bouge ; « Pas encore » ne donne rien. À la mise à jour, les journées passées ont gardé leur total du moment. Restent possibles sur un jour passé : la saisie des habitudes par le parent, le bonus et les malus.
 - **Pièces d'or** : gagnées par les bonnes actions que le parent valide, et par les missions faites **hors de la liste du jour** (1 pièce par mission par défaut, 0 à 10 réglable par tâche dans `s.pcm` ; calculées, pas enregistrées). Bonnes actions : (1 à 20 pièces chacune, ≤ 12 actions au catalogue, ≤ 5 déclarations par jour, ≤ 10 en attente). Elles sont à l'enfant, pas à un plan. L'enfant demande de convertir des blocs de 4 pièces contre 1 étoile ; les pièces demandées sont réservées jusqu'à la réponse du parent. Jamais plus de pièces converties que de pièces gagnées. Pas de classement, de malus ni de défi sur les pièces. Locales à la tablette (non synchronisées) pour l'instant.
 - **Habitudes du jour** (`src/core/habitudes.js`, catalogue `k.ha`, ≤ 8, 4 au départ : lit, dents, eau, lecture) : l'enfant coche, une fois par jour et seulement aujourd'hui ; le parent valide (une par une ou « tout valider ») ; chaque habitude validée rapporte les pièces d'or de son catalogue (0 à 20, 1 par défaut ; à 0, elle se coche et se valide sans rien rapporter, affichée « sans pièce »). Elles passent par `ba` : cochée, elle attend dans `ba.req` avec `h` (habitude) et `jr` (jour), validée elle devient une ligne de `ba.got`. Elles ne comptent pas dans les limites des bonnes actions libres (5 par jour, 10 en attente). Rien n'est gagné avant la validation. `ba.got` garde les 3000 dernières lignes (était 500).
 - **Étoiles disponibles** = max(0, gagnées − dépensées (récompenses obtenues) − réservées (demandes en attente) − malus retirés). **Dette** = ce que les malus retirent au-delà : max(0, malus retirés − max(0, gagnées − dépensées − réservées)). Les malus étant soustraits du cumul des étoiles gagnées, la dette se rembourse toute seule avec les étoiles gagnées ensuite, et s'efface si le parent supprime le malus ou baisse le coefficient. Affichée « dette de N étoiles ».
@@ -131,9 +135,8 @@ Les « tests de caractérisation » du lot L0 existent pour figer ces règles av
   étoiles (`src/core/journal.js`, dérivé et jamais enregistré, égal à `stars()`, encore utilisé par aucun écran ;
   `docs/conception-journal-etoiles.md`) sont dans `dev`, pas encore sur les tablettes. Reste L6 (optimisation
   légère).
-- **Bascule, étape 3** (espace parent en plein écran, maquette A) : dans `dev`, pas sur les tablettes. Restent les
-  étapes 4 (plus aucun bouton du parent chez l'enfant, « J'ai récité ») et 5 (premier lancement ; « Passer en mode
-  parent » est encore affiché d'ici là).
+- **Bascule, étapes 3 et 4** (espace parent en plein écran, maquette A ; « J'ai récité ») : dans `dev`, pas sur les
+  tablettes. Reste l'étape 5 (premier lancement ; « Passer en mode parent » est encore affiché d'ici là).
 - **Défauts de l'audit** : restent F-08 (identité du parent sur la tablette) et F-10 (code parent en clair). Les
   autres sont corrigés, avec un test chacun dans `tests/e2e/`.
 - « Mon objectif » et le mot du bonus restent sur la tablette : ils ne sont pas envoyés au téléphone.
@@ -188,6 +191,7 @@ L6 (optimisation légère) vient après le Ramadan. Chaque étape doit rester d�
 | Espace parent (tablette)            | `npx playwright test famille parent-rubriques confirmations` |
 | Mode parent, suivi à distance       | `npx playwright test mode-parent suivi lien-parent`        |
 | Malus, listes, réponses à distance  | `npx playwright test malus suivi-listes reponses`          |
+| Récitation (« J'ai récité »)        | `npx playwright test declaration jai-recite acquis`        |
 | Code parent, fermeture automatique  | `npx playwright test code-parent`                          |
 | Sauvegarde, stockage, mot de passe  | `npx playwright test sauvegarde stockage mot-de-passe`     |
 | Règles (`src/core/`)                | `npx playwright test unit --only-changed=origin/dev`, puis `npx playwright test caracterisation` |

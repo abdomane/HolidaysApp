@@ -57,7 +57,16 @@ import {defisConnus, dfTitle, dirty, famKid, malName, ranked, standings, unite} 
 import {PK, learned, mine, plan} from '../core/memorisation.js';
 import {newBadges, stars} from '../regles/etoiles.js';
 import {recitationAcquise} from '../core/acquis.js';
-import {joursSuivants} from '../core/missions.js';
+import {
+  confirmer,
+  declarerRecitation,
+  enAttente,
+  pasEncore,
+  planPorteur,
+  retirerDeclaration,
+  validerSans,
+} from '../core/declaration.js';
+import {confirmation} from './views/recitation.js';
 import {afficher, changerConnues, creer, parSourate, renommer, retirer, verifier} from '../core/plans.js';
 import {accorderRecompense, refuserRecompense} from '../core/recompenses.js';
 import {
@@ -156,7 +165,7 @@ import {ficheEnfant, kidSheet, onboard} from './components/profils.js';
 import {changerLangue, quiUtilise, rendreLaTablette} from './components/qui.js';
 import {recharger} from './recharger.js';
 import {codeOublie, demanderNouveauCode, parLeDelai} from './components/code-oublie.js';
-import {clavier, gate, toucheCode} from './components/porte.js';
+import {clavier, toucheCode} from './components/porte.js';
 import {juzSheet} from './components/fetes.js';
 import {TROP_DE_VERSETS, feuilleNouvelleSourate, lireSourate} from './components/sourate-a-memoriser.js';
 import {REFUS_TACHE, lireTacheLibre, proposerIdee, viderTacheLibre} from './components/tache-libre.js';
@@ -210,6 +219,19 @@ function convert(b) {
   if (r.refus) return toast(L('Pas assez de pièces d’or.', 'لا تكفي العملات الذهبية.'));
   sync();
   toast(L(`+${N(q.p / PIECES_PAR_ETOILE, 'st')}`, `+${N(q.p / PIECES_PAR_ETOILE, 'st')}`));
+}
+/* La récitation dont le parent relit la confirmation définitive : [enfant, plan]. */
+let aConfirmer = [];
+/* Confirmée : la fête attend l'enfant, qui la verra en reprenant la tablette (components/fetes.js). */
+function repondreRecitation(k, faite) {
+  if (!faite) return;
+  sync();
+  toast(
+    L(
+      `Récitation confirmée${NB}: ${kidName(k)} verra son certificat.`,
+      `تم تأكيد التسميع: ستظهر الشهادة لـ ${kidName(k)}.`,
+    ),
+  );
 }
 function grant(b) {
   const k = enfantDe(b),
@@ -500,12 +522,37 @@ export const ACT = {
     x.h = {...h, r: !h.r, p: PK(st)};
     sync();
   },
-  recite: () =>
-    gate(() => {
-      const m = st.s.mem;
-      st.rec = {d: ui.day, at: Date.now(), n: m.n, a: m.a, b: m.b, s: joursSuivants({}, plan(st))};
-      sync(true, {recit: true});
-    }, 'recit'),
+  /* l'enfant déclare ; le parent répond dans son espace (core/declaration.js) */
+  recite: b => {
+    if (!declarerRecitation(planPorteur(st, b.dataset.id), Date.now())) return;
+    sync();
+    toast(L('C’est envoyé à Papa ou Maman.', 'أُرسل إلى بابا أو ماما.'));
+  },
+  'recite-non': b => {
+    if (retirerDeclaration(planPorteur(st, b.dataset.id))) sync();
+  },
+  'rec-conf': b => {
+    const k = enfantDe(b),
+      v = k && planPorteur(k, b.dataset.id);
+    if (!v || !enAttente(v)) return;
+    const sur = confirmation(v);
+    if (!sur) return repondreRecitation(k, confirmer(v));
+    aConfirmer = [k.id, v.s.pid];
+    confirmSheet(sur.titre, sur.texte, 'rec-conf-ok', '', L('Confirmer', 'تأكيد'));
+  },
+  'rec-conf-ok': () => {
+    const k = store.kids.find(x => x.id === aConfirmer[0]),
+      v = k && planPorteur(k, aConfirmer[1]);
+    closeSheet(true);
+    if (v) repondreRecitation(k, confirmer(v));
+  },
+  'rec-non': b => {
+    const k = enfantDe(b),
+      v = k && planPorteur(k, b.dataset.id);
+    if (!v || !pasEncore(v)) return;
+    sync();
+    toast(L('Votre enfant pourra redemander.', 'يمكن لطفلكم أن يطلب مرة أخرى.'));
+  },
   'see-cert': () => {
     closeSheet(true);
     show('hashr');
@@ -768,13 +815,12 @@ export const ACT = {
     setRev(basculerSourates(st.s.rev.l, [Number(b.dataset.n)]));
   },
   'rec-ok': () => {
-    const m = st.s.mem;
-    st.rec = {d: today(), at: Date.now(), n: m.n, a: m.a, b: m.b, s: joursSuivants({}, plan(st))};
-    sync(true, {recit: true});
+    repondreRecitation(st, validerSans(st, Date.now()));
   },
   'rec-undo': () => {
     if (recitationAcquise(st.rec)) return render();
     st.rec = null;
+    delete st.dem; // plus rien à fêter
     sync();
   },
   bonus: b => {

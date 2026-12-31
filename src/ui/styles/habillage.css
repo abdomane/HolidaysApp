@@ -930,3 +930,12 @@ body {
   margin: 12px 0;
   text-align: center;
 }
+/* « J'ai récité » : la réponse attendue, ou à redemander, quand la mission du jour ne la montre pas */
+#demande p {
+  margin: 4px 0 0;
+  font: 700 17px/1.4 var(--fd);
+  overflow-wrap: anywhere;
+}
+#demande p ~ p {
+  margin-top: 12px;
+}

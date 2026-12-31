@@ -91,6 +91,37 @@ for (const lang of ['fr', 'ar'])
     expect(erreurs).toEqual([]);
   });
 
+for (const lang of ['fr', 'ar'])
+  test(`grand écran : une seule demande courte remplit sa colonne (${lang})`, async ({page}) => {
+    const k = enfant('k1', 'Enfant A');
+    k.rw.req = [{id: 'qrecomp1', rid: 'r1', k: '', t: 'Jus', c: 6, at: 1}];
+    await ouvrir(page, famille([k], {lang}));
+    await page.setViewportSize({width: 1024, height: 768});
+    await espaceParent(page, '');
+    await expect(page.locator('#attend .preq')).toHaveCount(1);
+    const m = await page.evaluate(() => {
+      const $ = s => document.querySelector(s),
+        accueil = $('#v-parent');
+      // deux avis courts : ils occupent toute la largeur, comme la carte occupe sa colonne
+      for (const s of ['#demenagement', '#avis-code']) $(s).innerHTML = '<div class="card jaune">x</div>';
+      const cadre = accueil.getBoundingClientRect(),
+        rtl = document.documentElement.dir === 'rtl',
+        debut = r => Math.round(rtl ? cadre.right - r.right : r.left - cadre.left),
+        r = s => $(s).getBoundingClientRect();
+      return {
+        colonne: parseFloat(getComputedStyle(accueil).gridTemplateColumns),
+        cadre: cadre.width,
+        attend: r('#attend').width,
+        avis: ['#demenagement', '#avis-code'].map(s => r(s).width),
+        debuts: ['#attend .card', '#avis-code .card', '#demenagement .card'].map(s => debut(r(s))),
+        marge: Math.round(parseFloat(getComputedStyle($('#attend')).paddingInlineStart)),
+      };
+    });
+    expect(m.attend).toBeCloseTo(m.colonne, 0);
+    for (const largeur of m.avis) expect(largeur).toBeCloseTo(m.cadre, 0);
+    expect(m.debuts).toEqual([m.marge, m.marge, m.marge]);
+  });
+
 test('sans demande, pas de carte', async ({page}) => {
   await ouvrir(page, famille([enfant('k1', 'Enfant A')]));
   await espaceParent(page, '');

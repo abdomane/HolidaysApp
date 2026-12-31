@@ -13,6 +13,8 @@ import {avisTraduction, champsNom} from '../components/champs-nom.js';
 import {BA0} from '../../data/bonnes-actions-defaut.js';
 import {HA0} from '../../data/habitudes-defaut.js';
 import {enAttente} from '../../core/habitudes.js';
+import {attentes} from '../../core/declaration.js';
+import {mWhat} from '../../regles/libelles.js';
 import {ic} from '../icones.js';
 import {ill} from '../components/illustrations.js';
 import {blocsLibres, libres, piecesHorsListe, possedees, reservees} from '../../core/pieces.js';
@@ -121,6 +123,21 @@ const lignesActions = k =>
       ),
     )
     .join('');
+/* « J'ai récité », dans tous les plans de l'enfant : la récitation tombe souvent le dernier jour d'un plan. */
+const lignesRecitations = k =>
+  attentes(k)
+    .map(v =>
+      ligne(
+        esc(majuscule(mWhat(v.dem))),
+        detail(L('Récitation', 'تسميع'), v.dem.at),
+        bouton(k, 'rec-conf', v.s.pid, L('Confirmer', 'تأكيد'), ' main') +
+          bouton(k, 'rec-non', v.s.pid, L('Pas encore', 'ليس بعد')),
+      ),
+    )
+    .join('');
+const majuscule = s => s.charAt(0).toUpperCase() + s.slice(1);
+export const demandesRecitation = () =>
+  aValider(L('Récitation à confirmer', 'تسميع بانتظار التأكيد'), lignesRecitations(st));
 function lignesHabitudes(k) {
   const hab = enAttente(k);
   /* le dessin d'une habitude cochée : celui du catalogue, s'il existe encore */
@@ -148,7 +165,7 @@ export const demandesHabitudes = () =>
 export function attendReponse() {
   const enfants = store.kids
     .map(k => {
-      const lignes = lignesRecompenses(k) + lignesActions(k) + lignesHabitudes(k);
+      const lignes = lignesRecitations(k) + lignesRecompenses(k) + lignesActions(k) + lignesHabitudes(k);
       return (
         lignes &&
         `<div class="card atk"><h3 class="h3" data-av="${esc(initial(k))}" style="--km:${kidColor(k)}">` +

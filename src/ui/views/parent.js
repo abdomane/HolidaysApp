@@ -18,6 +18,7 @@ import {NB, esc, wj} from '../../core/texte.js';
 import {piecesParMission} from '../../core/missions.js';
 import {avisTraduction, champsNom} from '../components/champs-nom.js';
 import {recitationAcquise} from '../../core/acquis.js';
+import {attentes, enAttente as enAttenteDuParent} from '../../core/declaration.js';
 import {ICONE_DE_DEPART, RW0} from '../../data/recompenses-defaut.js';
 import {avisCodeChange, dernierChangement} from '../components/code-oublie.js';
 import {champCode} from '../components/porte.js';
@@ -50,6 +51,7 @@ import {
   demandesActions,
   lignesRecompenses,
   demandesHabitudes,
+  demandesRecitation,
 } from './pieces.js';
 import {RUBRIQUES_ENFANT} from './rubriques.js';
 import {enAttente} from '../../core/habitudes.js';
@@ -129,6 +131,7 @@ function rubriques(rub) {
   const accueil = !rub && ui.pr !== 'enfant';
   const habitudes = enAttente(st).length;
   const attente = {
+    plans: attentes(st).length,
     recompenses: st.rw.req.length,
     habitudes,
     actions: st.ba.req.length - habitudes + st.ba.creq.length,
@@ -255,6 +258,7 @@ export function renderParent(P) {
       famCard(),
     ],
     plans: () => [
+      demandesRecitation(),
       plansCard(
         has('l') && !termine(st) ? stp('goal', L('Histoires à lire par jour', 'عدد القصص يوميًا'), 1, 6) : '',
         boutonFiche(),
@@ -296,8 +300,8 @@ export function renderParent(P) {
       <div class="pg2">${SFR.map((f, i) => `<button class="sp${inL.has(i + 1) ? ' on' : ''}" data-act="revt" data-n="${i + 1}" aria-pressed="${inL.has(i + 1)}"><b>${i + 1}</b>${esc(L(f, SAR[i]))}</button>`).join('')}</div></details></div>`
         : '',
       carteConnues(who),
-      has('h')
-        ? `<div class="card" id="c-rec"><h2>${L('Récitation finale', 'التسميع الأخير')}</h2>${st.rec ? `<p class="okm">${L(`Récitation validée ${esc(dLow(st.rec.d))}.`, `تمّ تأكيد التسميع يوم ${esc(dLow(st.rec.d))}.`)}</p>${recitationAcquise(st.rec) ? '' : `<button class="btn2" data-act="rec-undo">${L('Annuler la validation', 'إلغاء التأكيد')}</button>`}` : `<p class="small">${L(`${P.rec.length ? `Prévue ${P.rec.length > 1 ? 'le week-\u2060end du ' : 'le '}${esc(dLow(P.rec[0]))}. ` : ''}Quand ${who} a récité ${esc(mWhat())}, validez ici ou depuis sa mission du jour.`, `${P.rec.length ? `مقرّر يوم ${esc(dLow(P.rec[0]))}. ` : ''}عندما ${G('تسمّع', 'يسمّع')} ${who} ${esc(mWhat())}، يُرجى التأكيد هنا أو من مهمة اليوم.`)}</p><button class="btn2 main" data-act="rec-ok">${L('Valider la récitation', 'تأكيد التسميع')}</button>`}</div>`
+      has('h') && !enAttenteDuParent(st)
+        ? `<div class="card" id="c-rec"><h2>${L('Récitation finale', 'التسميع الأخير')}</h2>${st.rec ? `<p class="okm">${L(`Récitation validée ${esc(dLow(st.rec.d))}.`, `تمّ تأكيد التسميع يوم ${esc(dLow(st.rec.d))}.`)}</p>${recitationAcquise(st.rec) ? '' : `<button class="btn2" data-act="rec-undo">${L('Annuler la validation', 'إلغاء التأكيد')}</button>`}` : `<p class="small">${L(`${P.rec.length ? `Prévue ${P.rec.length > 1 ? 'le week-\u2060end du ' : 'le '}${esc(dLow(P.rec[0]))}. ` : ''}Quand ${who} a récité ${esc(mWhat())}, validez ici. Votre enfant peut aussi vous le demander avec « J’ai récité ».`, `${P.rec.length ? `مقرّر يوم ${esc(dLow(P.rec[0]))}. ` : ''}عندما ${G('تسمّع', 'يسمّع')} ${who} ${esc(mWhat())}، يُرجى التأكيد هنا. ويمكن لطفلكم أن يطلب ذلك بزر «لقد سمّعتُ».`)}</p><button class="btn2 main" data-act="rec-ok">${L('Valider la récitation', 'تأكيد التسميع')}</button>`}</div>`
         : '',
     ],
     recompenses: () => [

@@ -25,6 +25,13 @@ Ces règles sont figées par `tests/caracterisation/`. Ne les change pas sans ac
   Aucun réglage ni aucune saisie tardive ne les change, à la hausse comme à la baisse. Une mission oubliée se note
   encore, sans rien rapporter. La récitation garde de même ses jours suivants, et ne s'annule que le jour où elle est
   validée. Les journées d'avant cette règle ont gardé leur total du jour de la mise à jour.
+- **« J'ai récité »** (décision du 2026-12-31) : l'enfant déclare sa récitation, le parent la confirme sur la tablette
+  ou répond « Pas encore ». La date retenue est le jour de la déclaration. Confirmée plus tard, elle rapporte
+  exactement ce qu'elle aurait rapporté ce jour-là : 10 étoiles, 2 par jour suivant, et les fleurs que seule la réponse
+  du parent retardait. Exemple, deux jours à 4 autres missions : 24 étoiles, que le parent réponde le samedi ou le
+  lundi. C'est la seule exception au passé acquis ; elle ne rattrape ni une mission oubliée, ni un réglage. « Pas
+  encore » ne donne rien et l'enfant peut redemander, à une nouvelle date. Confirmée un autre jour que celui de la
+  déclaration, une récitation ne s'annule plus. Un défi clôturé avant la confirmation garde son résultat.
 - Ne sont pas figés : les missions faites et demandées comptées par un défi, les versets appris, les badges.
 - **Aperçu « avant → après »** : une modification du plan qui ferait perdre des étoiles d'aujourd'hui, des journées
   complètes affichées ou un badge est montrée avant d'être enregistrée, sur la tablette comme sur le téléphone.
