@@ -1,4 +1,5 @@
 // Normalisation commune : les règles, le rapport d'anomalies, et les données abîmées fabriquées.
+import {isDeepStrictEqual} from 'node:util';
 import {expect, test} from '@playwright/test';
 import {AUJOURDHUI, JEUX} from '../fixtures/jeux.js';
 import {empreinte, riche, variantes} from '../support/mutations.js';
@@ -136,7 +137,9 @@ test('une fois normalisées, les données ne bougent plus, quelle que soit la va
     const deux = sansHasard(() => S.normStore(structuredClone(une)));
     const trois = sansHasard(() => S.normStore(structuredClone(deux)));
     n++;
-    expect(trois, `${v.chemin} = ${JSON.stringify(v.valeur)}`).toEqual(deux);
+    // Des milliers de cas : expect, que Playwright enregistre comme une étape, n'est appelé que s'il y a un écart.
+    if (!isDeepStrictEqual(trois, deux))
+      expect(trois, `${v.chemin} = ${JSON.stringify(v.valeur)}`).toEqual(deux);
   }
   expect(n).toBeGreaterThan(4000);
 });
@@ -151,7 +154,8 @@ test('les données abîmées donnent toujours les mêmes données propres', asyn
   const sorties = [];
   for (const v of variantes()) {
     const {deco, ...reste} = sansHasard(() => S.normStore(v.donnees));
-    expect(deco).toBe('auto'); // le décor de la période, ajouté à la tablette : le reste n'a pas bougé
+    // le décor de la période, ajouté à la tablette : le reste n'a pas bougé
+    if (deco !== 'auto') expect(deco, v.chemin).toBe('auto');
     sorties.push(JSON.stringify(reste, tri));
   }
   expect(sorties.length).toBeGreaterThan(4000);
