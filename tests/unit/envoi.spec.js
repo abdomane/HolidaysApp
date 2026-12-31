@@ -5,6 +5,8 @@ import {enfant} from '../fixtures/jeux.js';
 const A = 'GIDTEST000k1';
 const B = 'GIDTEST000k2';
 const accepte = {ok: true, statut: 201};
+const MINUTE = 60000;
+const coupe = {ok: false, statut: 0};
 
 /* Une tablette de deux enfants, une fausse liaison, et une horloge avancée à la main. */
 async function monter({relies = [A], repondre = () => accepte} = {}) {
@@ -25,6 +27,9 @@ async function monter({relies = [A], repondre = () => accepte} = {}) {
     reponses: [],
     enregistre: true,
     gains: [],
+    heure: 1000,
+    cachee: false,
+    lectures: 0,
   };
   let suite = null;
   t.e = envoi(
@@ -35,6 +40,7 @@ async function monter({relies = [A], repondre = () => accepte} = {}) {
         return t.repondre(copie);
       },
       demandes: async () => {
+        t.lectures++;
         await t.retenue;
         return t.demandes ? {ok: true, statut: 200, donnees: t.demandes} : {ok: false, statut: 0};
       },
@@ -45,7 +51,9 @@ async function monter({relies = [A], repondre = () => accepte} = {}) {
     },
     () => store,
     {
-      maintenant: () => 1000,
+      maintenant: () => t.heure,
+      cachee: () => t.cachee,
+      hasard: () => 0, // le décalage au hasard est vérifié à part
       dans: (f, ms) => (suite = {f, ms}),
       annuler: () => (suite = null),
       enregistrer: () => t.enregistre,
@@ -97,10 +105,10 @@ test('plusieurs enregistrements rapprochés donnent un seul envoi', async () => 
   expect(t.recues).toHaveLength(1);
 });
 
-test('après un envoi, la prochaine vérification est prévue dans une minute', async () => {
+test('après un envoi, la prochaine vérification est prévue dans un quart d’heure', async () => {
   const t = await monter();
   await t.e.maintenant();
-  expect(t.prevu()).toBe(60000);
+  expect(t.prevu()).toBe(15 * MINUTE);
   t.store.kids[0].bonus = 1; // enregistré sans prévenir
   await t.passer();
   expect(t.recues).toHaveLength(2);
@@ -281,4 +289,87 @@ test('des données restaurées pendant la lecture des demandes : la réponse va 
   await envoi;
   expect(anciennes.ba.got).toEqual([]);
   expect(t.store.kids[0].ba.got).toHaveLength(1);
+});
+
+test('pannes de suite : les essais s’espacent jusqu’au quart d’heure, sans rien perdre', async () => {
+  const t = await monter({repondre: () => coupe});
+  t.e.bientot();
+  const delais = [];
+  for (let i = 0; i < 7; i++) {
+    await t.passer();
+    delais.push(t.prevu() / MINUTE);
+  }
+  expect(delais).toEqual([1, 2, 4, 8, 15, 15, 15]);
+  t.repondre = () => accepte;
+  await t.passer();
+  expect(t.recues).toHaveLength(8);
+  expect(t.e.etat().erreur).toBe('');
+  expect(t.prevu()).toBe(15 * MINUTE);
+});
+
+test('une lecture en panne est aussi retentée plus tôt', async () => {
+  const t = await monter();
+  t.demandes = null;
+  await t.e.maintenant();
+  expect(t.prevu()).toBe(MINUTE);
+});
+
+test('application cachée : rien n’est prévu, et la cacher n’envoie rien sans changement', async () => {
+  const t = await monter();
+  await t.e.maintenant();
+  t.cachee = true;
+  await t.e.cacher();
+  await t.e.retour();
+  await t.e.retour({reseau: true});
+  expect([t.lectures, t.prevu()]).toEqual([1, null]);
+});
+
+test('application cachée : un changement en attente part, une fois', async () => {
+  const t = await monter();
+  await t.e.maintenant();
+  t.store.kids[0].bonus = 1;
+  t.e.bientot();
+  t.cachee = true;
+  await t.e.cacher();
+  expect(t.recues).toHaveLength(2);
+  expect(t.prevu()).toBe(null);
+});
+
+test('application cachée en panne : le changement est retenté, de plus en plus tard', async () => {
+  const t = await monter({repondre: () => coupe});
+  t.e.bientot();
+  t.cachee = true;
+  await t.e.cacher();
+  expect(t.prevu()).toBe(MINUTE);
+  await t.passer();
+  expect(t.prevu()).toBe(2 * MINUTE);
+  t.repondre = () => accepte;
+  await t.passer();
+  expect(t.prevu()).toBe(null);
+});
+
+test('des retours rapprochés ne donnent pas d’autre échange, sauf s’il y a à envoyer', async () => {
+  const t = await monter();
+  await t.e.retour(); // le premier
+  t.heure += 20000;
+  await t.e.retour();
+  await t.e.retour({reseau: true});
+  expect(t.lectures).toBe(1);
+  expect(t.prevu()).toBe(15 * MINUTE - 20000); // le rythme reste celui du dernier échange
+  t.e.bientot();
+  await t.e.retour();
+  expect(t.lectures).toBe(2);
+  t.heure += MINUTE;
+  await t.e.retour();
+  expect(t.lectures).toBe(3);
+});
+
+test('le réseau qui revient après un échec n’attend pas', async () => {
+  const t = await monter();
+  t.demandes = null;
+  await t.e.maintenant();
+  await t.e.retour();
+  expect(t.lectures).toBe(1);
+  await t.e.retour({reseau: true});
+  expect(t.lectures).toBe(2);
 });
