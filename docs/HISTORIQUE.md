@@ -51,5 +51,5 @@ Tout ce qui était entré dans `dev` depuis la PR 48. Migrations 6 à 10 install
 - PR 88 : défi sur une mission. PR 89 à 91 : plusieurs groupes, défis créés sur le téléphone des parents.
 
 Entrés dans `dev` ensuite, pas encore publiés au 2026-12-31 : PR 93 (fenêtre unique), 94 (code parent), 95 et 96
-(bascule, sourate dans le Jardin), 97 (demandes de tous les enfants, badges des sourates, noyau allégé), 98 et 99
-(textes, bande commune).
+(bascule, sourate dans le Jardin), 97 (demandes de tous les enfants, badges des sourates, noyau allégé), 98 à 100
+(textes, bande commune, choix de la langue).

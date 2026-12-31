@@ -60,7 +60,7 @@ accesseur (`setStore`, `setSt`, `setBadData`). `state/` et `sync/` importent enc
   les paires « demander / `-ok` » sont fabriquées par `confirmee`). Toute valeur saisie passe par `esc()` avant
   `innerHTML`.
 - Bascule enfant / parent (`ui/components/qui.js`) : la barre du haut, qui ne défile pas, porte le rond de l'enfant ;
-  il ouvre « Qui utilise la tablette ? » (les enfants sans code, « Parent » avec le code). Chez le parent, elle porte
+  il ouvre « Qui utilise la tablette ? » (les enfants sans code, « Parent » avec le code) et le choix de la langue. Chez le parent, elle porte
   « Rendre la tablette aux enfants ». L'espace parent ne s'ouvre que par cette page, jamais par l'adresse `#parent` ni
   par l'historique. Démarrage : page de choix à plusieurs enfants, missions s'il est seul. Tout rechargement voulu par
   l'application passe par `recharger()` (`ui/recharger.js`), qui garde l'enfant et son écran.
