@@ -90,16 +90,8 @@ import {afterRestore, restore} from './restauration.js';
 import {ajouterMot, effacerMot, motLu} from './views/mots.js';
 import {ecrireObjectif} from './views/objectif.js';
 import {adresse, bump, buzz, go, plier, render, setLang, show, switchKid, sync} from './render.js';
-import {
-  SY,
-  afterFam,
-  awardPrizes,
-  famReset,
-  liee,
-  retirerEnLigne,
-  syncNow,
-  syncSoon,
-} from '../sync/famille.js';
+import {SY, awardPrizes, famReset, liee, retirerEnLigne, syncNow, syncSoon} from '../sync/famille.js';
+import {afterFam} from './rafraichir.js';
 import {lireCode} from '../sync/supabase/liaison.js';
 import {choisirPieces} from './components/pieces-a-donner.js';
 import {avantSuppression, changerValeur, ouvrirElement, supprimerElement} from './views/suivi-modifier.js';

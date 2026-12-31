@@ -51,6 +51,11 @@ export default [
     },
   },
   {
+    // Règle d'architecture : les données et les échanges ignorent l'interface (src/main.js les relie).
+    files: ['src/state/**', 'src/sync/**'],
+    rules: {'no-restricted-imports': ['error', {patterns: ['**/ui/**']}]},
+  },
+  {
     // Règle d'architecture : le domaine ne dépend ni du navigateur ni du réseau.
     files: ['src/core/**'],
     rules: {

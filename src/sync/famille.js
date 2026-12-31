@@ -2,17 +2,11 @@
    grande famille. Tout part et revient en une seule demande ; sans tablette reliée, rien ne part. */
 import {okId} from '../core/ids.js';
 import {obj} from '../core/outils.js';
-import {NB} from '../core/texte.js';
-import {L, isoler} from '../i18n/langue.js';
-import {daysOf, dfTitle, malName, malusList, missionsDesDefis, mv, upFrom} from '../regles/famille.js';
+import {daysOf, dfTitle, malusList, missionsDesDefis, upFrom} from '../regles/famille.js';
 import {ui} from '../state/interface.js';
 import {detacher, normDefi, normEnf, normMal} from '../state/schema.js';
 import {aLaMain, saveNow, st, store} from '../state/store.js';
 import {RYTHME, aRefaire, etale, reprise} from './rythme.js';
-import {celebrate} from '../ui/components/fetes.js';
-import {toast} from '../ui/components/fenetres.js';
-import {$, isTyping} from '../ui/dom.js';
-import {render} from '../ui/render.js';
 import {OUVERT, suivi} from './supabase/suivi.js';
 
 /* ok : null (rien encore), true ou false ; last : l'heure du dernier échange réussi ; essai : du dernier tenté ;
@@ -21,6 +15,13 @@ export const SY = {
   ...{enCours: null, again: false, timer: 0, soon: 0},
   ...{ok: null, last: 0, essai: 0, attente: false, echecs: 0},
 };
+
+let apresEchange = () => {};
+/* L'interface s'abonne ici : après chaque échange, {change : les données partagées ont changé,
+   malus : le nouveau malus de l'enfant affiché, s'il y en a un}. */
+export function surEchange(suite) {
+  apresEchange = suite;
+}
 
 /* La liaison de cette tablette, ou null si elle ne peut rien échanger. */
 export function liee() {
@@ -38,11 +39,6 @@ function kidUp(k) {
   };
 }
 
-/* L'annonce à l'enfant. À 0,5, le nombre d'étoiles d'un seul malus ne dirait pas ce qui est retiré. */
-function nouveauMalus(e) {
-  const nom = L(`Nouveau malus${NB}: ${malName(e)}`, `خصم جديد: ${malName(e)}`);
-  return store.mco.c === 1 ? `${nom} (${isoler(`−${mv(e)}`)})` : nom;
-}
 export function awardPrizes() {
   for (const k of store.kids)
     for (const df of Object.values(store.fam.defis)) {
@@ -52,17 +48,6 @@ export function awardPrizes() {
         if (k === st) ui.newPrize = df.id;
       }
     }
-}
-export function softRender() {
-  if (isTyping()) ui.later = true;
-  else render();
-}
-export function afterFam() {
-  if (ui.newPrize && $('#sheet').hidden) {
-    const df = store.fam.defis[ui.newPrize];
-    ui.newPrize = null;
-    if (df) setTimeout(() => celebrate({prize: df}), 300);
-  }
 }
 
 /* La tablette change de famille, ou n'en a plus : ce qui vient des autres disparaît d'ici. Ce qui a été créé sur
@@ -205,9 +190,7 @@ async function synchroniser() {
   awardPrizes();
   const fresh = malusList(st.gid).filter(e => !known.has(e.id) && Date.now() - e.at < 864e5);
   saveNow();
-  if (famSig() !== before || ui.view === 'parent' || ui.view === 'defis') softRender();
-  if (fresh.length && store.mco.c) toast(nouveauMalus(fresh[0]));
-  afterFam();
+  apresEchange({change: famSig() !== before, malus: fresh[0]});
   if (SY.again) syncSoon();
   else schedule();
 }

@@ -44,8 +44,10 @@ JavaScript sans framework, construit par Vite. `index.html` : la structure des �
 | `assets/`, `sw.js` | Images, modèle du service worker |
 
 `public/` : manifeste, polices, icônes. Les variables d'état réaffectées depuis un autre module passent par un
-accesseur (`setStore`, `setSt`, `setBadData`). `state/` et `sync/` importent encore `ui/` : c'est le chantier
-« séparation des modules » (`docs/etapes/ETAPE-4-ARCHITECTURE.md`).
+accesseur (`setStore`, `setSt`, `setBadData`). `state/` et `sync/` n'importent pas `ui/` (vérifié par le lint) :
+`src/main.js` leur branche l'alerte, la saisie en cours et l'affichage après un échange (`brancherAlerte`,
+`brancherSaisie`, `surEchange`), avant la première écriture. Redessiner sans couper une saisie :
+`ui/rafraichir.js`.
 
 - État global : `store` (tout le stockage), `st` (enfant affiché, lu seulement par les écrans et les libellés, jamais
   par `core/`), `ui`, `SY` (synchronisation).
@@ -137,11 +139,11 @@ Les « tests de caractérisation » du lot L0 existent pour figer ces règles av
 ## Plan de travail (ordre validé par le propriétaire le 2026-12-31)
 
 1. Tests rapides, documentation, retrait des restes de Firebase.
-2. Séparation des modules : `state/` et `sync/` n'importent plus `ui/`.
+2. Séparation des modules : `state/` et `sync/` n'importent plus `ui/` (fait le 2026-12-31).
 3. Étapes 3 à 5 de la bascule : espace parent en plein écran, plus aucun bouton du parent chez l'enfant, premier
    lancement « Cet appareil est pour… ».
 4. Essai par deux familles.
-5. L5, le journal des étoiles, avec types et tests.
+5. L5, le journal des étoiles, avec types et tests (déjà terminé, dans `dev`).
 6. Grande échelle, palier par palier ([ADR 0007](docs/adr/0007-architecture-par-paliers.md)).
 
 L6 (optimisation légère) vient après le Ramadan. Chaque étape doit rester déployable.
