@@ -1,7 +1,7 @@
 // Tablette reliée : les plans de vacances partent en ligne, et reviennent quand un parent les a changés.
 import {expect, test} from '@playwright/test';
 import {AUJOURDHUI, enfant, famille, journee} from '../fixtures/jeux.js';
-import {espaceParent, lire, ouvrir, rubrique} from '../support/app.js';
+import {espaceParent, lire, ouvrir, rubrique, uneMinutePlusTard} from '../support/app.js';
 import {fauxReglages} from '../support/faux-reglages.js';
 
 const SERVEUR = 'https://blsocgfhkxlgkjtrpirz.supabase.co/**';
@@ -31,7 +31,10 @@ async function relier(page) {
   await page.fill('#rl-code', 'ABCDEFGH2345');
   await page.click('[data-act="rl-go"]');
 }
-const revenir = page => page.evaluate(() => dispatchEvent(new Event('online')));
+const revenir = async page => {
+  await uneMinutePlusTard(page);
+  await page.evaluate(() => dispatchEvent(new Event('online')));
+};
 const plans = f => f.lignes.filter(l => l.genre === 'plan');
 
 for (const [lang, nom, croisee] of [

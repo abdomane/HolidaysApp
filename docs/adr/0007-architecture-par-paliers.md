@@ -120,17 +120,19 @@ palier :
 
 **À la limite, on ralentit avant de couper** : le régulateur espace les échanges, et les tablettes continuent hors
 connexion. Si la porte d'entrée elle-même refuse, la tablette ne reçoit plus de délai : elle doit alors allonger le
-sien toute seule. Aujourd'hui elle réessaie toutes les 60 secondes ; c'est à coder au palier 1.
+sien toute seule. C'est le cas depuis le passage à 15 minutes : après un échec, elle réessaie après 1, 2, 4, 8 puis 15
+minutes.
 
 ## Ce que dit le code aujourd'hui
 
-Lu le 2026-12-31 sur `dev` (`ec3f7a4`).
+Lu le 2026-12-31 sur `dev` (`ec3f7a4`) ; le rythme des deux premiers points a changé le même jour.
 
-- Une tablette reliée et visible échange **toutes les 60 secondes** (`src/sync/famille.js:83`), et 4 secondes après un
-  changement (`:88`).
-- Un second passage, lui aussi toutes les 60 secondes, lit les demandes et les listes
-  (`src/sync/supabase/envoi.js:8`, `:99-102`, `:134`). Une minute coûte donc **trois demandes**, pas une. Ce passage ne
-  s'arrête pas quand l'application est cachée ; le navigateur peut seulement le ralentir.
+- Une tablette reliée et visible échange **toutes les 15 minutes**, avec un décalage au hasard
+  (`src/sync/rythme.js`), à l'ouverture, au retour, et quelques secondes après un changement. Avant : toutes les 60
+  secondes.
+- Un second passage, au même rythme, lit les demandes et les listes (`src/sync/supabase/envoi.js`). Un passage coûte
+  donc **trois demandes**, pas une, plus les copies qui ont changé. Application cachée, rien ne part, sauf un
+  changement en attente.
 - `echanger_famille` renvoie **toute la liste** à chaque fois (enfants, défis, malus), même si rien n'a changé
   (`supabase/migrations/20261228000015_plusieurs_groupes.sql:423`).
 - Elle prend un **verrou par famille** (même fichier, `:392`) : les tablettes d'une famille passent l'une après l'autre.
@@ -144,10 +146,13 @@ Lu le 2026-12-31 sur `dev` (`ec3f7a4`).
 
 **Un million de tablettes ouvertes en même temps** :
 
-- toutes les 60 s : 1 000 000 ÷ 60 ≈ **16 700 échanges par seconde** (environ 50 000 demandes, à trois par minute) ;
+- toutes les 60 s (l'ancien rythme) : 1 000 000 ÷ 60 ≈ **16 700 échanges par seconde** (environ 50 000 demandes) ;
+- toutes les 15 minutes : 1 000 000 ÷ 900 ≈ **1 100 échanges par seconde** (environ 3 300 demandes), sans compter les
+  ouvertures et les changements ;
 - toutes les 5 minutes : 1 000 000 ÷ 300 ≈ **3 300 petites questions par seconde**, le plus souvent « rien de nouveau ».
 
-**D'où viennent les 100 à 300 familles du palier 0.** Hypothèses : deux tablettes par famille, une heure par jour
+**D'où viennent les 100 à 300 familles du palier 0.** Calcul fait à l'ancien rythme, à refaire avec le poids mesuré
+d'un échange. Hypothèses : deux tablettes par famille, une heure par jour
 chacune, 30 jours, 5 à 10 Ko par échange (les trois demandes ensemble).
 
 - 2 × 60 × 30 = 3 600 échanges par mois, soit 18 à 36 Mo par famille.

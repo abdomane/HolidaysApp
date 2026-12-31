@@ -91,9 +91,10 @@ accesseur (`setStore`, `setSt`, `setBadData`). `state/` et `sync/` importent enc
   ouverte vérifie toutes les 30 min et à chaque retour.
 - **Supabase est la seule base** ([ADR 0005](docs/adr/0005-une-seule-base.md)), en deux projets : test et production.
   Sans compte, les données des enfants restent sur la tablette. Une tablette se relie avec un code donné par un
-  parent. Reliée, elle échange défis et malus toutes les 60 s (`echanger_famille`), envoie la copie de chaque enfant
-  relié et accorde listes et plans (`sync/supabase/envoi.js`). Les étoiles, pièces et journées ne viennent jamais d'en
-  ligne.
+  parent. Reliée, elle échange défis et malus (`echanger_famille`), envoie la copie de chaque enfant relié et accorde
+  listes et plans (`sync/supabase/envoi.js`) : à l'ouverture, au retour dans l'application ou du réseau, peu après un
+  changement, sinon toutes les 15 minutes (`sync/rythme.js`). Cachée, elle n'envoie que ce qui attend. Les étoiles,
+  pièces et journées ne viennent jamais d'en ligne.
 - Le téléphone du parent (compte e-mail) suit les enfants, répond aux demandes, règle listes et plans, crée les défis,
   invite un autre parent et gère les groupes de familles.
 - **Firebase est abandonné** : l'application ne lui parle plus. Il reste des tests, des outils (`tests/legacy/`), une

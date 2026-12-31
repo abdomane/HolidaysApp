@@ -43,15 +43,22 @@ export function reglagesEnLigne(liaison, outils = {}) {
     if (genre === PLAN && r.donnees?.message === 'plan croisé') refuses.push({gid, id});
   };
   /* Les créations partent ensemble ; si l'une est refusée, chacune est essayée seule. Renvoie celles acceptées. */
+  /* vrai si le dernier envoi a buté sur le réseau, une panne ou une limite : il est à refaire sans trop attendre */
+  let rate = false,
+    suite = false; // une place s'est libérée pour ce qui attendait : la comparaison suivante l'enverra
+  const voir = r => {
+    if (!r.ok && !(r.statut >= 400 && r.statut < 500 && ![401, 408, 429].includes(r.statut))) rate = true;
+    return r;
+  };
   async function creer(envois, refuses) {
     if (!envois.length) return [];
-    const r = await liaison.creerReglages(envois.map(ligneDe));
+    const r = voir(await liaison.creerReglages(envois.map(ligneDe)));
     if (r.ok) return envois;
     if (envois.length === 1) noter(refuses, envois[0], r);
     if (!r.statut || r.statut >= 500 || envois.length === 1) return [];
     const reussis = [];
     for (const e of envois) {
-      const seul = await liaison.creerReglages([ligneDe(e)]);
+      const seul = voir(await liaison.creerReglages([ligneDe(e)]));
       if (seul.ok) reussis.push(e);
       else noter(refuses, e, seul);
     }
@@ -59,8 +66,9 @@ export function reglagesEnLigne(liaison, outils = {}) {
   }
   /* Sans ligne modifiée, la version a avancé entre-temps : la prochaine comparaison tranchera. */
   async function modifier(e, refuses) {
-    const r = await liaison.modifierReglage({...ligneDe(e), version: e.version, actif: e.actif});
+    const r = voir(await liaison.modifierReglage({...ligneDe(e), version: e.version, actif: e.actif}));
     if (!r.ok) noter(refuses, e, r);
+    else if (!r.donnees?.length) rate = true; // la version a avancé : à comparer de nouveau
     return r.ok && r.donnees?.length ? [e] : [];
   }
 
@@ -104,6 +112,7 @@ export function reglagesEnLigne(liaison, outils = {}) {
     },
     /* Renvoie vrai si la liste des plans refusés a changé : l’écran est alors à redessiner. */
     async envoyer(envois) {
+      rate = false;
       const nouveaux = envois.filter(e => !e.version),
         autres = envois.filter(e => e.version),
         refuses = [];
@@ -114,9 +123,13 @@ export function reglagesEnLigne(liaison, outils = {}) {
         neuf = JSON.stringify(m.refuses) !== JSON.stringify(refuses);
       m.refuses = refuses;
       for (const e of faits) if (m.vus[e.gid]?.[e.genre]) accepter(m.vus[e.gid], e);
+      suite = m.pleins.length > 0 && faits.some(e => !e.actif);
       garder(m);
       return neuf;
     },
+
+    enPanne: () => rate,
+    aSuivre: () => suite,
 
     /* Pour l'espace parent : les changements remplacés par ceux d'un autre appareil, ce qui n'a pas de place, et les
        plans que la base a refusés. */
