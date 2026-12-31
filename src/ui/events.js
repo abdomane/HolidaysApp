@@ -40,7 +40,7 @@ import {
 import {closeSheet, toast} from './components/fenetres.js';
 import {ficheEnfant, garderBrouillon, obNote, onboard, radioVal} from './components/profils.js';
 import {verifierCompte} from './components/code-oublie.js';
-import {changerCode, choisirCode, codeChoisi} from './components/porte.js';
+import {changerCode, choisirCode, codeChoisi, lireNouveauCode} from './components/porte.js';
 import {partir, revenir, suivreLesGestes} from './verrou.js';
 import {ACT, setDates} from './actions.js';
 import {enregistrerPlan} from './views/suivi-plans-modifier.js';
@@ -230,6 +230,15 @@ document.addEventListener(
   },
   true,
 );
+/* Le code parent du premier lancement : obligatoire, saisi deux fois comme au changement de code. Rend '' et le dit
+   sinon, sans rien effacer de la fiche. */
+function codeDeLaFiche() {
+  const saisi = $('#ob-pin').value.trim();
+  if (!saisi) toast(L('Choisissez un code parent à 4 chiffres.', 'اختاروا رمز الوالدين من 4 أرقام.'));
+  const code = saisi ? lireNouveauCode('#ob-pin', '#ob-pin2') : '';
+  if (!code) $(/^\d{4}$/.test(saisi) ? '#ob-pin2' : '#ob-pin').focus();
+  return code;
+}
 document.addEventListener('submit', e => {
   e.preventDefault();
   const f = e.target;
@@ -247,16 +256,13 @@ document.addEventListener('submit', e => {
   else if (f.id === 'ob') {
     const a = $('#ob-start').value,
       b = $('#ob-end').value,
-      pin = $('#ob-pin').value.trim(),
       nm = $('#ob-name').value.trim().slice(0, 30);
     if (!okISO(a) || !okISO(b) || b < a) {
       toast(L('Vérifiez les dates.', 'يُرجى التحقق من التواريخ.'));
       return;
     }
-    if (pin && !/^\d{4}$/.test(pin)) {
-      toast(L('Le code doit avoir 4 chiffres.', 'يجب أن يتكوّن الرمز من 4 أرقام.'));
-      return;
-    }
+    const pin = codeDeLaFiche();
+    if (!pin) return;
     Object.assign(st.s, {
       name: nm,
       g: radioVal('ob-g') === 'm' ? 'm' : 'f',

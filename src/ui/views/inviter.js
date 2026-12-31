@@ -63,7 +63,7 @@ export function carteParents(inv) {
 function fenetreDuCode(code, genre) {
   const lisible = code.match(/.{4}/g).join('-');
   const suite = L(
-    'Donnez-le à cette personne seulement. Sur son téléphone : « Je suis un parent », puis « J’ai un code d’invitation ».',
+    'Donnez-le à cette personne seulement. Sur son téléphone : « Moi, le parent », puis « J’ai un code d’invitation ».',
     'أعطوه لهذا الشخص فقط. على هاتفه: «أنا من الوالدين» ثم «لديّ رمز دعوة».',
   );
   openSheet(

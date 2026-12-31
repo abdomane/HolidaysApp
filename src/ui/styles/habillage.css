@@ -629,11 +629,9 @@ body {
   margin-inline: var(--gut);
 }
 .choix-t {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+  margin: 2px var(--gut) 14px;
+  text-align: center;
+  color: var(--ink);
 }
 .choix-z {
   flex: 1;
@@ -665,6 +663,10 @@ body {
 .choix-b:focus-visible {
   outline: 4px solid var(--gold);
   outline-offset: -8px;
+}
+.choix-b span {
+  text-align: center;
+  text-wrap: balance;
 }
 .choix-b b {
   font: 800 clamp(28px, 8vw, 36px)/1.2 var(--fd);

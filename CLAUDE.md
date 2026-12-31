@@ -82,6 +82,10 @@ accesseur (`setStore`, `setSt`, `setBadData`). `state/` et `sync/` n'importent p
   affichée à la fois (`ui.pr`). L'accueil (`ui.pr` vide) montre « Attend votre réponse », les demandes de tous les
   enfants (`attendReponse`), puis une carte par enfant (ses six rubriques : `ui.pr = 'enfant'`), « Enfants et famille »
   et « Réglages et sauvegarde » ; côte à côte sur grand écran, où le menu reste ensuite à côté de la rubrique.
+- Premier lancement (`ui/components/profils.js`) : « Cet appareil est pour… », « Mes enfants » (la fiche, avec le code
+  parent obligatoire, saisi deux fois) ou « Moi, le parent » (la connexion). Une tablette non reliée peut ensuite, en bas
+  de « Réglages et sauvegarde », se « transformer en téléphone de parent » : profils effacés après avertissement. Le
+  mot « mode parent » ne s'affiche plus ; on dit « Espace parent » / « ركن الوالدين ».
 - Code parent à 4 chiffres, obligatoire (`ui/components/porte.js`) : le changer demande l'ancien, 5 codes faux font
   attendre 5 minutes. Le calcul mental ne sert plus qu'à une tablette sans code, ou 24 h après une demande « code
   oublié » ; reliée et en ligne, elle vérifie une fois le mot de passe du compte parent (`code-oublie.js`,
@@ -135,8 +139,9 @@ Les « tests de caractérisation » du lot L0 existent pour figer ces règles av
   étoiles (`src/core/journal.js`, dérivé et jamais enregistré, égal à `stars()`, encore utilisé par aucun écran ;
   `docs/conception-journal-etoiles.md`) sont dans `dev`, pas encore sur les tablettes. Reste L6 (optimisation
   légère).
-- **Bascule, étapes 3 et 4** (espace parent en plein écran, maquette A ; « J'ai récité ») : dans `dev`, pas sur les
-  tablettes. Reste l'étape 5 (premier lancement ; « Passer en mode parent » est encore affiché d'ici là).
+- **Bascule, étapes 3 à 5** (espace parent en plein écran, maquette A ; « J'ai récité » ; premier lancement « Cet
+  appareil est pour… ») : la bascule est complète dans `dev`, pas sur les tablettes. Avant de publier : essai par deux
+  familles, sans aide, puis accord du propriétaire.
 - **Défauts de l'audit** : restent F-08 (identité du parent sur la tablette) et F-10 (code parent en clair). Les
   autres sont corrigés, avec un test chacun dans `tests/e2e/`.
 - « Mon objectif » et le mot du bonus restent sur la tablette : ils ne sont pas envoyés au téléphone.

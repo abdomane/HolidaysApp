@@ -200,7 +200,7 @@ export const texteSuppression = () =>
       L('Dans l’application', 'داخل التطبيق'),
       [
         L(
-          'Ouvrez zahrati.app, choisissez « Je suis un parent » et connectez-vous.',
+          'Ouvrez zahrati.app, choisissez « Moi, le parent » et connectez-vous.',
           'افتحوا zahrati.app، واختاروا «أنا من الوالدين»، ثم سجّلوا الدخول.',
         ),
         L(

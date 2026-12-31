@@ -616,3 +616,18 @@ Les textes repris tels quels de l’espace parent de la tablette ne sont pas lis
 | Parent, message bref | Récitation confirmée : [prénom] verra son certificat.                                                       | تم تأكيد التسميع: ستظهر الشهادة لـ [prénom].                                                                          | ☐    |
 | Parent, message bref | Votre enfant pourra redemander.                                                                             | يمكن لطفلكم أن يطلب مرة أخرى.                                                                                         | ☐    |
 | Récitation finale    | … validez ici. Votre enfant peut aussi vous le demander avec « J’ai récité ».                               | … يُرجى التأكيد هنا. ويمكن لطفلكم أن يطلب ذلك بزر «لقد سمّعتُ».                                                          | ☐    |
+
+### Premier lancement et transformation de l’appareil (2026-12-31)
+
+| Écran                 | Français                                                                                                      | Arabe                                                                            | Relu |
+| --------------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ---- |
+| Choix, titre          | Cet appareil est pour…                                                                                        | هذا الجهاز لـ…                                                                   | ☐    |
+| Choix, haut           | Mes enfants                                                                                                   | أطفالي                                                                           | ☐    |
+| Choix, haut           | Ils notent ici leurs missions et gagnent des étoiles                                                          | يسجّلون هنا مهامهم ويكسبون النجوم                                                 | ☐    |
+| Choix, bas            | Moi, le parent                                                                                                | أنا من الوالدين                                                                  | ☐    |
+| Choix, bas            | Suivre mes enfants à distance                                                                                 | متابعة أطفالي عن بُعد                                                             | ☐    |
+| Fiche                 | La sourate à mémoriser, les révisions, les tâches et les récompenses se règlent ensuite dans l’Espace parent. | تُضبط لاحقًا في ركن الوالدين: السورة المراد حفظها وسور المراجعة والمهام والمكافآت. | ☐    |
+| Fiche, message        | Choisissez un code parent à 4 chiffres.                                                                       | اختاروا رمز الوالدين من 4 أرقام.                                                 | ☐    |
+| Réglages, bouton      | Transformer cet appareil en téléphone de parent                                                               | تحويل هذا الجهاز إلى هاتف أحد الوالدين                                           | ☐    |
+| Avertissement, titre  | Transformer cet appareil en téléphone de parent ?                                                             | تحويل هذا الجهاز إلى هاتف أحد الوالدين؟                                          | ☐    |
+| Avertissement, bouton | Effacer et transformer l’appareil                                                                             | المسح وتحويل الجهاز                                                              | ☐    |

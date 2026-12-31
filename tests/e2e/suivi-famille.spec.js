@@ -1,4 +1,4 @@
-// Le téléphone du parent : « Je suis parent » au premier lancement, connexion, puis suivi en lecture seule.
+// Le téléphone du parent : « Moi, le parent » au premier lancement, connexion, puis suivi en lecture seule.
 import {expect, test} from '@playwright/test';
 import {enfant, famille} from '../fixtures/jeux.js';
 import {creerProfil, espaceParent, ouvrir, rubrique} from '../support/app.js';
@@ -496,7 +496,7 @@ test.describe('application publiée', () => {
     return versSupabase;
   }
 
-  test('« Je suis parent » s’affiche au premier lancement, et rien ne part vers Supabase', async ({
+  test('« Moi, le parent » s’affiche au premier lancement, et rien ne part vers Supabase', async ({
     page,
     baseURL,
   }) => {

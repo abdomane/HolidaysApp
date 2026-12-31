@@ -35,7 +35,7 @@ const sansEnfant = gr =>
     : ENFANTS_A_VENIR();
 const SUR_LE_TELEPHONE = () =>
   L(
-    'Les défis se créent sur le téléphone des parents : « Je suis un parent », puis « Défis ».',
+    'Les défis se créent sur le téléphone des parents : « Moi, le parent », puis « Défis ».',
     'تُنشأ التحديات من هاتف الوالدين: «أنا من الوالدين» ثم «التحديات».',
   );
 /* « Avec qui » : la famille, ou un seul groupe. */

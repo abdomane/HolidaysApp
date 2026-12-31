@@ -132,6 +132,7 @@ export async function creerProfil(page, {nom = 'Enfant A', code = PIN} = {}) {
   await choisirEnfant(page);
   await page.fill('#ob-name', nom);
   await page.fill('#ob-pin', code);
+  await page.fill('#ob-pin2', code);
   await page.click('#ob button[type=submit]');
   await expect(page.locator('#sheet')).toBeHidden();
 }
