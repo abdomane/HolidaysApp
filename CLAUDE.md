@@ -125,8 +125,9 @@ Les « tests de caractérisation » du lot L0 existent pour figer ces règles av
   Jardin à deux onglets, sourates déjà connues, « Attend votre réponse », même bande sur toutes les pages.
 - **Bases** : 15 migrations dans le dépôt. Les 15 sont en production d'après les notes du projet (2026-12-29) : à
   contrôler dans Supabase avant une publication qui en dépend.
-- **Lots de l'audit** : L0 à L4 et L7 sont publiés. L5 : le passé acquis (données en version 4) est dans `dev`, pas
-  encore sur les tablettes ; le journal des étoiles suit (`docs/conception-journal-etoiles.md`). Reste L6 (optimisation
+- **Lots de l'audit** : L0 à L4 et L7 sont publiés. L5 : le passé acquis (données en version 4) et le journal des
+  étoiles (`src/core/journal.js`, dérivé et jamais enregistré, égal à `stars()`, encore utilisé par aucun écran ;
+  `docs/conception-journal-etoiles.md`) sont dans `dev`, pas encore sur les tablettes. Reste L6 (optimisation
   légère).
 - **Défauts de l'audit** : restent F-08 (identité du parent sur la tablette) et F-10 (code parent en clair). Les
   autres sont corrigés, avec un test chacun dans `tests/e2e/`.
