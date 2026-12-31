@@ -68,6 +68,12 @@ export async function versOnglet(page, vue) {
     await page.click('.qui [data-act="parent"]');
     return;
   }
+  // l'espace parent n'a pas la barre du bas : on rend d'abord la tablette, à l'enfant qui était affiché
+  if (await page.locator('#v-parent').isVisible()) {
+    const {cur} = await lire(page);
+    await page.click('#rendre');
+    if (await page.locator('.qui').isVisible()) await page.click(`.qui [data-id="${cur}"]`);
+  }
   await page.click(`.tabs [data-v="${vue === 'hashr' ? 'jardin' : vue}"]`);
   if (vue === 'hashr') await page.click('#duo [data-v="hashr"]');
 }
@@ -132,8 +138,13 @@ export async function creerProfil(page, {nom = 'Enfant A', code = PIN} = {}) {
 
 /* Ouvre une rubrique de l'espace parent (enfants, plans, recompenses, habitudes, actions, defis, bilan, reglages). */
 export async function rubrique(page, id) {
-  // Sur petit écran, le menu est la page d'accueil : on y revient avant de changer de rubrique.
-  if (!(await page.locator('#pnav').isVisible())) await page.click('#pback');
-  await page.click(`#pnav [data-v="${id}"]`);
+  const bouton = page.locator(`#pnav [data-v="${id}"]`);
+  // Sinon on revient à l'accueil ; les rubriques d'un enfant sont derrière sa carte.
+  const accueil = page.locator('#v-parent.accueil');
+  for (let n = 0; n < 2 && !(await bouton.isVisible()) && !(await accueil.count()); n++)
+    await page.click('#pback');
+  if (!(await bouton.isVisible())) await page.click('#pnav .pkc.on');
+  // sur grand écran, la carte de l'enfant ouvre déjà sa première rubrique
+  if ((await bouton.getAttribute('aria-current')) !== 'page') await bouton.click();
   await expect(page.locator(`#pnav [data-v="${id}"]`)).toHaveAttribute('aria-current', 'page');
 }

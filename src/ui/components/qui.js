@@ -17,8 +17,13 @@ export function majBarre() {
   const parent = ui.view === 'parent',
     rond = $('#havb');
   $('#barre').dataset.vue = ui.view;
-  $('#rendre').hidden = !parent;
+  for (const id of ['#ptit', '#plg', '#rendre']) $(id).hidden = !parent;
   rond.hidden = parent;
+  /* l'espace parent a ses couleurs à lui, sans la barre ni les décors de l'enfant */
+  if (parent) {
+    document.documentElement.dataset.espace = 'parent';
+    $('meta[name="theme-color"]')?.setAttribute('content', '#ffffff');
+  } else delete document.documentElement.dataset.espace;
   rond.querySelector('.av').textContent = initial(st);
   rond.querySelector('b').textContent = kidName(st);
   rond.setAttribute(

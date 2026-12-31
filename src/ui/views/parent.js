@@ -126,6 +126,7 @@ const carteCode =
 const large = () => matchMedia('(min-width: 900px)').matches;
 /* Menu vertical : sur grand écran il reste à côté du contenu, sur petit écran il fait office de page d'accueil. */
 function rubriques(rub) {
+  const accueil = !rub && ui.pr !== 'enfant';
   const habitudes = enAttente(st).length;
   const attente = {
     recompenses: st.rw.req.length,
@@ -134,20 +135,42 @@ function rubriques(rub) {
   };
   const compteur = n =>
     n ? `<b class="cnt" aria-label="${L(`${n} en attente`, `${n} قيد الانتظار`)}">${n}</b>` : '';
-  $('#pnav').innerHTML = Object.entries(RUBRIQUES)
-    .map(
-      ([id, r]) =>
-        `${GROUPES[id] ? `<p class="pgn">${GROUPES[id]()}</p>` : ''}<button data-act="prub" data-v="${id}"` +
-        `${id === rub ? ' aria-current="page"' : ''}>${ic(r.ic)}<span>${r.nom()}</span>${compteur(attente[id])}</button>`,
-    )
-    .join('');
-  $('#v-parent').classList.toggle('pmenu', !rub);
+  const bouton = ([id, r]) =>
+    `<button data-act="prub" data-v="${id}"${id === rub ? ' aria-current="page"' : ''}>${ic(r.ic)}` +
+    `<span>${r.nom()}</span>${compteur(attente[id])}</button>`;
+  const nom = id => {
+    const av = id === 'plans' ? ` data-av="${esc(initial(st))}" style="--km:${kidColor(st)}"` : '';
+    return GROUPES[id] ? `<p class="pgn"${av}>${GROUPES[id]()}</p>` : '';
+  };
+  const menu = entrees => entrees.map(e => nom(e[0]) + bouton(e)).join('');
+  $('#pnav').innerHTML = accueil
+    ? `<h2 class="ptr">${L('Réglages', 'الإعدادات')}</h2>${store.kids.map(carteEnfant).join('')}` +
+      ['enfants', 'reglages'].map(id => bouton([id, RUBRIQUES[id]])).join('')
+    : menu(Object.entries(rub ? RUBRIQUES : RUBRIQUES_ENFANT));
+  const vue = $('#v-parent');
+  vue.classList.toggle('pmenu', !rub);
+  vue.classList.toggle('accueil', accueil);
   $('#prtitle').textContent = rub ? RUBRIQUES[rub].nom() : '';
-  $('#pback').innerHTML = `${ic('left')}<span>${L('Toutes les rubriques', 'كل الأقسام')}</span>`;
+  $('#p-qui').hidden = !(rub in RUBRIQUES_ENFANT);
+  /* d'une rubrique de l'enfant, sur petit écran, on revient à la liste de ses rubriques ; sinon à l'accueil */
+  const liste = rub in RUBRIQUES_ENFANT && !large(),
+    retour = $('#pback');
+  retour.dataset.v = liste ? 'enfant' : '';
+  retour.hidden = accueil;
+  const texte = liste ? L('Toutes les rubriques', 'كل الأقسام') : L('Retour', 'رجوع');
+  retour.innerHTML = `${ic('left')}<span>${texte}</span>`;
 }
+const carteEnfant = k =>
+  `<button class="pkc${k.id === st.id ? ' on' : ''}" data-act="pk-ouvrir" data-id="${esc(k.id)}" style="--km:${kidColor(k)}">` +
+  `<span class="av" aria-hidden="true">${esc(initial(k))}</span><span class="pkt"><b><bdi>${esc(kidName(k))}</bdi></b>` +
+  `<small>${L(
+    'Plans, récompenses, habitudes, bonnes actions, malus, bilan',
+    'الخطط، المكافآت، العادات، الأعمال الطيبة، الخصومات، الحصيلة',
+  )}</small></span>${ic('left')}</button>`;
 
 export function renderParent(P) {
-  if (!ui.pr && large()) ui.pr = 'enfants';
+  /* sur grand écran le menu d'un enfant reste à côté : sa première rubrique est ouverte */
+  if (ui.pr === 'enfant' && large()) ui.pr = 'plans';
   const s = st.s,
     T = today(),
     S = stars(st, P),
@@ -167,12 +190,10 @@ export function renderParent(P) {
           `Réglages et bilan de ${nm || 'cet enfant'}, ${nomPlan}.`,
           `إعدادات وحصيلة ${nm || 'هذا الطفل'}، ${nomPlanAr}.`,
         )
-      : store.kids.length > 1
-        ? L(`Réglages et bilan de ${nm || 'cet enfant'}.`, `إعدادات وحصيلة ${nm || 'هذا الطفل'}.`)
-        : L(
-            'Enfants, tâches, sourates, planning, récompenses et bilan.',
-            'الأطفال، المهام، السور، البرنامج، المكافآت والحصيلة.',
-          );
+      : L(`Réglages et bilan de ${nm || 'cet enfant'}.`, `إعدادات وحصيلة ${nm || 'هذا الطفل'}.`);
+  const qui = $('#p-qui');
+  qui.dataset.av = initial(st);
+  qui.style.setProperty('--km', kidColor(st));
   boutonLangue($('#plg'));
   poserPied($('#p-pied'));
   const stp = (k, lab, lo, hi) =>
@@ -314,7 +335,7 @@ export function renderParent(P) {
   $('#demenagement').innerHTML = carteDemenagement();
   $('#avis-code').innerHTML = avisCodeChange();
   /* à l'ouverture seulement : ailleurs, chaque rubrique montre ses demandes */
-  $('#attend').innerHTML = !ui.pr || ui.pr === 'enfants' ? attendReponse() : '';
+  $('#attend').innerHTML = ui.pr ? '' : attendReponse();
   rubriques(rub);
   if (termine(st)) {
     for (const id of ['c-tasks', 'c-sour', 'c-rev', 'c-rec']) {
