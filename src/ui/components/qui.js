@@ -1,4 +1,5 @@
-/* La bascule entre l'enfant et le parent : le rond du haut, et la page « Qui utilise la tablette ? ». */
+/* La bascule entre l'enfant et le parent : le rond du haut, et la page « Qui utilise la tablette ? », où se choisit
+   aussi la langue. */
 import {L} from '../../i18n/langue.js';
 import {NB, esc} from '../../core/texte.js';
 import {initial, kidColor, kidName} from '../../state/enfant.js';
@@ -6,7 +7,8 @@ import {ui} from '../../state/interface.js';
 import {st, store} from '../../state/store.js';
 import {$} from '../dom.js';
 import {ic} from '../icones.js';
-import {show} from '../render.js';
+import {setLang, show} from '../render.js';
+import {LANGUES} from './drapeaux.js';
 import {openSheet} from './fenetres.js';
 import {ill} from './illustrations.js';
 
@@ -30,6 +32,11 @@ const carte = (k, rond) => {
     style="--km:${kidColor(k)}"><span class="av" aria-hidden="true">${esc(initial(k))}</span>
     <span class="qnom" dir="auto">${esc(kidName(k))}</span></button>`;
 };
+const langues = () =>
+  `<div class="qlg" role="group" aria-label="${L('Langue de l’application', 'لغة التطبيق')}">${LANGUES.map(
+    ([code, nom, drapeau]) =>
+      `<button data-act="qlang" data-v="${code}" lang="${code}" aria-pressed="${code === store.lang}">${drapeau}${nom}</button>`,
+  ).join('')}</div>`;
 /* Ouverte par le rond, elle se ferme et l'enfant retrouve son écran ; sinon (démarrage, tablette rendue), il choisit. */
 export function quiUtilise(rond = false) {
   openSheet(
@@ -37,9 +44,19 @@ export function quiUtilise(rond = false) {
     <h2 id="sht" tabindex="-1" data-focus>${L(`Qui utilise la tablette${NB}?`, 'من يستعمل اللوحة؟')}</h2>
     <div class="kids">${store.kids.map(k => carte(k, rond)).join('')}</div>
     <button class="qpar" data-act="parent"><i aria-hidden="true">${ic('lock')}</i>
-      <span><b>${L('Parent', 'أحد الوالدين')}</b> <small>${L('Avec le code', 'بالرمز')}</small></span></button></div>`,
+      <span><b>${L('Parent', 'أحد الوالدين')}</b> <small>${L('Avec le code', 'بالرمز')}</small></span></button>
+    ${langues()}</div>`,
     {choix: true, sansCroix: !rond, rond, onClose: () => rond && $('#havb').focus({preventScroll: true})},
   );
+}
+/* La page est réécrite dans la langue choisie, au même endroit : personne n'est choisi à la place de l'enfant. */
+export function changerLangue(v) {
+  const {rond} = ui.sheet,
+    haut = $('.sh').scrollTop;
+  setLang(v);
+  quiUtilise(rond);
+  $('.sh').scrollTop = haut;
+  $(`#shc [data-act="qlang"][data-v="${v}"]`).focus({preventScroll: true});
 }
 /* L'espace parent est refermé et la tablette repart côté enfant. */
 export function rendreLaTablette() {

@@ -119,13 +119,14 @@ for (const lang of ['fr', 'ar'])
     expect(medaille).toEqual(collier);
   });
 
-/* Le drapeau est sur la même ligne que les pièces et les étoiles, même avec de grands nombres. */
+/* Le rond, les pièces et les étoiles tiennent sur une ligne, même avec de grands nombres ; la langue est ailleurs. */
 for (const lang of ['fr', 'ar'])
-  test(`Missions : le drapeau est aligné avec les pièces et les étoiles (${lang})`, async ({page}) => {
+  test(`Missions : le rond, les pièces et les étoiles sur une ligne, sans bouton de langue (${lang})`, async ({
+    page,
+  }) => {
     const erreurs = await ouvrir(page, {...grandeFamille(), lang});
     await fermer(page);
-    const bouton = page.locator('#barre #lgb');
-    await expect(bouton).toBeVisible();
+    await expect(page.locator('#barre svg.drap, #barre [data-act="lang"]')).toHaveCount(0);
     const boite = s => page.locator(s).boundingBox();
     const milieu = b => b.y + b.height / 2;
     for (const [largeur, hauteur] of [
@@ -139,24 +140,18 @@ for (const lang of ['fr', 'ar'])
         document.querySelector('#hstars').textContent = '1240';
       });
       if (process.env.VUE) await page.screenshot({path: `${process.env.VUE}/langue-${lang}-${largeur}.png`});
-      const [rond, langue, pieces, etoiles] = await Promise.all(
-        ['#havb', '#lgb', '#barre .cpill', '#barre .spill:not(.cpill)'].map(boite),
+      const [rond, pieces, etoiles] = await Promise.all(
+        ['#havb', '#barre .cpill', '#barre .spill:not(.cpill)'].map(boite),
       );
-      for (const b of [pieces, etoiles]) expect(Math.abs(milieu(b) - milieu(langue))).toBeLessThanOrEqual(1);
-      const ligne = [rond, langue, pieces, etoiles];
+      expect(Math.abs(milieu(pieces) - milieu(etoiles))).toBeLessThanOrEqual(1);
+      const ligne = [rond, pieces, etoiles];
       if (lang === 'ar') ligne.reverse();
-      for (let i = 1; i < 4; i++)
+      for (let i = 1; i < 3; i++)
         expect(ligne[i].x).toBeGreaterThanOrEqual(ligne[i - 1].x + ligne[i - 1].width);
       expect(ligne[0].x).toBeGreaterThanOrEqual(0);
-      expect(ligne[3].x + ligne[3].width).toBeLessThanOrEqual(largeur);
+      expect(ligne[2].x + ligne[2].width).toBeLessThanOrEqual(largeur);
       expect(rond.width).toBeGreaterThanOrEqual(48);
-      expect(Math.min(langue.width, langue.height)).toBeGreaterThanOrEqual(44);
     }
-    await expect(bouton.locator('svg.drap')).toBeVisible();
-    await expect(bouton).toHaveAccessibleName(lang === 'fr' ? 'العربية' : 'Français');
-    await bouton.click();
-    await expect(page.locator('html')).toHaveAttribute('dir', lang === 'fr' ? 'rtl' : 'ltr');
-    await expect(bouton).toHaveAccessibleName(lang === 'fr' ? 'Français' : 'العربية');
     expect(erreurs).toEqual([]);
   });
 

@@ -1,7 +1,7 @@
 // Le stockage de la tablette : ne jamais perdre des données sans le dire.
 import {expect, test} from '@playwright/test';
 import {enfant, famille} from '../fixtures/jeux.js';
-import {CLE, creerProfil, espaceParent, fermer, lire, ouvrir} from '../support/app.js';
+import {changerLangue, CLE, creerProfil, espaceParent, fermer, lire, ouvrir} from '../support/app.js';
 
 const jeu = () => famille([enfant('k1', 'Enfant A')]);
 const refuserLEcriture = () => page =>
@@ -65,7 +65,7 @@ for (const lang of ['fr', 'ar']) {
   test(`le bandeau d’alerte ne gêne ni les fenêtres ni son propre bouton (${lang})`, async ({page}) => {
     await ouvrir(page, '{"v":2,');
     await creerProfil(page);
-    if (lang === 'ar') await page.click('#lgb');
+    if (lang === 'ar') await changerLangue(page, 'ar');
     await expect(page.locator('#alerte')).toContainText(lang === 'ar' ? 'البيانات' : 'données');
     const debord = await page
       .locator('#alerte button')

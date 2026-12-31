@@ -252,3 +252,55 @@ for (const lang of ['fr', 'ar'])
     await expect(rendre(page)).toBeInViewport({ratio: 1});
     await photo(page, `parent-tablette-${lang}`);
   });
+
+/* La langue se choisit sur la page des profils : la page change tout de suite, sans se fermer ni choisir quelqu'un. */
+for (const n of [1, 2, 8])
+  for (const largeur of [320, 390])
+    test(`choisir la langue avec ${n} enfant(s), à ${largeur} px`, async ({page}) => {
+      const erreurs = await ouvrir(page, jeu(n));
+      await page.setViewportSize({width: largeur, height: 844});
+      if (n === 1) await rond(page).click(); // un seul enfant : pas de page au démarrage
+      await expect(choix(page)).toBeVisible();
+      const langue = v => choix(page).locator(`[data-act="qlang"][data-v="${v}"]`);
+      await expect(choix(page).locator('[data-act="qlang"]')).toHaveText(['Français', 'العربية']);
+      const verifier = async (v, sens) => {
+        await expect(page.locator('html')).toHaveAttribute('dir', sens);
+        await expect(page.locator('#sht')).toHaveText(TEXTES[v][0]);
+        await expect(langue(v)).toHaveAttribute('aria-pressed', 'true');
+        await expect(langue(v === 'fr' ? 'ar' : 'fr')).toHaveAttribute('aria-pressed', 'false');
+        await expect(cartes(page)).toHaveCount(n);
+        expect((await lire(page)).cur).toBe('k1');
+        expect(await deborde(page)).toBeLessThanOrEqual(0);
+        for (const b of await choix(page).locator('[data-act="qlang"]').all()) {
+          await expect(b.locator('svg.drap')).toBeVisible();
+          const {width, height} = await b.boundingBox();
+          expect(Math.min(width, height)).toBeGreaterThanOrEqual(48);
+        }
+        await langue('fr').scrollIntoViewIfNeeded();
+        await photo(page, `langue-${n}-${v}-${largeur}`);
+      };
+      await verifier('fr', 'ltr');
+      await langue('ar').click();
+      await verifier('ar', 'rtl');
+      await expect(langue('ar')).toBeFocused();
+      // au clavier : le bouton voisin, puis Entrée
+      await page.keyboard.press('Shift+Tab');
+      await expect(langue('fr')).toBeFocused();
+      await page.keyboard.press('Enter');
+      await verifier('fr', 'ltr');
+      await expect(langue('fr')).toBeFocused();
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Space');
+      await verifier('ar', 'rtl');
+      // la langue reste après le choix de l'enfant, et la page se comporte comme avant
+      if (n === 1) {
+        await page.keyboard.press('Escape');
+        await expect(rond(page)).toBeFocused();
+      } else await cartes(page).first().click();
+      await expect(missions(page)).toBeVisible();
+      await expect.poll(async () => (await lire(page)).lang).toBe('ar');
+      await expect(page.locator('#barre svg.drap')).toHaveCount(0);
+      expect(await deborde(page)).toBeLessThanOrEqual(0);
+      await photo(page, `langue-missions-${n}-${largeur}`);
+      expect(erreurs).toEqual([]);
+    });
