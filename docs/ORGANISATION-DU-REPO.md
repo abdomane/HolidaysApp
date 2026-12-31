@@ -208,7 +208,7 @@ Notes :
 3. Tests Playwright : unitaires, de caractérisation, et de bout en bout contre un faux serveur.
 
 **`deploy.yml`** (sur `main` seulement) : construction, publication sur Cloudflare Pages (`zahrati.app`), puis sur l'ancienne adresse GitHub Pages si la nouvelle répond.
-**`deploy-dev.yml`** (sur `dev` seulement) : construction, puis publication de la version d'essai sur Cloudflare Pages. Sans les deux secrets ci-dessous, il s'arrête avec un avertissement, sans erreur.
+**`deploy-dev.yml`** (sur `dev` seulement) : construction, puis publication de la version d'essai sur Cloudflare Pages. Sans les deux secrets ci-dessous, il échoue ; dans une copie du dépôt (fork), la publication est ignorée (« skipped »).
 **`db.yml`** : base Supabase locale, application des migrations, tests pgTAP et contrôle du SQL. Il ne
 regarde pas les projets en ligne.
 **Dependabot** : prévu, pas en place. **Analyse des secrets** de GitHub : à vérifier dans les réglages du dépôt.

@@ -1,6 +1,16 @@
+import {createHash} from 'node:crypto';
 import {defineConfig} from '@playwright/test';
 
-const PORT = 8765;
+// Un port par dossier de travail (toujours le même, entre 20000 et 29999) : deux copies du dépôt peuvent lancer leurs
+// tests en même temps. PORT_TESTS l'impose ; la CI garde 8765.
+const duDossier =
+  20000 +
+  (createHash('sha256')
+    .update(import.meta.dirname)
+    .digest()
+    .readUInt32BE(0) %
+    10000);
+const PORT = Number(process.env.PORT_TESTS) || (process.env.CI ? 8765 : duDossier);
 
 export default defineConfig({
   testDir: 'tests',
@@ -25,5 +35,7 @@ export default defineConfig({
     command: 'node scripts/construire-tests.mjs && ' + `node scripts/serveur.mjs ${PORT} dist-test`,
     url: `http://127.0.0.1:${PORT}/index.html`,
     reuseExistingServer: false,
+    // deux constructions à la fois sur un poste chargé dépassent la minute par défaut
+    timeout: 180_000,
   },
 });
