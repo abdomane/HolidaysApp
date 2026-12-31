@@ -73,10 +73,11 @@ accesseur (`setStore`, `setSt`, `setBadData`). `state/` et `sync/` n'importent p
   partie.
 - Sourates déjà connues : le parent les coche dans « Plans et programme » (`k.conn`). Aucune étoile ni pièce ; elles
   comptent dans les badges 3, 5 et 10 sourates.
-- Espace parent, sur la tablette : huit rubriques (Enfants et famille, Plans et programme, Récompenses, Habitudes,
-  Bonnes actions, Malus et défis, Bilan, Réglages et sauvegarde), une seule affichée à la fois (`ui.pr`). L'accueil
-  montre « Attend votre réponse » : les demandes de tous les enfants de la tablette (`attendReponse`). Sur petit écran
-  le menu est la page d'accueil ; sur grand écran il reste à côté du contenu.
+- Espace parent, sur la tablette : un espace à part, en plein écran (`data-espace` sur `<html>` : couleurs fixes, ni
+  barre du bas ni décors), avec « Rendre la tablette aux enfants » qui reste en haut. Huit rubriques, une seule
+  affichée à la fois (`ui.pr`). L'accueil (`ui.pr` vide) montre « Attend votre réponse », les demandes de tous les
+  enfants (`attendReponse`), puis une carte par enfant (ses six rubriques : `ui.pr = 'enfant'`), « Enfants et famille »
+  et « Réglages et sauvegarde » ; côte à côte sur grand écran, où le menu reste ensuite à côté de la rubrique.
 - Code parent à 4 chiffres, obligatoire (`ui/components/porte.js`) : le changer demande l'ancien, 5 codes faux font
   attendre 5 minutes. Le calcul mental ne sert plus qu'à une tablette sans code, ou 24 h après une demande « code
   oublié » ; reliée et en ligne, elle vérifie une fois le mot de passe du compte parent (`code-oublie.js`,
@@ -130,6 +131,9 @@ Les « tests de caractérisation » du lot L0 existent pour figer ces règles av
   étoiles (`src/core/journal.js`, dérivé et jamais enregistré, égal à `stars()`, encore utilisé par aucun écran ;
   `docs/conception-journal-etoiles.md`) sont dans `dev`, pas encore sur les tablettes. Reste L6 (optimisation
   légère).
+- **Bascule, étape 3** (espace parent en plein écran, maquette A) : dans `dev`, pas sur les tablettes. Restent les
+  étapes 4 (plus aucun bouton du parent chez l'enfant, « J'ai récité ») et 5 (premier lancement ; « Passer en mode
+  parent » est encore affiché d'ici là).
 - **Défauts de l'audit** : restent F-08 (identité du parent sur la tablette) et F-10 (code parent en clair). Les
   autres sont corrigés, avec un test chacun dans `tests/e2e/`.
 - « Mon objectif » et le mot du bonus restent sur la tablette : ils ne sont pas envoyés au téléphone.

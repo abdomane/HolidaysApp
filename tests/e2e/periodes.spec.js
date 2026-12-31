@@ -1,7 +1,7 @@
 // Le décor change selon la période de l'année, et le parent garde la main.
 import {expect, test} from '@playwright/test';
 import {enfant, famille} from '../fixtures/jeux.js';
-import {espaceParent, lire, ouvrir} from '../support/app.js';
+import {espaceParent, lire, onglet, ouvrir} from '../support/app.js';
 
 const jeu = plus =>
   famille([enfant('k1', 'Enfant A'), enfant('k2', 'Enfant B', {reglages: {theme: 'ocean'}})], plus);
@@ -28,7 +28,7 @@ test('le parent choisit un autre décor, ou aucun, pour toute la tablette', asyn
   await carte.locator('label', {hasText: 'Ramadan'}).click();
   expect(await periode(page)).toBe('ramadan');
   await expect.poll(async () => (await lire(page)).deco).toBe('ramadan');
-  await page.click('.tabs [data-v="aujourdhui"]');
+  await onglet(page, 'aujourdhui');
   await expect(page.locator('#periode')).toContainText('Ramadan moubarak');
   expect(await fond(page)).not.toBe(hiver);
   await page.reload();
@@ -36,7 +36,7 @@ test('le parent choisit un autre décor, ou aucun, pour toute la tablette', asyn
 
   await espaceParent(page, 'reglages');
   await page.locator('#c-deco label', {hasText: 'Aucun'}).click();
-  await page.click('.tabs [data-v="aujourdhui"]');
+  await onglet(page, 'aujourdhui');
   await expect(page.locator('#periode')).toBeHidden();
   await expect(page.locator('.pdeco .ill')).toHaveCount(0);
   expect(await periode(page)).toBe(null);

@@ -117,12 +117,16 @@
   font: 800 15px/1.4 var(--fd);
   text-align: center;
 }
+.pback[hidden] {
+  display: none;
+}
 .pback {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  margin-bottom: 8px;
+  /* au-dessus du contenu, aligné sur lui */
+  margin: 16px max(var(--gut), calc((100% - 1240px) / 2 + var(--gut))) 0;
   padding: 6px 14px;
   border-radius: 99px;
   border: 2px solid var(--pink);
@@ -160,9 +164,6 @@ html[dir='rtl'] .pback svg {
   .pnav {
     position: sticky;
     top: 84px; /* sous la barre du haut */
-  }
-  .pback {
-    display: none;
   }
 }
 .pgrid {
@@ -354,18 +355,31 @@ html[dir='rtl'] .pback svg {
 .preq {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
-  padding: 10px 0;
-  border-top: 1px solid var(--pink);
+  align-items: flex-start;
+  gap: 8px 10px;
+  padding: 12px 0;
+  border-top: 1px solid var(--pink-2);
 }
 .preq span {
-  flex: 1 1 200px;
+  flex: 1;
 }
-@media (max-width: 480px) {
-  .preq span {
-    flex-basis: 100%; /* les deux réponses côte à côte, sous la demande */
-  }
+.preq em {
+  font: normal 700 16px/1.5 var(--fd);
+  white-space: nowrap;
+}
+/* les deux réponses côte à côte, sous la demande */
+.pbt {
+  display: flex;
+  flex: 1 0 100%;
+  gap: 10px;
+}
+.pbt .btn2 {
+  flex: 1;
+  margin: 0;
+}
+html[data-espace='parent'] .pbt .btn2 {
+  border-color: var(--ink);
+  box-shadow: none;
 }
 .preq small {
   display: block;
@@ -905,6 +919,203 @@ claude-share {
   margin: 0 auto;
   padding: 18px var(--gut) 0;
 }
+/* L'espace parent est à part : ses couleurs sont fixes, quels que soient l'enfant, son thème et la période.
+   « !important » passe devant les couleurs que theme.js pose sur la page. */
+html[data-espace='parent'] {
+  --rasp: #26242b !important;
+  --rasp-d: #26242b !important;
+  --pink: #eceae6 !important;
+  --pink-2: #dedad4 !important;
+  --ink: #26242b !important;
+  --ink-2: #5d5966 !important;
+  --per-h: initial !important;
+  --per-b: initial !important;
+  background: #f3f1ee;
+}
+html[data-espace='parent'] body {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+html[data-espace='parent'] .tabs {
+  display: none;
+}
+html[data-espace='parent'] .view {
+  padding-inline-start: 0;
+}
+/* La barre du haut : sur petit écran le titre s'en va en défilant, le bouton « Rendre » reste. */
+html[data-espace='parent'] .barre {
+  flex-wrap: wrap;
+  row-gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--pink-2);
+  background: #fff;
+  color: var(--ink);
+}
+.ptit {
+  flex: 1;
+  margin: 0;
+  font: 800 30px/52px var(--fd);
+  white-space: nowrap;
+}
+.barre .rond {
+  width: 52px;
+  border: 2px solid var(--pink-2);
+  background: #fff;
+}
+html[data-espace='parent'] .rendre {
+  display: flex;
+  flex: 1 0 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  border-radius: 18px;
+  background: var(--ink);
+  color: #fff;
+}
+html[data-espace='parent'] .rendre[hidden] {
+  display: none;
+}
+.rendre svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+html[data-espace='parent'] .haut:has(.alerte[hidden]) {
+  top: calc(env(safe-area-inset-top, 0px) - 62px);
+}
+html[data-espace='parent'] .essai:not([hidden]) ~ main .haut:has(.alerte[hidden]) {
+  top: calc(env(safe-area-inset-top, 0px) - 33px);
+}
+@media (min-width: 700px) {
+  html[data-espace='parent'] .barre {
+    flex-wrap: nowrap;
+    gap: 16px;
+  }
+  html[data-espace='parent'] .rendre {
+    flex: 0 1 auto;
+    margin: 0;
+  }
+  html[data-espace='parent'] .haut:has(.alerte[hidden]) {
+    top: 0;
+  }
+  html[data-espace='parent'] .essai:not([hidden]) ~ main .haut:has(.alerte[hidden]) {
+    top: 29px;
+  }
+}
+/* L'accueil : ce qui attend une réponse, puis les réglages de chacun ; côte à côte sur une tablette. */
+.atth {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.atth h2,
+.ptr {
+  margin: 0;
+  font: 800 23px/1.2 var(--fd);
+}
+.atth .cnt {
+  padding: 2px 12px;
+  border-radius: 99px;
+  background: var(--gold);
+  font: 800 18px/1.4 var(--fd);
+}
+.atk {
+  margin-top: 12px;
+}
+/* la pastille d'un enfant, devant son nom */
+.atk h3::before,
+.pgn[data-av]::before,
+.pqui::before,
+.pkc .av {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--km);
+  color: #fff;
+  font: 800 17px/1 var(--fd);
+}
+.atk h3::before,
+.pgn[data-av]::before,
+.pqui::before {
+  content: attr(data-av);
+}
+.atk h3,
+.pgn[data-av],
+.pqui {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.atk h3 {
+  margin: 0 0 8px;
+  font-size: 21px;
+}
+.pqui {
+  margin: 0 0 6px;
+  font: 700 16px/1.3 var(--fd);
+}
+.pqui[hidden] {
+  display: none;
+}
+.pnav .pkc {
+  padding-block: 14px;
+}
+.pkt {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+}
+.pkt b {
+  font-size: 19px;
+}
+.pkt small {
+  color: var(--ink-2);
+  font: 400 15px/1.35 var(--fb);
+}
+.pnav .pkc > svg {
+  color: var(--ink);
+  transform: scaleX(-1);
+}
+html[dir='rtl'] .pnav .pkc > svg {
+  transform: none;
+}
+#v-parent.accueil .pmain {
+  display: none;
+}
+#v-parent.accueil .pshell {
+  grid-template-columns: minmax(0, 1fr);
+}
+#v-parent.accueil .pnav {
+  position: static;
+}
+@media (min-width: 900px) {
+  #v-parent.accueil:has(#attend:not(:empty)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-content: start;
+    align-items: start;
+    max-width: 1240px;
+    margin: 0 auto;
+  }
+  #v-parent.accueil:has(#attend:not(:empty)) > * {
+    grid-column: 1/-1;
+  }
+  #v-parent.accueil:has(#attend:not(:empty)) > #attend {
+    grid-column: 1;
+    padding-inline-end: 0;
+  }
+  #v-parent.accueil:has(#attend:not(:empty)) > .pshell {
+    grid-column: 2;
+    padding-inline-start: 14px;
+  }
+  #v-parent.accueil:has(#attend:empty) .pshell {
+    max-width: 680px;
+  }
+}
+
 /* « Avec qui » : la famille ou un groupe, un choix par ligne */
 .dfgr {
   display: grid;

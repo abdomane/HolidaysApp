@@ -126,7 +126,7 @@ for (const lang of ['fr', 'ar'])
   }) => {
     const erreurs = await ouvrir(page, {...grandeFamille(), lang});
     await fermer(page);
-    await expect(page.locator('#barre svg.drap, #barre [data-act="lang"]')).toHaveCount(0);
+    await expect(page.locator('#barre svg.drap:visible, #barre [data-act="lang"]:visible')).toHaveCount(0);
     const boite = s => page.locator(s).boundingBox();
     const milieu = b => b.y + b.height / 2;
     for (const [largeur, hauteur] of [

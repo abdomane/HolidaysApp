@@ -416,6 +416,14 @@ export const ACT = {
     switchKid(b.dataset.id);
     render();
   },
+  /* à l'accueil de l'espace parent : la carte d'un enfant ouvre ses rubriques */
+  'pk-ouvrir': b => {
+    /* le même enfant garde le plan ouvert et les listes dépliées */
+    if (b.dataset.id !== st.id) switchKid(b.dataset.id);
+    ui.pr = 'enfant';
+    render();
+    window.scrollTo(0, 0);
+  },
   'kid-add': () => {
     ui.thTouched = false;
     kidSheet('add');

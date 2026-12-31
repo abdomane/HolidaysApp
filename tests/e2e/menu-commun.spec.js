@@ -19,8 +19,9 @@ for (const lang of ['fr', 'ar']) {
     await page.setViewportSize({width: 390, height: 844});
     await ouvrir(page, {...famille([enfant('k1', 'Enfant A')]), lang});
     await espaceParent(page, null);
+    await page.click('#pnav .pkc');
     const noms = await page.locator('#pnav button span').allInnerTexts();
-    expect(noms.slice(1, -1)).toEqual(NOMS[lang]);
+    expect(noms).toEqual(NOMS[lang]);
     await expect(page.locator('#pnav .pgn').first()).toHaveText('Enfant A');
     expect(await deborde(page)).toBeLessThanOrEqual(0);
     await photo(page, `menu-tablette-${lang}`);
