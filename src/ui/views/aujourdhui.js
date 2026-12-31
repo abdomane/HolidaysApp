@@ -5,20 +5,19 @@ import {today} from '../../core/dates.js';
 import {possedees} from '../../core/pieces.js';
 import {AR, G, L, isoler} from '../../i18n/langue.js';
 import {N, pl} from '../../i18n/nombres.js';
-import {dLong, dLow, dShort} from '../../i18n/dates.js';
+import {dLong, dLow} from '../../i18n/dates.js';
 import {$} from '../dom.js';
 import {rng} from '../../core/outils.js';
-import {st, store} from '../../state/store.js';
+import {st} from '../../state/store.js';
 import {NB, esc, wj} from '../../core/texte.js';
 import {enL, tIcon, tStyle} from '../../regles/taches.js';
 import {ic} from '../icones.js';
 import {ui} from '../../state/interface.js';
-import {has, initial} from '../../state/enfant.js';
 import {NAMEX, mWhat, vv} from '../../regles/libelles.js';
 import {TT, dayStat, isDone, juzCount, learned, mFull, mine, objectif} from '../../core/memorisation.js';
 import {termine} from '../../core/plans.js';
 import {stars} from '../../regles/etoiles.js';
-import {flower, necklace} from '../components/dessins.js';
+import {flower} from '../components/dessins.js';
 import {bump} from '../render.js';
 import {carteFocus} from './progression.js';
 import {afficherMot} from './mots.js';
@@ -73,10 +72,8 @@ export function deplier(id, oui) {
   if (oui) ouvertes().add(id);
   else ouvertes().delete(id);
 }
-export function renderToday(P) {
-  const d = ui.day,
-    T = today(),
-    Lr = learned(st),
+export function titreMissions(P) {
+  const T = today(),
     nm = st.s.name.trim(),
     ti = P.all.indexOf(T);
   $('#hi').textContent = L(`Salam${nm ? ', ' + nm : ''}${NB}!`, `سلام${nm ? ' يا ' + nm : ''}!`);
@@ -84,29 +81,10 @@ export function renderToday(P) {
     dLong(T).replace(/ /g, NB) + (ti >= 0 ? `, jour${NB}${ti + 1} sur${NB}${P.all.length}` : ''),
     dLong(T) + (ti >= 0 ? `، اليوم ${ti + 1} من ${P.all.length}` : ''),
   );
-  const lg = $('#lgb');
-  lg.textContent = L('ع', 'Fr');
-  lg.setAttribute('aria-label', L('Passer l’application en arabe', 'التبديل إلى الفرنسية'));
-  const av = $('#havb');
-  av.hidden = store.kids.length < 2;
-  av.textContent = initial(st);
-  av.setAttribute('aria-label', L(`${nm || 'Profil'} : changer d’enfant`, `${nm || 'الملف'}: تغيير الطفل`));
-  $('#hcap').innerHTML = has('h')
-    ? L(
-        `<b>${Lr}</b> ${pl(Lr, 'verset appris', 'versets appris')} sur ${TT(st)}`,
-        `<b>${Lr}</b> من أصل ${N(TT(st), 'v')}`,
-      )
-    : '';
-  const hr = $('#hrecit');
-  hr.textContent = st.rec
-    ? L('Sourate récitée', 'تمّ التسميع')
-    : P.rec.length
-      ? L(`Récitation${NB}: ${dShort(P.rec[0]).toLowerCase()}`, `التسميع: ${dShort(P.rec[0])}`)
-      : '';
-  hr.hidden = !has('h') || !hr.textContent;
-  const nk = $('#neck1');
-  nk.hidden = !has('h');
-  if (has('h')) necklace(nk, false);
+}
+export function renderToday(P) {
+  const d = ui.day,
+    T = today();
   starPill(P);
   const ds = dayStat(st, d, P),
     isT = d === T,

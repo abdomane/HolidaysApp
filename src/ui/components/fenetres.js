@@ -9,13 +9,18 @@ export const confirmSheet = (title, text, act, id, label, danger) =>
   openSheet(
     `<h2 id="sht">${title}</h2><p class="lead">${text}</p><button class="btn${danger ? ' danger' : ''}" data-act="${act}" data-id="${esc(id)}">${label}</button><button class="lnk" data-act="close">${L('Annuler', 'إلغاء')}</button>`,
   );
+const derriere = inerte => {
+  for (const el of [$('main'), $('.tabs')]) el.inert = inerte;
+};
 export function openSheet(html, opts = {}) {
   const sh = $('#sheet');
   $('#shc').innerHTML = html;
-  $('#shx').hidden = !!opts.lock;
+  $('#shx').hidden = !!(opts.lock || opts.sansCroix);
   sh.hidden = false;
   sh.classList.toggle('choix', !!opts.choix);
-  sh.style.top = '';
+  /* une page entière : ce qui est derrière n'est ni lu ni atteint au clavier ; la bannière d'essai reste au-dessus */
+  sh.style.top = opts.choix ? `${$('#essai').offsetHeight}px` : '';
+  derriere(!!opts.choix);
   ui.sheet = opts;
   document.body.style.overflow = 'hidden';
   $('.sh').scrollTop = 0;
@@ -30,6 +35,7 @@ export function closeSheet(ok) {
   if (sh.hidden) return;
   sh.hidden = true;
   document.body.style.overflow = '';
+  derriere(false);
   const o = ui.sheet;
   ui.sheet = null;
   if (o && o.onClose) o.onClose(!!ok);

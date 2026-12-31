@@ -3,6 +3,10 @@
 #v-suivi {
   padding-inline-start: 0;
 }
+#v-suivi .band {
+  min-height: calc(150px + env(safe-area-inset-top, 0px));
+  padding-top: calc(16px + env(safe-area-inset-top, 0px));
+}
 #sf-body {
   padding-top: 18px;
 }
@@ -565,7 +569,7 @@ html[dir='rtl'] .sfc .sfq {
 .sfq.bleu::before {
   content: '☆ ';
 }
-/* Tablettes et compte : le bouton de liaison à côté de sa phrase, les gestes du compte en icônes sur une ligne. */
+/* Tablettes et compte : le bouton de liaison à côté de sa phrase, et la fenêtre « Mon compte ». */
 .sfrel {
   display: flex;
   align-items: center;
@@ -581,24 +585,38 @@ html[dir='rtl'] .sfc .sfq {
   flex: none;
   margin: 0;
 }
-.sfic {
-  display: flex;
+.mcb {
+  display: grid;
+  gap: 12px;
+}
+.mcb .btn2 {
   justify-content: center;
-  gap: 16px;
-  margin-top: 14px;
-}
-.sfic .btn2 {
-  width: 56px;
-  height: 56px;
+  gap: 10px;
+  width: 100%;
   margin: 0;
-  padding: 0;
 }
-.sfic svg {
-  width: 26px;
-  height: 26px;
+.mcb svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
 }
-html[dir='rtl'] .sfic [data-ic='sortir'] svg {
+html[dir='rtl'] .mcb [data-ic='sortir'] svg {
   transform: scaleX(-1);
+}
+#mc-adr {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+/* trois boutons ronds et le titre, sur un petit téléphone */
+@media (max-width: 430px) {
+  #v-suivi .pact {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  #v-suivi .rond {
+    width: 48px;
+    height: 48px;
+  }
 }
 .sfplus {
   width: 100%;

@@ -1,57 +1,93 @@
-// Un seul gabarit d'en-tête : la même hauteur partout, sauf Missions et Sourate, qui gardent le collier ou la médaille.
+// Un seul gabarit d'en-tête : la même hauteur sur toutes les pages de l'enfant, et rien ne saute de l'une à l'autre.
 import {expect, test} from '@playwright/test';
 import {grandeFamille} from '../fixtures/jeux.js';
 import {creerProfil, espaceParent, fermer, onglet, ouvrir} from '../support/app.js';
 
 const croisent = (a, b) =>
   a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+const LARGEURS = [
+  [320, 640],
+  [390, 844],
+  [1100, 800],
+];
+const PAGES = ['aujourdhui', 'habitudes', 'jardin', 'hashr', 'tresor', 'defis'];
 
 for (const lang of ['fr', 'ar'])
   for (const genre of ['f', 'm'])
-    test(`les en-têtes ont la même hauteur sur tous les écrans (${lang}, ${genre})`, async ({page}) => {
+    test(`la bande a la même hauteur sur toutes les pages (${lang}, ${genre})`, async ({page}) => {
       const donnees = {...grandeFamille(), lang};
       for (const k of donnees.kids) k.s.g = genre;
       const erreurs = await ouvrir(page, donnees);
       await fermer(page);
       const boite = s => page.locator(s).boundingBox();
-      const accueil = await boite('#v-aujourdhui .band');
-      expect(accueil.height).toBeLessThanOrEqual(345);
-      // le collier ou la médaille est dans la bande du haut
-      const dedans = (dessin, bande) => {
-        expect(dessin.height).toBeGreaterThan(100);
-        expect(dessin.y).toBeGreaterThan(bande.y);
-        expect(dessin.y + dessin.height).toBeLessThanOrEqual(bande.y + bande.height);
-      };
-      dedans(await boite('#neck1 svg'), accueil);
-      // les pastilles et le nom ne se touchent pas ; la langue est du côté opposé aux étoiles
-      expect(croisent(await boite('#v-aujourdhui .hgrp'), await boite('#hi'))).toBe(false);
-      const langue = await boite('#lgb');
-      const etoiles = await boite('#v-aujourdhui .spill:not(.cpill)');
-      expect(langue.x < etoiles.x).toBe(lang === 'fr');
+      // le rond, les pastilles et le nom ne se touchent pas ; le rond est du côté opposé aux étoiles
+      expect(croisent(await boite('#barre'), await boite('#hi'))).toBe(false);
+      expect(croisent(await boite('#havb'), await boite('#barre .hgrp'))).toBe(false);
+      const etoiles = await boite('#barre .spill:not(.cpill)');
+      expect((await boite('#havb')).x < etoiles.x).toBe(lang === 'fr');
 
-      await onglet(page, 'hashr');
-      const sourate = await boite('#v-hashr .band');
-      expect(sourate.height).toBeLessThanOrEqual(400);
-      dedans(await boite('#neck2 svg'), sourate);
-      expect(croisent(await boite('#v-hashr .mascotte'), await boite('#neck2 svg'))).toBe(false);
-
-      const hauteurs = {};
-      const vues = ['habitudes', 'jardin', 'tresor', 'defis'];
-      for (const vue of vues) {
-        await onglet(page, vue);
-        hauteurs[vue] = (await boite(`#v-${vue} .band`)).height;
-      }
-      await espaceParent(page, '');
-      hauteurs.parent = (await boite('#v-parent .band')).height;
-      for (const [vue, h] of Object.entries(hauteurs)) {
-        expect(h, vue).toBeGreaterThanOrEqual(150);
-        expect(h, vue).toBeLessThanOrEqual(180);
+      for (const [largeur, hauteur] of LARGEURS) {
+        await page.setViewportSize({width: largeur, height: hauteur});
+        let modele;
+        for (const vue of PAGES) {
+          await onglet(page, vue);
+          await page.evaluate(() => scrollTo(0, 0));
+          const bande = await boite(`#v-${vue} .band`),
+            titre = await boite(`#v-${vue} .band .hi:visible`);
+          const mesure = {
+            haut: bande.y,
+            hauteur: bande.height,
+            largeur: bande.width,
+            titre: titre.y,
+            debut: lang === 'fr' ? titre.x : titre.x + titre.width,
+          };
+          modele ??= mesure;
+          for (const [quoi, n] of Object.entries(mesure))
+            expect(Math.abs(n - modele[quoi]), `${vue}, ${largeur} px, ${quoi}`).toBeLessThanOrEqual(1);
+          // le texte de la page tient dans la bande, et les copies ne se lisent pas
+          const texte = await boite(`#v-${vue} .band .hrow > div:not(.jumeau)`);
+          expect(texte.y + texte.height).toBeLessThanOrEqual(bande.y + bande.height);
+          await expect(page.locator(`#v-${vue} .band .jumeau:not([aria-hidden="true"])`)).toHaveCount(0);
+          if (process.env.VUE && largeur !== 320)
+            await page.screenshot({path: `${process.env.VUE}/bande-${lang}-${genre}-${vue}-${largeur}.png`});
+        }
+        expect(modele.hauteur).toBeGreaterThanOrEqual(118);
+        expect(modele.hauteur).toBeLessThanOrEqual(largeur === 320 ? 230 : 190);
       }
       expect(erreurs).toEqual([]);
     });
 
 for (const lang of ['fr', 'ar'])
-  test(`la bande du haut a la même taille avec le collier et avec la médaille (${lang})`, async ({
+  test(`les onglets du Jardin et des Résultats sont au même endroit (${lang})`, async ({page}) => {
+    await ouvrir(page, {...grandeFamille(), lang});
+    await fermer(page);
+    for (const [largeur, hauteur] of LARGEURS) {
+      await page.setViewportSize({width: largeur, height: hauteur});
+      let modele;
+      for (const vue of ['jardin', 'hashr', 'tresor']) {
+        await onglet(page, vue);
+        await page.evaluate(() => scrollTo(0, 0));
+        const barre = page.locator(`#v-${vue} .ong`);
+        const style = await barre.evaluate(e => {
+          const b = getComputedStyle(e.querySelector('button'));
+          return [getComputedStyle(e).backgroundColor, b.font, b.color, b.minHeight].join('|');
+        });
+        const b = await barre.boundingBox();
+        const bande = await page.locator(`#v-${vue} .band`).boundingBox();
+        expect(b.y).toBeGreaterThanOrEqual(bande.y + bande.height);
+        modele ??= {b, style};
+        expect(style).toBe(modele.style);
+        for (const c of ['x', 'y', 'width', 'height'])
+          expect(Math.abs(b[c] - modele.b[c]), `${vue}, ${largeur} px, ${c}`).toBeLessThanOrEqual(1);
+      }
+      // la bande des étoiles vient ensuite
+      const trs = await page.locator('.trs').boundingBox();
+      expect(trs.y).toBeGreaterThanOrEqual(modele.b.y + modele.b.height);
+    }
+  });
+
+for (const lang of ['fr', 'ar'])
+  test(`le collier et la médaille : la même bande, et seulement dans Ma sourate (${lang})`, async ({
     browser,
   }) => {
     const mesurer = async genre => {
@@ -61,27 +97,19 @@ for (const lang of ['fr', 'ar'])
       for (const k of donnees.kids) k.s.g = genre;
       const erreurs = await ouvrir(page, donnees);
       await fermer(page);
+      await expect(page.locator('#v-aujourdhui .neck, #v-aujourdhui svg.med')).toHaveCount(0);
       const h = [];
-      for (const [largeur, hauteur] of [
-        [320, 640],
-        [390, 844],
-        [1100, 800],
-      ]) {
+      await onglet(page, 'hashr');
+      for (const [largeur, hauteur] of LARGEURS) {
         await page.setViewportSize({width: largeur, height: hauteur});
-        for (const [vue, dessin] of [
-          ['aujourdhui', '#neck1'],
-          ['hashr', '#neck2'],
-        ]) {
-          await onglet(page, vue);
-          await expect(page.locator(`${dessin} svg.med`)).toHaveCount(genre === 'm' ? 1 : 0);
-          h.push(Math.round((await page.locator(`#v-${vue} .band`).boundingBox()).height));
-          // le croissant du collier reste entier dans le dessin
-          const depasse = await page.locator(`${dessin} svg`).evaluate(e => {
-            const b = e.getBBox();
-            return b.y + b.height > e.height.baseVal.value;
-          });
-          expect(depasse).toBe(false);
-        }
+        await expect(page.locator('#neck2 svg.med')).toHaveCount(genre === 'm' ? 1 : 0);
+        h.push(Math.round((await page.locator('#v-hashr .band').boundingBox()).height));
+        // le croissant du collier reste entier dans le dessin
+        const depasse = await page.locator('#neck2 svg').evaluate(e => {
+          const b = e.getBBox();
+          return b.y + b.height > e.height.baseVal.value;
+        });
+        expect(depasse).toBe(false);
       }
       expect(erreurs).toEqual([]);
       await appareil.close();
@@ -89,6 +117,42 @@ for (const lang of ['fr', 'ar'])
     };
     const [collier, medaille] = await Promise.all([mesurer('f'), mesurer('m')]);
     expect(medaille).toEqual(collier);
+  });
+
+/* Le rond, les pièces et les étoiles tiennent sur une ligne, même avec de grands nombres ; la langue est ailleurs. */
+for (const lang of ['fr', 'ar'])
+  test(`Missions : le rond, les pièces et les étoiles sur une ligne, sans bouton de langue (${lang})`, async ({
+    page,
+  }) => {
+    const erreurs = await ouvrir(page, {...grandeFamille(), lang});
+    await fermer(page);
+    await expect(page.locator('#barre svg.drap, #barre [data-act="lang"]')).toHaveCount(0);
+    const boite = s => page.locator(s).boundingBox();
+    const milieu = b => b.y + b.height / 2;
+    for (const [largeur, hauteur] of [
+      [320, 640],
+      [390, 844],
+      [1024, 768],
+    ]) {
+      await page.setViewportSize({width: largeur, height: hauteur});
+      await page.evaluate(() => {
+        document.querySelector('#hcoins').textContent = '128';
+        document.querySelector('#hstars').textContent = '1240';
+      });
+      if (process.env.VUE) await page.screenshot({path: `${process.env.VUE}/langue-${lang}-${largeur}.png`});
+      const [rond, pieces, etoiles] = await Promise.all(
+        ['#havb', '#barre .cpill', '#barre .spill:not(.cpill)'].map(boite),
+      );
+      expect(Math.abs(milieu(pieces) - milieu(etoiles))).toBeLessThanOrEqual(1);
+      const ligne = [rond, pieces, etoiles];
+      if (lang === 'ar') ligne.reverse();
+      for (let i = 1; i < 3; i++)
+        expect(ligne[i].x).toBeGreaterThanOrEqual(ligne[i - 1].x + ligne[i - 1].width);
+      expect(ligne[0].x).toBeGreaterThanOrEqual(0);
+      expect(ligne[2].x + ligne[2].width).toBeLessThanOrEqual(largeur);
+      expect(rond.width).toBeGreaterThanOrEqual(48);
+    }
+    expect(erreurs).toEqual([]);
   });
 
 test('le décor de période reste dans l’en-tête', async ({page}) => {

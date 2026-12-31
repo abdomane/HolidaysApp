@@ -20,8 +20,9 @@ export function ecrireServiceWorker(sortie, modele) {
     .map(f => relative(sortie, f).split(sep).join('/'))
     .filter(f => !['sw.js', '404.html', ...Object.keys(PAGES)].includes(f))
     .sort();
-  /* img/ : les images à la demande, hors du noyau précaché */
-  const fichiers = tous.filter(f => !f.startsWith('img/')),
+  /* img/ : les images à la demande, hors du noyau précaché. Les icônes de 512 px ne servent qu'à l'installation de
+     l'application, qui se fait en ligne : elles restent servies, sans être gardées. */
+  const fichiers = tous.filter(f => !f.startsWith('img/') && !/^icon-(maskable-)?512\./.test(f)),
     images = tous.filter(f => f.startsWith('img/'));
   let source = readFileSync(modele, 'utf8');
   const empreinte = createHash('sha256').update(source);

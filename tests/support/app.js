@@ -56,10 +56,16 @@ export async function fermer(page) {
   }
 }
 
-// La sourate, les défis et l'espace parent sont rangés dans « Plus ».
+// La sourate est dans le Jardin ; l'espace parent s'ouvre par le rond, puis « Parent ».
 export async function versOnglet(page, vue) {
-  if (['hashr', 'defis', 'parent'].includes(vue)) await page.click('.tabs [data-v="plus"]');
-  await page.click(`:is(.tabs, #shc) [data-v="${vue}"]`);
+  if (vue === 'parent') {
+    if (await page.locator('#v-parent').isVisible()) return; // on y est déjà
+    if (!(await page.locator('.qui').isVisible())) await page.click('#havb');
+    await page.click('.qui [data-act="parent"]');
+    return;
+  }
+  await page.click(`.tabs [data-v="${vue === 'hashr' ? 'jardin' : vue}"]`);
+  if (vue === 'hashr') await page.click('#duo [data-v="hashr"]');
 }
 
 export const onglet = async (page, vue) => {
@@ -67,6 +73,15 @@ export const onglet = async (page, vue) => {
   await versOnglet(page, vue);
   await expect(page.locator(`#v-${vue}`)).toBeVisible();
 };
+
+/* La langue se choisit dans la page « Qui utilise la tablette ? », ouverte par le rond de l'enfant. */
+export async function changerLangue(page, langue) {
+  await page.click('#havb');
+  await page.click(`.qui [data-act="qlang"][data-v="${langue}"]`);
+  await expect(page.locator('html')).toHaveAttribute('lang', langue);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#sheet')).toBeHidden();
+}
 
 // Les félicitations s'ouvrent avec un léger délai : on les attend avant de fermer.
 export async function fermerFelicitations(page) {

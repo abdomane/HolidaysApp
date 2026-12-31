@@ -176,6 +176,21 @@
   padding: 6px var(--gut) 10px;
   background: #fff;
 }
+.code4 {
+  -webkit-text-security: disc;
+  letter-spacing: 0.3em;
+}
+.kpn {
+  min-height: 1.4em;
+  margin-bottom: 14px;
+  text-align: center;
+}
+.rebours {
+  font-size: 44px;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
 .dots {
   display: flex;
   gap: 16px;
@@ -256,6 +271,116 @@
 .kid.on {
   border-color: var(--km);
   box-shadow: 0 5px 0 var(--km);
+}
+/* « Qui utilise la tablette ? » : une page entière, les enfants en haut, le parent à part en bas */
+.sh:has(.qui) {
+  background: var(--pink);
+}
+.qui {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--gut) calc(18px + env(safe-area-inset-bottom, 0px));
+}
+.qh .ill {
+  display: block;
+  width: min(140px, 18vh);
+  height: min(140px, 18vh);
+  margin: 0 auto;
+}
+.sh .qui h2 {
+  margin: 8px 0 18px;
+  padding: 0;
+  text-align: center;
+  outline: 0;
+}
+.qui .kids {
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 44%), 1fr));
+  margin: 0 0 18px;
+}
+.qui .kid {
+  font-size: 22px;
+}
+.qnom {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.qui.serre .qh {
+  display: none;
+}
+.qui.serre .kid {
+  gap: 6px;
+  padding: 12px 8px;
+  font-size: 19px;
+}
+.qui.serre .av {
+  width: 72px;
+  height: 72px;
+  font-size: 34px;
+}
+.qpar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: auto;
+  padding: 14px 20px;
+  border: 0;
+  border-radius: 28px;
+  background: #26242b;
+  color: #fff;
+  text-align: start;
+}
+.qpar i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #fff;
+  color: #26242b;
+}
+.qpar svg {
+  width: 28px;
+  height: 28px;
+}
+.qpar b,
+.qpar small {
+  display: block;
+  font: 800 23px/1.2 var(--fd);
+}
+.qpar small {
+  color: #d9d6de;
+  font: 400 16px/1.3 var(--fb);
+}
+/* Le choix de la langue, chacune dans sa propre langue */
+.qlg {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.qlg button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 10px;
+  border: 3px solid transparent;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--ink);
+  font: 700 18px/1.2 var(--fd);
+}
+.qlg [aria-pressed='true'] {
+  border-color: var(--rasp);
+  color: var(--rasp-d);
+}
+.qlg .drap {
+  flex: none;
 }
 .cel {
   text-align: center;
@@ -387,6 +512,32 @@
   background: transparent;
   color: #fff;
   text-decoration: underline;
+}
+
+/* L'application est ouverte dans une autre fenêtre : celle-ci est en pause */
+.ailleurs[open] {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 24px;
+  border: 0;
+  background: var(--pink);
+  color: var(--ink);
+  font: 700 22px/1.4 var(--fd);
+  text-align: center;
+}
+.ailleurs .btn {
+  width: auto;
+  min-width: 220px;
 }
 /* sourate déjà révisée un autre jour : grisée, mais on peut encore la toucher */
 .sb.past:not(.on) {

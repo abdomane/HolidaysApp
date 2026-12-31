@@ -86,8 +86,8 @@ function etatAccord(famille) {
   return famille.consentement_version === VERSION_ACCORD ? 'donne' : 'nouveau';
 }
 
-const panne = r => (r.statut ? 'serveur' : 'reseau');
-const refusDeConnexion = r => {
+export const panne = r => (r.statut ? 'serveur' : 'reseau');
+export const refusDeConnexion = r => {
   if (r.statut === 429) return 'limite';
   return r.statut >= 400 && r.statut < 500 ? 'identifiants' : panne(r);
 };
@@ -148,6 +148,12 @@ export function compteParent(projet, outils = {}) {
       const r = await client.changerMotDePasse(actuel, nouveau);
       if (r.ok) return {ok: true};
       return {ok: false, raison: client.connecte() ? refusDeChangement(r) : 'session'};
+    },
+
+    /* L'adresse du compte connecté, ou '' si elle n'a pas pu être lue. */
+    async adresse() {
+      const r = await client.monCompte();
+      return (r.ok && r.donnees?.email) || '';
     },
 
     /* Le lien d'un e-mail, {acces, suite} : à qui est ce compte ? {ok: true, email}, ou {ok: false, raison} :

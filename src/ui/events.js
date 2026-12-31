@@ -7,7 +7,7 @@ import {add, okISO, span, today} from '../core/dates.js';
 import {AR, L} from '../i18n/langue.js';
 import {dShort} from '../i18n/dates.js';
 import {$, isTyping} from './dom.js';
-import {save, saveNow, st, store} from '../state/store.js';
+import {aLaMain, save, saveNow, st, store} from '../state/store.js';
 import {freshKid} from '../state/schema.js';
 import {ui} from '../state/interface.js';
 import {day} from '../state/enfant.js';
@@ -39,7 +39,9 @@ import {
 } from './views/suivi-famille.js';
 import {closeSheet, toast} from './components/fenetres.js';
 import {ficheEnfant, garderBrouillon, obNote, onboard, radioVal} from './components/profils.js';
-import {unlockOk} from './components/porte.js';
+import {verifierCompte} from './components/code-oublie.js';
+import {changerCode, choisirCode, codeChoisi} from './components/porte.js';
+import {partir, revenir, suivreLesGestes} from './verrou.js';
 import {ACT, setDates} from './actions.js';
 import {enregistrerPlan} from './views/suivi-plans-modifier.js';
 import {noterSourate} from './views/suivi-plans-programme.js';
@@ -50,6 +52,7 @@ import {HA0} from '../data/habitudes-defaut.js';
 import {MAL0} from '../data/malus-defaut.js';
 import {figerNom} from '../regles/taches.js';
 
+suivreLesGestes();
 document.addEventListener('click', e => {
   if (e.target === $('#sheet')) {
     if (!(ui.sheet && ui.sheet.lock)) closeSheet(false);
@@ -220,6 +223,7 @@ document.addEventListener(
   e => {
     if (!e.target) return;
     if (e.target.id === 'r-pick') ui.pickOpen = e.target.open;
+    else if (e.target.id === 'k-pick') ui.connOpen = e.target.open;
     else if (e.target.id === 'b-reste') ui.reste = e.target.open ? e.target.dataset.gid : '';
     else if (e.target.id === 'tr-gains') ui.gains = e.target.open ? e.target.dataset.gid : '';
     else if (e.target.id === 'mt-pick') ui.mtOpen = e.target.open;
@@ -235,6 +239,9 @@ document.addEventListener('submit', e => {
   else if (f.id === 'mp-form') changerMotDePasse(f);
   else if (f.id === 'lp-form') choisirMotDePasse(f);
   else if (f.id === 'inv-form') envoyerInvitation(f);
+  else if (f.id === 'nc') codeChoisi();
+  else if (f.id === 'cc') changerCode();
+  else if (f.id === 'co') verifierCompte(f);
   else if (f.id === 'ou-form') envoyerOubli(f);
   else if (f.id === 'mc-form') supprimerCompte(f, () => ACT['fa-retour']());
   else if (f.id === 'ob') {
@@ -321,7 +328,7 @@ document.addEventListener('submit', e => {
   } else if (f.id === 'mg') {
     const gt = ui.gate,
       v = Number(($('#mg-in') || {}).value);
-    if (gt && v === gt.ans) unlockOk();
+    if (gt && v === gt.ans) choisirCode();
     else {
       bump($('#mg-in'), 'shake');
       buzz(90);
@@ -350,19 +357,21 @@ addEventListener('hashchange', () => {
   if (lien) return recevoirLien(lien);
   const v = location.hash.slice(1);
   if (v === 'confidentialite') return ouvrirConfidentialite();
-  if (v && v !== adresse()) go(v);
+  if (!v || v === adresse()) return;
+  /* l'espace parent ne s'ouvre que par la page de choix, jamais par l'adresse ni par « suivant » */
+  if (v === 'parent') return ui.fa || location.replace('#' + adresse());
+  if (ui.sheet?.rond) closeSheet(false);
+  go(v);
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     saveNow();
     envois.maintenant();
-    ui.hiddenAt = Date.now();
+    partir();
     return;
   }
-  if (ui.unlocked && Date.now() - ui.hiddenAt > 120000) {
-    ui.unlocked = false;
-    if (ui.view === 'parent') show('aujourdhui');
-  }
+  if (!aLaMain()) return; // elle se recharge (fenetre-unique.js)
+  revenir();
   const t = today();
   if (t !== ui.lastToday) {
     if (ui.day === ui.lastToday) ui.day = t;

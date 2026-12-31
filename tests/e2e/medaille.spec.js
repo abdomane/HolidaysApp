@@ -11,9 +11,16 @@ for (const [genre, attendu] of [
     for (const k of donnees.kids) k.s.g = genre;
     const erreurs = await ouvrir(page, donnees);
     await fermer(page);
-    await expect(page.locator('#neck1 svg')).toHaveAttribute('aria-label', attendu);
     await onglet(page, 'hashr');
     await expect(page.locator('#neck2 svg')).toHaveAttribute('aria-label', attendu);
+    // sur la carte claire, un verset appris se distingue : doré sur la médaille, plein sur le collier
+    const fond = s =>
+      page
+        .locator(s)
+        .first()
+        .evaluate(e => getComputedStyle(e).fill);
+    expect(await fond('#neck2 .pe.has .pb')).toBe(genre === 'm' ? 'url("#gGold")' : 'rgb(200, 23, 93)');
+    if (process.env.VUE) await page.screenshot({path: `${process.env.VUE}/z-${genre}.png`});
     expect(erreurs).toEqual([]);
   });
 }

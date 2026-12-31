@@ -1,7 +1,4 @@
 /* Espace parent */
-.pbtn {
-  min-height: 44px;
-}
 /* Un bouton rond de la bande du haut : retour, actualiser, langue */
 .rond {
   display: grid;
@@ -24,7 +21,7 @@
   width: 26px;
   height: 26px;
 }
-.rond .drap {
+.drap {
   width: 38px;
   height: 25px;
   border-radius: 4px;
@@ -34,6 +31,35 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
+}
+/* Le bas de page des parents */
+.pied {
+  max-width: 1240px;
+  margin: 28px auto 0;
+  padding: 14px var(--gut) 20px;
+  border-top: 2px solid var(--pink-2);
+  font: 600 15px/1.3 var(--fd);
+}
+.pied p,
+.pied ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pied .lnk {
+  min-height: 48px;
+  margin: 0;
+}
+.pied a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--rasp-d);
 }
 /* Menu vertical des rubriques : à côté du contenu sur grand écran, page d'accueil sur petit écran. */
 .pshell {
@@ -133,7 +159,7 @@ html[dir='rtl'] .pback svg {
   }
   .pnav {
     position: sticky;
-    top: 16px;
+    top: 84px; /* sous la barre du haut */
   }
   .pback {
     display: none;
@@ -336,6 +362,11 @@ html[dir='rtl'] .pback svg {
 .preq span {
   flex: 1 1 200px;
 }
+@media (max-width: 480px) {
+  .preq span {
+    flex-basis: 100%; /* les deux réponses côte à côte, sous la demande */
+  }
+}
 .preq small {
   display: block;
   color: var(--ink-2);
@@ -455,6 +486,24 @@ html[dir='rtl'] .pback svg {
 }
 .sp.on b {
   color: #fff;
+}
+.sp span {
+  flex: 1;
+}
+.sp:disabled {
+  opacity: 1; /* « Récitée ici » se lit, même si la case ne se touche pas */
+}
+.sp small {
+  display: block;
+  font-size: 14px;
+}
+.sp svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+#k-nb {
+  margin-top: 10px;
 }
 .tkl {
   display: grid;
@@ -851,7 +900,7 @@ claude-share {
 .card.jaune p {
   margin: 8px 0;
 }
-#demenagement:not(:empty) {
+:is(#demenagement, #avis-code, #attend):not(:empty) {
   max-width: 1240px;
   margin: 0 auto;
   padding: 18px var(--gut) 0;

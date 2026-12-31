@@ -207,4 +207,6 @@ export async function connecter(page) {
 /* Ouvrir un enfant depuis l'accueil, une de ses rubriques, ou « Tablettes et compte ». */
 export const ouvrirEnfant = (page, n = 0) => page.locator('#sf-body .sfk').nth(n).click();
 export const ouvrirRubrique = (page, id) => page.click(`#sf-body [data-act="fa-rub"][data-v="${id}"]`);
+/* La fenêtre « Mon compte » de l'en-tête : adresse, mot de passe, déconnexion. */
+export const ouvrirMonCompte = page => page.click('#sf-moi');
 export const ouvrirCompte = page => page.click('#sf-body [data-act="fa-compte"]');

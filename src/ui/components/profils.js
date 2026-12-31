@@ -4,10 +4,9 @@ import {okISO, span} from '../../core/dates.js';
 import {AR, L} from '../../i18n/langue.js';
 import {dLow} from '../../i18n/dates.js';
 import {$} from '../dom.js';
-import {st, store} from '../../state/store.js';
+import {st} from '../../state/store.js';
 import {NB, esc} from '../../core/texte.js';
 import {ui} from '../../state/interface.js';
-import {initial, kidColor, kidName} from '../../state/enfant.js';
 import {recit} from '../../core/memorisation.js';
 import {openSheet} from './fenetres.js';
 import {ill} from './illustrations.js';
@@ -68,8 +67,6 @@ export function onboard() {
     <div class="choix-z" id="accueil">${enfant}${parent}</div>`,
     {lock: true, choix: true},
   );
-  // la bannière « Version d'essai » reste au-dessus
-  $('#sheet').style.top = `${$('#essai').offsetHeight}px`;
 }
 
 /* Ce qui est déjà écrit dans la fiche, gardé quand elle est redessinée ou quittée. */
@@ -127,9 +124,4 @@ export function kidSheet(mode) {
   openSheet(`<h2 id="sht">${mode === 'add' ? L('Ajouter un enfant', 'إضافة طفل') : L('Modifier le profil', 'تعديل الملف')}</h2><form id="kf" data-mode="${mode}">${kidFields(s, 'kf')}
     ${mode === 'add' ? `<p class="note">${L(`Son programme (dates, sourates, tâches, jours de centre, récompenses) part de celui de ${esc(st.s.name.trim() || 'l’enfant actuel')}${NB}: vous l’ajusterez ensuite dans l’Espace parent.`, `يبدأ برنامجه (التواريخ، السور، المهام، أيام المركز، المكافآت) من برنامج ${esc(st.s.name.trim() || 'الطفل الحالي')}: يمكن تعديله لاحقًا في ركن الوالدين.`)}</p>` : ''}
     <button class="btn" type="submit">${mode === 'add' ? L('Créer le profil', 'إنشاء الملف') : L('Enregistrer', 'حفظ')}</button></form>`);
-}
-export function kidChooser() {
-  openSheet(
-    `<h2 id="sht">${L(`Qui es-tu${NB}?`, 'من أنت؟')}</h2><div class="kids">${store.kids.map(k => `<button class="kid${k.id === st.id ? ' on' : ''}" data-act="kid" data-id="${esc(k.id)}" style="--km:${kidColor(k)}"><span class="av">${esc(initial(k))}</span>${esc(kidName(k))}</button>`).join('')}</div>`,
-  );
 }

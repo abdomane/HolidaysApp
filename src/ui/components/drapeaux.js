@@ -19,6 +19,11 @@ const ARABE = drapeau(
     '-2.1 3.2-9.1 6.3-14.6 8.1-6 2-11.5 2.9-18.7 2.9z"/>',
 );
 
+/* Chaque langue : son code, son nom écrit dans cette langue, son drapeau. */
+export const LANGUES = [
+  ['fr', 'Français', FRANCAIS],
+  ['ar', 'العربية', ARABE],
+];
 /* Remplit un bouton qui passe à l'autre langue. */
 export function boutonLangue(bouton) {
   bouton.innerHTML = L(ARABE, FRANCAIS);

@@ -1,7 +1,7 @@
 // Les noms saisis par le parent ont une version française et une version arabe, avec traduction proposée.
 import {expect, test} from '@playwright/test';
 import {enfant, famille, jour, journee} from '../fixtures/jeux.js';
-import {espaceParent, lire, onglet, ouvrir} from '../support/app.js';
+import {changerLangue, espaceParent, lire, onglet, ouvrir} from '../support/app.js';
 
 const jeu = () => famille([enfant('k1', 'Enfant A', {jours: {[jour(19)]: journee()}})]);
 const traduction = (page, texte, statut = 200) =>
@@ -32,7 +32,7 @@ test('une récompense écrite dans les deux langues suit la langue de l’écran
   await onglet(page, 'tresor');
   await expect(page.locator('#tr-rw')).toContainText('Glace');
   await onglet(page, 'aujourdhui');
-  await page.click('#lgb');
+  await changerLangue(page, 'ar');
   await onglet(page, 'tresor');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
   await expect(page.locator('#tr-rw')).toContainText('مثلجات');
@@ -49,7 +49,7 @@ test('une version manquante : on voit l’autre, et rien ne casse', async ({page
   await ligne.locator('[data-lg="a"]').fill('');
   await ligne.locator('[data-lg="t"]').fill('Cinéma');
   await onglet(page, 'aujourdhui');
-  await page.click('#lgb');
+  await changerLangue(page, 'ar');
   await onglet(page, 'tresor');
   await expect(page.locator('#tr-rw')).toContainText('Cinéma');
 });
@@ -113,7 +113,7 @@ test('bonne action : la version arabe suit la déclaration jusqu’aux pièces g
   await ligne.locator('[data-lg="t"]').fill('Ranger');
   await ligne.locator('[data-lg="a"]').fill('ترتيب الغرفة');
   await onglet(page, 'aujourdhui');
-  await page.click('#lgb');
+  await changerLangue(page, 'ar');
   await onglet(page, 'tresor');
   await page.click('#tr-ba [data-act="ba-ask"]:has-text("ترتيب الغرفة")');
   await expect(page.locator('#tr-ba .pending')).toContainText('ترتيب الغرفة');

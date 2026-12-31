@@ -104,6 +104,12 @@ function colonneEtoiles(P, S) {
       <ul class="dtl">${rows}</ul></details>`;
   return `<p class="small">${L('Pas encore d’étoile : fais ta première mission !', G('لا نجوم بعد: أنجزي مهمتك الأولى!', 'لا نجوم بعد: أنجز مهمتك الأولى!'))}</p>${totaux}`;
 }
+export function phraseResultats() {
+  $('#tr-lead').textContent = L(
+    'Gagne des étoiles avec tes missions, puis échange-les contre des récompenses.',
+    G('اربحي نجومًا بمهامك، ثم بدّليها بمكافآت.', 'اربح نجومًا بمهامك، ثم بدّلها بمكافآت.'),
+  );
+}
 export function renderTresor(P) {
   ['tr-o1', 'tr-o2', 'tr-o3'].forEach((id, i) => {
     const b = $('#' + id),
@@ -112,17 +118,12 @@ export function renderTresor(P) {
     b.tabIndex = on ? 0 : -1;
     $(`#tr-p${i + 1}`).hidden = !on;
   });
-  $('.trs').classList.toggle('court', !!ui.tr);
   renderPieces();
   const S = stars(st, P),
     B = badges(st, P),
     ML = malusList(st.gid),
     /* à 0, les malus ne retirent rien : l'enfant n'en voit aucune trace */
     voit = store.mco.c > 0;
-  $('#tr-lead').textContent = L(
-    'Gagne des étoiles avec tes missions, puis échange-les contre des récompenses.',
-    G('اربحي نجومًا بمهامك، ثم بدّليها بمكافآت.', 'اربح نجومًا بمهامك، ثم بدّلها بمكافآت.'),
-  );
   $('#tr-n').textContent = S.avail;
   $('#tr-sub').textContent = S.dette
     ? L(`dette de ${N(S.dette, 'st')}`, `دَين: ${N(S.dette, 'st')}`)
@@ -157,7 +158,7 @@ export function renderTresor(P) {
             can = S.avail >= r.c,
             pct = Math.min(100, Math.round((S.avail / r.c) * 100));
           const act = pend
-            ? `<p class="pend">${L('Demande envoyée à Papa ou Maman', 'أُرسل الطلب إلى بابا أو ماما')}</p><button class="btn gold" data-act="rw-ok" data-id="${esc(pend.id)}">${L('Papa ou Maman valide', 'بابا أو ماما يوافق')}</button><button class="lnk" data-act="rw-cancel" data-id="${esc(pend.id)}">${L('Annuler ma demande', 'إلغاء طلبي')}</button>`
+            ? `<p class="pend">${L('En attente de Papa ou Maman', 'بانتظار بابا أو ماما')}</p><button class="lnk" data-act="rw-cancel" data-id="${esc(pend.id)}">${L('Annuler ma demande', 'إلغاء طلبي')}</button>`
             : can
               ? `<button class="btn" data-act="rw-ask" data-id="${esc(r.id)}">${L('Je la demande', 'أطلبها')}</button>`
               : `<p class="need">${L(`Encore ${N(r.c - S.avail, 'st')}`, `بقي ${N(r.c - S.avail, 'st')}`)}</p>`;

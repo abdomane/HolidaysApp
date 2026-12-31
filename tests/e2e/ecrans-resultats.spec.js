@@ -1,7 +1,7 @@
 // Écran Résultats (trois colonnes), pièces d'or lisibles, sourates déjà révisées, plages de sourates.
 import {expect, test} from '@playwright/test';
 import {enfant, famille, jour, journee, malus} from '../fixtures/jeux.js';
-import {composer, espaceParent, fermer, lire, onglet, ouvrir} from '../support/app.js';
+import {espaceParent, fermer, lire, onglet, ouvrir} from '../support/app.js';
 
 const jeu = lang => {
   const k = enfant('k1', 'Enfant A', {
@@ -88,9 +88,8 @@ for (const lang of ['fr', 'ar'])
     page,
   }) => {
     await ouvrir(page, jeu(lang));
-    await onglet(page, 'tresor');
-    await page.click('#tr-ba [data-act="ba-ok"]');
-    await composer(page);
+    await espaceParent(page, 'actions');
+    await page.click('#c-pcreq [data-act="ba-valid"]');
     const choisi = page.locator('#shc .chip[aria-pressed="true"]');
     await expect(choisi).toHaveText('2');
     const [texte, fond] = await choisi.evaluate(e => {

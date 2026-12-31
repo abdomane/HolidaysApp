@@ -1,5 +1,5 @@
 /* Espace parent. */
-import {lienConfidentialite} from './confidentialite.js';
+import {poserPied} from './confidentialite.js';
 import {carteDemenagement} from './demenagement.js';
 import {SAR, SCN, SFR} from '../../data/sourates.js';
 import {JUZ} from '../../data/juz.js';
@@ -18,6 +18,8 @@ import {NB, esc, wj} from '../../core/texte.js';
 import {piecesParMission} from '../../core/missions.js';
 import {avisTraduction, champsNom} from '../components/champs-nom.js';
 import {ICONE_DE_DEPART, RW0} from '../../data/recompenses-defaut.js';
+import {avisCodeChange, dernierChangement} from '../components/code-oublie.js';
+import {champCode} from '../components/porte.js';
 import {boutonLangue} from '../components/drapeaux.js';
 import {ill} from '../components/illustrations.js';
 import {freeCol, rwName, tColor, tIcon, tName, tSub} from '../../regles/taches.js';
@@ -40,10 +42,18 @@ import {carteObjectif} from './objectif.js';
 import {bilanDuTelephone, carteBilan, texteBilan} from './bilan.js';
 import {plansCard} from './parent-plans.js';
 import {carteDecor} from '../periode.js';
-import {catalogueBonnesActions, catalogueHabitudes, demandesActions, demandesHabitudes} from './pieces.js';
+import {
+  catalogueBonnesActions,
+  catalogueHabitudes,
+  attendReponse,
+  demandesActions,
+  lignesRecompenses,
+  demandesHabitudes,
+} from './pieces.js';
 import {RUBRIQUES_ENFANT} from './rubriques.js';
 import {enAttente} from '../../core/habitudes.js';
 import {liste, termine} from '../../core/plans.js';
+import {carteConnues} from './sourates-connues.js';
 
 export function bilanText() {
   if (ui.fa) return bilanDuTelephone();
@@ -106,6 +116,12 @@ const GROUPES = {
   plans: () => esc(st.s.name.trim()) || L('Votre enfant', 'طفلكم'),
   reglages: () => L('Cet appareil', 'هذا الجهاز'),
 };
+const carteCode =
+  () => `<form class="card" id="cc"><h2>${L('Changer le code parent', 'تغيير رمز الوالدين')}</h2>
+  ${champCode('cc-0', L('Code actuel', 'الرمز الحالي'))}
+  ${champCode('cc-1', L('Nouveau code à 4 chiffres', 'رمز جديد من 4 أرقام'))}
+  ${champCode('cc-2', L('Le même code, encore une fois', 'الرمز نفسه مرة أخرى'))}
+  <button class="btn2 main" type="submit">${L('Changer le code', 'تغيير الرمز')}</button>${dernierChangement()}</form>`;
 const large = () => matchMedia('(min-width: 900px)').matches;
 /* Menu vertical : sur grand écran il reste à côté du contenu, sur petit écran il fait office de page d'accueil. */
 function rubriques(rub) {
@@ -157,6 +173,7 @@ export function renderParent(P) {
             'الأطفال، المهام، السور، البرنامج، المكافآت والحصيلة.',
           );
   boutonLangue($('#plg'));
+  poserPied($('#p-pied'));
   const stp = (k, lab, lo, hi) =>
     `<div class="kv"><span>${lab}</span><div class="stp"><button data-act="st" data-k="${k}" data-v="-1" aria-label="${L('Moins', 'أقل')}" ${s[k] <= lo ? 'disabled' : ''}>−</button><output>${s[k]}</output><button data-act="st" data-k="${k}" data-v="1" aria-label="${L('Plus', 'أكثر')}" ${s[k] >= hi ? 'disabled' : ''}>+</button></div></div>`;
   const prow = P.all
@@ -191,12 +208,7 @@ export function renderParent(P) {
         `<button class="kch${k.id === st.id ? ' on' : ''}" data-act="pkid" data-id="${esc(k.id)}" style="--km:${kidColor(k)}" aria-pressed="${k.id === st.id}"><span class="av">${esc(initial(k))}</span>${esc(kidName(k))}</button>`,
     )
     .join('');
-  const reqs = st.rw.req
-    .map(
-      q =>
-        `<div class="preq"><span><b>${esc(rwName(q))}</b><small>${L(`${N(q.c, 'st')}, demandée ${dLow(iso(new Date(q.at)))}`, `${N(q.c, 'st')}، طُلبت يوم ${dLow(iso(new Date(q.at)))}`)}</small></span><button class="btn2 main" data-act="rw-grant" data-id="${esc(q.id)}">${L('Accorder', 'موافقة')}</button><button class="btn2" data-act="rw-refuse" data-id="${esc(q.id)}">${L('Refuser', 'رفض')}</button></div>`,
-    )
-    .join('');
+  const reqs = lignesRecompenses(st);
   const rwl = st.rw.list
     .map(
       r =>
@@ -261,6 +273,7 @@ export function renderParent(P) {
       <div class="rgl"><label>${L('De', 'من')}<select class="in" id="rg-a">${SFR.map((f, i) => `<option value="${i + 1}"${i + 1 === ui.rgA ? ' selected' : ''}>${i + 1}. ${esc(L(wj(f), SAR[i]))}</option>`).join('')}</select></label><label>${L('à', 'إلى')}<select class="in" id="rg-b">${SFR.map((f, i) => `<option value="${i + 1}"${i + 1 === ui.rgB ? ' selected' : ''}>${i + 1}. ${esc(L(wj(f), SAR[i]))}</option>`).join('')}</select></label><button class="btn2 main" data-act="rg-add">${L('Ajouter la plage', 'إضافة المجموعة')}</button><button class="btn2" data-act="rg-del">${L('Retirer la plage', 'إزالة المجموعة')}</button></div>
       <div class="pg2">${SFR.map((f, i) => `<button class="sp${inL.has(i + 1) ? ' on' : ''}" data-act="revt" data-n="${i + 1}" aria-pressed="${inL.has(i + 1)}"><b>${i + 1}</b>${esc(L(f, SAR[i]))}</button>`).join('')}</div></details></div>`
         : '',
+      carteConnues(who),
       has('h')
         ? `<div class="card" id="c-rec"><h2>${L('Récitation finale', 'التسميع الأخير')}</h2>${st.rec ? `<p class="okm">${L(`Récitation validée ${esc(dLow(st.rec.d))}.`, `تمّ تأكيد التسميع يوم ${esc(dLow(st.rec.d))}.`)}</p><button class="btn2" data-act="rec-undo">${L('Annuler la validation', 'إلغاء التأكيد')}</button>` : `<p class="small">${L(`${P.rec.length ? `Prévue ${P.rec.length > 1 ? 'le week-\u2060end du ' : 'le '}${esc(dLow(P.rec[0]))}. ` : ''}Quand ${who} a récité ${esc(mWhat())}, validez ici ou depuis sa mission du jour.`, `${P.rec.length ? `مقرّر يوم ${esc(dLow(P.rec[0]))}. ` : ''}عندما ${G('تسمّع', 'يسمّع')} ${who} ${esc(mWhat())}، يُرجى التأكيد هنا أو من مهمة اليوم.`)}</p><button class="btn2 main" data-act="rec-ok">${L('Valider la récitation', 'تأكيد التسميع')}</button>`}</div>`
         : '',
@@ -282,7 +295,8 @@ export function renderParent(P) {
     bilan: () => [carteBilan(st, {malus: malusList(st.gid), classe: 'card wide'})],
     reglages: () => [
       `<div class="card" id="c-set"><h2>${L('Réglages', 'الإعدادات')}</h2><p class="lab" id="lgl">${L('Langue de l’application', 'لغة التطبيق')}</p><div class="seg2" role="radiogroup" aria-labelledby="lgl"><label><input type="radio" name="p-lang" value="fr" ${AR() ? '' : 'checked'}><span>Français</span></label><label><input type="radio" name="p-lang" value="ar" ${AR() ? 'checked' : ''}><span>العربية</span></label></div>
-      <label class="lab" for="p-pin">${L('Code parent à 4 chiffres (pour toute la famille)', 'رمز الوالدين من 4 أرقام (لكل العائلة)')}</label><div class="row"><input class="in" id="p-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="${store.pin ? L('Nouveau code', 'رمز جديد') : L('Choisir un code', 'اختيار رمز')}"><button class="addb" data-act="pin-save">${L('Enregistrer', 'حفظ')}</button></div>${store.pin ? `<button class="lnk" data-act="pin-del">${L('Supprimer le code', 'حذف الرمز')}</button>` : `<p class="warn">${L('Sans code, un calcul protège l’Espace parent.', 'بدون رمز، تحمي عملية حسابية ركن الوالدين.')}</p>`}<p class="small" id="p-ver">${L('Version de l’application', 'إصدار التطبيق')}${NB}: ${__VERSION__}</p>${lienConfidentialite()}</div>`,
+      <p class="small" id="p-ver">${L('Version de l’application', 'إصدار التطبيق')}${NB}: ${__VERSION__}</p></div>`,
+      carteCode(),
       carteDecor(),
       `<div class="card" id="c-bk"><h2>${L('Sauvegarde', 'النسخ الاحتياطي')}</h2><p class="small">${texteSauvegarde()}</p><button class="btn2 main" data-act="bk-copy">${L('Copier la sauvegarde', 'حفظ نسخة احتياطية')}</button>${framed ? '' : `<button class="btn2" data-act="bk-dl">${L('Télécharger la sauvegarde', 'تنزيل النسخة الاحتياطية')}</button>`}
       <label class="lab" for="bk-in">${L('Restaurer une sauvegarde', 'استرجاع نسخة احتياطية')}</label><textarea class="in ta" id="bk-in" rows="3" placeholder="${L('Collez ici le texte de la sauvegarde', 'ألصق هنا نص النسخة الاحتياطية')}"></textarea><button class="btn2" data-act="bk-load">${L('Restaurer', 'استرجاع')}</button><button class="btn2 danger" data-act="reset">${L('Tout effacer', 'مسح كل شيء')}</button>${backupExtras()}</div>`,
@@ -290,15 +304,16 @@ export function renderParent(P) {
     ],
   };
   const rub = ui.pr in RUBRIQUES ? ui.pr : '';
-  /* la liste des sourates défile dans son cadre : on retient sa position, sinon elle remonte à chaque choix */
-  const cadre = $('#r-pick .pg2'),
-    defile = cadre ? cadre.scrollTop : 0,
+  /* chaque liste de sourates défile dans son cadre : on retient sa position, sinon elle remonte à chaque choix */
+  const cadres = ['#r-pick .pg2', '#k-pick .pg2'].map(q => [q, $(q)?.scrollTop]),
     page = window.scrollY;
   $('#pbody').innerHTML = rub ? parts[rub]().join('') : '';
-  const neuve = $('#r-pick .pg2');
-  if (neuve && defile) neuve.scrollTop = defile;
-  if (cadre && window.scrollY !== page) window.scrollTo(0, page);
+  for (const [q, haut] of cadres) if (haut && $(q)) $(q).scrollTop = haut;
+  if (cadres.some(c => c[1] !== undefined) && window.scrollY !== page) window.scrollTo(0, page);
   $('#demenagement').innerHTML = carteDemenagement();
+  $('#avis-code').innerHTML = avisCodeChange();
+  /* à l'ouverture seulement : ailleurs, chaque rubrique montre ses demandes */
+  $('#attend').innerHTML = !ui.pr || ui.pr === 'enfants' ? attendReponse() : '';
   rubriques(rub);
   if (termine(st)) {
     for (const id of ['c-tasks', 'c-sour', 'c-rev', 'c-rec']) {

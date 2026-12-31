@@ -11,7 +11,7 @@ import {medaille, mesures} from './medaille.js';
 import {ui} from '../../state/interface.js';
 import {TT, dayStat, learned, plan} from '../../core/memorisation.js';
 
-export function necklace(box, big) {
+export function necklace(box) {
   if (!box) return;
   const W = Math.round(box.clientWidth);
   if (W < 60) return;
@@ -20,7 +20,7 @@ export function necklace(box, big) {
     A = st.s.mem.a,
     Lr = learned(st),
     P = plan(st),
-    row = P.by[big ? today() : ui.day],
+    row = P.by[today()],
     rtl = AR();
   let tf = 0,
     tt = -1;
@@ -28,16 +28,15 @@ export function necklace(box, big) {
     tf = row.from;
     tt = row.to;
   }
-  if (st.s.g === 'm')
-    return medaille(box, big, W, {T, A, appris: Lr, tf, tt, anim: ui.anim, sens: rtl ? -1 : 1});
+  if (st.s.g === 'm') return medaille(box, W, {T, A, appris: Lr, tf, tt, anim: ui.anim, sens: rtl ? -1 : 1});
   const narrow = W < 620,
     px = narrow ? 18 : 42,
     x0 = px,
     x1 = W - px,
     cx = W / 2,
     m = 10,
-    {petit, H} = mesures(big, W),
-    perle = pas => Math.max(3, Math.min(big ? 23 : petit ? 16 : 20, pas * 0.46));
+    {H} = mesures(W),
+    perle = pas => Math.max(3, Math.min(23, pas * 0.46));
   /* le fil descend juste assez pour que le collier ait la hauteur de la médaille ; plus il descend, plus il est
      long et plus les perles sont grosses, d'où les quelques passages */
   let sag = 0,
@@ -46,7 +45,7 @@ export function necklace(box, big) {
   for (let i = 0; i < 6; i++) {
     const long = (x1 - x0) * (1 + (8 / 3) * (sag / (x1 - x0)) ** 2),
       r = perle((long - 2 * m) / T);
-    R = Math.max(13, Math.min(big ? 40 : petit ? 24 : 32, Math.max(r, 9) * 1.7));
+    R = Math.max(13, Math.min(40, Math.max(r, 9) * 1.7));
     const libre = H - 46 - r - 2 * R;
     sag = Math.max(20, Math.min(libre, W * 0.42));
     reste = Math.max(0, libre - sag);
@@ -79,9 +78,8 @@ export function necklace(box, big) {
     pcy = low + r + R + 8;
   const full = !!st.rec || Lr >= T,
     gold = '#FFC23D',
-    id = big ? 'b' : 's',
-    thread = 'rgba(255,255,255,.7)';
-  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(L(`${T} perles, ${Lr} versets appris`, `${T} لؤلؤة، ${Lr} محفوظة`))}"><defs><mask id="mk${id}"><circle cx="${f1(cx)}" cy="${f1(pcy)}" r="${f1(R)}" fill="#fff"/><circle cx="${f1(cx + R * 0.42)}" cy="${f1(pcy - R * 0.3)}" r="${f1(R * 0.8)}" fill="#000"/></mask></defs>`;
+    thread = 'var(--ink-2)';
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(L(`${T} perles, ${Lr} versets appris`, `${T} لؤلؤة، ${Lr} محفوظة`))}"><defs><mask id="mk"><circle cx="${f1(cx)}" cy="${f1(pcy)}" r="${f1(R)}" fill="#fff"/><circle cx="${f1(cx + R * 0.42)}" cy="${f1(pcy - R * 0.3)}" r="${f1(R * 0.8)}" fill="#000"/></mask></defs>`;
   s += [
     [0.5, 0.1, 8],
     [0.36, 0.3, 5],
@@ -89,12 +87,12 @@ export function necklace(box, big) {
     [0.06, 0.84, 9],
     [0.94, 0.8, 7],
   ]
-    .map(([fx, fy, z]) => spk(W * fx, H * fy, z * (narrow ? 0.8 : 1.2), 'rgba(255,255,255,.5)'))
+    .map(([fx, fy, z]) => spk(W * fx, H * fy, z * (narrow ? 0.8 : 1.2), 'var(--pink-2)'))
     .join('');
   s += `<path d="M${x0} ${top}Q${f1(cx)} ${f1(cy)} ${x1} ${top}" fill="none" stroke="${thread}" stroke-width="2"/>`;
   s += `<line x1="${f1(cx)}" y1="${f1(low)}" x2="${f1(cx)}" y2="${f1(pcy - R)}" stroke="${full ? gold : thread}" stroke-width="2"/><circle cx="${f1(cx)}" cy="${f1(pcy - R - 2)}" r="4" fill="none" stroke="${gold}" stroke-width="2.4"/>`;
   s +=
-    `<circle cx="${f1(cx)}" cy="${f1(pcy)}" r="${f1(R)}" fill="${full ? 'url(#gGold)' : 'url(#gPearl)'}" mask="url(#mk${id})"/>` +
+    `<circle cx="${f1(cx)}" cy="${f1(pcy)}" r="${f1(R)}" fill="${full ? 'url(#gGold)' : 'var(--rasp)'}" mask="url(#mk)"/>` +
     spk(cx + R * 0.5, pcy - R * 0.12, R * 0.24, gold);
   s += `<circle cx="${x0}" cy="${top}" r="5" fill="${gold}"/><circle cx="${x1}" cy="${top}" r="5" fill="${gold}"/>`;
   for (let i = 0; i < T; i++) {

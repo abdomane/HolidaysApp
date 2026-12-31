@@ -9,6 +9,7 @@ import {
   badData,
   copieAvantPlans,
   curKid,
+  prendreLaMain,
   readLS,
   saveNow,
   setSt,
@@ -20,7 +21,7 @@ import {
 import {freshStore, migrate, normDefi, normKid, normMal, normStore} from './state/schema.js';
 import {showAlert} from './ui/alerte.js';
 import {ic} from './ui/icones.js';
-import {SPRITE, ill, repli} from './ui/components/illustrations.js';
+import {SPRITE, garderImages, ill, repli} from './ui/components/illustrations.js';
 import {ui} from './state/interface.js';
 import {daysOf, ranked, standings} from './regles/famille.js';
 import {dayStat, plan, totals} from './core/memorisation.js';
@@ -29,11 +30,12 @@ import {today} from './core/dates.js';
 import {badges, newBadges, stars} from './regles/etoiles.js';
 import {isFramed} from './ui/plateforme.js';
 import {annoncerReponses} from './ui/reponses.js';
+import {quandVisible, surveillerFenetres} from './ui/fenetre-unique.js';
 import {surveillerMiseAJour, verifierRegulierement} from './ui/mise-a-jour.js';
 import {decorer, suivreDecors} from './ui/periode.js';
 import {VIEWS, applyLang, applyTheme} from './ui/theme.js';
 import {necklace} from './ui/components/dessins.js';
-import {ecran, go, show} from './ui/render.js';
+import {ecran, show} from './ui/render.js';
 import {awardPrizes, liee, softRender, syncNow, syncSoon} from './sync/famille.js';
 import {ESSAI, OUVERT, compte, envois} from './sync/supabase/suivi.js';
 import {majSuivi} from './ui/views/parent-suivi.js';
@@ -41,7 +43,9 @@ import {DEMENAGE, partir} from './ui/views/demenagement.js';
 import {ouvrirConfidentialite} from './ui/views/confidentialite.js';
 import {lienRecu, recevoirLien} from './ui/views/lien-parent.js';
 import {ouvrirSuivi} from './ui/views/suivi-famille.js';
-import {kidChooser, onboard} from './ui/components/profils.js';
+import {onboard} from './ui/components/profils.js';
+import {quiUtilise} from './ui/components/qui.js';
+import {reprendre} from './ui/recharger.js';
 import './ui/events.js';
 
 brancherLangue(
@@ -66,6 +70,8 @@ envois.surListes(() => {
 });
 
 function start(data) {
+  prendreLaMain(); // avant de lire : l'ancienne fenêtre n'écrit plus
+  surveillerFenetres();
   const v2 = readLS(KEY),
     v1 = v2 ? null : readLS(KEY1);
   if (v2 && !(Number(v2.v) >= 3)) copieAvantPlans();
@@ -75,6 +81,7 @@ function start(data) {
   );
   if (anomalies.length) console.warn('[données]', resume(anomalies), anomalies);
   setStore(valeur);
+  const repris = reprendre();
   setSt(curKid());
   if (DEMENAGE && !badData && !store.kids.some(k => k.ok)) return partir();
   applyTheme();
@@ -98,12 +105,11 @@ function start(data) {
     v0 = (data && data.view) || h;
   const lien = lienRecu();
   show(VIEWS.includes(ecran(v0)) && ecran(v0) !== 'parent' ? v0 : 'aujourdhui', true);
-  if (h === 'parent') go('parent');
   /* jamais sur la tablette d'un enfant : le téléphone du parent n'a aucun profil */
   if (lien) recevoirLien(lien);
   else if (!st.ok && OUVERT && compte.actif()) ouvrirSuivi();
   else if (!st.ok) onboard();
-  else if (store.kids.length > 1 && h !== 'parent') kidChooser();
+  else if (store.kids.length > 1 && !repris) quiUtilise();
   if (h === 'confidentialite' && !lien) ouvrirConfidentialite(); // une adresse à donner à qui n'a pas l'application
   if (liee()) {
     awardPrizes();
@@ -116,15 +122,18 @@ function start(data) {
     for (const en of es) {
       const el = en.target,
         w = Math.round(en.contentRect.width);
-      if (w && String(w) !== el.dataset.w && !el.closest('[hidden]')) necklace(el, el.id === 'neck2');
+      if (w && String(w) !== el.dataset.w && !el.closest('[hidden]')) necklace(el);
     }
   });
-  ro.observe($('#neck1'));
   ro.observe($('#neck2'));
   if (v1 || v2) saveNow();
   showAlert();
   if ('serviceWorker' in navigator && !isFramed()) {
     surveillerMiseAJour();
+    /* l'application installée et affichée, on attend qu'elle soit au repos */
+    navigator.serviceWorker.ready.then(() =>
+      (window.requestIdleCallback || setTimeout)(() => garderImages().catch(() => {})),
+    );
     if (location.protocol === 'https:')
       navigator.serviceWorker
         .register('sw.js')
@@ -160,4 +169,4 @@ if (import.meta.env.MODE === 'test') {
 }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready(start);
-else start((hot && hot.data) || {});
+else quandVisible(() => start((hot && hot.data) || {}));

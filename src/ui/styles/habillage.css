@@ -7,6 +7,7 @@
 }
 html {
   min-height: 100%;
+  overflow-y: scroll; /* sur ordinateur, rien ne bouge quand la barre de défilement apparaît */
   background:
     linear-gradient(180deg, var(--pink) 0%, #fff 420px) no-repeat,
     #fff;
@@ -535,23 +536,33 @@ body {
   background: linear-gradient(90deg, var(--gold), var(--gold-d));
 }
 
-/* Petits écrans : les pastilles passent au-dessus, le prénom et la date ont toute la largeur */
+/* Petits écrans : les pastilles laissent la place au prénom, dans la barre du haut */
 @media (max-width: 480px) {
-  #v-aujourdhui .hrow {
-    flex-wrap: wrap;
-    row-gap: 2px;
+  .barre .spill {
+    min-height: 44px;
+    padding-inline: 8px 12px;
+    font-size: 20px;
   }
-  #v-aujourdhui .hrow > div:first-child {
-    order: 2;
-    flex: 1 1 100%;
+  .barre .spill svg {
+    width: 26px;
+    height: 26px;
   }
-  #v-aujourdhui .hgrp {
-    order: 1;
-    width: 100%;
-    justify-content: flex-end;
+}
+@media (max-width: 360px) {
+  .barre,
+  .hgrp {
+    gap: 4px;
   }
-  #v-aujourdhui .hgrp .lgb {
-    margin-inline-end: auto;
+  .barre .spill {
+    padding-inline: 6px 10px;
+  }
+  .avb {
+    min-width: 52px;
+    padding-inline-end: 4px;
+  }
+  /* le prénom est écrit juste dessous */
+  .barre[data-vue='aujourdhui'] .avb b {
+    display: none;
   }
 }
 
@@ -684,6 +695,7 @@ body {
   .view {
     padding-inline-start: 124px;
   }
+  .barre,
   body {
     padding-bottom: 32px;
   }
@@ -755,7 +767,7 @@ body {
 }
 
 /* Image à la demande pas encore là : un disque doux derrière elle ; sans elle, son émoji (voir repli()) */
-.ill.raster[data-repli] {
+.ill.raster[data-repli]:not(.net) {
   background: radial-gradient(circle at 50% 55%, rgba(255, 255, 255, 0.7) 0 38%, transparent 40%);
 }
 .ill.repli {

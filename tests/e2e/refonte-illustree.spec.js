@@ -114,7 +114,7 @@ for (const lang of ['fr', 'ar'])
       await expect(image).toBeVisible();
       await expect.poll(() => image.evaluate(el => el.complete && el.naturalWidth > 0)).toBe(true);
       // l'image ne cache pas le titre
-      const titre = await page.locator(`#v-${vue} .hi`).boundingBox();
+      const titre = await page.locator(`#v-${vue} .hi:visible`).boundingBox();
       const dessin = await image.boundingBox();
       const croise =
         titre.x < dessin.x + dessin.width &&

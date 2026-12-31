@@ -1,13 +1,14 @@
 /* Illustrations : des images en pâte à modeler (WebP, fond transparent) quand elles existent, sinon des dessins SVG
    « brillants » (dégradés, reflets, ombre douce) rangés en <symbol> dans un sprite inséré une seule fois dans la page.
    On affiche l'un ou l'autre avec ill('gift') : l'appelant n'a pas à savoir lequel c'est. */
-import fleur from '../../assets/illustrations/fleur.webp';
-import etoile from '../../assets/illustrations/etoile-lune.webp';
 import hibou from '../../assets/illustrations/hibou.webp';
-import pousse from '../../assets/illustrations/pousse.webp';
-import piece from '../../assets/illustrations/piece.webp';
 /* Les images « à la demande » (dossier a-la-demande) ne sont pas précachées : le service worker les garde dans un cache
-   à part, la première fois qu'on les voit (voir src/sw.js). Tant qu'elles manquent, un émoji les remplace. */
+   à part, la première fois qu'on les voit (voir src/sw.js), et garderImages() les y range toutes au premier lancement.
+   Tant qu'elles manquent, un émoji les remplace. */
+import fleur from '../../assets/a-la-demande/fleur.webp';
+import etoile from '../../assets/a-la-demande/etoile-lune.webp';
+import pousse from '../../assets/a-la-demande/pousse.webp';
+import piece from '../../assets/a-la-demande/piece.webp';
 import fusee from '../../assets/a-la-demande/fusee.webp';
 import flamme from '../../assets/a-la-demande/flamme.webp';
 import trophee from '../../assets/a-la-demande/trophee.webp';
@@ -22,15 +23,15 @@ import goutte from '../../assets/a-la-demande/goutte.webp';
 
 /* Nom du dessin -> image du noyau (précachée). « owl-fete » est le même hibou, qui rebondit (voir habillage.css). */
 const IMAGES = {
-  flower: fleur,
-  star: etoile,
   owl: hibou,
   'owl-fete': hibou,
-  sprout: pousse,
-  coin: piece,
 };
-/* Nom du dessin -> [image à la demande, émoji de repli]. */
+/* Nom du dessin -> [image à la demande, émoji de repli, classe]. « net » : sans disque clair derrière l'image. */
 const A_LA_DEMANDE = {
+  flower: [fleur, '🌸', ' net'],
+  star: [etoile, '⭐', ' net'],
+  sprout: [pousse, '🌱', ' net'],
+  coin: [piece, '🟡', ' net'],
   rocket: [fusee, '🚀'],
   flame: [flamme, '🔥'],
   trophy: [trophee, '🏆'],
@@ -43,6 +44,15 @@ const A_LA_DEMANDE = {
   brush: [brosse, '🪥'],
   drop: [goutte, '💧'],
 };
+
+/* Au premier lancement, l'application au repos range toutes les images dans leur cache : elles s'affichent ensuite sans
+   connexion. Une image manquée est redemandée au lancement suivant. Avec l'économiseur de données, seulement à la vue. */
+export async function garderImages() {
+  if (navigator.connection?.saveData) return;
+  const cache = await caches.open('mes-vacances-img');
+  for (const [url] of Object.values(A_LA_DEMANDE))
+    if (!(await cache.match(url))) await cache.add(url).catch(() => {});
+}
 
 /* L'image manque (hors ligne, jamais vue) : on la remplace par son émoji, dessiné comme les autres dessins. */
 export function repli(img) {
@@ -142,7 +152,7 @@ export const SPRITE = `<svg width="0" height="0" style="position:absolute" aria-
 export function ill(nom, classe = '') {
   const demande = A_LA_DEMANDE[nom];
   if (demande)
-    return `<img class="ill raster ${classe}" src="${demande[0]}" data-repli="${demande[1]}" alt="" width="96" height="96" loading="lazy" decoding="async" draggable="false">`;
+    return `<img class="ill raster ${classe}${demande[2] || ''}" src="${demande[0]}" data-repli="${demande[1]}" alt="" width="96" height="96" loading="lazy" decoding="async" draggable="false">`;
   const url = IMAGES[nom];
   if (url) {
     const fete = nom === 'owl-fete' ? ' fete' : '';

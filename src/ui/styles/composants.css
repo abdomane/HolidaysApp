@@ -1,13 +1,13 @@
 /* Éléments partagés : bandeau festonné, boutons bonbon, champs, puces */
-/* L'en-tête de tous les écrans, de la même hauteur. Missions et Sourate y gardent le collier ou la médaille
-   et sont donc plus hauts. Les compteurs vont dessous, dans une .scene de la même couleur. */
+/* L'en-tête de tous les écrans, de la même hauteur. Missions y garde le collier ou la médaille
+   et est donc plus haut. Les compteurs vont dessous, dans une .scene de la même couleur. */
 .band,
 .scene {
   position: relative;
   isolation: isolate;
   color: #fff;
   background: linear-gradient(
-    165deg,
+    180deg,
     var(--per-h, var(--rasp-l)) 0%,
     var(--per-b, var(--rasp)) 55%,
     color-mix(in srgb, var(--per-b, var(--rasp)) 88%, #000) 100%
@@ -15,9 +15,9 @@
   box-shadow: 0 12px 28px var(--ombre);
 }
 .band {
-  min-height: calc(150px + env(safe-area-inset-top, 0px));
+  min-height: 118px; /* sous la barre du haut, qui prend la place de l'encoche */
   margin-bottom: 22px;
-  padding: calc(16px + env(safe-area-inset-top, 0px)) max(var(--gut), env(safe-area-inset-right, 0px)) 16px
+  padding: 12px max(var(--gut), env(safe-area-inset-right, 0px)) 16px
     max(var(--gut), env(safe-area-inset-left, 0px));
   border-radius: 0 0 36px 36px;
 }
@@ -29,19 +29,12 @@
   border-radius: inherit;
   pointer-events: none;
   background:
-    radial-gradient(circle at 94% 8%, rgba(255, 255, 255, 0.2) 0 44px, transparent 45px),
+    radial-gradient(circle at 94% 54px, rgba(255, 255, 255, 0.2) 0 44px, transparent 45px),
     radial-gradient(circle at 4% 72%, rgba(255, 255, 255, 0.13) 0 60px, transparent 61px),
     radial-gradient(circle at 76% 58%, rgba(255, 255, 255, 0.09) 0 30px, transparent 31px);
 }
-.band:has(.neck) .mascotte {
-  top: calc(14px + env(safe-area-inset-top, 0px));
-  bottom: auto;
-}
-.band:has(.neck):has(.mascotte) .hrow {
-  min-height: 94px; /* le dessin commence sous l'image */
-}
-.band:has(.mascotte) .hrow {
-  padding-inline-end: 104px;
+.band .am {
+  padding-inline-end: 104px; /* la place de la mascotte */
 }
 .scene {
   margin-bottom: 22px;
@@ -55,6 +48,18 @@
   gap: 12px;
   max-width: 1240px;
   margin: 0 auto;
+}
+/* Pages de l'enfant : les textes des autres pages, cachés, donnent la même hauteur à toutes les bandes
+   (voir bandes.js) */
+.hrow:has(> .jumeau) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.hrow:has(> .jumeau) > div {
+  grid-area: 1 / 1;
+}
+.jumeau {
+  visibility: hidden;
 }
 .hi {
   font-size: clamp(28px, 4.4vw, 44px);
@@ -82,30 +87,73 @@
   align-items: center;
   gap: 8px;
 }
+/* La barre du haut ne défile pas : qui utilise la tablette, ou chez le parent de quoi la rendre. */
+.haut {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.essai:not([hidden]) ~ main .haut {
+  top: 29px; /* sous la bannière de la version d'essai */
+}
+.barre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) max(var(--gut), env(safe-area-inset-right, 0px)) 8px
+    max(var(--gut), env(safe-area-inset-left, 0px));
+  background: var(--per-h, var(--rasp-l));
+  color: #fff;
+}
+.barre:not([data-vue='aujourdhui']) .hgrp {
+  display: none;
+}
+.barre:not([hidden]) {
+  margin-bottom: -1px; /* pas de trait clair entre la barre et la bande */
+}
 .avb {
-  flex: none;
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
+  flex: 0 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 4px;
+  padding-inline-end: 14px;
   border: 0;
+  border-radius: 99px;
+  background: var(--rasp-d);
+  color: #fff;
+  font: 800 18px/1.2 var(--fd);
+}
+.avb .av {
+  flex: none;
+  width: 44px;
+  height: 44px;
   background: #fff;
   color: var(--rasp);
-  font: 800 24px/1 var(--fd);
-  box-shadow: 0 4px 0 var(--rasp-d);
-  display: grid;
-  place-items: center;
+  font-size: 22px;
 }
-.lgb {
+.avb b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.avb svg {
   flex: none;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.55);
-  background: transparent;
-  color: #fff;
-  font: 800 19px/1 var(--fd);
-  display: grid;
-  place-items: center;
+  width: 18px;
+  height: 18px;
+}
+.rendre {
+  flex: 0 1 460px;
+  margin-inline: auto;
+  min-height: 52px;
+  padding: 6px 18px;
+  border: 0;
+  border-radius: 99px;
+  background: #fff;
+  color: var(--rasp-d);
+  font: 800 18px/1.2 var(--fd);
 }
 .spill {
   position: relative;
