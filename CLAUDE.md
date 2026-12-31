@@ -63,7 +63,8 @@ accesseur (`setStore`, `setSt`, `setBadData`). `state/` et `sync/` importent enc
   il ouvre « Qui utilise la tablette ? » (les enfants sans code, « Parent » avec le code) et le choix de la langue.
   Chez le parent, elle porte « Rendre la tablette aux enfants ». L'espace parent ne s'ouvre que par cette page,
   jamais par l'adresse `#parent` ni par l'historique. Démarrage : page de choix à plusieurs enfants, missions s'il est
-  seul. Tout rechargement voulu par l'application passe par `recharger()` (`ui/recharger.js`), qui garde l'enfant et son écran.
+  seul. Tout rechargement voulu par l'application passe par `recharger()` (`ui/recharger.js`), qui garde l'enfant et son
+  écran.
 - Barre du bas : Missions, Habitudes, Jardin, Résultats, et Défis si l'enfant en a. Le Jardin a deux onglets
   (`#duo`) : « Mes fleurs » et « Ma sourate » (`#hashr`), absents si l'enfant n'a pas de sourate (`majOnglets`). « Ma
   sourate » montre le collier de la sourate en cours, puis « Mes sourates » : un badge par sourate acquise ou en
