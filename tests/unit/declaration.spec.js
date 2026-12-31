@@ -145,22 +145,13 @@ test('le plan n’est plus celui affiché : même résultat', () => {
   const vie = {
     ...complet,
     [LUN]: k => {
-      const r = R.creer(k, {t: 'Suite', start: LUN, end: jour(31), tasks: ['h', 'e']});
-      R.afficher(k, r.pid);
+      R.creer(k, {t: 'Suite', start: LUN, end: jour(31), tasks: ['h', 'e']});
+      k.pl[0].s.pid = 'planBBBB'; // un identifiant au hasard changerait l'ordre des lignes comparées
+      R.afficher(k, 'planBBBB');
       noter(k, LUN, {pages: 2});
     },
   };
-  const trie = k => {
-    const {plans, recitations, acquis, ...b} = bilan(k);
-    return {...b, plans, recitations: recitations.filter(Boolean), acquis};
-  };
-  const sansIdentifiant = x =>
-    JSON.parse(JSON.stringify(x).replace(/([a-z]-)(?!planAAAA)[A-Za-z0-9]{8}/g, '$1'));
-  const net = k => {
-    const suite = k.s.pid === 'planAAAA' ? k.pl[0].s.pid : k.s.pid;
-    return JSON.parse(JSON.stringify(trie(k)).replaceAll(suite, 'suite'));
-  };
-  expect(sansIdentifiant(net(histoire(jour(30), {vie})))).toEqual(sansIdentifiant(net(histoire(SAM, {vie}))));
+  expect(bilan(histoire(jour(30), {vie}))).toEqual(bilan(histoire(SAM, {vie})));
 });
 
 test('« Pas encore » ne donne rien, et l’enfant peut redemander même le plan fini', () => {
