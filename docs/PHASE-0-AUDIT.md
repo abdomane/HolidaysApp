@@ -1,5 +1,9 @@
 # Mes vacances — Phase 0 : audit du code actuel
 
+> **Document historique.** Photographie du 20 décembre 2026, avant le découpage en modules, Vite et Supabase. Ses
+> mesures, ses défauts et son plan ne décrivent plus l'application. État actuel : [CLAUDE.md](../CLAUDE.md), [modèle
+> de données](MODELE-DE-DONNEES.md), [règles métier](REGLES-METIER.md) et [décisions](adr/).
+
 Date : 20 décembre 2026
 Version auditée : `index.html` 2 115 lignes (236 Ko), `sw.js` cache `mes-vacances-v5`, application « v4.1 » (programme, récompenses, plusieurs enfants, arabe, tâches libres, malus, compétitions, famille connectée Firebase).
 

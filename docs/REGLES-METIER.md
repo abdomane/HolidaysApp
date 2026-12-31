@@ -2,6 +2,12 @@
 
 Ces règles sont figées par `tests/caracterisation/`. Ne les change pas sans accord explicite.
 
+> **À relire par le propriétaire (2026-12-31).** Trois points de cette page sont plus anciens que la partie « Règles
+> métier » de [CLAUDE.md](../CLAUDE.md), qui fait foi : la récitation en cours (10 étoiles, puis 2 par jour suivant),
+> une mission hors de la liste du jour (des pièces d'or, pas une étoile), et l'excédent de malus (une dette). Le
+> tableau « À trancher » est donc tranché. Les badges cumulés, les pièces d'or et le coefficient des malus n'y sont
+> pas décrits.
+
 ## Étoiles
 
 - **Gagnées** : +1 par mission faite, +2 par journée complète, +10 par récitation (en cours et anciennes),

@@ -1,5 +1,9 @@
 # Conception : inviter un parent sans script SQL
 
+> **Document historique (2026-12-31).** Firebase est abandonné : défis et malus passent par Supabase depuis les
+> migrations 11 et 12 ([ADR 0005](../adr/0005-une-seule-base.md)). La section 11 est faite dans l'application. La
+> migration 13, dite « pas encore installée » plus bas, est en production d'après les notes du projet, à contrôler.
+
 **Statut : codée le 2026-12-26 sur la branche `feature/invitations-parents` (migration 13, fonction `accepter-invitation`),
 pas encore installée.** Écarts avec le texte ci-dessous : un code de grande famille reste dans sa propre table ;
 `utiliser_mon_invitation` n'existe pas, car un compte sans famille est rattaché par le même formulaire ; un compte qui

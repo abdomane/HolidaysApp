@@ -1,5 +1,9 @@
 # Conception : les plans de vacances depuis le mode parent (téléphone)
 
+> **Document historique (2026-12-31).** Firebase est abandonné : défis et malus passent par Supabase depuis les
+> migrations 11 et 12 ([ADR 0005](../adr/0005-une-seule-base.md)). La section 12 est donc dépassée ; les défis se
+> créent sur le téléphone depuis la migration 15.
+
 **Statut : validée par le propriétaire le 2026-12-24 (les sept recommandations de la section 14). Les lots 0 à 4
 sont publiés depuis le 2026-12-25 (PR 71).** La migration 9 (`20261224000009_plans.sql`) est installée en test et en
 production. Écart avec les maquettes : tous les réglages d'un plan s'ouvrent dans

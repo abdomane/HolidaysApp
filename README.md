@@ -14,5 +14,5 @@ Il faut Node 24 ou plus, et Google Chrome pour les tests en local.
 ## Documentation
 
 - [Règles métier](docs/REGLES-METIER.md) et [modèle de données](docs/MODELE-DE-DONNEES.md)
-- [Audit](docs/PHASE-0-AUDIT.md) et [organisation du dépôt](docs/ORGANISATION-DU-REPO.md)
+- [Organisation du dépôt](docs/ORGANISATION-DU-REPO.md), et [audit de décembre 2026](docs/PHASE-0-AUDIT.md) (historique)
 - [Décisions d'architecture](docs/adr/)

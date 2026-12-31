@@ -1,5 +1,10 @@
 # Dossier RGPD avant la bêta
 
+> **État au 2026-12-31**, ajouté sans toucher au texte ni aux cases. Point 4 : l'application n'utilise plus Firebase
+> ([ADR 0005](../adr/0005-une-seule-base.md)) ; l'effacement de la base et du projet reste à confirmer par le
+> propriétaire. Migration 14 (supprimer son compte) : en production d'après les notes du projet, à contrôler et à
+> essayer.
+
 **Préparé le 2026-12-26. Ce n'est pas un avis juridique.** Il reprend un par un les quatre points de la
 [note courte](rgpd-note-courte.md). **Aucune case n'y est cochée** : c'est au propriétaire de le faire, une fois
 satisfait.

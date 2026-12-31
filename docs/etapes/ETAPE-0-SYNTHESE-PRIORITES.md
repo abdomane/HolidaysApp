@@ -1,5 +1,8 @@
 # Étape 0 — Synthèse et ordre des suites
 
+> **Ordre remplacé le 2026-12-31** par celui que le propriétaire a validé : voir « Plan de travail » dans `CLAUDE.md`.
+> Le retrait des restes de Firebase en fait maintenant partie, et L5 n’attend plus la fin du Ramadan.
+
 Ce document regroupe les inventaires des étapes 2 à 9 en un ordre de travail. C’est une aide à la décision, pas une
 autorisation de publier ni une demande de modifier les sources.
 

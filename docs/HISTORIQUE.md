@@ -42,3 +42,14 @@ Tout ce qui était entré dans `dev` depuis la PR 48. Migrations 6 à 10 install
 - PR 63 : première page « enfant ou parent ».
 - PR 65, 68 et 69 : missions faites repliées, « Mon objectif », mot du bonus.
 - PR 70 : fiche à imprimer en noir et blanc, « Créer un plan » et « Imprimer » sur la même ligne.
+
+## Publications des 27 et 28 décembre 2026 (PR 82, 85, 87 et 92, version `012f401`)
+
+- PR 76 : sortie de Firebase, une seule base, grande famille. PR 77 : inviter un parent. PR 78 : compte et
+  confidentialité.
+- PR 79 et 84 : le nom Zahrati. PR 83 : l'adresse `zahrati.app`. PR 81 : même menu sur la tablette et le téléphone.
+- PR 88 : défi sur une mission. PR 89 à 91 : plusieurs groupes, défis créés sur le téléphone des parents.
+
+Entrés dans `dev` ensuite, pas encore publiés au 2026-12-31 : PR 93 (fenêtre unique), 94 (code parent), 95 et 96
+(bascule, sourate dans le Jardin), 97 (demandes de tous les enfants, badges des sourates, noyau allégé), 98 et 99
+(textes, bande commune).
