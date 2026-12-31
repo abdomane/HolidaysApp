@@ -633,6 +633,10 @@ body {
   text-align: center;
   color: var(--ink);
 }
+/* le titre reçoit le curseur à l'ouverture : il n'est pas un bouton, pas de cadre */
+.choix-t:focus-visible {
+  outline: 0;
+}
 .choix-z {
   flex: 1;
   display: flex;
@@ -687,6 +691,19 @@ body {
 .choix-b.enfant i > * {
   width: 86%;
   height: 86%;
+}
+/* petit écran : les deux moitiés tiennent sans défiler */
+@media (max-height: 640px) {
+  .choix-b {
+    gap: 2px;
+    padding-block: 10px;
+  }
+  .choix-b i {
+    font-size: 38px;
+  }
+  .choix-b.enfant i {
+    width: 22vh;
+  }
 }
 .choix-r {
   width: auto;
