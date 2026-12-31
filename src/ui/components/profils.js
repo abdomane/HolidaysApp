@@ -59,7 +59,7 @@ export function onboard() {
     'parent',
     'fa-ouvrir',
     '<i aria-hidden="true">👨‍👩‍👧</i>',
-    L('Moi, le parent', 'أنا من الوالدين'),
+    L('Moi, le parent', 'لي أنا، ولي الأمر'),
     L('Suivre mes enfants à distance', 'متابعة أطفالي عن بُعد'),
   );
   const titre = L('Cet appareil est pour…', 'هذا الجهاز لـ…');
