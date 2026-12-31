@@ -1,5 +1,6 @@
 /* Étoiles et badges d’un enfant : des valeurs seulement, les libellés sont dans regles/etoiles.js. */
 import {LANGUES} from '../data/programme.js';
+import {aFeter} from './declaration.js';
 import {TT, plan, totals} from './memorisation.js';
 import {missionsDuPlan} from './missions.js';
 import {etoilesConverties} from './pieces.js';
@@ -115,13 +116,15 @@ export function badges(k, P) {
     .map(([id, col, icn, cur, goal]) => ({id, col, icn, cur: Math.min(cur, goal), goal, ok: cur >= goal}))
     .concat(badgesCumules(k));
 }
-/* Badges obtenus depuis la dernière fois ; les retient sur l’enfant. */
+/* Badges obtenus depuis la dernière fois ; les retient sur l’enfant. Une récitation confirmée pas encore fêtée les
+   garde pour sa fête, chez l'enfant. */
 export function newBadges(k, P) {
   const ok = badges(k, P).filter(b => b.ok);
   if (!Array.isArray(k.seen)) {
     k.seen = ok.map(b => b.id);
     return [];
   }
+  if (aFeter(k)) return [];
   const nw = ok.filter(b => !k.seen.includes(b.id));
   nw.forEach(b => k.seen.push(b.id));
   return nw;

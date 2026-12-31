@@ -20,7 +20,7 @@ kid = {
   gid,                                     // identifiant partagé avec la famille
   ok,                                      // profil créé
   prix: [ { id, t, v, at } ],
-  pl: [ { s, d, rec, old } ],              // autres plans de vacances, 11 au plus
+  pl: [ { s, d, rec, old, dem? } ],        // autres plans de vacances, 11 au plus
   s: { pid, t, ta?,                        // identifiant, titre en français et titre en arabe (facultatif)
        name, g: 'f'|'m', theme, start, end, per, cdl, goal,
        tasks: [ 'h','j','l','e','a','c…' ],
@@ -32,6 +32,9 @@ kid = {
   d: { 'AAAA-MM-JJ': journée },
   rec: { d, at, n, a, b, s } | null,       // récitation en cours ; s : jours suivants, à 2 étoiles
   old: [ récitations ],
+  dem: { at, n, a, b, s, f?, e? },         // « J'ai récité », facultatif. at : heure de la déclaration ; f : jours dont
+                                           // la fleur attend la réponse ; e : absent (attend le parent), 'non' (« Pas
+                                           // encore »), 'ok' (confirmée, à fêter). Reste sur la tablette
   bonus, seen: [ badges vus ],
   rw: { list, req, got }                   // catalogue, demandes, obtenues ; chaque nom : t (français), a (arabe, facultatif)
   ba: { list, req, got, conv, creq }       // pièces d'or : catalogue des bonnes actions, déclarées,

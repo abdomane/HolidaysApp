@@ -35,11 +35,7 @@ export function clavier() {
   );
 }
 const gateTitle = k =>
-  k === 'recit'
-    ? L('Valider la récitation', 'تأكيد التسميع')
-    : k === 'famille'
-      ? L('Relier la tablette', 'ربط اللوحة')
-      : L('Espace parent', 'ركن الوالدين');
+  k === 'famille' ? L('Relier la tablette', 'ربط اللوحة') : L('Espace parent', 'ركن الوالدين');
 /* La fenêtre est fermée sans le bon code : on revient à la page de choix, d'où vient le parent. */
 export function gateClosed() {
   const gt = ui.gate;

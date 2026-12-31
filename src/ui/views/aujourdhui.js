@@ -16,12 +16,21 @@ import {ui} from '../../state/interface.js';
 import {NAMEX, mWhat, vv} from '../../regles/libelles.js';
 import {TT, dayStat, isDone, juzCount, learned, mFull, mine, objectif} from '../../core/memorisation.js';
 import {termine} from '../../core/plans.js';
+import {enAttente} from '../../core/declaration.js';
 import {stars} from '../../regles/etoiles.js';
 import {flower} from '../components/dessins.js';
 import {bump} from '../render.js';
 import {carteFocus} from './progression.js';
 import {afficherMot} from './mots.js';
 import {afficherObjectif} from './objectif.js';
+import {
+  EN_ATTENTE,
+  afficherDemande,
+  boutonRecite,
+  messagePasEncore,
+  missionEnAttente,
+  recitationEnAttente,
+} from './recitation.js';
 
 const countText = ds =>
   ds.rest
@@ -103,8 +112,9 @@ export function renderToday(P) {
     `<div class="dfl" id="dflower">${flower(d, P)}</div><div class="dht"><h2>${isT ? L('Mes missions du jour', 'مهامي اليوم') : esc(dLong(d))}</h2><p id="dcount">${esc(countText(ds))}</p>${isT ? '' : `<button class="back" data-act="go-today">${L('Revenir à aujourd’hui', 'العودة إلى اليوم')}</button>`}</div><div class="dnav"><button class="rb" data-act="prev" aria-label="${L('Jour précédent', 'اليوم السابق')}" ${d <= lo ? 'disabled' : ''}>${ic(rtl ? 'right' : 'left')}</button><button class="rb" data-act="next" aria-label="${L('Jour suivant', 'اليوم التالي')}" ${d >= hi ? 'disabled' : ''}>${ic(rtl ? 'left' : 'right')}</button></div>`;
   const ro = d > T || termine(st);
   afficherMot();
+  afficherDemande(P, ds, ro);
   afficherObjectif();
-  $('#focus').innerHTML = ro ? '' : isT ? carteFocus(ds, P, T) : jourAcquis();
+  $('#focus').innerHTML = ro ? '' : isT ? carteFocus(ds, P, T, recitationEnAttente(d, P)) : jourAcquis();
   $('#panels').innerHTML = ds.on.map(id => (PAN[id] || pX)(d, P, ro, id)).join('');
   const li = $('#l-in');
   if (li && ui.lDraft) li.value = ui.lDraft;
@@ -169,16 +179,20 @@ function pH(d, P, ro) {
     sub = L('Mes nouveaux versets', 'آياتي الجديدة');
     body = `<div class="hed"><p class="q">${L(`Combien de nouveaux versets as-tu appris${NB}?`, G('كم آية جديدة حفظتِ؟', 'كم آية جديدة حفظتَ؟'))}</p><div class="stp"><button data-act="h-minus" aria-label="${L('Un verset de moins', 'آية أقل')}">−</button><output id="h-val">${ui.hVal}</output><button data-act="h-plus" aria-label="${L('Un verset de plus', 'آية أكثر')}">+</button></div><button class="btn" data-act="h-save">${L('Valider', 'تأكيد')}</button><button class="lnk" data-act="h-cancel">${L('Annuler', 'إلغاء')}</button></div>`;
   } else if (row.kind === 'recit') {
-    const validate = `<button class="btn gold" data-act="recite">${L('Papa ou Maman valide la récitation', 'بابا أو ماما يؤكّد التسميع')}</button>`;
+    const versets = `<button class="btn" data-act="h-other">${learnedBtn}</button>`;
     if (st.rec) {
       sub = L('Sourate récitée', 'تمّ التسميع');
       body = `<p class="yay">${esc(L(`Machallah${NB}! Tu as récité ${mWhat()}.`, G(`ما شاء الله! سمّعتِ ${mWhat()}.`, `ما شاء الله! سمّعتَ ${mWhat()}.`)))}</p><button class="btn gold" data-act="see-cert">${L('Voir mon certificat', 'عرض شهادتي')}</button>`;
+    } else if (enAttente(st)) {
+      label = EN_ATTENTE();
+      sub = '';
+      body = (Lr < T && !ro ? versets : '') + missionEnAttente();
     } else if (Lr < T) {
       sub = L(`Encore ${N(T - Lr, 'v')} à apprendre`, `بقي ${N(T - Lr, 'v')} للحفظ`);
-      body = `<p class="msg">${esc(L(`C’est le week-\u2060end de récitation. Apprends les derniers versets, puis récite ${mWhat()}.`, G(`إنها عطلة التسميع. احفظي الآيات الأخيرة، ثم سمّعي ${mWhat()}.`, `إنها عطلة التسميع. احفظ الآيات الأخيرة، ثم سمّع ${mWhat()}.`)))}</p>${ro ? '' : `<button class="btn" data-act="h-other">${learnedBtn}</button><button class="lnk" data-act="recite">${L('Papa ou Maman valide la récitation', 'بابا أو ماما يؤكّد التسميع')}</button>`}`;
+      body = `${messagePasEncore() || `<p class="msg">${esc(L(`C’est le week-\u2060end de récitation. Apprends les derniers versets, puis récite ${mWhat()}.`, G(`إنها عطلة التسميع. احفظي الآيات الأخيرة، ثم سمّعي ${mWhat()}.`, `إنها عطلة التسميع. احفظ الآيات الأخيرة، ثم سمّع ${mWhat()}.`)))}</p>`}${ro ? '' : versets + boutonRecite()}`;
     } else {
       sub = L('Le grand jour', 'اليوم الكبير');
-      body = `<p class="msg">${esc(L(`Récite ${mWhat()} devant Papa ou Maman.`, G(`سمّعي ${mWhat()} أمام بابا أو ماما.`, `سمّع ${mWhat()} أمام بابا أو ماما.`)))}</p>${ro ? `<p class="tip">${L('Ce sera le grand jour.', 'سيكون اليوم الكبير.')}</p>` : validate}`;
+      body = `${messagePasEncore() || `<p class="msg">${esc(L(`Récite ${mWhat()} devant Papa ou Maman.`, G(`سمّعي ${mWhat()} أمام بابا أو ماما.`, `سمّع ${mWhat()} أمام بابا أو ماما.`)))}</p>`}${ro ? `<p class="tip">${L('Ce sera le grand jour.', 'سيكون اليوم الكبير.')}</p>` : boutonRecite()}`;
     }
   } else if (hs && row.kind !== 'rev') {
     if (row.n > 0) {

@@ -27,7 +27,8 @@ export function changerDates(k, a, b) {
   k.s.end = span(a, b).length > DUREE_MAX ? add(a, DUREE_MAX - 1) : b;
   return {ok: true};
 }
-/* Sourate ou versets : la récitation en cours est rangée avec les anciennes. */
+/* Sourate ou versets : la récitation en cours est rangée avec les anciennes. Une déclaration garde sa sourate et
+   attend toujours sa réponse ; après « Pas encore », elle n'a plus d'objet. */
 export function changerSourate(v, {n, a, b}) {
   const m = v.s.mem;
   if (m.n === n && m.a === a && m.b === b) return false;
@@ -35,6 +36,7 @@ export function changerSourate(v, {n, a, b}) {
     v.old.push(v.rec);
     v.rec = null;
   }
+  if (v.dem?.e === 'non') delete v.dem;
   v.s.mem = {n, a, b};
   return true;
 }

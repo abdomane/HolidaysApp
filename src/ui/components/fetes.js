@@ -5,7 +5,10 @@ import {safely} from '../../core/outils.js';
 import {AR, G, L} from '../../i18n/langue.js';
 import {N} from '../../i18n/nombres.js';
 import {$} from '../dom.js';
-import {st} from '../../state/store.js';
+import {save, st} from '../../state/store.js';
+import {has} from '../../state/enfant.js';
+import {newBadges} from '../../regles/etoiles.js';
+import {aFeter} from '../../core/declaration.js';
 import {NB, esc, wj} from '../../core/texte.js';
 import {ill} from './illustrations.js';
 import {ui} from '../../state/interface.js';
@@ -40,6 +43,19 @@ export function juzSheet() {
     {onClose: () => sync()},
   );
 }
+/* Une récitation confirmée par le parent se fête une fois, quand l'enfant retrouve la tablette ; jamais par-dessus une
+   autre fenêtre (« Qui utilise la tablette ? ») : elle attend le prochain affichage. */
+export function feterRecitation() {
+  if (ui.view === 'parent' || !aFeter(st)) return;
+  setTimeout(() => {
+    const v = aFeter(st);
+    if (!v || ui.fa || ui.view === 'parent' || !$('#sheet').hidden) return;
+    const recit = v.dem;
+    delete v.dem;
+    celebrate({recit, badges: newBadges(st, plan(st))});
+    save();
+  }, 380);
+}
 export function celebrate(o) {
   const P = plan(st),
     nm = st.s.name.trim(),
@@ -53,18 +69,21 @@ export function celebrate(o) {
     text = '',
     btn = `<button class="btn" data-act="close">${L(`Merci${NB}!`, 'شكرًا!')}</button>`;
   if (o.recit) {
+    const {n, at} = o.recit;
     top = `<div class="celc">${ill('medal')}</div>`;
     title = L(`Sourate récitée${NB}!`, 'تمّ التسميع!');
     text = esc(
       L(
-        `Machallah${nm ? ', ' + nm : ''}${NB}! Tu as récité ${mWhat()}. Tu gagnes 10 étoiles et ta couronne.`,
+        `Machallah${nm ? ', ' + nm : ''}${NB}! Tu as récité ${mWhat(o.recit)}. Tu gagnes 10 étoiles et ta couronne.`,
         G(
-          `ما شاء الله${nm ? ' يا ' + nm : ''}! سمّعتِ ${mWhat()}. ربحتِ 10 نجوم وتاجك.`,
-          `ما شاء الله${nm ? ' يا ' + nm : ''}! سمّعتَ ${mWhat()}. ربحتَ 10 نجوم وتاجك.`,
+          `ما شاء الله${nm ? ' يا ' + nm : ''}! سمّعتِ ${mWhat(o.recit)}. ربحتِ 10 نجوم وتاجك.`,
+          `ما شاء الله${nm ? ' يا ' + nm : ''}! سمّعتَ ${mWhat(o.recit)}. ربحتَ 10 نجوم وتاجك.`,
         ),
       ),
     );
-    btn = `<button class="btn gold" data-act="see-cert">${L('Voir mon certificat', 'عرض شهادتي')}</button>`;
+    /* une récitation d'un autre plan ou d'une sourate remplacée : son certificat est dans « Mes sourates » */
+    const acte = st.rec?.at === at && has('h') ? 'data-act="see-cert"' : `data-act="sou" data-n="${n}"`;
+    btn = `<button class="btn gold" ${acte}>${L('Voir mon certificat', 'عرض شهادتي')}</button>`;
   } else if (o.gift) {
     top = `<div class="celc g">${ill('gift')}</div>`;
     title = L('Récompense accordée', 'تمّت الموافقة على المكافأة');
