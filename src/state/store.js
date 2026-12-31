@@ -1,7 +1,6 @@
 /* L’état en mémoire et son enregistrement dans la tablette. */
 import {obj, safely} from '../core/outils.js';
 import {freshStore} from './schema.js';
-import {showAlert} from '../ui/alerte.js';
 
 export const KEY = 'mesVacances.v2',
   KEY1 = 'mesVacances.v1';
@@ -59,11 +58,16 @@ export function prendreLaMain() {
   if (!safely(() => LS.setItem(JETON, jeton) ?? true, false)) LS.removeItem(JETON);
 }
 export const aLaMain = () => !!jeton && (!LS || (LS.getItem(JETON) ?? jeton) === jeton);
-let tSave = 0;
+let tSave = 0,
+  alerter = () => {};
+/* L'interface branche ici son bandeau d'alerte, avant la première écriture : le stockage ne la connaît pas. */
+export function brancherAlerte(afficher) {
+  alerter = afficher;
+}
 export function saveNow() {
   clearTimeout(tSave);
   if (!aLaMain()) return;
-  if (!LS || readOnly) return showAlert();
+  if (!LS || readOnly) return alerter();
   const ecrire = () => safely(() => LS.setItem(KEY, JSON.stringify(store)) ?? true, false);
   saveFailed = !ecrire();
   /* plus de place : ce que l'enfant gagne aujourd'hui passe avant la copie de secours */
@@ -71,7 +75,7 @@ export function saveNow() {
     LS.removeItem(ACQUIS_KEY);
     saveFailed = !ecrire();
   }
-  showAlert();
+  alerter();
 }
 let apresEcriture = () => {};
 /* La synchronisation s'abonne ici : le stockage ne la connaît pas. */

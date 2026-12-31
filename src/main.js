@@ -2,11 +2,12 @@ import {okId} from './core/ids.js';
 import {safely} from './core/outils.js';
 import {avecRapport, resume} from './core/normaliser.js';
 import {brancherLangue} from './i18n/langue.js';
-import {$, $$} from './ui/dom.js';
+import {$, $$, isTyping} from './ui/dom.js';
 import {
   KEY,
   KEY1,
   badData,
+  brancherAlerte,
   copieDeSecours,
   curKid,
   prendreLaMain,
@@ -37,8 +38,9 @@ import {decorer, suivreDecors} from './ui/periode.js';
 import {VIEWS, applyLang, applyTheme} from './ui/theme.js';
 import {necklace} from './ui/components/dessins.js';
 import {ecran, show} from './ui/render.js';
-import {awardPrizes, liee, softRender, syncNow, syncSoon} from './sync/famille.js';
-import {ESSAI, OUVERT, compte, envois} from './sync/supabase/suivi.js';
+import {awardPrizes, liee, surEchange, syncNow, syncSoon} from './sync/famille.js';
+import {ESSAI, OUVERT, brancherSaisie, compte, envois} from './sync/supabase/suivi.js';
+import {apresEchange, softRender} from './ui/rafraichir.js';
 import {majSuivi} from './ui/views/parent-suivi.js';
 import {DEMENAGE, partir} from './ui/views/demenagement.js';
 import {ouvrirConfidentialite} from './ui/views/confidentialite.js';
@@ -53,6 +55,10 @@ brancherLangue(
   () => store.lang,
   () => st.s.g,
 );
+/* le stockage et la synchronisation ne connaissent pas l'interface : tout se branche avant start() */
+brancherAlerte(showAlert);
+brancherSaisie(isTyping);
+surEchange(apresEchange);
 /* avant tout geste, et avant que l'écran ne se redessine au retour */
 for (const geste of ['click', 'input', 'change', 'submit', 'keydown', 'visibilitychange'])
   document.addEventListener(geste, figerLePasse, true);

@@ -217,3 +217,32 @@ test('F-06 : sans connexion, « Tout effacer » prévient avant de continuer', a
   await b.click('[data-act="reset-force"]');
   await expect(b.locator('#accueil')).toBeVisible();
 });
+
+/* Ce qu'un échange apporte à l'écran : src/ui/rafraichir.js, branché par src/main.js. */
+async function saisir(page, texte) {
+  await page.click('[data-act="e-p"][data-n="1"]');
+  await page.locator('#e-b').fill(texte);
+}
+
+test('un échange pendant une saisie annonce le malus, mais ne redessine qu’après', async ({browser}) => {
+  const {b, serveur} = await relier(browser, {plus: {mco: {c: 1, u: 1}}});
+  await onglet(b, 'aujourdhui');
+  await expect(b.locator('#hstars')).toHaveText(/\b10\b/);
+  serveur.base.malus.f1 = {[B]: {mal0000001: malus('mal0000001', 3, 0)}};
+  serveur.base.malus.f1[B].mal0000001.at = serveur.base.malus.f1[B].mal0000001.u = Date.now();
+  await saisir(b, 'Cahier'); // l'enregistrement lance un échange quelques secondes plus tard
+  await expect(b.locator('#toast')).toContainText('Nouveau malus', {timeout: 15_000});
+  await expect(b.locator('#e-b')).toBeFocused();
+  /* la saisie a ajouté une étoile ; les 3 du malus ne sont pas encore retirées à l'écran */
+  await expect(b.locator('#hstars')).toHaveText(/\b11\b/);
+  await b.locator('#e-b').blur();
+  await expect(b.locator('#hstars')).toHaveText(/\b8\b/);
+});
+
+test('un défi gagné arrivé par un échange est fêté', async ({browser}) => {
+  const {b, serveur} = await relier(browser);
+  await onglet(b, 'aujourdhui');
+  lancer(serveur, {t: 'Duel', fin: {at: 2, ok: true, w: [B]}});
+  await saisir(b, 'Cahier');
+  await expect(b.locator('#sheet')).toContainText('Tu as gagné', {timeout: 15_000});
+});

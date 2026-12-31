@@ -80,3 +80,17 @@ for (const lang of ['fr', 'ar']) {
     await expect(page.locator('#toast')).toBeVisible();
   });
 }
+
+test('F-01 : dès le premier lancement, un enregistrement impossible est affiché', async ({page}) => {
+  await page.addInitScript(cle => {
+    const ecrire = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      if (k === cle) throw new DOMException('plein', 'QuotaExceededError');
+      return ecrire.call(this, k, v);
+    };
+  }, CLE);
+  await ouvrir(page);
+  await expect(page.locator('#alerte')).toBeHidden();
+  await creerProfil(page);
+  await expect(page.locator('#alerte')).toContainText('L’enregistrement ne marche pas');
+});
