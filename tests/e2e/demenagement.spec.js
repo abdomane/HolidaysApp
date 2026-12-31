@@ -7,6 +7,9 @@ const ANCIENNE = 'https://abdomane.github.io';
 const NOUVELLE = 'https://zahrati.app';
 test.use({serviceWorkers: 'block', viewport: {width: 390, height: 844}});
 
+// un test court finit parfois pendant qu'une image est encore servie : cette demande tardive ne compte pas
+test.afterEach(({page}) => page.unrouteAll({behavior: 'ignoreErrors'}));
+
 /* Sert la version publiée aux deux adresses ; rien ne part vers Supabase. */
 async function visiter(page, baseURL, adresse, donnees) {
   await page.route('https://*.supabase.co/**', route => route.abort());
