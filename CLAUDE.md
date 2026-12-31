@@ -163,8 +163,10 @@ L6 (optimisation légère) vient après le Ramadan. Chaque étape doit rester d�
   `gh pr merge` seulement si le propriétaire le demande) : `gh`, après son accord explicite à chaque fois ; le hook
   `.claude/hooks/confirmer-github.mjs` redemande confirmation. Le MCP `github` ne sert qu'en secours quand `gh`
   est indisponible, avec la même règle d'accord.
-- Tests : pendant le travail, ne lance que les fichiers concernés (`npx playwright test tests/e2e/<fichier>`) ; la
-  suite complète (`npm run verifier`, environ 2 minutes, 7 si des tests échouent) une seule fois avant de committer.
+- **Tests** (règle du 2026-12-31) : sur le PC, les sessions lancent seulement les tests liés à leur changement
+  (`npx playwright test tests/e2e/<fichier>`, `npm run test:rapide`) ; GitHub fait la suite complète avant chaque
+  fusion, et rien n'est fusionné sans CI verte. `npm run lint`, `npm run format:check` et `npm run textes` restent
+  locaux, avant de pousser.
   Les tests de l'espace parent ouvrent la rubrique voulue avec `espaceParent(page, 'rubrique')` ou `rubrique(page, id)`.
 - Édition de plusieurs fichiers : écris un script Python dans le dossier temporaire de la session avec l'outil
   d'écriture, avec une fonction `edit(chemin, [(ancien, nouveau)])` qui vérifie que chaque texte est unique ; ne passe
@@ -183,7 +185,7 @@ L6 (optimisation légère) vient après le Ramadan. Chaque étape doit rester d�
 | Sauvegarde, stockage, mot de passe  | `npx playwright test sauvegarde stockage mot-de-passe`     |
 | Règles (`src/core/`)                | `npx playwright test unit --only-changed=origin/dev`, puis `npx playwright test caracterisation` |
 
-  Ces filtres servent pendant le travail ; la suite complète reste obligatoire avant un commit et en CI.
+  Ces filtres servent sur le PC ; la suite complète est faite par la CI, avant chaque fusion.
 - Reste lisible : pas de ligne de plus de 120 caractères dans le code nouveau (quelques gabarits HTML repris de l'ancien fichier les dépassent encore : à reprendre si on les touche).
 
 ## Confidentialité et sécurité (le dépôt sera public)
@@ -197,8 +199,8 @@ L6 (optimisation légère) vient après le Ramadan. Chaque étape doit rester d�
 
 ## Lancer l'application et les tests aujourd'hui
 
-- `npm run dev` pour développer, `npm run build` puis `node scripts/serveur.mjs` pour servir `dist/`, `npm run
-  verifier` avant tout commit. Le service worker ne fonctionne que sur `https://` ou `127.0.0.1`.
+- `npm run dev` pour développer, `npm run build` puis `node scripts/serveur.mjs` pour servir `dist/`. Commandes de
+  test : `README.md`, « Tests ». Le service worker ne fonctionne que sur `https://` ou `127.0.0.1`.
 - La publication est faite par `.github/workflows/deploy.yml` (`main`) et `deploy-dev.yml` (`dev`), après les tests.
 - Base locale et tests SQL : `supabase/README.md`.
 - `tests/legacy/` : anciens scripts exploratoires en Python, sans assertions, hors de la CI.
