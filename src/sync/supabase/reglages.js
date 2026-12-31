@@ -44,7 +44,8 @@ export function reglagesEnLigne(liaison, outils = {}) {
   };
   /* Les créations partent ensemble ; si l'une est refusée, chacune est essayée seule. Renvoie celles acceptées. */
   /* vrai si le dernier envoi a buté sur le réseau, une panne ou une limite : il est à refaire sans trop attendre */
-  let rate = false;
+  let rate = false,
+    suite = false; // une place s'est libérée pour ce qui attendait : la comparaison suivante l'enverra
   const voir = r => {
     if (!r.ok && !(r.statut >= 400 && r.statut < 500 && ![401, 408, 429].includes(r.statut))) rate = true;
     return r;
@@ -67,6 +68,7 @@ export function reglagesEnLigne(liaison, outils = {}) {
   async function modifier(e, refuses) {
     const r = voir(await liaison.modifierReglage({...ligneDe(e), version: e.version, actif: e.actif}));
     if (!r.ok) noter(refuses, e, r);
+    else if (!r.donnees?.length) rate = true; // la version a avancé : à comparer de nouveau
     return r.ok && r.donnees?.length ? [e] : [];
   }
 
@@ -121,11 +123,13 @@ export function reglagesEnLigne(liaison, outils = {}) {
         neuf = JSON.stringify(m.refuses) !== JSON.stringify(refuses);
       m.refuses = refuses;
       for (const e of faits) if (m.vus[e.gid]?.[e.genre]) accepter(m.vus[e.gid], e);
+      suite = m.pleins.length > 0 && faits.some(e => !e.actif);
       garder(m);
       return neuf;
     },
 
     enPanne: () => rate,
+    aSuivre: () => suite,
 
     /* Pour l'espace parent : les changements remplacés par ceux d'un autre appareil, ce qui n'a pas de place, et les
        plans que la base a refusés. */

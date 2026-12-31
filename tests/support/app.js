@@ -44,6 +44,10 @@ export async function ouvrir(page, donnees, {horlogeQuiAvance = false, hash = ''
   return erreurs;
 }
 
+/* L'horloge arrêtée avance d'une minute : en deçà, un retour dans l'application n'échange pas de nouveau. */
+export const uneMinutePlusTard = page =>
+  page.evaluate(() => Date.now()).then(t => page.clock.setFixedTime(new Date(t + 61000)));
+
 export const lire = page => page.evaluate(cle => JSON.parse(localStorage.getItem(cle)), CLE);
 
 export async function fermer(page) {

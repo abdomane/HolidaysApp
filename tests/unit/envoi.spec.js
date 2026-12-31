@@ -9,7 +9,7 @@ const MINUTE = 60000;
 const coupe = {ok: false, statut: 0};
 
 /* Une tablette de deux enfants, une fausse liaison, et une horloge avancée à la main. */
-async function monter({relies = [A], repondre = () => accepte} = {}) {
+async function monter({relies = [A], repondre = () => accepte, reglages = null} = {}) {
   const {envoi} = await import('../../src/sync/supabase/envoi.js');
   const store = {
     pin: '9876',
@@ -57,6 +57,7 @@ async function monter({relies = [A], repondre = () => accepte} = {}) {
       dans: (f, ms) => (suite = {f, ms}),
       annuler: () => (suite = null),
       enregistrer: () => t.enregistre,
+      reglages,
     },
   );
   t.e.surEtat(() => t.etats++);
@@ -372,4 +373,35 @@ test('le réseau qui revient après un échec n’attend pas', async () => {
   expect(t.lectures).toBe(1);
   await t.e.retour({reseau: true});
   expect(t.lectures).toBe(2);
+});
+
+/* Des listes toujours à envoyer ; panne : l'envoi échoue ; suite : une place vient de se libérer. */
+const listes = etat => ({
+  lire: async () => ({ok: true, statut: 200, donnees: []}),
+  comparer: () => ({change: false, envois: [{}]}),
+  envoyer: async () => false,
+  enPanne: () => etat.panne,
+  aSuivre: () => etat.suite,
+});
+
+test('une place libérée dans une liste : ce qui attendait part quelques secondes après', async () => {
+  const etat = {panne: false, suite: true};
+  const t = await monter({reglages: listes(etat)});
+  await t.e.maintenant();
+  expect(t.prevu()).toBe(5000);
+  etat.suite = false;
+  await t.passer();
+  expect(t.prevu()).toBe(15 * MINUTE);
+});
+
+test('une liste qui ne part pas est renvoyée plus tôt, même application cachée', async () => {
+  const etat = {panne: true, suite: false};
+  const t = await monter({reglages: listes(etat)});
+  t.e.bientot();
+  t.cachee = true;
+  await t.e.cacher();
+  expect(t.prevu()).toBe(MINUTE);
+  etat.panne = false;
+  await t.passer();
+  expect(t.prevu()).toBe(null);
 });

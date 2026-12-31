@@ -1,7 +1,7 @@
 // Espace parent, « Suivi à distance » : relier la tablette avec un code. Le serveur est toujours simulé ici.
 import {expect, test} from '@playwright/test';
 import {enfant, famille, malus} from '../fixtures/jeux.js';
-import {espaceParent, ouvrir, rubrique} from '../support/app.js';
+import {espaceParent, ouvrir, rubrique, uneMinutePlusTard} from '../support/app.js';
 import {fauxReglages} from '../support/faux-reglages.js';
 
 const SERVEUR = 'https://blsocgfhkxlgkjtrpirz.supabase.co/**';
@@ -485,6 +485,7 @@ for (const [lang, ajoute, modifie, partout] of [
       contenu: {t: 'Retard', a: 'تأخر', c: 3, o: 9},
     });
     await rubrique(page, 'defis');
+    await uneMinutePlusTard(page);
     await page.evaluate(() => dispatchEvent(new Event('online')));
     await expect(page.locator('#c-malus .mtb')).toHaveCount(5);
     await expect(page.locator('#c-malus .mtb').first()).toHaveText(modifie);

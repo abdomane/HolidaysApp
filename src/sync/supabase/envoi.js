@@ -90,6 +90,7 @@ export function envoi(liaison, lireStore, outils = {}) {
     if (change) listesChangees();
     if (!envois.length) return;
     if (await reglages.envoyer(envois)) listesChangees();
+    if (reglages.aSuivre?.()) encore = true;
     return !reglages.enPanne?.();
   }
 
