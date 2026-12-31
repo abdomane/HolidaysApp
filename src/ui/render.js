@@ -12,6 +12,7 @@ import {newBadges} from '../regles/etoiles.js';
 import {decorer} from './periode.js';
 import {ONGLETS, VIEWS, applyLang, applyTheme} from './theme.js';
 import {deplier, refresh, renderToday, suivreOuvertes} from './views/aujourdhui.js';
+import {egaliserBandes} from './views/bandes.js';
 import {renderHashr} from './views/sourate.js';
 import {renderJardin} from './views/jardin.js';
 import {renderTresor} from './views/tresor.js';
@@ -28,7 +29,14 @@ const actif = (b, oui) => (oui ? b.setAttribute('aria-current', 'page') : b.remo
 function majOnglets() {
   const jardin = ['jardin', 'hashr'].includes(ui.view);
   $('.tabs [data-v="defis"]').hidden = !myDefis().length;
-  $('#duo').hidden = !jardin || !has('h');
+  const duo = $('#duo');
+  duo.hidden = !jardin || !has('h');
+  /* un seul sélecteur, posé sous la bande de l'écran affiché ; le déplacer lui ferait perdre le focus */
+  if (jardin && !duo.closest(`#v-${ui.view}`)) {
+    const choisi = duo.contains(document.activeElement) && document.activeElement;
+    $(`#v-${ui.view} .wrap`).prepend(duo);
+    if (choisi) choisi.focus({preventScroll: true});
+  }
   $$('.tabs button').forEach(b => actif(b, b.dataset.v === (jardin ? 'jardin' : ui.view)));
   $$('#duo button').forEach(b => actif(b, b.dataset.v === ui.view));
 }
@@ -44,6 +52,7 @@ export function render(P = plan(st)) {
   const ae = document.activeElement,
     key = ae && ae !== document.body && !$('#sheet').contains(ae) ? focusKey(ae) : null,
     pan = key && ae.closest('.pan')?.id;
+  if (ui.view !== 'parent') egaliserBandes(P);
   if (ui.view === 'aujourdhui') renderToday(P);
   else if (ui.view === 'hashr') renderHashr(P);
   else if (ui.view === 'habitudes') renderHabitudes();
@@ -177,9 +186,7 @@ export function setLang(v) {
   save();
   ui.lastStars = null;
   $('#toast').classList.remove('on');
-  const nk = $('#neck1'),
-    nk2 = $('#neck2');
+  const nk = $('#neck2');
   if (nk) nk.dataset.w = '';
-  if (nk2) nk2.dataset.w = '';
   render();
 }
