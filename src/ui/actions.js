@@ -418,7 +418,8 @@ export const ACT = {
   },
   /* à l'accueil de l'espace parent : la carte d'un enfant ouvre ses rubriques */
   'pk-ouvrir': b => {
-    switchKid(b.dataset.id);
+    /* le même enfant garde le plan ouvert et les listes dépliées */
+    if (b.dataset.id !== st.id) switchKid(b.dataset.id);
     ui.pr = 'enfant';
     render();
     window.scrollTo(0, 0);
