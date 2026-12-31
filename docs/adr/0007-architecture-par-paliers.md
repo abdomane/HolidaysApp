@@ -57,6 +57,71 @@ Ce que chaque palier ajoute :
 d'entrée : c'est la base qui répond « rien de nouveau » et qui donne le délai. La réponse courte réduit les données
 envoyées ; seul un délai plus long réduit le nombre de demandes.
 
+## Ce qui s'adapte seul
+
+Demande du propriétaire (2026-12-31) : l'architecture s'adapte seule à la charge, **à la hausse et à la baisse**.
+C'est possible presque partout ; la base est le point difficile. Rien de ce tableau n'est construit, à part le CDN.
+Les limites ont été lues sur les pages officielles le 2026-12-31.
+
+| Pièce                       | Automatique ?                         | Déclencheur                             | Limite haute                                                      | À la limite                                                        |
+| --------------------------- | ------------------------------------- | --------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------ |
+| CDN                         | oui                                   | chaque demande                          | à vérifier                                                        | l'application déjà installée marche sans lui                       |
+| Porte d'entrée (Workers)    | oui, dans les deux sens               | chaque demande                          | gratuit : 100 000 par jour ; payant : aucune ([source][wl])       | demandes refusées ; les tablettes gardent leurs données            |
+| Régulateur                  | oui, dans les deux sens (à coder)     | temps de réponse, occupation de la base | un délai maximum, à choisir                                       | les nouvelles arrivent plus tard, rien n'est perdu                 |
+| File d'attente (Cloudflare) | oui, dans les deux sens               | nombre de messages en attente           | 5 000 messages par seconde, 25 Go, 250 traitements ([source][ql]) | envoi refusé, à retenter ; un message trop vieux part              |
+| Disque Supabase (Pro)       | oui, à la hausse seulement            | disque plein à 90 % : + 50 %            | 4 agrandissements en 24 heures ([source][disque])                 | à 95 %, la base passe en lecture seule                             |
+| Puissance Supabase          | **non** : une action, et une coupure  | alerte à 60 %                           | taille 48XL ([source][api])                                       | réponses lentes ; le régulateur espace les échanges                |
+| Réplicas Supabase           | **non** : une action                  | alerte sur les lectures                 | 2, ou 5 à partir de la taille XL ([source][repd])                 | les lectures ralentissent ; un réplica n'aide jamais les écritures |
+| Nouvelle base (palier 3)    | possible, pour les nouvelles familles | base remplie au seuil choisi            | le plafond de dépense                                             | inscriptions en pause, familles actuelles servies                  |
+| Déplacer une famille        | **non** : opération contrôlée         | décision humaine                        | une famille à la fois                                             | elle reste où elle est                                             |
+
+### La base : le point difficile
+
+Changer la puissance d'une base Supabase la coupe, en général **moins de 2 minutes**, parfois plus ; Supabase ne le
+fait pas seul, à cause de cette coupure ([source][calcul]). Un réplica se crée à la main ou par l'API (en version
+bêta), et sa mise en route peut être longue ([source][repd]). Deux voies pour le palier 2 :
+
+- **Voie A, rester sur Supabase.** Une alerte prévient, puis un script agrandit la base par [l'API de gestion][api].
+  La baisse se fait de la même façon, à une heure creuse. Pour : aucun déménagement. Contre : une coupure à chaque
+  changement, donc pas à chaque pointe ; le script détient une clé très puissante, à protéger.
+- **Voie B, une base Postgres à puissance automatique.** [Neon][neon] monte et descend sans redémarrage entre deux
+  bornes choisies, jusqu'à 16 unités (64 Go de mémoire) ; il a une région à Francfort ([source][neonr]) et coûte 0,106
+  $ ou 0,222 $ par unité et par heure ([source][neonp]). [Aurora Serverless][aurora] fait de même, de 0 à 384 unités ;
+  prix à vérifier. Contre : un déménagement. Les tables et les fonctions SQL suivent, mais les comptes, l'identité
+  utilisée par les règles d'accès, l'API et les deux fonctions du serveur sont à rebrancher et à retester. Il faut
+  aussi un nouveau contrat de sous-traitance et une politique à jour. Coût en temps et en argent : à chiffrer.
+
+**Recommandation, à trancher par le propriétaire** : la voie A au début du palier 2, avec une base un peu trop grande
+plutôt que juste. Le régulateur absorbe les pointes en attendant, et les tablettes supportent une coupure de 2
+minutes. Essayer la voie B sur des données fabriquées pendant l'essai de charge du palier 2, et y passer si la charge
+change trop vite pour des agrandissements à la main. La voie A seule ne remplit pas toute la demande : la base n'y
+suit pas la charge minute par minute.
+
+### Les bases réparties (palier 3)
+
+Créer une base et y inscrire les **nouvelles** familles peut s'automatiser : l'annuaire dit où elles vont.
+**Déplacer** une famille reste une opération contrôlée : arrêter ses échanges, copier, comparer, changer l'annuaire,
+puis effacer l'ancienne copie. Ses tablettes travaillent hors connexion pendant ce temps. Rien ne se regroupe seul à
+la baisse.
+
+### Les garde-fous
+
+Une architecture qui grandit seule peut aussi **faire monter la facture seule**, après une attaque ou un bug. À chaque
+palier :
+
+- **un plafond et une alerte par e-mail**, dont le propriétaire fixe les montants avant la mise en route ;
+- **Cloudflare** : le plafond des Workers refuse les demandes une fois atteint. Il est approximatif et ne couvre pas
+  tous les produits ([source][plafond]) ;
+- **Supabase** : le « Spend Cap » de l'offre Pro limite le trafic et le disque, mais **pas** la puissance ni les
+  réplicas, et il n'envoie pas d'alerte de dépense ([source][cap]). Laissé actif, il bloque aussi l'agrandissement du
+  disque au-delà de 8 Go ([source][disque]). Le script de la voie A a donc sa propre taille maximum ;
+- **base automatique** : la borne haute de puissance sert de plafond ;
+- **limites par appareil** à la porte d'entrée, pour qu'une seule source ne consomme pas tout.
+
+**À la limite, on ralentit avant de couper** : le régulateur espace les échanges, et les tablettes continuent hors
+connexion. Si la porte d'entrée elle-même refuse, la tablette ne reçoit plus de délai : elle doit alors allonger le
+sien toute seule. Aujourd'hui elle réessaie toutes les 60 secondes ; c'est à coder au palier 1.
+
 ## Ce que dit le code aujourd'hui
 
 Lu le 2026-12-31 sur `dev` (`ec3f7a4`).
@@ -109,7 +174,7 @@ Lues sur les pages officielles le 2026-12-31. Elles changent : les relire avant 
 | Cloudflare Workers, payant  | 5 $ par mois au minimum, 10 millions de demandes comprises, puis 0,30 $ par million         | [prix][wp]                          |
 | Cloudflare, limites d'appel | approximatives, et comptées à part dans chaque centre Cloudflare                            | [limites d'appel][wr]               |
 
-À vérifier : les conditions et le prix des réplicas, l'offre qui permet de traiter les demandes en Europe seulement chez
+À vérifier : le prix des réplicas, l'offre qui permet de traiter les demandes en Europe seulement chez
 Cloudflare, et le service d'e-mails à choisir.
 
 ## Points délicats
@@ -149,3 +214,14 @@ pour en profiter ni mesures pour les régler.
 [wl]: https://developers.cloudflare.com/workers/platform/limits/
 [wp]: https://developers.cloudflare.com/workers/platform/pricing/
 [wr]: https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/
+[ql]: https://developers.cloudflare.com/queues/platform/limits/
+[disque]: https://supabase.com/docs/guides/platform/database-size
+[calcul]: https://supabase.com/docs/guides/platform/compute-and-disk
+[repd]: https://supabase.com/docs/guides/platform/read-replicas/getting-started
+[api]: https://supabase.com/docs/reference/api/introduction
+[cap]: https://supabase.com/docs/guides/platform/cost-control
+[plafond]: https://developers.cloudflare.com/workers/platform/spend-management/
+[neon]: https://neon.com/docs/introduction/autoscaling
+[neonr]: https://neon.com/docs/introduction/regions
+[neonp]: https://neon.com/docs/introduction/plans
+[aurora]: https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2.how-it-works.html
