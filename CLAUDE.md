@@ -119,10 +119,9 @@ Les « tests de caractérisation » du lot L0 existent pour figer ces règles av
   utilise le projet Supabase de test). Une PR `dev` → `main` publie sur les tablettes (projet de production) :
   seulement après essai et accord, et avec les migrations déjà installées en production
   (`docs/MISE-EN-PRODUCTION.md`).
-- **Publié sur les tablettes** (`main`, PR 92, version `012f401`, 2026-12-28) : `zahrati.app`, comptes et invitations,
-  plusieurs groupes, défis créés sur le téléphone.
-- **Dans `dev`, pas encore publié** : fenêtre unique, code parent obligatoire, bascule, Jardin à deux onglets,
-  sourates déjà connues, « Attend votre réponse », même bande sur toutes les pages (PR 93 à 100).
+- **Publié sur les tablettes** (`main`, PR 102, version `72d3508`, 2026-12-31) : `zahrati.app`, comptes et invitations,
+  plusieurs groupes, défis créés sur le téléphone, puis (PR 93 à 100) fenêtre unique, code parent obligatoire, bascule,
+  Jardin à deux onglets, sourates déjà connues, « Attend votre réponse », même bande sur toutes les pages.
 - **Bases** : 15 migrations dans le dépôt. Les 15 sont en production d'après les notes du projet (2026-12-29) : à
   contrôler dans Supabase avant une publication qui en dépend.
 - **Lots de l'audit** : L0 à L4 et L7 sont publiés. Restent L5 (journal des étoiles) et L6 (optimisation légère).
@@ -134,16 +133,15 @@ Les « tests de caractérisation » du lot L0 existent pour figer ces règles av
 
 ## Plan de travail (ordre validé par le propriétaire le 2026-12-31)
 
-1. Publication de ce qui est dans `dev`.
-2. Tests rapides, documentation, retrait des restes de Firebase.
-3. Séparation des modules : `state/` et `sync/` n'importent plus `ui/`.
-4. Étapes 3 à 5 de la bascule : espace parent en plein écran, plus aucun bouton du parent chez l'enfant, premier
+1. Tests rapides, documentation, retrait des restes de Firebase.
+2. Séparation des modules : `state/` et `sync/` n'importent plus `ui/`.
+3. Étapes 3 à 5 de la bascule : espace parent en plein écran, plus aucun bouton du parent chez l'enfant, premier
    lancement « Cet appareil est pour… ».
-5. Essai par deux familles.
-6. L5, le journal des étoiles, avec types et tests.
-7. Grande échelle, palier par palier ([ADR 0007](docs/adr/0007-architecture-par-paliers.md)).
+4. Essai par deux familles.
+5. L5, le journal des étoiles, avec types et tests.
+6. Grande échelle, palier par palier ([ADR 0007](docs/adr/0007-architecture-par-paliers.md)).
 
-L6 n'a pas de place dans cet ordre : à demander. Chaque étape doit rester déployable.
+L6 (optimisation légère) vient après le Ramadan. Chaque étape doit rester déployable.
 
 ## Façon de travailler
 
@@ -208,4 +206,3 @@ L6 n'a pas de place dans cet ordre : à demander. Chaque étape doit rester dép
 1. Licence : le dépôt est public et n'en a pas.
 2. TypeScript, ou types vérifiés dans des commentaires, pour `core/`, `state/`, `sync/` : à trancher avant L5.
 3. Chaque palier de l'ADR 0007, avant d'être construit ou payé.
-4. La place de L6.
