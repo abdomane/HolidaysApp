@@ -122,10 +122,9 @@ function start(data) {
     for (const en of es) {
       const el = en.target,
         w = Math.round(en.contentRect.width);
-      if (w && String(w) !== el.dataset.w && !el.closest('[hidden]')) necklace(el, el.id === 'neck2');
+      if (w && String(w) !== el.dataset.w && !el.closest('[hidden]')) necklace(el);
     }
   });
-  ro.observe($('#neck1'));
   ro.observe($('#neck2'));
   if (v1 || v2) saveNow();
   showAlert();

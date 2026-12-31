@@ -571,3 +571,12 @@ Les textes repris tels quels de l’espace parent de la tablette ne sont pas lis
 | Sourates connues | Récitée ici                                                                                        | سُمّعت هنا                                                                                     | ☐    |
 | Sourates connues | Ajouter aux révisions du plan (3)                                                                  | إضافتها إلى مراجعات البرنامج (3)                                                             | ☐    |
 | Sourates connues | Déjà connue (badge)                                                                                | محفوظة من قبل                                                                                | ☐    |
+
+### Compte et bas de page des parents (2026-12-31)
+
+| Écran               | Français                             | Arabe                             | Relu |
+| ------------------- | ------------------------------------ | --------------------------------- | ---- |
+| Téléphone du parent | Mon compte                           | حسابي                             | ☐    |
+| Mon compte          | Adresse indisponible pour l’instant. | تعذّر عرض البريد الإلكتروني حاليًا. | ☐    |
+| Tablettes et compte | Relier, inviter, votre accord        | ربط ودعوة وموافقتكم               | ☐    |
+| Lecteur d’écran     | Zahrati sur les réseaux sociaux      | زهرتي على مواقع التواصل           | ☐    |

@@ -45,39 +45,6 @@
     max-width: 10em;
   }
 }
-/* sur « Récompenses » et « Badges », les compteurs tiennent sur une ligne */
-.trs.court {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px 18px;
-  margin-bottom: 16px;
-  padding: 10px 12px;
-  border-radius: 20px;
-}
-.court .trbig {
-  flex-direction: row;
-  gap: 6px;
-}
-.court .trbig > div {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 5px;
-}
-.court .trbig b {
-  font-size: 22px;
-}
-.court .trbig span {
-  max-width: none;
-  font-size: 14px;
-}
-.court .trbig svg,
-.court .trbig .trimg {
-  flex: none;
-  width: 26px;
-  height: 26px;
-}
 .earn {
   list-style: none;
   padding: 0;
@@ -139,15 +106,9 @@
   background: #fff;
   box-shadow: 0 2px 8px var(--ombre);
 }
-/* Jardin ou Sourate : le même sélecteur, à la même place, sous la barre du haut */
-.duo {
-  margin-bottom: -1px;
-  padding: 2px var(--gut) 8px;
-  background: var(--per-h, var(--rasp-l));
-}
+/* Jardin ou Sourate : le même sélecteur que les onglets des Résultats, à la même place, sous la bande bleue */
 .duo .ong {
   grid-template-columns: 1fr 1fr;
-  margin-bottom: 0;
 }
 .dtl,
 .dtb {

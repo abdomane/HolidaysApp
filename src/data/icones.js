@@ -24,6 +24,8 @@ export const I = {
   star: '<path fill="currentColor" d="M12 2.6l2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 16.9l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z"/>',
   trophy:
     '<path fill="currentColor" d="M6.5 3h11v5.2a5.5 5.5 0 0 1-11 0z"/><path d="M6.6 5.2H4.2v1.5a3.8 3.8 0 0 0 3.4 3.8M17.4 5.2h2.4v1.5a3.8 3.8 0 0 1-3.4 3.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path fill="currentColor" d="M10.7 13.2h2.6v3.6h-2.6z"/><rect x="7.4" y="16.6" width="9.2" height="4" rx="1.4" fill="currentColor"/><path fill="var(--c)" d="M12 4.9l.85 1.75 1.92.28-1.39 1.35.33 1.9L12 9.27l-1.71.9.33-1.9-1.39-1.35 1.92-.28z"/>',
+  compte:
+    '<circle cx="12" cy="8" r="4.4" fill="currentColor"/><path fill="currentColor" d="M12 14c-4.7 0-8.2 2.6-8.2 6 0 .8.6 1.4 1.4 1.4h13.6c.8 0 1.4-.6 1.4-1.4 0-3.4-3.5-6-8.2-6z"/>',
   cadenas:
     '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2.5"/></g>',
   sortir:

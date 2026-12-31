@@ -91,14 +91,16 @@ function defiCard(df) {
       : '';
   return `<article class="dfc${fin ? ' fin' : ''}"><div class="dfh"><span class="ico">${ill('trophy')}</span><div><h2>${esc(dfTitle(df))}</h2><p class="dft">${esc(sub)}</p></div></div><span class="dfw">${esc(when)}</span>${body}${res}${prize}</article>`;
 }
-export function renderDefis() {
-  const D = myDefis();
-  $('#df-lead').textContent = D.some(enQuantite)
+export function phraseDefis() {
+  $('#df-lead').textContent = myDefis().some(enQuantite)
     ? L('Joue avec tes frères et sœurs.', G('العبي مع إخوتك.', 'العب مع إخوتك.'))
     : L(
         'Joue avec tes frères et sœurs : chacun est jugé sur son propre programme.',
         G('العبي مع إخوتك: كل واحد يُحسب حسب برنامجه.', 'العب مع إخوتك: كل واحد يُحسب حسب برنامجه.'),
       );
+}
+export function renderDefis() {
+  const D = myDefis();
   const fresh = liee()
     ? `<p class="fresh"><span>${SY.ok === false ? L('Pas de connexion : les scores des autres tablettes peuvent être en retard.', 'لا يوجد اتصال: قد تتأخر نتائج اللوحات الأخرى.') : SY.last ? L(`Scores mis à jour à ${hm(SY.last)}`, `آخر تحديث للنتائج: ${hm(SY.last)}`) : ''}</span><button class="lnk" data-act="fam-sync">${L('Actualiser', 'تحديث')}</button></p>`
     : '';

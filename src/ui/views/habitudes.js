@@ -54,11 +54,13 @@ const ligne = (h, jour) => {
   return `<li class="hr ${e}"><span class="hem" aria-hidden="true">${dessin(h)}</span><span class="htx"><b>${nom}</b>${note ? `<small>${note}</small>` : ''}</span><button class="hk" data-act="ha-tick" data-id="${esc(h.id)}" aria-pressed="${e !== ''}" aria-label="${nom} : ${action}" ${e === 'validee' ? 'disabled' : ''}>${ic('check')}</button></li>`;
 };
 
+export function phraseHabitudes() {
+  $('#ha-lead').textContent =
+    `${dLong(today())}. ${L('Coche ce que tu as fait : Papa ou Maman valide.', G('ضعي علامة على ما فعلتِ: يؤكّد بابا أو ماما.', 'ضع علامة على ما فعلتَ: يؤكّد بابا أو ماما.'))}`;
+}
 export function renderHabitudes() {
   const jour = today(),
     {faites, total} = progres(st, jour);
-  $('#ha-lead').textContent =
-    `${dLong(jour)}. ${L('Coche ce que tu as fait : Papa ou Maman valide.', G('ضعي علامة على ما فعلتِ: يؤكّد بابا أو ماما.', 'ضع علامة على ما فعلتَ: يؤكّد بابا أو ماما.'))}`;
   if (!total) {
     $('#ha-body').innerHTML =
       `<div class="card vide">${ill('owl', 'vh')}<p>${L('Pas encore d’habitude. Papa ou Maman peut en ajouter dans l’espace parent.', 'لا توجد عادات بعد. يمكن لبابا أو ماما إضافتها من ركن الوالدين.')}</p></div>`;

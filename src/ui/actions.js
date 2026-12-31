@@ -145,7 +145,7 @@ import {
 } from './views/grande-famille.js';
 import {ouvrirSourate} from './views/sourate.js';
 import {ouvrirConfidentialite} from './views/confidentialite.js';
-import {avantRetraitParent, ouvrirSuppression, retirerParent} from './views/mon-compte.js';
+import {avantRetraitParent, ouvrirMonCompte, ouvrirSuppression, retirerParent} from './views/mon-compte.js';
 import {
   avantAcces,
   creerInvitation,
@@ -1299,6 +1299,7 @@ export const ACT = {
   ...confirmee('inv-oui', avantAcces, b => donnerAcces(b)),
   'fa-oublie': () => ouvrirOubli(),
   ...confirmee('pa-ret', avantRetraitParent, b => retirerParent(b)),
+  'mc-moi': () => ouvrirMonCompte(),
   'mc-ouvrir': () => ouvrirSuppression(),
   'cf-ouvrir': () => ouvrirConfidentialite(),
   'fa-haut': () => remonter(),

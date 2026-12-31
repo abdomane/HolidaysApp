@@ -4,8 +4,7 @@ import {today} from '../../core/dates.js';
 import {G, L} from '../../i18n/langue.js';
 import {N, pl} from '../../i18n/nombres.js';
 import {dLong, dLow, fmt} from '../../i18n/dates.js';
-import {$, $$} from '../dom.js';
-import {has} from '../../state/enfant.js';
+import {$} from '../dom.js';
 import {st} from '../../state/store.js';
 import {ui} from '../../state/interface.js';
 import {NB, esc, wj} from '../../core/texte.js';
@@ -66,21 +65,14 @@ function boutonPlanning(jours) {
   return `<button class="btn2" data-act="pl-tout" aria-controls="hs-tl"
     aria-expanded="${ui.plOuvert}">${texte}</button>`;
 }
-/* Le titre et la phrase, dans le bandeau. Le Jardin et la Sourate gardent la même hauteur : chacun réserve aussi, sans
-   le montrer, la place des textes de l'autre. */
-export function titresJumeaux() {
+/* Le titre et la phrase, dans la bande. */
+export function titreSourate() {
   const m = st.s.mem,
     T = TT(st);
   $('#hs-t').textContent = mTitle();
   $('#hs-sub').textContent = L(
     (mFull(st) ? `${T} versets` : `Versets ${m.a} à ${m.b}`) + `${NB}: une perle par verset appris.`,
     (mFull(st) ? N(T, 'v') : `الآيات ${m.a} إلى ${m.b}`) + ': لؤلؤة لكل آية محفوظة.',
-  );
-  const bandes = $$('.jum');
-  bandes.forEach((bande, i) =>
-    [...bandes[1 - i].firstElementChild.children].forEach((texte, j) => {
-      bande.lastElementChild.children[j].textContent = has('h') ? texte.textContent : '';
-    }),
   );
 }
 export function renderHashr(P) {
@@ -97,8 +89,7 @@ export function renderHashr(P) {
       ? enPartie(st.rec)
       : L(`En cours : ${N(Lr, 'v')} sur ${T}`, `قيد الحفظ: ${Lr} من ${T}`);
   $('#hs-mes').innerHTML = mesSourates();
-  titresJumeaux();
-  necklace($('#neck2'), true);
+  necklace($('#neck2'));
   const left = P.rows.filter(r => r.planned && r.kind === 'learn').length;
   $('#hs-figs').innerHTML =
     `<div class="fig"><b>${Lr}<small>/${T}</small></b><span>${L(pl(Lr, 'verset appris', 'versets appris'), 'الآيات المحفوظة')}</span></div><div class="fig"><b>${left}</b><span>${L(pl(left, 'jour pour apprendre', 'jours pour apprendre'), 'أيام الحفظ المتبقية')}</span></div>` +

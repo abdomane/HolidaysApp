@@ -1,4 +1,4 @@
-/* Missions du jour : collier, fleur du jour, panneaux */
+/* Collier de la sourate ; missions du jour : fleur, panneaux */
 .neck {
   max-width: 1160px;
   margin: 4px auto 0;
@@ -52,27 +52,6 @@
     transform: scale(0.1);
     opacity: 0;
   }
-}
-.cap {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 2px 8px;
-  max-width: 1240px;
-  margin: 0 auto;
-}
-.capt {
-  font: 600 16px/1.2 var(--fd);
-}
-.cap .pill {
-  padding: 6px 10px;
-  font-size: 14px;
-}
-.capt b {
-  font-size: 26px;
-  font-weight: 800;
-  margin-inline-end: 4px;
 }
 .dayhead {
   display: grid;

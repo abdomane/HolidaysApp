@@ -33,8 +33,8 @@
     radial-gradient(circle at 4% 72%, rgba(255, 255, 255, 0.13) 0 60px, transparent 61px),
     radial-gradient(circle at 76% 58%, rgba(255, 255, 255, 0.09) 0 30px, transparent 31px);
 }
-.band:has(.mascotte) .hrow {
-  padding-inline-end: 104px;
+.band .am {
+  padding-inline-end: 104px; /* la place de la mascotte */
 }
 .scene {
   margin-bottom: 22px;
@@ -49,12 +49,13 @@
   max-width: 1240px;
   margin: 0 auto;
 }
-/* Jardin et Sourate : les textes de l'autre écran, cachés, donnent la même hauteur aux deux bandeaux */
-.jum {
+/* Pages de l'enfant : les textes des autres pages, cachés, donnent la même hauteur à toutes les bandes
+   (voir bandes.js) */
+.hrow:has(> .jumeau) {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 }
-.jum > div {
+.hrow:has(> .jumeau) > div {
   grid-area: 1 / 1;
 }
 .jumeau {

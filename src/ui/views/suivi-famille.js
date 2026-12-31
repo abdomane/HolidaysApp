@@ -18,11 +18,11 @@ import {choisirPieces} from '../components/pieces-a-donner.js';
 import {$, $$, focusKey, isTyping} from '../dom.js';
 import {ic} from '../icones.js';
 import {carteAccord, pageAccord} from './accord.js';
-import {lienConfidentialite} from './confidentialite.js';
+import {poserPied} from './confidentialite.js';
 import {defisCard} from './defis-creer.js';
 import {groupeOuvert, nomDuGroupeOuvert, pageGrandeFamille} from './grande-famille.js';
 import {carteParents} from './inviter.js';
-import {boutonSupprimer, carteAutresParents} from './mon-compte.js';
+import {MON_COMPTE, boutonSupprimer, carteAutresParents} from './mon-compte.js';
 import {quand} from './parent-suivi.js';
 import {RUBRIQUES_TELEPHONE} from './rubriques.js';
 import {
@@ -149,8 +149,7 @@ function formulaire() {
     <button class="lnk" type="button" data-act="fa-retour">${retour}</button>
     <button class="lnk" type="button" data-act="fa-oublie">${L('Mot de passe oublié', 'نسيت كلمة المرور')}</button>
     <button class="btn2" type="button" data-act="inv-entrer">${L('J’ai un code d’invitation', 'لديّ رمز دعوة')}</button>
-    <p class="small sans-code">${sansCode}</p>
-    ${lienConfidentialite()}</form>`;
+    <p class="small sans-code">${sansCode}</p></form>`;
 }
 
 const ILLISIBLE = {
@@ -303,7 +302,7 @@ function sousCompte(inv) {
   const n = inv?.demandes.filter(d => d.verifiee).length;
   return n
     ? `<em class="sfq att">${L('Un parent à confirmer', 'تأكيد أحد الوالدين')} · ${n}</em>`
-    : `<small>${L('Relier, inviter, mot de passe', 'ربط ودعوة وكلمة المرور')}</small>`;
+    : `<small>${L('Relier, inviter, votre accord', 'ربط ودعوة وموافقتكم')}</small>`;
 }
 function accueil(vus, courant) {
   const {lu, ou} = ui.fa;
@@ -335,14 +334,9 @@ function accueil(vus, courant) {
       <span>${L('Tablettes et compte', 'اللوحات والحساب')}${sousCompte(lu.inv)}</span>
       ${ic('right')}</button></div><p class="small">${aide}</p>`;
 }
-/* Un bouton en icône seule : son nom reste pour la lecture vocale et l'info-bulle. */
-const enIcone = (action, icone, nom) =>
-  `<button class="btn2" data-act="${action}" data-ic="${icone}" aria-label="${nom}" title="${nom}">${ic(icone)}</button>`;
 const pageCompte =
   () => `${carteAutresParents(ui.fa.lu.moi)}${carteParents(ui.fa.lu.inv)}${carteTablettes(ui.fa.lu)}${carteAccord(ui.fa.lu.accordLe)}
-    <div class="sfic">${enIcone('fa-mdp', 'cadenas', L('Changer mon mot de passe', 'تغيير كلمة المرور'))}
-    ${enIcone('fa-quit', 'sortir', L('Se déconnecter', 'تسجيل الخروج'))}</div>
-    <p class="sfpied">${lienConfidentialite()}${boutonSupprimer(ui.fa.lu.moi)}</p>`;
+    <p class="sfpied">${boutonSupprimer(ui.fa.lu.moi)}</p>`;
 
 /* « il y a 2 minutes », depuis la dernière lecture réussie. */
 function depuis(t) {
@@ -445,6 +439,12 @@ export function renderSuiviFamille() {
   lire.disabled = !!ui.fa.occupe;
   lire.innerHTML = ic('relire');
   lire.setAttribute('aria-label', L('Actualiser', 'تحديث'));
+  const moi = $('#sf-moi');
+  moi.hidden = !suivi;
+  moi.innerHTML = ic('compte');
+  moi.title = MON_COMPTE();
+  moi.setAttribute('aria-label', MON_COMPTE());
+  poserPied($('#sf-pied'));
   const avant = $('#sf-body').contains(document.activeElement) && focusKey(document.activeElement);
   $('#sf-body').innerHTML = ecran.corps;
   if (avant) $('#sf-body').querySelector(avant)?.focus({preventScroll: true});

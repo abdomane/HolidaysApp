@@ -1,15 +1,34 @@
-/* Le compte du parent, sur son téléphone : voir et retirer les autres parents, supprimer son compte (migration 14). */
+/* Le compte du parent, sur son téléphone : son adresse, son mot de passe et sa déconnexion ; voir et retirer les autres parents, supprimer son compte (migration 14). */
 import {NB, esc} from '../../core/texte.js';
 import {L} from '../../i18n/langue.js';
 import {ui} from '../../state/interface.js';
 import {compte} from '../../sync/supabase/suivi.js';
 import {closeSheet, openSheet, toast} from '../components/fenetres.js';
 import {$} from '../dom.js';
+import {ic} from '../icones.js';
 import {REFUS, champ} from './mot-de-passe.js';
 import {jourCourt} from './suivi-dates.js';
 import {ERREURS, actualiserSuivi, signaler} from './suivi-famille.js';
 
 const SUPPRIMER = () => L('Supprimer mon compte', 'حذف حسابي');
+
+/* ——— « Mon compte », dans l'en-tête de tous les écrans du parent ——— */
+
+export const MON_COMPTE = () => L('Mon compte', 'حسابي');
+export async function ouvrirMonCompte() {
+  const fa = ui.fa;
+  openSheet(`<h2 id="sht">${MON_COMPTE()}</h2>
+    <p class="lead"><bdi id="mc-adr">${esc(fa.adresse || L('Chargement…', 'جارٍ التحميل…'))}</bdi></p>
+    <div class="mcb"><button class="btn2" data-act="fa-mdp">${ic('cadenas')}${L('Changer mon mot de passe', 'تغيير كلمة المرور')}</button>
+    <button class="btn2" data-act="fa-quit" data-ic="sortir">${ic('sortir')}${L('Se déconnecter', 'تسجيل الخروج')}</button></div>`);
+  if (fa.adresse) return;
+  const lue = await compte.adresse();
+  if (ui.fa !== fa) return; // déconnecté entre-temps
+  fa.adresse = lue;
+  const place = $('#mc-adr');
+  if (place)
+    place.textContent = lue || L('Adresse indisponible pour l’instant.', 'تعذّر عرض البريد الإلكتروني حاليًا.');
+}
 
 /* ——— Les autres parents : le propriétaire seulement ——— */
 

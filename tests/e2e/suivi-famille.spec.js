@@ -10,6 +10,7 @@ import {
   enfants,
   ligne,
   ouvrirCompte,
+  ouvrirMonCompte,
   ouvrirEnfant,
   ouvrirRubrique,
   serveurParent,
@@ -111,7 +112,7 @@ test('le téléphone reste connecté au rechargement, puis se déconnecte', asyn
   await expect(cartes(page)).toHaveCount(2);
   await page.reload();
   await expect(cartes(page)).toHaveCount(2);
-  await ouvrirCompte(page);
+  await ouvrirMonCompte(page);
   await page.click('[data-act="fa-quit"]');
   await page.click('[data-act="fa-quit-ok"]');
   await expect(page.locator('#accueil')).toBeVisible();
@@ -935,7 +936,7 @@ for (const [lang, accordee, refusee, anonyme] of [
     expect(await page.evaluate(() => localStorage.getItem('mesVacances.refus'))).toContain('Choisir le film');
     await page.click('#sf-ret');
     await page.click('#sf-ret');
-    await ouvrirCompte(page);
+    await ouvrirMonCompte(page);
     await page.click('[data-act="fa-quit"]');
     await page.click('[data-act="fa-quit-ok"]');
     expect(await page.evaluate(() => localStorage.getItem('mesVacances.refus'))).toBeNull();
@@ -1036,7 +1037,7 @@ for (const [lang, T] of Object.entries(COMPTE)) {
     expect(erreurs).toEqual([]);
   });
 
-  test(`le compte : relier à côté de la phrase, deux icônes sur une ligne (${lang})`, async ({page}) => {
+  test(`le compte : relier à côté de la phrase, ses gestes dans « Mon compte » (${lang})`, async ({page}) => {
     const erreurs = await ouvrirLeCompte(page, lang);
     const boite = async selecteur => page.locator(selecteur).boundingBox();
     const phrase = await boite('#c-tab .sfrel p');
@@ -1048,20 +1049,17 @@ for (const [lang, T] of Object.entries(COMPTE)) {
       true,
     );
     expect(relier.height).toBeGreaterThanOrEqual(44);
-    const hauts = [];
-    for (const [i, act] of ['fa-mdp', 'fa-quit'].entries()) {
-      const bouton = page.locator(`[data-act="${act}"]`);
-      await expect(bouton).toHaveAttribute('aria-label', T.boutons[i]);
-      await expect(bouton).toHaveAttribute('title', T.boutons[i]);
-      await expect(bouton).toHaveText('');
-      await expect(bouton.locator('svg')).toBeVisible();
-      const b = await bouton.boundingBox();
-      expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(44);
-      hauts.push(b.y);
-    }
-    expect(hauts[0]).toBe(hauts[1]);
+    await expect(page.locator('#sf-body').locator('[data-act="fa-mdp"], [data-act="fa-quit"]')).toHaveCount(
+      0,
+    );
     expect(await deborde(page)).toBeLessThanOrEqual(0);
     await photo(page, `compte-${lang}`);
+    await ouvrirMonCompte(page);
+    await expect(page.locator('#mc-adr')).toHaveText(PARENT.email);
+    await expect(page.locator('#shc .btn2')).toHaveText(T.boutons);
+    for (const b of await page.locator('#shc .btn2').all())
+      expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await photo(page, `mon-compte-${lang}`);
     expect(erreurs).toEqual([]);
   });
 }
