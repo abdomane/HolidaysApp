@@ -14,6 +14,22 @@ celles du § 8.
 Précision du 2026-12-31 : la version d'avant garde `x.g` sans le lire (le § 4 dit qu'elle l'efface, ce n'est vrai que
 de `rec.s`). Après un retour en arrière, la mise à jour suivante refait donc l'acquis à partir du total du moment.
 
+## Ce qui est codé (2026-12-31)
+
+`src/core/journal.js` : `journal(enfant, malus)` donne les lignes, `totaux(lignes, coefficient)` les additionne. Là où le
+texte plus bas diffère, c'est ceci qui vaut :
+
+- **Jours passés** : le journal lit `x.g` par `gainsDuPlan`, comme `stars()`. Le § 3 décrit l'ancien recalcul ; la
+  recommandation A et la décision J2 ne s'appliquent plus.
+- **Jours suivants d'une récitation** : on n'en garde que le nombre (`rec.s`), pas les dates. L'identifiant finit donc
+  par leur rang, `s-<plan>-<at>-<sourate>-1`, et chaque ligne porte le jour de la validation. Le programme d'un plan en
+  donne un au plus ; une donnée relue peut en porter jusqu'à 6.
+- **Version des données** : 4 depuis le passé acquis (le § 5 dit 3). Le journal ne la change pas.
+- **Source d'une ligne** : `{plan, tache}`, `{plan, sourate}`, `{defi}` ou `{h, jr}` ; vide pour le reste.
+- **Contrôle des identifiants** (§ 2) : pas encore écrit. Il viendra avec ce qui recevra des lignes.
+- **Poids** : rien n'importe encore le module, donc 0 Ko publié.
+- **Preuve** : `tests/unit/journal.spec.js`. Le détail par source et les pièces sont comparés aussi.
+
 ## En bref
 
 - **Le journal** est la liste des lignes qui expliquent le total d'un enfant : « +1, écriture, 20 décembre »,
