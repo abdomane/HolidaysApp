@@ -7,9 +7,9 @@ const T = {
   fr: {
     bouton: 'J’ai récité',
     attente: 'En attente de Papa ou Maman',
-    declare: 'Tu as dit que tu as récité toute la sourate Al-Hashr. Papa ou Maman va te répondre.',
+    declare: 'Tu as dit que tu as récité toute la sourate Al-\u2060Hashr. Papa ou Maman va te répondre.',
     presque: 'Pas encore, mais tu y es presque',
-    ligne: 'Toute la sourate Al-Hashr',
+    ligne: 'Toute la sourate Al-\u2060Hashr',
     detail: 'Récitation · aujourd’hui',
     hier: 'Récitation · hier',
     boutons: ['Confirmer', 'Pas encore'],
