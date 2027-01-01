@@ -19,6 +19,9 @@ export function envoi(liaison, lireStore, outils = {}) {
     enregistrer = () => true,
     reglages = null, // reglagesEnLigne()
     saisieEnCours = () => false,
+    /* La famille a-t-elle donné l'accord `2027-01-e` ou un plus récent ? La base ne le dit pas encore à une tablette : tant
+       qu'elle ne le sait pas, la copie part comme avant, sans les données que cet accord ajoute. */
+    accordComplet = () => false,
     cachee = () => globalThis.document?.hidden === true,
     hasard = Math.random,
   } = outils;
@@ -136,7 +139,7 @@ export function envoi(liaison, lireStore, outils = {}) {
           encore = true; // déliée, ou une autre fenêtre a pris la main
           return;
         }
-        const statut = await traiter(copieEnfant(kid, store));
+        const statut = await traiter(copieEnfant(kid, store, {complete: accordComplet()}));
         /* le parent voit la copie à jour avant que sa réponse ne soit plus « en attente » ; une confirmation
            perdue est refaite au prochain passage */
         if (!statut) {

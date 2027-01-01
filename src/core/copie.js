@@ -14,7 +14,13 @@ const DEFI = 'id t ty d1 d2 k pr b o'.split(' ');
 
 const prendre = (objet, champs) =>
   Object.fromEntries(champs.filter(c => objet[c] !== undefined).map(c => [c, objet[c]]));
-const planDe = p => ({s: prendre(p.s, REGLAGES), d: p.d, rec: p.rec, old: p.old});
+const planDe = (p, complete) => ({
+  s: prendre(p.s, REGLAGES),
+  d: p.d,
+  rec: p.rec,
+  old: p.old,
+  ...(complete && p.dem && {dem: p.dem}),
+});
 
 const vivants = (lignes, garde = () => true) =>
   Object.fromEntries(Object.entries(lignes).filter(([, v]) => !v.x && garde(v)));
@@ -30,10 +36,17 @@ function defiDe(d, gid) {
 }
 
 /* kid : un enfant de la tablette ; fam, mty et mco : les malus, les défis, les motifs et le coefficient des malus de
-   la famille. */
-export function copieEnfant(kid, {fam, mty, mco}) {
+   la famille.
+   complete : avec ce qu'il faut en plus pour retrouver l'enfant sur une nouvelle tablette, la récitation déclarée et les
+   sourates déjà connues. Seulement si la famille a donné l'accord qui les annonce (docs/conception-nouvelle-tablette.md).
+   Un champ perdu exprès s'écrit dans tests/unit/reprise.spec.js. */
+export function copieEnfant(kid, {fam, mty, mco}, {complete = false} = {}) {
   const contenu = {
-    enfant: {...prendre(kid, VALEURS), ...planDe(kid), pl: (kid.pl || []).map(planDe)},
+    enfant: {
+      ...prendre(kid, complete ? [...VALEURS, 'conn'] : VALEURS),
+      ...planDe(kid, complete),
+      pl: (kid.pl || []).map(p => planDe(p, complete)),
+    },
     malus: vivants(fam.malus[kid.gid] || {}),
     defis: Object.fromEntries(
       Object.entries(vivants(fam.defis, d => d.k.includes(kid.gid))).map(([id, d]) => [
@@ -47,6 +60,7 @@ export function copieEnfant(kid, {fam, mty, mco}) {
     reglages: true, // cette version sait recevoir les listes modifiées sur un téléphone
     plans: true, // et les plans de vacances
     acquis: true, // et garde les étoiles de chaque journée passée
+    ...(complete && {reprise: 1}), // rien ne manque pour retrouver l'enfant
   };
   /* un aller-retour en texte : ce que la base recevra, sans lien avec les données de la tablette */
   return {enfant_gid: kid.gid, version_format: VERSION_FORMAT, contenu: JSON.parse(JSON.stringify(contenu))};
