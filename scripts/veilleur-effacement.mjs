@@ -1,5 +1,6 @@
 // Le veilleur de la base, lancé chaque jour par deux tâches séparées : veilleur-effacement.yml (l'effacement
-// automatique) et veilleur-erreurs.yml (les erreurs de l'application). Il demande à la production « tout va bien ? » et n'écrit qu'un mot, car les journaux du dépôt sont publics :
+// automatique) et veilleur-erreurs.yml (les erreurs de l'application). Il demande à la production « tout va bien ? »
+// et n'écrit qu'un mot, car les journaux du dépôt sont publics :
 //   ok       rien à signaler
 //   alerte   la base a répondu, et il y a quelque chose à regarder (page admin/, écran du même nom)
 //   silence  pas de réponse, ou pas la bonne : base en pause, migration absente, panne

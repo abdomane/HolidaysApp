@@ -1,16 +1,14 @@
 // L'administrateur lit les erreurs techniques de l'application : groupées, sans rien pouvoir changer.
-import {readFile} from 'node:fs/promises';
-import {expect, test} from '@playwright/test';
+import {fichierPublie} from '../support/publie.js';
+import {expect, test} from '../support/test.js';
 
 const ADRESSE = 'https://dev.exemple.pages.dev';
 const SERVEUR = 'https://blsocgfhkxlgkjtrpirz.supabase.co/**';
-const TYPES = {html: 'text/html', js: 'text/javascript', css: 'text/css'};
 const ENTETES = {
   'access-control-allow-origin': '*',
   'access-control-allow-headers': '*',
   'access-control-allow-methods': '*',
 };
-const dossier = new URL('../../dist-essai/', import.meta.url);
 const erreur = plus => ({
   version: '72d3508',
   type: 'TypeError',
@@ -30,12 +28,9 @@ const suivi = plus => ({
 
 /* La version d'essai à son adresse, devant une fausse base. base : {statut, json}, ou {} sans réseau. */
 async function ouvrir(page, base) {
-  await page.route(`${ADRESSE}/**`, async route => {
-    const chemin = new URL(route.request().url()).pathname.slice(1);
-    const nom = chemin.endsWith('/') ? chemin + 'index.html' : chemin;
-    const contentType = TYPES[nom.split('.').at(-1)] ?? 'application/octet-stream';
-    await route.fulfill({body: await readFile(new URL(nom, dossier)), contentType});
-  });
+  await page.route(`${ADRESSE}/**`, async route =>
+    route.fulfill(await fichierPublie('dist-essai', route.request().url())),
+  );
   await page.route(SERVEUR, route => {
     const nom = new URL(route.request().url()).pathname.split('/').pop(),
       rendre = (status, json) => route.fulfill({status, headers: ENTETES, json});

@@ -1,13 +1,13 @@
 // Les rapports d'erreurs techniques, sur l'application construite, à ses vraies adresses : ce qui part vers une fausse
 // base, et le moyen de s'y opposer. Les données, prénoms et codes sont inventés.
-import {readFile} from 'node:fs/promises';
-import {expect, test} from '@playwright/test';
+import {pourCePoste} from '../../scripts/entetes.mjs';
 import {AUJOURDHUI, enfant, famille} from '../fixtures/jeux.js';
 import {changerLangue, espaceParent, onglet, rubrique} from '../support/app.js';
+import {fichierPublie} from '../support/publie.js';
 import {connecter, enfants, ligne, ouvrirCompte, serveurParent} from '../support/serveur-parent.js';
+import {expect, test} from '../support/test.js';
 
 const ESSAI = 'https://dev.exemple.pages.dev/';
-const TYPES = {html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json'};
 const ENTETES = {
   'access-control-allow-origin': '*',
   'access-control-allow-headers': '*',
@@ -18,16 +18,17 @@ const SECRETS = /yasmine|mulk|ABCDEFGH|الملك|%D8|recovery/i;
 const DONNEES = {...famille([enfant('k1', 'Yasmine')]), pin: '1234'};
 const BORD = '#p-rap .rapl';
 
+/* Les en-têtes que chaque adresse envoie vraiment : GitHub Pages n'en a aucun, et ce poste parle à la base de test. */
+const entetesDe = (adresse, entetes) =>
+  adresse.includes('github.io') ? {} : adresse.includes('127.0.0.1') ? pourCePoste(entetes) : entetes;
+
 /* Sert une construction à son adresse. recues : les demandes vers Supabase ; statut : la réponse aux rapports. */
 async function visiter(page, {adresse = ESSAI, construction = 'dist-essai', donnees, avant, telephone} = {}) {
   const base = {recues: [], statut: 204};
-  const dossier = new URL(`../../${construction}/`, import.meta.url);
   await page.route(`${adresse}**`, async route => {
     const chemin = new URL(route.request().url()).pathname.slice(new URL(adresse).pathname.length);
-    const nom = chemin || 'index.html';
-    const contentType = TYPES[nom.split('.').at(-1)] ?? 'application/octet-stream';
-    const body = await readFile(new URL(nom, dossier)).catch(() => null);
-    await route.fulfill(body ? {body, contentType} : {status: 404, body: ''});
+    const f = await fichierPublie(construction, `/${chemin}`).catch(() => null);
+    await route.fulfill(f ? {...f, headers: entetesDe(adresse, f.headers)} : {status: 404, body: ''});
   });
   if (telephone) await serveurParent(page, telephone);
   else
