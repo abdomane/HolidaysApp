@@ -1,3 +1,4 @@
+import {rapports} from './sync/supabase/signaler.js'; // en premier : voir ce fichier
 import {okId} from './core/ids.js';
 import {safely} from './core/outils.js';
 import {avecRapport, resume} from './core/normaliser.js';
@@ -121,6 +122,7 @@ function start(data) {
   else if (!st.ok) onboard();
   else if (store.kids.length > 1 && !repris) quiUtilise();
   if (h === 'confidentialite' && !lien) ouvrirConfidentialite(); // une adresse à donner à qui n'a pas l'application
+  rapports.suivreEcran(() => (ui.fa ? 'suivi' : ui.view)); // avant cette ligne, une erreur est « au démarrage »
   if (liee()) {
     awardPrizes();
     syncNow();

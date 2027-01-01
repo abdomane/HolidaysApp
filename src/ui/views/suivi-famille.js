@@ -15,6 +15,7 @@ import {closeSheet, openSheet, toast} from '../components/fenetres.js';
 import {boutonLangue} from '../components/drapeaux.js';
 import {ill} from '../components/illustrations.js';
 import {contact} from '../../i18n/politique.js';
+import {carteRapports, ligneRapports} from '../components/rapports.js';
 import {choisirPieces} from '../components/pieces-a-donner.js';
 import {$, $$, focusKey, isTyping} from '../dom.js';
 import {ic} from '../icones.js';
@@ -149,7 +150,7 @@ function formulaire() {
     <button class="lnk" type="button" data-act="fa-retour">${retour}</button>
     <button class="lnk" type="button" data-act="fa-oublie">${L('Mot de passe oublié', 'نسيت كلمة المرور')}</button>
     <button class="btn2" type="button" data-act="inv-entrer">${L('J’ai un code d’invitation', 'لديّ رمز دعوة')}</button>
-    <p class="small sans-code">${sansCode}</p></form>`;
+    <p class="small sans-code">${sansCode}</p></form>${carteRapports()}`;
 }
 
 const ILLISIBLE = {
@@ -332,10 +333,10 @@ function accueil(vus, courant) {
     <div class="sfm">${lu.dfs ? boutonDefis(ou.df) : ''}${lu.gf ? boutonGrandeFamille(lu.gf, ou.gf) : ''}<button data-act="fa-compte" ${ou.compte ? 'aria-current="page"' : ''}>
       <i class="sfi" aria-hidden="true">${ic('lock')}</i>
       <span>${L('Tablettes et compte', 'اللوحات والحساب')}${sousCompte(lu.inv)}</span>
-      ${ic('right')}</button></div><p class="small">${aide}</p>`;
+      ${ic('right')}</button></div><p class="small">${aide}</p>${ligneRapports()}`;
 }
 const pageCompte =
-  () => `${carteAutresParents(ui.fa.lu.moi)}${carteParents(ui.fa.lu.inv)}${carteTablettes(ui.fa.lu)}${carteAccord(ui.fa.lu.accordLe)}
+  () => `${carteAutresParents(ui.fa.lu.moi)}${carteParents(ui.fa.lu.inv)}${carteTablettes(ui.fa.lu)}${carteAccord(ui.fa.lu.accordLe)}${carteRapports()}
     <p class="sfpied">${boutonSupprimer(ui.fa.lu.moi)}</p>`;
 
 /* « il y a 2 minutes », depuis la dernière lecture réussie. */
@@ -362,7 +363,7 @@ function famille() {
   if (lu.accord !== 'donne')
     return {
       titre: L('Suivi des enfants', 'متابعة الأطفال'),
-      corps: alerte + pageAccord(lu.accord, lu.accordLe, lu.moi),
+      corps: alerte + pageAccord(lu.accord, lu.accordLe, lu.moi) + carteRapports(),
     };
   const vus = lisibles(),
     v = ici(vus),

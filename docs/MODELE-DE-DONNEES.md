@@ -4,6 +4,10 @@
 
 L'ancienne clé `mesVacances.v1` est migrée au démarrage si `v2` est absente.
 
+À part, et jamais dans la sauvegarde exportée : `zahrati.rapports` (`non` : le parent refuse les rapports techniques ; gardée
+par « Tout effacer ») et `zahrati.erreurs` (les rapports qui attendent ; effacée par « Tout effacer »). Voir
+[conception-erreurs.md](securite/conception-erreurs.md).
+
 ```
 store = {
   v: 4,                                   // 3 : plans de vacances (kid.pl) ; 4 : passé acquis (journée.g)

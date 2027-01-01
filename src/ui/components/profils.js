@@ -12,6 +12,7 @@ import {openSheet} from './fenetres.js';
 import {ill} from './illustrations.js';
 import {OUVERT} from '../../sync/supabase/suivi.js';
 import {champCode} from './porte.js';
+import {ligneRapports} from './rapports.js';
 
 function kidFields(s, p) {
   return `<label class="lab" for="${p}-name">${L('Prénom de l’enfant', 'اسم الطفل')}</label><input class="in" id="${p}-name" dir="auto" maxlength="30" autocomplete="off" value="${esc(s.name)}" placeholder="${L('Son prénom', 'الاسم')}" data-focus>
@@ -65,6 +66,7 @@ export function onboard() {
   const titre = L('Cet appareil est pour…', 'هذا الجهاز لـ…');
   openSheet(
     `${choixLangue()}<h2 id="sht" class="choix-t" tabindex="-1" data-focus>${titre}</h2>
+    ${ligneRapports()}
     <div class="choix-z" id="accueil">${enfant}${parent}</div>`,
     {lock: true, choix: true},
   );

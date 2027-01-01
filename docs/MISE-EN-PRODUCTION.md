@@ -8,8 +8,8 @@ elle seule. Claude ne demande et ne reçoit jamais un mot de passe.
 
 ## Où on en est
 
-**Au 2027-01-01.** Le dépôt contient 16 migrations. D'après les notes du projet (relève du 2026-12-29), **les 15
-premières sont en production** ; la 16 n'est installée nulle part, et la version du 2026-12-28 (PR 92) est publiée sur `https://zahrati.app/`. Ce n'est pas contrôlé
+**Au 2027-01-01.** Le dépôt contient 17 migrations. D'après les notes du projet (relève du 2026-12-29), **les 15
+premières sont en production** ; la 16 et la 17 ne sont installées nulle part, et la version du 2026-12-28 (PR 92) est publiée sur `https://zahrati.app/`. Ce n'est pas contrôlé
 dans Supabase : les cases plus bas restent vides tant que le propriétaire ou Claude ne l'a pas vu dans chaque projet
 (« Database » > « Migrations »). Une migration installée ne veut pas dire que son essai est fait.
 
@@ -154,6 +154,28 @@ Après `alerte`, ouvre l'écran « Effacement des données ». Après `silence`,
 pause. Pour éteindre le veilleur, mets la variable à `non`. Tant qu'il est éteint, relis le journal une fois par semaine,
 avec l'export. GitHub éteint aussi une tâche planifiée après 60 jours sans activité dans le dépôt : ouvre l'écran de temps
 en temps.
+
+**Migration 17 (rapports techniques)**, après la 16, avec un « oui » pour chaque projet. Sans elle, l'application se tait :
+rien ne s'affiche, et elle ne réessaie que le lendemain. Étude : [conception-erreurs.md](securite/conception-erreurs.md).
+
+1. [ ] 🤖 Installer `20270101000017_erreurs.sql` sur le projet de **test**.
+2. [ ] 🧑 Supabase, « SQL Editor » : `select public.signaler_erreur('0000000', 'jardin', 'Error', '1:1');`, puis
+       `select * from private.erreurs;`. Une ligne doit s'afficher.
+3. [ ] 🧑 Page `admin/` de la version d'essai, « Erreurs techniques » : la même erreur, une fois. Elle s'effacera seule.
+4. [ ] 🧑 Le lendemain : `select status, start_time from cron.job_run_details order by start_time desc limit 5;`. Un passage
+       à 3 h 37 doit dire `succeeded`.
+5. [ ] 🧑 Décider pour `VERSION_ACCORD` (étude, partie 7), et relire la ligne, le réglage et la politique en arabe.
+6. [ ] 🤖 Installer en production, **avant** de publier la version qui envoie les rapports. 🧑 Puis l'étape 4.
+7. [ ] 🧑 Allumer l'alerte : GitHub, variable `VEILLEUR_ERREURS`, valeur `oui` (même endroit que `VEILLEUR_EFFACEMENT`,
+       ci-dessus). Puis « Actions » > « Veilleur des erreurs de l'application » > « Run workflow » : vert, avec `ok`.
+
+| Ce que ce veilleur écrit | Quand                                                                                          |
+| ------------------------ | ---------------------------------------------------------------------------------------------- |
+| `ok`, pas d'e-mail       | aucune erreur nouvelle hier                                                                    |
+| `alerte`                 | une erreur est apparue hier pour la première fois dans sa version ; ou le ménage ne passe plus |
+| `silence`                | la base ne répond pas : projet en pause, panne, ou migration 17 absente                        |
+
+Après `alerte`, ouvre « Erreurs techniques », et donne à Claude la version et l'endroit du code.
 
 **Passer à zahrati.app** ([ADR 0006](adr/0006-zahrati-app.md)), après les migrations 11 à 14 (la 15 est venue ensuite,
 avec la publication du 2026-12-28). L'adresse répond : contrôlé le 2026-12-31. Les autres étapes sont à confirmer :

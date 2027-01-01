@@ -15,6 +15,21 @@ bloquent pas une publication.
 354 lignes au 2026-12-28. Les textes datés du 2026-12-25 ou avant sont **déjà publiés sur les tablettes** (PR 71) : relire
 d'abord ceux que lit l'enfant (mot du bonus, « Mon objectif », première page, écran des habitudes, feuille imprimée).
 
+### Rapports techniques (2027-01-01)
+
+La partie « Les rapports techniques » de la politique de confidentialité se relit dans l'application, ou dans
+[le projet de politique](securite/politique-confidentialite-projet.md).
+
+| Français                                                                                                                                                                       | Arabe                                                                                                                             | OK  |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- | --- |
+| Si l’application a un problème, elle envoie un rapport technique, sans rien sur votre enfant. Vous pouvez le refuser dans les réglages.                                        | إذا حدثت مشكلة في التطبيق، فإنه يرسل تقريرًا تقنيًا لا يتضمن أي شيء عن طفلكم. يمكنكم رفض ذلك في الإعدادات.                          |     |
+| Rapports techniques                                                                                                                                                            | التقارير التقنية                                                                                                                  |     |
+| Envoyer un rapport quand l’application a un problème                                                                                                                           | إرسال تقرير عند حدوث مشكلة في التطبيق                                                                                             |     |
+| Il contient la date, la version de l’application, l’écran, le type d’erreur et l’endroit du code. Rien d’autre : ni prénom, ni sourate, ni code. Il est effacé après 30 jours. | يتضمن التاريخ، وإصدار التطبيق، والشاشة، ونوع الخطأ، ومكانه في الشيفرة. لا شيء غير ذلك: لا اسم ولا سورة ولا رمز. يُحذف بعد 30 يومًا. |     |
+| Rapports techniques activés                                                                                                                                                    | تم تفعيل التقارير التقنية                                                                                                         |     |
+| Plus aucun rapport ne sera envoyé                                                                                                                                              | لن يُرسَل أي تقرير بعد الآن                                                                                                         |     |
+| … aucune de ces données n’est envoyée sur Internet. (réglages, sauvegarde)                                                                                                     | … لا تُرسَل أي من هذه البيانات عبر الإنترنت.                                                                                        |     |
+
 ### Plusieurs groupes, et défis sur le téléphone (2026-12-28)
 
 | Français                                                                                     | Arabe                                                                       | OK  |
