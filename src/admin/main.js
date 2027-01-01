@@ -1,6 +1,7 @@
 /* La page de l'administrateur : les décors de toutes les tablettes, sans publier de version, le suivi de
-   l'effacement automatique (effacement.js) et les erreurs techniques (erreurs.js). À part de l'application : elle
-   n'est ni dans son poids, ni dans ce qui marche hors connexion. La base vérifie le droit à chaque demande. */
+   l'effacement automatique (effacement.js) et les erreurs techniques (erreurs.js). On y entre avec un mot de passe et
+   un code (deux-etapes.js). À part de l'application : elle n'est ni dans son poids, ni dans ce qui marche hors
+   connexion. La base vérifie le droit et le code à chaque demande. */
 import {add, today} from '../core/dates.js';
 import {contraste} from '../core/couleurs.js';
 import {fusionner} from '../core/decors.js';
@@ -12,6 +13,7 @@ import {fmt} from '../i18n/dates.js';
 import {AR, L, brancherLangue} from '../i18n/langue.js';
 import {connexion} from '../sync/supabase/client.js';
 import {projetPour, versionEssai} from '../sync/supabase/projets.js';
+import {deuxEtapes} from './deux-etapes.js';
 import {ecranEffacement} from './effacement.js';
 import {ecranErreurs} from './erreurs.js';
 import {reduire} from './photo.js';
@@ -121,6 +123,7 @@ const ECRANS = {
       <button type="button" class="plein" data-act="ajouter">${L('Ajouter un décor', 'إضافة زينة')}</button>
       <button type="button" data-act="effacement">${L('Effacement des données', 'حذف البيانات')}</button>
       <button type="button" data-act="erreurs">${L('Erreurs techniques', 'الأخطاء التقنية')}</button>
+      <button type="button" data-act="appareils">${L('Mes appareils', 'أجهزتي')}</button>
       <button type="button" data-act="sortir">${L('Se déconnecter', 'تسجيل الخروج')}</button>`;
   },
   fiche() {
@@ -197,6 +200,7 @@ function montrer(ecran, message = '') {
   if (ecran === 'fiche') rafraichir();
   dire(message);
   scrollTo(0, 0);
+  if (['code', 'nouveau'].includes(ecran)) $('#page input').focus();
 }
 
 /* ── La fiche ─────────────────────────────────────────────────────────────────────────────── */
@@ -256,9 +260,13 @@ const PANNES = {
   401: () => L('Ta session est finie. Reconnecte-toi.', 'انتهت جلستك. سجّل الدخول من جديد.'),
   403: () => L('Ce compte n’est pas administrateur.', 'هذا الحساب ليس مديرًا.'),
 };
+const SANS_CODE = () =>
+  L('Il faut de nouveau ton code. Reconnecte-toi.', 'يلزم رمزك من جديد. سجّل الدخول مرة أخرى.');
 const panne = r =>
   (
-    PANNES[r.statut] || (() => L('La base a refusé. Rien n’a changé.', 'رفضت القاعدة الطلب. لم يتغير شيء.'))
+    (r.statut === 403 && client.connecte() && client.niveau() !== 'aal2' && SANS_CODE) ||
+    PANNES[r.statut] ||
+    (() => L('La base a refusé. Rien n’a changé.', 'رفضت القاعدة الطلب. لم يتغير شيء.'))
   )();
 
 async function charger(message) {
@@ -267,6 +275,8 @@ async function charger(message) {
     await client.deconnecter();
     return montrer('connexion', PANNES[403]());
   }
+  /* je_suis_administrateur répond aussi au mot de passe seul : un autre compte n'enregistre jamais d'appareil ici */
+  if (droit.ok && client.niveau() !== 'aal2') return etapes.demander();
   const r = droit.ok ? await client.rest('decors?select=*&order=debut') : droit;
   if (!r.ok || !Array.isArray(r.donnees))
     return montrer(client.connecte() ? etat.ecran : 'connexion', panne(r));
@@ -326,6 +336,17 @@ async function seul(travail) {
   }
 }
 
+const etapes = deuxEtapes({
+  client,
+  montrer,
+  dire,
+  panne,
+  charger,
+  emetteur: versionEssai(location.hostname, __PROJET__) ? 'Zahrati (essai)' : 'Zahrati',
+});
+Object.assign(ECRANS, etapes.ecrans);
+Object.assign(TITRES, etapes.titres);
+
 const ouvrir = id => {
   etat.id = id;
   etat.photo = enBase(id)?.photo || '';
@@ -343,6 +364,8 @@ const ACTIONS = {
   'effacer-ok': () => seul(effacer),
   effacement: () => seul(() => suivre('effacement')),
   erreurs: () => seul(() => suivre('erreurs')),
+  ...etapes.ouvertures,
+  ...Object.fromEntries(Object.entries(etapes.gestes).map(([nom, geste]) => [nom, () => seul(geste)])),
   'sans-photo'() {
     etat.photo = '';
     $('#fichier').value = '';
@@ -360,7 +383,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('submit', e => {
   e.preventDefault();
-  seul(e.target.id === 'connexion' ? entrer : enregistrer);
+  seul({connexion: entrer, fiche: enregistrer, ...etapes.formulaires}[e.target.id]);
 });
 document.addEventListener('input', async e => {
   if (etat.ecran !== 'fiche') return;

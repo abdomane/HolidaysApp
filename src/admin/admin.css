@@ -135,6 +135,22 @@ tbody th[scope='row'] {
 code {
   overflow-wrap: anywhere;
 }
+/* 276 = 4 pixels par carré pour l'image de Supabase (69 carrés, marge blanche comprise) : entre deux, elle se brouille */
+.qr {
+  display: block;
+  width: min(100%, 276px);
+  margin: 0 auto;
+  background: #fff;
+}
+#cle {
+  font-size: 1.1em;
+  user-select: all;
+}
+#code {
+  font-size: 1.4em;
+  letter-spacing: 0.2em;
+  text-align: center;
+}
 .apercu {
   overflow: hidden;
   border-radius: 18px;

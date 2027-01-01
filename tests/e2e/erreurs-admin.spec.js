@@ -1,4 +1,5 @@
 // L'administrateur lit les erreurs techniques de l'application : groupées, sans rien pouvoir changer.
+import {jeton} from '../support/jeton.js';
 import {fichierPublie} from '../support/publie.js';
 import {expect, test} from '../support/test.js';
 
@@ -35,7 +36,8 @@ async function ouvrir(page, base) {
     const nom = new URL(route.request().url()).pathname.split('/').pop(),
       rendre = (status, json) => route.fulfill({status, headers: ENTETES, json});
     if (route.request().method() === 'OPTIONS') return route.fulfill({status: 204, headers: ENTETES});
-    if (nom === 'token') return rendre(200, {access_token: 'a', refresh_token: 'r', expires_in: 3600});
+    if (nom === 'token')
+      return rendre(200, {access_token: jeton('aal2'), refresh_token: 'r', expires_in: 3600});
     if (nom === 'je_suis_administrateur') return rendre(200, true);
     if (nom === 'suivi_erreurs') return base.json ? rendre(base.statut ?? 200, base.json) : route.abort();
     return rendre(200, []);

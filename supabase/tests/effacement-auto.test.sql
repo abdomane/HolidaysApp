@@ -15,7 +15,8 @@ create function pg_temp.f(p_l text) returns uuid language sql immutable as $$
 $$;
 create function pg_temp.etre(p_qui text) returns void language sql as $$
   select set_config('request.jwt.claims', case when p_qui = '' then ''
-    else json_build_object('sub', pg_temp.c(p_qui), 'role', 'authenticated')::text end, true)
+    -- le niveau « aal2 » (code vérifié, migration 18) ne donne de droit qu'à l'administrateur, …a1
+    else json_build_object('sub', pg_temp.c(p_qui), 'role', 'authenticated', 'aal', 'aal2')::text end, true)
 $$;
 -- Toutes les tables de « public » qui portent une famille, y compris celles qui n'existent pas encore.
 create function pg_temp.tables() returns setof text language sql stable as $$
