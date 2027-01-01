@@ -15,6 +15,12 @@ bloquent pas une publication.
 354 lignes au 2026-12-28. Les textes datés du 2026-12-25 ou avant sont **déjà publiés sur les tablettes** (PR 71) : relire
 d'abord ceux que lit l'enfant (mot du bonus, « Mon objectif », première page, écran des habitudes, feuille imprimée).
 
+### Alerte des données illisibles (2027-01-01)
+
+| Français                                                                                                                                                                   | Arabe                                                                                                                 | OK  |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | --- |
+| Les anciennes données n’ont pas pu être lues, mais elles sont gardées. Après avoir ajouté un enfant, copiez-les dans l’espace parent, rubrique « Réglages et sauvegarde ». | تعذّرت قراءة البيانات القديمة، لكنها محفوظة. بعد إضافة طفل، انسخوها من ركن الوالدين، قسم «الإعدادات والنسخ الاحتياطي». |     |
+
 ### Rapports techniques (2027-01-01)
 
 La ligne du parent et la carte du réglage sont relues. Restent les messages ci-dessous, et la partie « Les rapports

@@ -625,6 +625,19 @@ body {
   flex-direction: column;
   min-height: 100%;
 }
+/* avec une alerte, les deux moitiés se partagent la place qui reste */
+.sheet.choix .sh:has(> .alerte:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+}
+.sheet.choix .alerte {
+  top: -16px;
+  margin: -16px 0 16px;
+}
+.sheet.choix .alerte:not([hidden]) ~ #shc {
+  flex: 1 0 auto;
+  min-height: 0;
+}
 .sheet.choix .lsw {
   margin-inline: var(--gut);
 }

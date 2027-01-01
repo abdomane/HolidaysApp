@@ -1,5 +1,6 @@
 /* Bandeau d’alerte : enregistrement impossible ou données illisibles. */
 import {L} from '../i18n/langue.js';
+import {NB} from '../core/texte.js';
 import {$} from './dom.js';
 import {LS, badData, readOnly, saveFailed} from '../state/store.js';
 
@@ -14,9 +15,10 @@ export function showAlert() {
     );
   } else if (badData) {
     box.innerHTML = `<span>${L(
-      'Les anciennes données n’ont pas pu être lues. Elles sont gardées : ' +
-        'Espace parent, puis Sauvegarde.',
-      'تعذّرت قراءة البيانات القديمة. إنها محفوظة: فضاء الوالدين، ثم النسخ ' + 'الاحتياطي.',
+      'Les anciennes données n’ont pas pu être lues, mais elles sont gardées. Après avoir ajouté un enfant, ' +
+        `copiez-les dans l’espace parent, rubrique «${NB}Réglages et sauvegarde${NB}».`,
+      'تعذّرت قراءة البيانات القديمة، لكنها محفوظة. بعد إضافة طفل، انسخوها من ركن الوالدين، ' +
+        'قسم «الإعدادات والنسخ الاحتياطي».',
     )}</span><button type="button" data-act="alert-ok">${L('Compris', 'فهمت')}</button>`;
   }
 }

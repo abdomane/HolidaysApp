@@ -14,6 +14,8 @@ export const confirmSheet = (title, text, act, id, label, danger) =>
 export const derriere = inerte => {
   for (const el of [$('.saut'), $('main'), $('.tabs')]) el.inert = inerte;
 };
+/* Une fenêtre du premier lancement (verrouillée) couvre tout l'écran et rend la page inerte : l'alerte passe dedans. */
+const placerAlerte = dedans => $(dedans ? '.sh' : '.haut').prepend($('#alerte'));
 /* Rend le curseur au bouton d'où la fenêtre a été ouverte, ou à celui qui l'a remplacé en se redessinant. */
 let rendreLeCurseur;
 function retenirLeCurseur() {
@@ -30,6 +32,7 @@ export function openSheet(html, opts = {}) {
   sh.classList.toggle('choix', !!opts.choix);
   /* une page entière : la bannière d'essai reste au-dessus */
   sh.style.top = opts.choix ? `${$('#essai').offsetHeight}px` : '';
+  placerAlerte(opts.lock);
   derriere(true);
   ui.sheet = opts;
   document.body.style.overflow = 'hidden';
@@ -45,6 +48,7 @@ export function closeSheet(ok) {
   if (sh.hidden) return;
   sh.hidden = true;
   document.body.style.overflow = '';
+  placerAlerte(false);
   derriere(false);
   rendreLeCurseur();
   const o = ui.sheet;
