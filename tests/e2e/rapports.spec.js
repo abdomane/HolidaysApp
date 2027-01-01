@@ -213,6 +213,15 @@ test('premier lancement : la ligne est en bas de la fiche, sous le code parent, 
   }
 });
 
+test('« Moi, le parent », puis « Retour » : la page quittée ne laisse pas de case cachée', async ({page}) => {
+  await visiter(page);
+  await page.click('[data-act="fa-ouvrir"]');
+  await expect(page.locator('#rap')).toBeChecked();
+  await page.click('[data-act="fa-retour"]');
+  await expect(page.locator('#accueil')).toBeVisible();
+  await expect(page.locator('#rap')).toHaveCount(0);
+});
+
 test('ajouter un enfant plus tard ne montre pas la ligne', async ({page}) => {
   await visiter(page, {donnees: DONNEES});
   await espaceParent(page, 'enfants');
