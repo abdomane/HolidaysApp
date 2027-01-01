@@ -5,6 +5,7 @@
 /src/vendor/
 /dist-test/
 /dist-essai/
+/.trouver-erreur/
 /public/
 /dist/
 /LISEZMOI.txt

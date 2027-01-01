@@ -1,6 +1,6 @@
-/* La page de l'administrateur : les décors de toutes les tablettes, sans publier de version, et le suivi de
-   l'effacement automatique (effacement.js). À part de l'application :
-   elle n'est ni dans son poids, ni dans ce qui marche hors connexion. La base vérifie le droit à chaque demande. */
+/* La page de l'administrateur : les décors de toutes les tablettes, sans publier de version, le suivi de
+   l'effacement automatique (effacement.js) et les erreurs techniques (erreurs.js). À part de l'application : elle
+   n'est ni dans son poids, ni dans ce qui marche hors connexion. La base vérifie le droit à chaque demande. */
 import {add, today} from '../core/dates.js';
 import {contraste} from '../core/couleurs.js';
 import {fusionner} from '../core/decors.js';
@@ -13,6 +13,7 @@ import {AR, L, brancherLangue} from '../i18n/langue.js';
 import {connexion} from '../sync/supabase/client.js';
 import {projetPour, versionEssai} from '../sync/supabase/projets.js';
 import {ecranEffacement} from './effacement.js';
+import {ecranErreurs} from './erreurs.js';
 import {reduire} from './photo.js';
 
 const $ = s => document.querySelector(s);
@@ -119,6 +120,7 @@ const ECRANS = {
         .join('')}
       <button type="button" class="plein" data-act="ajouter">${L('Ajouter un décor', 'إضافة زينة')}</button>
       <button type="button" data-act="effacement">${L('Effacement des données', 'حذف البيانات')}</button>
+      <button type="button" data-act="erreurs">${L('Erreurs techniques', 'الأخطاء التقنية')}</button>
       <button type="button" data-act="sortir">${L('Se déconnecter', 'تسجيل الخروج')}</button>`;
   },
   fiche() {
@@ -176,6 +178,11 @@ const ECRANS = {
     <button type="button" class="danger" data-act="effacer-ok">${L('Oui, effacer', 'نعم، احذف')}</button>
     <button type="button" data-act="modifier" data-id="${esc(etat.id)}">${L('Annuler', 'إلغاء')}</button>`,
   effacement: () => ecranEffacement(etat.suivi),
+  erreurs: () => ecranErreurs(etat.suivi),
+};
+const TITRES = {
+  effacement: () => L('Effacement des données', 'حذف البيانات'),
+  erreurs: () => L('Erreurs techniques', 'الأخطاء التقنية'),
 };
 const dire = texte => ($('#message').textContent = texte);
 function montrer(ecran, message = '') {
@@ -183,10 +190,7 @@ function montrer(ecran, message = '') {
   document.documentElement.lang = langue;
   document.documentElement.dir = AR() ? 'rtl' : 'ltr';
   const essai = versionEssai(location.hostname, __PROJET__) ? L(' (version d’essai)', ' (نسخة تجريبية)') : '';
-  const titre =
-    ecran === 'effacement'
-      ? L('Effacement des données', 'حذف البيانات')
-      : L('Décors des tablettes', 'زينة اللوحات');
+  const titre = TITRES[ecran]?.() || L('Décors des tablettes', 'زينة اللوحات');
   $('#titre').textContent = titre + essai;
   $('#langue').textContent = AR() ? 'Français' : 'العربية';
   $('#page').innerHTML = ECRANS[ecran]();
@@ -291,18 +295,24 @@ async function effacer() {
   if (!r.ok) return dire(panne(r));
   await charger(L('Effacé.', 'تم الحذف.'));
 }
-async function suivreEffacement() {
-  const r = await client.rest('rpc/suivi_effacement', {methode: 'POST', corps: {}});
-  if (r.statut === 404)
-    return dire(
-      L(
-        'L’effacement automatique n’est pas encore installé sur cette base.',
-        'لم يُثبَّت الحذف التلقائي على هذه القاعدة بعد.',
-      ),
-    );
+const ABSENTS = {
+  effacement: () =>
+    L(
+      'L’effacement automatique n’est pas encore installé sur cette base.',
+      'لم يُثبَّت الحذف التلقائي على هذه القاعدة بعد.',
+    ),
+  erreurs: () =>
+    L(
+      'Le signalement des erreurs n’est pas encore installé sur cette base.',
+      'لم يُثبَّت الإبلاغ عن الأخطاء على هذه القاعدة بعد.',
+    ),
+};
+async function suivre(ecran) {
+  const r = await client.rest(`rpc/suivi_${ecran}`, {methode: 'POST', corps: {}});
+  if (r.statut === 404) return dire(ABSENTS[ecran]());
   if (!r.ok || !r.donnees) return montrer(client.connecte() ? 'liste' : 'connexion', panne(r));
   etat.suivi = r.donnees;
-  montrer('effacement');
+  montrer(ecran);
 }
 /* Une demande à la fois : un double appui n'enregistre pas deux fois. */
 async function seul(travail) {
@@ -331,7 +341,8 @@ const ACTIONS = {
   retour: () => montrer('liste'),
   effacer: () => montrer('effacer'),
   'effacer-ok': () => seul(effacer),
-  effacement: () => seul(suivreEffacement),
+  effacement: () => seul(() => suivre('effacement')),
+  erreurs: () => seul(() => suivre('erreurs')),
   'sans-photo'() {
     etat.photo = '';
     $('#fichier').value = '';
