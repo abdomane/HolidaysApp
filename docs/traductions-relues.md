@@ -469,3 +469,16 @@ Aucun texte arabe neuf trouvé.
 | Fenêtre        | Gardez au moins un malus dans la liste.                                                   | أبقوا خصمًا واحدًا على الأقل في القائمة.                        | ☑    |
 | Suppression    | Il disparaît des tablettes et de ce téléphone. Les malus déjà donnés sont gardés.         | سيختفي من اللوحات ومن هذا الهاتف. الخصومات السابقة تبقى.      | ☑    |
 | Tablette       | Cette liste est la même sur toutes les tablettes reliées et sur le téléphone des parents. | هذه القائمة واحدة على كل اللوحات المرتبطة وعلى هاتف الوالدين. | ☑    |
+
+## Le programme d’un nouvel enfant (validé le 2027-01-01, sur captures)
+
+| Écran             | Français                                                                                 | Arabe                                                                    | OK  |
+| ----------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | --- |
+| Enfant, programme | [prénom] : son programme                                                                 | برنامج [prénom]                                                          | ☑   |
+| Enfant, programme | Choisissez au moins une mission. Vous pourrez tout changer ensuite dans l’Espace parent. | اختاروا مهمة واحدة على الأقل. يمكنكم تغيير كل شيء لاحقًا في ركن الوالدين. | ☑   |
+| Enfant, programme | Une sourate, verset par verset                                                           | سورة، آية بعد آية                                                        | ☑   |
+| Enfant, programme | Des sourates déjà apprises                                                               | سور سبق حفظها                                                            | ☑   |
+| Enfant, programme | Autres idées / Ou écrivez une tâche                                                      | أفكار أخرى / أو اكتبوا مهمة                                              | ☑   |
+| Enfant, programme | Récitation prévue le [jour].                                                             | التسميع مقرّر يوم [jour].                                                 | ☑   |
+| Enfant suivant    | Dates : du [jour] au [jour].                                                             | التواريخ: من [jour] إلى [jour].                                          | ☑   |
+| Enfant suivant    | Même programme que pour [prénom]                                                         | اعتماد برنامج [prénom]                                                   | ☑   |
