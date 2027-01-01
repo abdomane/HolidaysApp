@@ -1,7 +1,7 @@
 -- L'effacement quotidien des données en ligne (docs/securite/conception-effacement.md). Une fois par jour, la base
--- efface : les données d'une famille 7 jours après son retrait d'accord, les réponses traitées depuis 30 jours, les
--- comptes jamais confirmés après 7 jours, les codes périmés. Installée, la tâche COMPTE SANS EFFACER (mode « blanc ») ;
--- le propriétaire l'active, ou l'arrête, avec private.regler_effacement().
+-- efface : les données d'une famille 7 jours après son retrait d'accord, les réponses traitées ou périmées depuis
+-- 30 jours, les comptes jamais confirmés après 7 jours, les codes périmés. Installée, la tâche COMPTE SANS EFFACER (mode
+-- « blanc ») ; le propriétaire l'active, ou l'arrête, avec private.regler_effacement().
 
 create extension if not exists pg_cron with schema pg_catalog;
 
@@ -68,6 +68,14 @@ language sql stable security definer set search_path = '' as $$
       and private.donnees_en_ligne(p.famille_id) = 0))
 $$;
 
+-- Les réponses qu'aucune tablette ne lira plus : traitées, ou jamais reçues à temps (une tablette ne demande que celles
+-- encore valables).
+create function private.demandes_a_effacer() returns setof public.demandes
+language sql stable security definer set search_path = '' as $$
+  select * from public.demandes d
+  where case when d.statut = 'en_attente' then d.expire_le else d.traitee_le end < now() - interval '30 days'
+$$;
+
 -- Un seul type : le compte (p_blanc), ou l'efface. Rend le nombre de familles et de lignes.
 create function private.effacer_type(p_type text, p_blanc boolean, out familles integer, out lignes bigint)
 language plpgsql security definer set search_path = '' as $$
@@ -113,15 +121,13 @@ begin
     end loop;
 
   elsif p_type = 'demandes' then
-    -- une réponse traitée n'est plus relue par aucune tablette ; une réponse en attente, même périmée, reste
     if p_blanc then
       -- celles d'une famille à effacer sont déjà comptées avec elle
-      select count(*) into lignes from public.demandes d
-      where d.statut <> 'en_attente' and d.traitee_le < now() - interval '30 days'
-        and d.famille_id not in (select private.familles_a_effacer());
+      select count(*) into lignes from private.demandes_a_effacer() d
+      where d.famille_id not in (select private.familles_a_effacer());
       return;
     end if;
-    delete from public.demandes d where d.statut <> 'en_attente' and d.traitee_le < now() - interval '30 days';
+    delete from public.demandes d where d.id in (select x.id from private.demandes_a_effacer() x);
     get diagnostics lignes = row_count;
 
   elsif p_type = 'comptes' then
@@ -257,23 +263,38 @@ begin
 end
 $$;
 
--- Ce que l'administrateur lit. « retard » : aucun passage depuis 26 heures. « depassees » : familles dont la date est
--- passée depuis plus d'un jour et qui ont encore des données, quelle qu'en soit la cause.
+-- Tout va bien ? « retard » : aucun passage depuis 26 heures. « alerte » : erreur ou blocage au dernier passage.
+-- « depassees » : familles dont la date est passée depuis plus d'un jour et qui ont encore des données, quelle qu'en soit
+-- la cause. « etat » résume en un mot : « ok » seulement si la tâche est planifiée (à blanc ou active) et que rien de tout
+-- cela n'est vrai.
+create function private.sante_effacement() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select to_jsonb(s) || jsonb_build_object('etat',
+    case when s.mode <> 'arret' and not s.retard and not s.alerte and s.depassees = 0 then 'ok' else 'alerte' end)
+  from (
+    select private.mode_effacement() as mode, p.dernier,
+      coalesce(p.dernier < now() - interval '26 hours', true) as retard,
+      exists (select 1 from private.effacements e where e.passage_le = p.dernier and e.etat <> 'ok') as alerte,
+      (select count(*) from public.familles f
+        where f.retrait_demande_le < now() - interval '8 days' and private.donnees_en_ligne(f.id) > 0) as depassees
+    from (select max(j.passage_le) as dernier from private.effacements j) p) s
+$$;
+
+-- Ce que lit le veilleur GitHub, sans compte : un seul mot, « ok » ou « alerte ». Ses journaux sont publics : jamais un
+-- nombre, une date, ni la raison.
+create function public.etat_effacement() returns text
+language sql stable security definer set search_path = '' as $$
+  select private.sante_effacement() ->> 'etat'
+$$;
+
+-- Ce que lit l'administrateur.
 create function public.suivi_effacement() returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
-declare
-  dernier constant timestamptz := (select max(e.passage_le) from private.effacements e);
 begin
   if not private.est_administrateur() then
     raise exception 'réservé à l''administrateur' using errcode = '42501';
   end if;
-  return jsonb_build_object(
-    'mode', private.mode_effacement(),
-    'dernier', dernier,
-    'retard', coalesce(dernier < now() - interval '26 hours', true),
-    'alerte', exists (select 1 from private.effacements e where e.passage_le = dernier and e.etat <> 'ok'),
-    'depassees', (select count(*) from public.familles f
-      where f.retrait_demande_le < now() - interval '8 days' and private.donnees_en_ligne(f.id) > 0),
+  return private.sante_effacement() || jsonb_build_object(
     'attente', coalesce((
       select jsonb_agg(jsonb_build_object('le', x.le, 'familles', x.n) order by x.le) from (
         select ((f.retrait_demande_le + interval '7 days') at time zone 'utc')::date as le, count(*) as n
@@ -286,9 +307,10 @@ end
 $$;
 
 revoke all on function private.donnees_en_ligne(uuid), private.familles_a_effacer(), private.comptes_a_effacer(),
-  private.effacer_type(text, boolean), private.effacer_chaque_jour(boolean, integer, integer),
+  private.demandes_a_effacer(), private.sante_effacement(), private.effacer_type(text, boolean), private.effacer_chaque_jour(boolean, integer, integer),
   private.mode_effacement(), private.regler_effacement(text) from public, anon, authenticated, service_role;
-revoke all on function public.suivi_effacement() from public, anon;
+revoke all on function public.suivi_effacement(), public.etat_effacement() from public, anon;
 grant execute on function public.suivi_effacement() to authenticated;
+grant execute on function public.etat_effacement() to anon, authenticated;
 
 select private.regler_effacement('blanc');

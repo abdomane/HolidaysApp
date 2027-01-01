@@ -103,14 +103,17 @@ insert into public.defis (id, famille_id, contenu, u, grande_famille_id)
   select 'defi' || l, pg_temp.f(l), '{"k":["enfantA","enfantB"]}', 1,
     case when l <> 'e' then '90000000-0000-0000-0000-000000000000'::uuid end
   from unnest(array['a', 'b', 'c', 'd', 'e']) l;
--- réponses : q1 sans réponse de la tablette et périmée ; q2 traitée il y a 29 jours ; q3 à q5, il y a 31 jours
+-- réponses : q2 traitée il y a 29 jours ; q3 à q5, il y a 31 jours ; jamais reçues par la tablette : q1, périmée depuis
+-- 31 jours ; q6, depuis 29 jours ; q7, encore valable
 insert into public.demandes (id, famille_id, enfant_gid, type, decision, cible_id, cree_par, cree_le, expire_le,
     statut, traitee_le)
   select gen_random_uuid(), a.famille_id, a.enfant_gid, 'habitude', 'accepter', d.cible, pg_temp.c('a1'),
-    now() - interval '40 days', now() - interval '33 days', d.statut, now() - d.age
-  from public.appareil_enfants a, (values ('q1', 'en_attente', null::interval), ('q2', 'appliquee', '29 days'),
-    ('q3', 'appliquee', '31 days'), ('q4', 'impossible', '31 days'), ('q5', 'annulee', '31 days'))
-    d (cible, statut, age);
+    now() - d.perimee - interval '7 days', now() - d.perimee, d.statut, now() - d.age
+  from public.appareil_enfants a, (values ('q1', 'en_attente', null::interval, interval '31 days'),
+    ('q2', 'appliquee', '29 days', '33 days'), ('q3', 'appliquee', '31 days', '33 days'),
+    ('q4', 'impossible', '31 days', '33 days'), ('q5', 'annulee', '31 days', '33 days'),
+    ('q6', 'en_attente', null, '29 days'), ('q7', 'en_attente', null, '-1 days'))
+    d (cible, statut, age, perimee);
 -- codes de tablette : tout frais, et de deux jours
 insert into public.invitations (famille_id, empreinte_code, cree_par, cree_le, expire_le)
   select pg_temp.f(l), encode(sha256(convert_to('t' || l || age, 'UTF8')), 'hex'), pg_temp.c(l || '1'),
@@ -192,9 +195,10 @@ $$;
 create temp table fonctions as
   select p.oid, p.proname, p.prosecdef, p.proconfig from pg_proc p
   where p.pronamespace = 'private'::regnamespace and p.proname in ('donnees_en_ligne', 'familles_a_effacer',
-    'comptes_a_effacer', 'effacer_type', 'effacer_chaque_jour', 'mode_effacement', 'regler_effacement');
-select is((select count(*)::int from fonctions where prosecdef and proconfig @> array['search_path=""']), 7,
-  'les sept fonctions sont en security definer, search_path vide');
+    'comptes_a_effacer', 'effacer_type', 'effacer_chaque_jour', 'mode_effacement', 'regler_effacement',
+    'sante_effacement', 'demandes_a_effacer');
+select is((select count(*)::int from fonctions where prosecdef and proconfig @> array['search_path=""']), 9,
+  'les neuf fonctions sont en security definer, search_path vide');
 select is((select string_agg(r || ' ' || proname, ', ')
   from fonctions, unnest(array['anon', 'authenticated', 'service_role']) r
   where has_function_privilege(r, oid, 'execute')), null::text, 'aucun rôle de l''API ne les exécute');
@@ -210,7 +214,8 @@ select lives_ok('select public.suivi_effacement()', 'l''administrateur lit le su
 select throws_ok('select * from private.effacements', '42501', null, 'mais pas la table en direct');
 reset role;
 set local role anon;
-select throws_ok('select public.suivi_effacement()', '42501', null, 'sans compte, rien');
+select throws_ok('select public.suivi_effacement()', '42501', null, 'sans compte, pas de suivi');
+select is(public.etat_effacement(), 'alerte', 'sans compte, le veilleur lit un mot ; aucun passage encore : alerte');
 reset role;
 select pg_temp.etre('');
 
@@ -229,6 +234,12 @@ select is((select string_agg(command, '|') from cron.job where jobname = 'efface
 -- ——— À blanc : rien ne bouge, et les nombres sont ceux d'un vrai passage ———
 select private.effacer_chaque_jour();
 select is((select count(*)::int from avant a where pg_temp.contenu(a.l) = a.tout), 5, 'à blanc : aucune ligne changée');
+select is(public.etat_effacement(), 'ok', 'veilleur, à blanc : ok tant que personne n''attend');
+select private.regler_effacement('arret');
+select is(public.etat_effacement(), 'alerte', 'veilleur, arrêté : alerte aussitôt, même après un bon passage');
+select private.regler_effacement('actif');
+select is(public.etat_effacement(), 'ok', 'veilleur, actif : ok');
+select private.regler_effacement('blanc');
 select is(pg_temp.comptes(), '11,12,13,14,15,16,17,18,19,1a,1b', 'ni aucun compte');
 select ok((select bool_and(a_blanc) from private.effacements), 'le journal dit « à blanc »');
 select is(pg_temp.dernier(), pg_temp.pour_voir(), 'le mode à blanc annonce exactement le vrai passage');
@@ -247,6 +258,7 @@ select ok(exists (select 1 from auth.users where id = pg_temp.c('bf')), 'sa tabl
 select is((select string_agg(type || ' ' || etat, ', ' order by type) from private.effacements where not a_blanc),
   'codes ok, comptes ok, demandes ok, familles erreur', 'les autres types ont réussi');
 select is((select erreur from private.effacements where etat = 'erreur'), '23514', 'l''erreur est visible');
+select is(public.etat_effacement(), 'alerte', 'veilleur : une erreur au dernier passage');
 select unalike((select string_agg(j::text, ' ') from private.effacements j), '%nvent%', 'sans prénom');
 select unalike((select string_agg(j::text, ' ') from private.effacements j), '%@%', 'sans e-mail');
 select unalike((select string_agg(j::text, ' ') from private.effacements j), '%0000-0000%', 'sans identifiant');
@@ -270,7 +282,8 @@ select is(pg_temp.comptes(), '12,13,14,15,16,17,19,1a,1b',
 select ok(not exists (select 1 from public.familles where id = 'f8000000-0000-0000-0000-000000000000'),
   'la famille neuve et vide est partie avec son compte');
 select is((select string_agg(cible_id, ',' order by cible_id) from public.demandes where famille_id = pg_temp.f('a')),
-  'q1,q2', 'réponses : partent celles traitées depuis plus de 30 jours ; celle sans réponse reste');
+  'q2,q6,q7', 'réponses : partent celles traitées, ou périmées sans avoir été reçues, depuis plus de 30 jours');
+select is(public.etat_effacement(), 'ok', 'veilleur : un passage réussi remet à ok');
 select is((select count(*)::int from public.invitations where famille_id = pg_temp.f('a')), 1,
   'un code de tablette part après un jour');
 select is((select string_agg(right(id::text, 1), ',' order by id) from public.codes_grande_famille
@@ -300,6 +313,7 @@ select ok((select bool_and(a_blanc) from private.effacements
   where passage_le = (select max(passage_le) from private.effacements)), 'le passage bloqué n''a fait que compter');
 select pg_temp.etre('a1');
 select ok((public.suivi_effacement() ->> 'alerte')::boolean, 'le suivi lève l''alerte');
+select is(public.etat_effacement(), 'alerte', 'le veilleur aussi');
 select pg_temp.etre('');
 select private.effacer_chaque_jour(false, p_max_familles => 3);
 select is((select string_agg(left(famille_id::text, 2), ',') from public.copies), 'fc',
@@ -318,10 +332,18 @@ select is((select s -> 'attente' from suivi), jsonb_build_array(jsonb_build_obje
   'le', ((now() + interval '1 day') at time zone 'utc')::date, 'familles', 1)), 'suivi : C sera effacée demain');
 select is((select s ->> 'retard' from suivi), 'false', 'suivi : un passage vient d''avoir lieu');
 select unalike((select s::text from suivi), '%0000-0000%', 'suivi : aucun identifiant');
+-- le dernier passage est bloqué : un passage à blanc, sans alerte, sert de départ
+delete from auth.users where email like 'lot%';
+select private.effacer_chaque_jour();
+select is(public.etat_effacement(), 'ok', 'départ : rien à signaler');
 update private.effacements set passage_le = passage_le - interval '27 hours';
 select is(public.suivi_effacement() ->> 'retard', 'true', 'suivi : aucun passage depuis 26 heures, il le dit');
+select is(public.etat_effacement(), 'alerte', 'veilleur : un retard seul suffit');
+update private.effacements set passage_le = passage_le + interval '27 hours';
 update public.familles set retrait_demande_le = now() - interval '9 days' where id = pg_temp.f('c');
 select is(public.suivi_effacement() ->> 'depassees', '1', 'suivi : une famille aurait dû être effacée hier');
+select is(public.etat_effacement(), 'alerte', 'veilleur, à blanc : alerte dès qu''une famille attend trop');
+select is(public.suivi_effacement() ->> 'etat', public.etat_effacement(), 'l''écran et le veilleur disent le même mot');
 select pg_temp.etre('');
 update private.effacements set passage_le = now() - interval '401 days';
 select private.effacer_chaque_jour();

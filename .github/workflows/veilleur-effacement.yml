@@ -1,0 +1,26 @@
+name: Veilleur de l'effacement
+
+# Chaque matin, demande à la base de production si l'effacement automatique va bien. Réponse : un seul mot, car ces
+# journaux sont publics. Autre chose que « ok » : la tâche échoue, et GitHub envoie un e-mail. Aucun secret.
+# Éteinte tant que la variable du dépôt VEILLEUR_EFFACEMENT ne vaut pas « oui » : la migration 16 arrive en production
+# après ce fichier. Quand l'allumer : docs/MISE-EN-PRODUCTION.md, « Migration 16 ».
+on:
+  schedule:
+    # 6 h 43 en heure universelle, plus de trois heures après le passage de 3 h 17
+    - cron: '43 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  demander:
+    if: vars.VEILLEUR_EFFACEMENT == 'oui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/veilleur-effacement.mjs
