@@ -4,13 +4,13 @@ import {MAXP, MAXT} from '../../data/programme.js';
 import {today} from '../../core/dates.js';
 import {etoilesDuPlan} from '../../core/etoiles.js';
 import {plan} from '../../core/memorisation.js';
-import {autoKeys, jNames} from '../../core/plan-modifs.js';
 import {PLAN, contenuPlan, textePlan} from '../../core/plans-en-ligne.js';
 import {liste, statut, vide} from '../../core/plans.js';
 import {NB, esc} from '../../core/texte.js';
 import {dShort} from '../../i18n/dates.js';
-import {AR, L} from '../../i18n/langue.js';
+import {L} from '../../i18n/langue.js';
 import {N} from '../../i18n/nombres.js';
+import {rName} from '../../regles/libelles.js';
 import {sName, tName} from '../../regles/taches.js';
 import {ui} from '../../state/interface.js';
 import {normStore} from '../../state/schema.js';
@@ -148,12 +148,6 @@ export function listePlans(e, ouvrir) {
     <ul class="sfl sfpl">${vus.plans.map(ligne).join('')}</ul><p class="small">${cumul}</p>${creer}</section>`;
 }
 
-/* « Juz Amma », ou le nom que le parent a donné à sa révision. */
-const nomRevision = r => {
-  const ks = r.auto ? autoKeys(r.l) || r.j : null;
-  return ks?.length ? jNames(ks, AR() ? 1 : 0) : r.t || L('Révision', 'المراجعة');
-};
-
 /* Un plan : ce qu'il contient. Chaque ligne que le téléphone sait changer ouvre une fenêtre
    (suivi-plans-reglages.js) ; le plan se retire tant qu'il est vide. */
 export function pagePlan(e, pid) {
@@ -176,10 +170,11 @@ export function pagePlan(e, pid) {
     `${N(s.per, 'v')} par jour, ${s.cdl} au centre`,
     `${N(s.per, 'v')} في اليوم، ${s.cdl} في المركز`,
   );
-  const revision = `${esc(nomRevision(s.rev))}${L(', ', '، ')}${N(s.rev.l.length, 's')}`;
+  const revision = `${esc(rName({s}))}${L(', ', '، ')}${N(s.rev.l.length, 's')}`;
   const etoiles = fini && p.vue ? etoilesDuPlan(p.vue, plan(p.vue)) : null;
   /* un plan que la tablette n'a pas encore envoyé n'a pas de ligne : il se lit seulement */
   const libre = modifiable(e) && !!p.ligne;
+  const a = id => s.tasks.includes(id);
   /* une ligne qui ouvre la fenêtre r ; sans la tâche concernée, elle se lit seulement */
   const regle = (r, icone, nom, detail, utile = true) =>
     libre && !fini && utile
@@ -212,16 +207,11 @@ export function pagePlan(e, pid) {
       L(`Tâches${NB}: ${s.tasks.length} sur ${MAXT}`, `المهام: ${s.tasks.length} من ${MAXT}`),
       esc(taches),
     ),
-    regle(
-      'histoires',
-      'book',
-      L('Histoires par jour', 'القصص في اليوم'),
-      String(s.goal),
-      s.tasks.includes('l'),
-    ),
-    regle('sourate', 'flower', L('Sourate à mémoriser', 'سورة الحفظ'), esc(sourate), s.tasks.includes('h')),
-    regle('planning', 'cal', L('Planning des journées', 'برنامج الأيام'), rythme, s.tasks.includes('h')),
-    regle('revision', 'heart', L('Sourates à réviser', 'سور المراجعة'), revision, s.tasks.includes('j')),
+    regle('histoires', 'book', L('Histoires par jour', 'القصص في اليوم'), String(s.goal), a('l')),
+    /* sans la mission, aucune sourate n'est annoncée */
+    a('h') ? regle('sourate', 'flower', L('Sourate à mémoriser', 'سورة الحفظ'), esc(sourate)) : '',
+    a('h') ? regle('planning', 'cal', L('Planning des journées', 'برنامج الأيام'), rythme) : '',
+    a('j') ? regle('revision', 'heart', L('Sourates à réviser', 'سور المراجعة'), revision) : '',
     etoiles === null ? '' : ligne('gift', L('Étoiles de ce plan', 'نجوم هذه الخطة'), String(etoiles)),
   ];
   const note = fini

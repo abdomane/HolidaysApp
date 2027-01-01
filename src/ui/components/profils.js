@@ -1,13 +1,11 @@
 /* Premier lancement et profils des enfants. */
 import {THEMES} from '../../data/themes.js';
-import {okISO, span} from '../../core/dates.js';
+import {okISO} from '../../core/dates.js';
 import {AR, L} from '../../i18n/langue.js';
-import {dLow} from '../../i18n/dates.js';
 import {$} from '../dom.js';
 import {st} from '../../state/store.js';
-import {NB, esc} from '../../core/texte.js';
+import {esc} from '../../core/texte.js';
 import {ui} from '../../state/interface.js';
-import {recit} from '../../core/memorisation.js';
 import {openSheet} from './fenetres.js';
 import {ill} from './illustrations.js';
 import {OUVERT} from '../../sync/supabase/suivi.js';
@@ -98,8 +96,7 @@ export function ficheEnfant() {
     ${champCode('ob-pin', L('Code parent à 4 chiffres', 'رمز الوالدين من 4 أرقام'))}
     ${champCode('ob-pin2', L('Le même code, encore une fois', 'الرمز نفسه مرة أخرى'))}
     <p class="note">${L('Il ouvre l’Espace parent. Ne le donnez pas aux enfants.', 'يفتح هذا الرمز ركن الوالدين. لا تعطوه للأطفال.')}</p>
-    <p class="note">${L('La sourate à mémoriser, les révisions, les tâches et les récompenses se règlent ensuite dans l’Espace parent.', 'تُضبط لاحقًا في ركن الوالدين: السورة المراد حفظها وسور المراجعة والمهام والمكافآت.')}</p>
-    <button class="btn" type="submit">${L(`C’est parti${NB}!`, 'هيا بنا!')}</button></form>`,
+    <button class="btn" type="submit">${L('Continuer', 'متابعة')}</button></form>`,
     {lock: true},
   );
   $('#ob-pin').value = dft.pin || '';
@@ -112,22 +109,14 @@ export function obNote() {
     b = ($('#ob-end') || {}).value,
     n = $('#ob-note');
   if (!n) return;
-  if (!okISO(a) || !okISO(b) || b < a) {
-    n.textContent = L(
-      'Le dernier jour doit être après le premier.',
-      'يجب أن يكون اليوم الأخير بعد اليوم الأول.',
-    );
-    return;
-  }
-  const r = recit(span(a, b));
-  n.textContent = L(
-    `Récitation prévue ${r.length > 1 ? 'le week-\u2060end du ' : 'le '}${dLow(r[0])}.`,
-    `التسميع مقرّر يوم ${dLow(r[0])}.`,
-  );
+  n.textContent =
+    okISO(a) && okISO(b) && b >= a
+      ? ''
+      : L('Le dernier jour doit être après le premier.', 'يجب أن يكون اليوم الأخير بعد اليوم الأول.');
 }
-export function kidSheet(mode) {
-  const s = mode === 'edit' ? st.s : {name: '', g: 'f', theme: 'rasp'};
+/* saisi : ce qui était écrit, au retour de l'étape « Son programme ». */
+export function kidSheet(mode, saisi = {name: '', g: 'f', theme: 'rasp'}) {
+  const s = mode === 'edit' ? st.s : saisi;
   openSheet(`<h2 id="sht">${mode === 'add' ? L('Ajouter un enfant', 'إضافة طفل') : L('Modifier le profil', 'تعديل الملف')}</h2><form id="kf" data-mode="${mode}">${kidFields(s, 'kf')}
-    ${mode === 'add' ? `<p class="note">${L(`Son programme (dates, sourates, tâches, jours de centre, récompenses) part de celui de ${esc(st.s.name.trim() || 'l’enfant actuel')}${NB}: vous l’ajusterez ensuite dans l’Espace parent.`, `يبدأ برنامجه (التواريخ، السور، المهام، أيام المركز، المكافآت) من برنامج ${esc(st.s.name.trim() || 'الطفل الحالي')}: يمكن تعديله لاحقًا في ركن الوالدين.`)}</p>` : ''}
-    <button class="btn" type="submit">${mode === 'add' ? L('Créer le profil', 'إنشاء الملف') : L('Enregistrer', 'حفظ')}</button></form>`);
+    <button class="btn" type="submit">${mode === 'add' ? L('Continuer', 'متابعة') : L('Enregistrer', 'حفظ')}</button></form>`);
 }

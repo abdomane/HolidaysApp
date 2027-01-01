@@ -5,11 +5,15 @@ import {SAR, SCN, SFR} from '../../data/sourates.js';
 import {int} from '../../core/outils.js';
 import {NB, esc, wj} from '../../core/texte.js';
 import {L} from '../../i18n/langue.js';
+import {N} from '../../i18n/nombres.js';
 import {$} from '../dom.js';
 
 export const TROP_DE_VERSETS = () =>
   L(`${MAXV} versets au plus par programme.`, `${MAXV} آية كحد أقصى لكل برنامج.`);
 
+/* Un plan créé d'un coup pour plusieurs enfants ne peut pas demander la sourate de chacun. */
+export const SANS_SOURATE = () =>
+  L('Sa sourate n’est pas encore choisie. Créez son plan à part.', 'لم تُختر سورته بعد. أنشئوا خطته على حدة.');
 /* {n, a, b}, les versets dans l'ordre ; trop : plus de 60 versets. */
 export function lireSourate(p) {
   const n = int($(`#${p}-s`)?.value, 1, 114, 59),
@@ -17,6 +21,16 @@ export function lireSourate(p) {
   const bornes = [int($(`#${p}-a`)?.value, 1, c, 1), int($(`#${p}-b`)?.value, 1, c, c)];
   const [a, b] = bornes.sort((x, y) => x - y);
   return {n, a, b, trop: b - a + 1 > MAXV};
+}
+/* Ce que demandent ces versets, à per versets par jour. */
+export function compteDesVersets({a, b, trop}, per) {
+  if (trop) return TROP_DE_VERSETS();
+  const total = b - a + 1,
+    jours = Math.ceil(total / per);
+  return L(
+    `${N(total, 'v')} au programme, environ ${N(jours, 'd')} à ${N(per, 'v')} par jour.`,
+    `${N(total, 'v')} في البرنامج، حوالي ${N(jours, 'd')} بمعدل ${N(per, 'v')} يوميًا.`,
+  );
 }
 /* Une autre sourate est choisie : toute la sourate, ou ses 60 premiers versets. */
 export function sourateChoisie(p) {

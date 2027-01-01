@@ -344,6 +344,11 @@ select.in {
   font: 700 16px/1.25 var(--fd);
   color: var(--ink);
 }
+/* Aucun enfant n'est encore créé : rien derrière la première page ni la fiche */
+html[data-neuf] main,
+html[data-neuf] .tabs {
+  visibility: hidden;
+}
 .chips {
   display: flex;
   flex-wrap: wrap;

@@ -619,18 +619,17 @@ Les textes repris tels quels de l’espace parent de la tablette ne sont pas lis
 
 ### Premier lancement et transformation de l’appareil (2026-12-31)
 
-| Écran                 | Français                                                                                                      | Arabe                                                                            | Relu |
-| --------------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ---- |
-| Choix, titre          | Cet appareil est pour…                                                                                        | هذا الجهاز لـ…                                                                   | ☐    |
-| Choix, haut           | Mes enfants                                                                                                   | أطفالي                                                                           | ☐    |
-| Choix, haut           | Ils notent ici leurs missions et gagnent des étoiles                                                          | يسجّلون هنا مهامهم ويكسبون النجوم                                                 | ☐    |
-| Choix, bas            | Moi, le parent                                                                                                | لي أنا، ولي الأمر                                                                | ☑    |
-| Choix, bas            | Suivre mes enfants à distance                                                                                 | متابعة أطفالي عن بُعد                                                             | ☐    |
-| Fiche                 | La sourate à mémoriser, les révisions, les tâches et les récompenses se règlent ensuite dans l’Espace parent. | تُضبط لاحقًا في ركن الوالدين: السورة المراد حفظها وسور المراجعة والمهام والمكافآت. | ☐    |
-| Fiche, message        | Choisissez un code parent à 4 chiffres.                                                                       | اختاروا رمز الوالدين من 4 أرقام.                                                 | ☐    |
-| Réglages, bouton      | Transformer cet appareil en téléphone de parent                                                               | تحويل هذا الجهاز إلى هاتف أحد الوالدين                                           | ☐    |
-| Avertissement, titre  | Transformer cet appareil en téléphone de parent ?                                                             | تحويل هذا الجهاز إلى هاتف أحد الوالدين؟                                          | ☐    |
-| Avertissement, bouton | Effacer et transformer l’appareil                                                                             | المسح وتحويل الجهاز                                                              | ☐    |
+| Écran                 | Français                                             | Arabe                                   | Relu |
+| --------------------- | ---------------------------------------------------- | --------------------------------------- | ---- |
+| Choix, titre          | Cet appareil est pour…                               | هذا الجهاز لـ…                          | ☐    |
+| Choix, haut           | Mes enfants                                          | أطفالي                                  | ☐    |
+| Choix, haut           | Ils notent ici leurs missions et gagnent des étoiles | يسجّلون هنا مهامهم ويكسبون النجوم        | ☐    |
+| Choix, bas            | Moi, le parent                                       | لي أنا، ولي الأمر                       | ☑    |
+| Choix, bas            | Suivre mes enfants à distance                        | متابعة أطفالي عن بُعد                    | ☐    |
+| Fiche, message        | Choisissez un code parent à 4 chiffres.              | اختاروا رمز الوالدين من 4 أرقام.        | ☐    |
+| Réglages, bouton      | Transformer cet appareil en téléphone de parent      | تحويل هذا الجهاز إلى هاتف أحد الوالدين  | ☐    |
+| Avertissement, titre  | Transformer cet appareil en téléphone de parent ?    | تحويل هذا الجهاز إلى هاتف أحد الوالدين؟ | ☐    |
+| Avertissement, bouton | Effacer et transformer l’appareil                    | المسح وتحويل الجهاز                     | ☐    |
 
 ### Mémorisation d’un jour d’une autre sourate (2027-01-01)
 
@@ -671,3 +670,30 @@ Lue par le propriétaire seulement.
 | Tableau          | effacé, compté, bloqué, erreur                                                          | حُذف، عُدّ فقط، موقوف، خطأ                                                              | ☐    |
 | Bas              | Retour aux décors                                                                       | العودة إلى الزينة                                                                    | ☐    |
 | Message          | L’effacement automatique n’est pas encore installé sur cette base.                      | لم يُثبَّت الحذف التلقائي على هذه القاعدة بعد.                                          | ☐    |
+
+### Le programme d’un nouvel enfant (2027-01-01)
+
+| Écran                  | Français                                                                                                   | Arabe                                                                    | Relu |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ---- |
+| Enfant, programme      | Le programme de [prénom] / Son programme                                                                   | برنامج [prénom] / برنامج الطفل                                           | ☐    |
+| Enfant, programme      | Choisissez au moins une mission. Vous pourrez tout changer ensuite dans l’Espace parent.                   | اختاروا مهمة واحدة على الأقل. يمكنكم تغيير كل شيء لاحقًا في ركن الوالدين. | ☐    |
+| Enfant, programme      | Une sourate, verset par verset                                                                             | سورة، آية بعد آية                                                        | ☐    |
+| Enfant, programme      | Des sourates déjà apprises                                                                                 | سور سبق حفظها                                                            | ☐    |
+| Enfant, programme      | Autres idées / Ou écrivez une tâche                                                                        | أفكار أخرى / أو اكتبوا مهمة                                              | ☐    |
+| Enfant, programme      | Choisissez une sourate                                                                                     | اختاروا سورة                                                             | ☐    |
+| Enfant, programme      | Récitation prévue le [jour].                                                                               | التسميع مقرّر يوم [jour].                                                 | ☐    |
+| Enfant, programme      | Aucune sourate choisie.                                                                                    | لم تُختر أي سورة.                                                         | ☐    |
+| Fiche, bouton          | Continuer                                                                                                  | متابعة                                                                   | ☐    |
+| Enfant suivant         | Dates : du [jour] au [jour].                                                                               | التواريخ: من [jour] إلى [jour].                                          | ☐    |
+| Enfant suivant         | Reprendre le programme de [prénom]                                                                         | اعتماد برنامج [prénom]                                                   | ☐    |
+| Message                | Choisissez au moins une mission.                                                                           | اختاروا مهمة واحدة على الأقل.                                            | ☐    |
+| Message                | Choisissez la sourate à mémoriser.                                                                         | اختاروا السورة المراد حفظها.                                             | ☐    |
+| Message                | Choisissez au moins une sourate à réviser.                                                                 | اختاروا سورة واحدة على الأقل للمراجعة.                                   | ☐    |
+| Mission ajoutée, titre | Quelle sourate mémoriser ?                                                                                 | أي سورة للحفظ؟                                                           | ☐    |
+| Mission ajoutée, titre | Quelles sourates réviser ?                                                                                 | أي سور للمراجعة؟                                                         | ☐    |
+| Nouveau plan, titre    | Sourates de ce plan                                                                                        | سور هذه الخطة                                                            | ☐    |
+| Nouveau plan, refus    | Sa sourate n’est pas encore choisie. Créez son plan à part.                                                | لم تُختر سورته بعد. أنشئوا خطته على حدة.                                  | ☐    |
+| Nouveau plan, message  | Plan créé.                                                                                                 | تم إنشاء الخطة.                                                          | ☐    |
+| Tâches du programme    | Autres tâches : touchez pour les ajouter                                                                   | مهام أخرى: اضغطوا لإضافتها                                               | ☐    |
+| Tâches du programme    | Tâche ajoutée : [tâche]                                                                                    | أُضيفت المهمة: [tâche]                                                    | ☐    |
+| Plans et programme     | La mémorisation n’est pas dans ce programme. Ajoutez-la dans Tâches du programme pour choisir une sourate. | الحفظ ليس ضمن هذا البرنامج. أضيفوه في مهام البرنامج لاختيار سورة.        | ☐    |

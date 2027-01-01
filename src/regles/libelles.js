@@ -18,13 +18,15 @@ export const mWhat = (m = st.s.mem) => {
         `الآيات من ${m.a} إلى ${m.b} من سورة ${SAR[m.n - 1]}`,
       );
 };
+/* « Révision », le nom ordinaire écrit en français dans les données, se lit dans la langue de l'écran. */
+export const nomRevision = r => (r.t && r.t !== 'Révision' ? r.t : L('Révision', 'المراجعة'));
 export function rName(k = st) {
   const r = k.s.rev;
   if (r.auto) {
     const ks = autoKeys(r.l) || r.j;
     if (ks && ks.length) return jNames(ks, AR() ? 1 : 0);
   }
-  return r.t || L('Révision', 'المراجعة');
+  return nomRevision(r);
 }
 export const NAMEX = id => (id === 'h' ? mTitle() : id === 'j' ? rName() : tName(id));
 export const vv = (a, b) =>

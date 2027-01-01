@@ -41,6 +41,7 @@ function majOnglets() {
   $$('#duo button').forEach(b => actif(b, b.dataset.v === ui.view));
 }
 export function render(P = plan(st)) {
+  document.documentElement.toggleAttribute('data-neuf', !st.ok);
   if (ui.fa) return renderSuiviFamille();
   decorer();
   majBarre();

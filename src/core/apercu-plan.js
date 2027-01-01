@@ -35,6 +35,6 @@ export function apercu(kid, pid, modifier) {
     apres,
     perdus,
     baisse,
-    recitation: deplacee ? apres.recitation : null,
+    recitation: deplacee && k.s.tasks.includes('h') ? apres.recitation : null,
   };
 }

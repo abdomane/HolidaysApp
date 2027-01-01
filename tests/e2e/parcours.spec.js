@@ -3,6 +3,7 @@ import {AUJOURDHUI, enfant, famille, jour, journee} from '../fixtures/jeux.js';
 import {
   changerLangue,
   CLE,
+  choisirProgramme,
   creerProfil,
   espaceParent,
   fermer,
@@ -95,6 +96,7 @@ test('deuxième enfant : profil séparé et choix au lancement', async ({page}) 
   await page.click('[data-act="kid-add"]');
   await page.fill('#kf-name', 'Enfant B');
   await page.click('#kf button[type=submit]');
+  await choisirProgramme(page);
   await onglet(page, 'aujourdhui');
   await expect(page.locator('#hi')).toContainText('Enfant B');
   await expect(etoiles(page)).toHaveText(/\b0\b/);
