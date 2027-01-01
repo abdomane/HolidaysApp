@@ -354,6 +354,14 @@ test('un prénom qui commence par une voyelle : aucun « de Adam »', async ({pa
   await expect(page.locator('#pg')).not.toContainText(/\b(de|que) (Adam|Inès)/);
 });
 
+test('premier lancement : l’écran est caché derrière, mais pas l’alerte des données illisibles', async ({
+  page,
+}) => {
+  await ouvrir(page, 'abîmé');
+  await expect(page.locator('#panels')).toBeHidden();
+  await expect(page.locator('#alerte')).toBeVisible();
+});
+
 test('dix tâches au plus', async ({page}) => {
   await jusquAuProgramme(page, 'fr');
   for (const b of await page.locator('#pg .pgm').all()) await b.click();
