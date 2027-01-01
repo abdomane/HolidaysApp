@@ -134,7 +134,8 @@ Les « tests de caractérisation » du lot L0 existent pour figer ces règles av
 - **Publié sur les tablettes** (`main`, PR 102, version `72d3508`, 2026-12-31) : `zahrati.app`, comptes et invitations,
   plusieurs groupes, défis créés sur le téléphone, puis (PR 93 à 100) fenêtre unique, code parent obligatoire, bascule,
   Jardin à deux onglets, sourates déjà connues, « Attend votre réponse », même bande sur toutes les pages.
-- **Bases** : 15 migrations dans le dépôt. Les 15 sont en production d'après les notes du projet (2026-12-29) : à
+- **Bases** : 16 migrations dans le dépôt. La 16 (effacement automatique, `docs/securite/conception-effacement.md`) n'est
+  installée nulle part. Les 15 premières sont en production d'après les notes du projet (2026-12-29) : à
   contrôler dans Supabase avant une publication qui en dépend.
 - **Lots de l'audit** : L0 à L4 et L7 sont publiés. L5 : le passé acquis (données en version 4) et le journal des
   étoiles (`src/core/journal.js`, dérivé et jamais enregistré, égal à `stars()`, encore utilisé par aucun écran ;

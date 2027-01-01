@@ -1,12 +1,12 @@
 # Base de données du suivi parent
 
 La conception est dans [docs/securite/conception-supabase.md](../docs/securite/conception-supabase.md). Le dépôt
-contient 15 migrations. D'après les notes du projet (2026-12-29), les 15 sont en production : à contrôler dans
-Supabase. Les étapes et l'état de chaque projet sont dans [docs/MISE-EN-PRODUCTION.md](../docs/MISE-EN-PRODUCTION.md).
+contient 16 migrations. D'après les notes du projet (2026-12-29), les 15 premières sont en production : à contrôler dans
+Supabase. La 16 (effacement automatique) n'est installée nulle part. Les étapes et l'état de chaque projet sont dans [docs/MISE-EN-PRODUCTION.md](../docs/MISE-EN-PRODUCTION.md).
 
 | Dossier ou fichier | Contenu                                                                                                           |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| `migrations/`      | 15 fichiers, 18 tables : suivi, accord, décors, listes, plans, défis, malus, groupes, et les règles d'accès (RLS) |
+| `migrations/`      | 16 fichiers, 19 tables : suivi, accord, décors, listes, plans, défis, malus, groupes, et les règles d'accès (RLS) |
 | `functions/`       | `relier-tablette` et `accepter-invitation` : le compte d'une tablette, ou d'un parent, contre un code             |
 | `tests/`           | tests pgTAP des règles et de l'appairage, sur des données fabriquées                                              |
 | `outils/`          | à lancer à la main : créer une famille ou rejoindre l'existante, essai de l'envoi, sauvegarde chiffrée            |
@@ -45,7 +45,9 @@ lui-même, chaque semaine : [guide](../docs/SAUVEGARDE-DE-LA-BASE.md).
 
 ## Après une demande de retrait
 
-L'envoi est déjà arrêté. `outils/effacer-apres-retrait.sql` montre les demandes, puis efface les données en ligne.
+L'envoi est déjà arrêté. Une fois la migration 16 installée **et activée**, la base efface seule les données en ligne 7
+jours après la demande ([étapes](../docs/MISE-EN-PRODUCTION.md), [étude](../docs/securite/conception-effacement.md)).
+D'ici là, ou si elle est arrêtée : `outils/effacer-apres-retrait.sql` montre les demandes, puis efface.
 Des exports chiffrés peuvent encore les contenir : ils se suppriment au bout de 14 jours (guide ci-dessus, partie 4).
 
 ## Jamais dans le dépôt
