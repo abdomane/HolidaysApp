@@ -11,6 +11,7 @@ import {
   BASE_JETABLE,
   effacerBaseJetable,
   exporter,
+  garderBaseJetable,
   ouvrirExport,
   preparerDocker,
   restaurer,
@@ -161,7 +162,7 @@ async function commandeExporter([dossier = DOSSIER, ...trop]) {
     );
   if (inventaire.horsExport.length)
     console.log(
-      `  ATTENTION : tables avec des données, PAS dans l’export : ${inventaire.horsExport.join(', ')}`,
+      `  ATTENTION : tables PAS dans l’export, non vides ou illisibles : ${inventaire.horsExport.join(', ')}`,
     );
   montrerListe(dossier);
   const ou = dossier === DOSSIER ? '' : ` "${fichier}"`;
@@ -207,9 +208,10 @@ async function commandeVerifier(args) {
 
   console.log('\nLa base de vérification contient de vraies données, en mémoire, sur cet ordinateur.');
   const reponse = await demander('Entrée pour l’effacer maintenant, ou « garder » : ');
-  if (reponse.trim().toLowerCase() === 'garder')
+  if (reponse.trim().toLowerCase() === 'garder') {
+    garderBaseJetable();
     console.log(`Gardée (${BASE_JETABLE}). Pour l’effacer :\n  node supabase/outils/sauvegarde.mjs effacer`);
-  else if (effacerBaseJetable()) console.log('Base de vérification effacée.');
+  } else if (effacerBaseJetable()) console.log('Base de vérification effacée.');
   montrerListe(dirname(fichier));
 }
 

@@ -207,8 +207,12 @@ export function effacerBaseJetable() {
   if (!stdout?.trim()) return false;
   const r = spawnSync('docker', ['rm', '-f', '-v', BASE_JETABLE], {encoding: 'utf8'});
   if (r.status !== 0) throw new Refus(`La base de vérification n’a pas pu être effacée.\n\n${r.stderr}`);
+  enCours.delete(BASE_JETABLE);
   return true;
 }
+
+/* Laisse la base jetable en place quand l'outil se ferme. Sans cet appel, Ctrl+C l'efface : vraies données. */
+export const garderBaseJetable = () => enCours.delete(BASE_JETABLE);
 
 /* Remonte l'export dans une base neuve, sans réseau et en mémoire. Rend l'inventaire de ce qui est revenu. */
 export async function restaurer({inventaire, archive}) {
@@ -250,9 +254,7 @@ export async function restaurer({inventaire, archive}) {
     ],
     archive,
   );
-  const obtenu = await inventaireJetable();
-  enCours.delete(BASE_JETABLE);
-  return obtenu;
+  return inventaireJetable();
 }
 
 export const inventaireJetable = async () =>
