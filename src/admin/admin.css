@@ -135,10 +135,9 @@ tbody th[scope='row'] {
 code {
   overflow-wrap: anywhere;
 }
-/* 276 = 4 pixels par carré pour l'image de Supabase (69 carrés, marge blanche comprise) : entre deux, elle se brouille */
 .qr {
   display: block;
-  width: min(100%, 276px);
+  max-width: 100%;
   margin: 0 auto;
   background: #fff;
 }

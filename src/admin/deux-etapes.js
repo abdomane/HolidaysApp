@@ -41,7 +41,9 @@ const memeCompte = () =>
     'Si ton téléphone de parent utilise ce compte, il te redemandera ton mot de passe.',
     'إذا كان هاتفك كوالد يستعمل هذا الحساب، فسيطلب منك كلمة المرور من جديد.',
   )}</p>`;
-/* Des bords nets : un téléphone lit mal des carrés flous. */
+/* Un téléphone lit mal des carrés flous : des bords nets, et 4 pixels tout juste par carré. Supabase en compte 3, et
+   l'image grandit avec la longueur de l'adresse. */
+const largeur = svg => (Number(svg.match(/<svg width="(\d+)"/)?.[1] || 207) / 3) * 4;
 const net = svg => svg.replace('<svg ', '<svg shape-rendering="crispEdges" ');
 const bouton = (act, texte, plus = '') => `<button type="button" data-act="${act}" ${plus}>${texte}</button>`;
 const sortir = () => bouton('sortir', L('Se déconnecter', 'تسجيل الخروج'));
@@ -76,7 +78,8 @@ export function deuxEtapes({client, montrer, dire, panne, charger, emetteur}) {
         '1. Dans l’application d’authentification, ajoute un compte et scanne cette image.',
         '1. في تطبيق المصادقة، أضف حسابًا وامسح هذه الصورة.',
       )}</p>
-      <img class="qr" src="data:image/svg+xml;utf-8,${encodeURIComponent(net(etat.neuf.qr))}"
+      <img class="qr" width="${largeur(etat.neuf.qr)}"
+        src="data:image/svg+xml;utf-8,${encodeURIComponent(net(etat.neuf.qr))}"
         alt="${L('QR code à scanner', 'رمز QR للمسح')}">
       <p>${L('Impossible de scanner ? Recopie cette clé :', 'تعذّر المسح؟ انسخ هذا المفتاح:')}<br>
         <code id="cle" dir="ltr">${esc(etat.neuf.cle.replace(/(.{4})(?=.)/g, '$1 '))}</code></p>
