@@ -27,6 +27,28 @@ for (const [fichier, fr, ar, mots] of [
     if (process.env.VUE) await page.screenshot({path: `${process.env.VUE}/${fichier}.png`, fullPage: true});
   });
 
+test('la politique distingue les usages d’aujourd’hui de ceux qui sont prévus', async ({page}) => {
+  await page.goto('/confidentialite.html');
+  const [fr, ar] = [page.locator('#fr'), page.locator('#ar')];
+  await expect(fr).not.toContainText('Ces données servent seulement');
+  for (const m of [
+    'pas encore disponibles',
+    'Retrouver votre enfant sur une nouvelle tablette',
+    'totaux sans nom',
+    'sourates « déjà connues »',
+    'J’ai récité',
+  ])
+    await expect(fr).toContainText(m);
+  for (const m of [
+    'غير متاحين بعد',
+    'استعادة بيانات طفلكم على لوحة جديدة',
+    'مجاميع بلا أسماء',
+    'محفوظة من قبل',
+    'لقد سمّعتُ',
+  ])
+    await expect(ar).toContainText(m);
+});
+
 test('elles ne sont pas dans le noyau hors connexion, et la version d’essai ne les fait pas indexer', () => {
   expect(readFileSync('dist-test/sw.js', 'utf8')).not.toMatch(
     /confidentialite\.html|suppression-compte\.html/,

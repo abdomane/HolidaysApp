@@ -1,7 +1,6 @@
 # Conception : retrouver son enfant sur une nouvelle tablette
 
-**Statut : les neuf choix sont validés par le propriétaire le 2027-01-01.** Rien n'est codé. Le code commence après la
-publication de la bascule. Les textes arabes restent à relire : l'accord porte sur les neuf choix, pas sur eux.
+**Statut : les neuf choix sont validés par le propriétaire le 2027-01-01.** La PR 1 du découpage (texte et accord) est codée. Les textes arabes restent à relire : l'accord porte sur les neuf choix, pas sur eux.
 
 Les maquettes sont dans [`docs/design/nouvelle-tablette/`](design/nouvelle-tablette/), avec des prénoms inventés et sans
 vrai code.

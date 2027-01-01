@@ -165,6 +165,24 @@ tard. Chez Google, les dernières copies disparaissent dans les mois qui suivent
 - [ ] 🧑 Lister les tablettes qui ont la clé, et prévenir leurs parents de la date.
 - [ ] 🤖 Préparer l'arrêt : message sur les tablettes, sauvegarde en texte, effacement en ligne.
 
+## Le nouvel accord `2027-01-e` (2027-01-01)
+
+Il couvre, en une seule demande, deux usages prévus : retrouver un enfant sur une nouvelle tablette, et des totaux sans nom
+lus par l'administrateur. La politique ne dit plus que les données servent « seulement » au suivi.
+
+| Situation                                         | Ce qui se passe                                                                                 |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Le parent n'a pas encore répondu                  | la base garde l'ancien accord : la tablette envoie et échange comme avant, rien n'est effacé    |
+| Son téléphone, pendant ce temps                   | il montre le nouveau texte à la place des enfants ; les demandes se règlent sur la tablette     |
+| Il accepte                                        | les enfants reviennent aussitôt ; un seul accord suffit pour la famille                         |
+| Il refuse                                         | une confirmation, puis le retrait : envoi arrêté, tablettes retirées, données en ligne effacées |
+| Un autre téléphone de la famille a l'ancien texte | il redemande l'ancien accord ; l'accepter remplace le nouveau, qui sera redemandé               |
+| Une tablette est à jour, mais pas l'accord        | elle n'envoie aucune donnée nouvelle                                                            |
+
+**La base ne compare pas les versions** : elle vérifie seulement qu'un accord existe et n'est pas retiré. Une tablette ne
+peut pas lire la version de l'accord. Les données nouvelles restent donc retenues dans l'application tant qu'une migration
+ne lui dit pas que le nouvel accord est donné.
+
 ## Promesses à ne pas faire tant que ce n'est pas codé
 
 | Promesse                                | État                           | Avant la bêta ?                                                                        |
@@ -174,12 +192,20 @@ tard. Chez Google, les dernières copies disparaissent dans les mois qui suivent
 | Effacement après 24 mois sans connexion | à coder                        | peut attendre : les premiers comptes datent de décembre 2026, donc rien avant fin 2028 |
 | Réponses effacées après 30 jours        | codé, migration 16 à installer | non : cette durée est retirée du texte                                                 |
 | Rapports techniques effacés à 30 jours  | codé, migration 17 à installer | avec la publication qui les envoie : la politique le promet                            |
+| Retrouver un enfant sur une tablette    | conçu, à coder                 | annoncé comme « prévu » seulement                                                      |
+| Totaux sans nom                         | à coder                        | annoncé comme « prévu » seulement                                                      |
 | Export des données du compte            | la tablette sait exporter      | peut attendre : à la main, sur demande, sous un mois                                   |
 
 ## À vérifier avant l'ouverture au grand public
 
 - [ ] 🧑 **NON VÉRIFIÉ** : envoyer un rapport technique par défaut, sans accord, depuis l'appareil d'un enfant. Détail :
       [conception-erreurs.md](conception-erreurs.md), partie 7.
+- [ ] 🧑 **NON VÉRIFIÉ** : un seul accord pour plusieurs usages (suivi et défis, reprise sur une nouvelle tablette, totaux
+      sans nom). Faut-il pouvoir accepter l'un et refuser l'autre ?
+- [ ] 🧑 **NON VÉRIFIÉ** : demander l'accord pour des usages prévus, avant qu'ils existent. Le texte les annonce comme « pas
+      encore disponibles ».
+- [ ] 🧑 **NON VÉRIFIÉ** : les totaux sans nom. Sont-ils vraiment anonymes avec dix familles au plus ? Combien de temps les
+      garder, et que deviennent-ils après un retrait ? Proposition : un total déjà compté ne change pas.
 
 [dpa]: https://supabase.com/legal/customer-resources/data-processing-addendum
 [faq]: https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq
