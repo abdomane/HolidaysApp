@@ -29,6 +29,7 @@ import {
   store,
 } from '../state/store.js';
 import {avisLu, oublierEssais} from '../state/code.js';
+import {rapports} from '../sync/supabase/signaler.js';
 import {freshStore, int, normStore} from '../state/schema.js';
 import {
   ajouterTache,
@@ -1596,6 +1597,7 @@ function wipe(suite) {
   applyTheme();
   ui.unlocked = false;
   oublierEssais();
+  rapports.oublier();
   ui.prev = null;
   ui.lastStars = null;
   saveNow();

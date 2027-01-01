@@ -37,6 +37,7 @@ import {
 import {closeSheet, toast} from './components/fenetres.js';
 import {ficheEnfant, garderBrouillon, obNote, onboard, radioVal} from './components/profils.js';
 import {verifierCompte} from './components/code-oublie.js';
+import {reglerRapports} from './components/rapports.js';
 import {changerCode, choisirCode, codeChoisi} from './components/porte.js';
 import {partir, revenir, suivreLesGestes} from './verrou.js';
 import {ACT, setDates} from './actions.js';
@@ -159,6 +160,7 @@ document.addEventListener('change', e => {
   else if (t.id === 'hj-d') afficherJour();
   else if (t.id === 'fi-jeux') choisirJeux(t.checked);
   else if (t.id === 'fi-couleur') choisirCouleur(t.checked);
+  else if (t.id === 'rap') reglerRapports(t.checked, render);
   else if (t.name === 'p-lang') setLang(t.value);
   else if (t.name === 'fa-mco') reglerCoefficient(t);
   else if (t.name === 'mco') {

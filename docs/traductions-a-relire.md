@@ -15,6 +15,18 @@ bloquent pas une publication.
 354 lignes au 2026-12-28. Les textes datés du 2026-12-25 ou avant sont **déjà publiés sur les tablettes** (PR 71) : relire
 d'abord ceux que lit l'enfant (mot du bonus, « Mon objectif », première page, écran des habitudes, feuille imprimée).
 
+### Rapports techniques (2027-01-01)
+
+La ligne du parent et la carte du réglage sont relues. Restent les messages ci-dessous, et la partie « Les rapports
+techniques » de la politique de confidentialité, à relire dans l'application ou dans
+[le projet de politique](securite/politique-confidentialite-projet.md).
+
+| Français                                                                   | Arabe                                      | OK  |
+| -------------------------------------------------------------------------- | ------------------------------------------ | --- |
+| Rapports techniques activés                                                | تم تفعيل التقارير التقنية                  |     |
+| Plus aucun rapport ne sera envoyé                                          | لن يُرسَل أي تقرير بعد الآن                  |     |
+| … aucune de ces données n’est envoyée sur Internet. (réglages, sauvegarde) | … لا تُرسَل أي من هذه البيانات عبر الإنترنت. |     |
+
 ### Plusieurs groupes, et défis sur le téléphone (2026-12-28)
 
 | Français                                                                                     | Arabe                                                                       | OK  |
@@ -160,12 +172,6 @@ Les e-mails sont dans [MODELES-EMAIL.md](MODELES-EMAIL.md).
 | Habitudes      | Habitudes à valider                                   | عادات بانتظار التأكيد                  | ☐    |
 | Malus et défis | Donner un malus et gérer les défis : sur la tablette. | إعطاء خصم وإدارة التحديات: على اللوحة. | ☐    |
 
-### Connexion sans invitation (2026-12-27)
-
-| Écran     | Français                                                                                     | Arabe                                                                          | Relu |
-| --------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ---- |
-| Connexion | Pas encore de code ? L’application est en essai avec quelques familles. Écrivez à [adresse]. | ليس لديكم رمز بعد؟ التطبيق قيد التجربة مع بعض العائلات. راسلونا على [adresse]. | ☐    |
-
 ### Compte et politique de confidentialité (2026-12-26)
 
 | Écran      | Français                                                                                                                                                                                                                                                                                                                                                                                   | Arabe                                                                                                                                                                                                                                                                                       | Relu |
@@ -247,23 +253,21 @@ Les e-mails sont dans [MODELES-EMAIL.md](MODELES-EMAIL.md).
 | Invitation | Code valable jusqu’au [date]                                                                                                    | الرمز صالح حتى [date]                                                                         | ☐    |
 | Invitation | L’autre parent verra tous vos enfants, une fois que vous aurez confirmé son adresse.                                            | سيرى الوالد الآخر كل أطفالكم بعد أن تؤكدوا عنوانه.                                            | ☐    |
 | Invitation | Inviter un parent                                                                                                               | دعوة أحد الوالدين                                                                             | ☐    |
-| Invitation | Donnez-le à cette personne seulement. Sur son téléphone : « Moi, le parent », puis « J’ai un code d’invitation ».               | أعطوه لهذا الشخص فقط. على هاتفه: «لي أنا، ولي الأمر» ثم «لديّ رمز دعوة».                       | ☐    |
+| Invitation | Donnez-le à cette personne seulement. Sur son téléphone : « Moi, le parent », puis « J’ai un code ».                            | أعطوه لهذا الشخص فقط. على هاتفه: «لي أنا، ولي الأمر» ثم «لديّ رمز دعوة».                       | ☐    |
 | Invitation | Code d’invitation                                                                                                               | رمز الدعوة                                                                                    | ☐    |
 | Invitation | Valable 24 heures, une seule fois. Il ne sera plus affiché.                                                                     | صالح 24 ساعة، ولمرة واحدة. لن يظهر مرة أخرى.                                                  | ☐    |
 | Invitation | Invitation annulée                                                                                                              | أُلغيت الدعوة                                                                                  | ☐    |
 | Invitation | Donner accès à vos enfants ?                                                                                                    | السماح برؤية أطفالكم؟                                                                         | ☐    |
 | Invitation | Cette personne verra tous vos enfants et pourra répondre à leurs demandes, comme vous.                                          | سيرى هذا الشخص كل أطفالكم وسيتمكن من الرد على طلباتهم مثلكم.                                  | ☐    |
 | Invitation | Accès donné                                                                                                                     | تم السماح                                                                                     | ☐    |
-| Invitation | J’ai un code d’invitation                                                                                                       | لديّ رمز دعوة                                                                                  | ☐    |
 | Invitation | Un lien arrivera à cette adresse pour choisir votre mot de passe. La personne qui vous a invité verra votre adresse.            | سيصل رابط إلى هذا العنوان لاختيار كلمة المرور. وسيرى من دعاكم عنوانكم.                        | ☐    |
 | Invitation | Recevoir le lien                                                                                                                | استلام الرابط                                                                                 | ☐    |
-| Invitation | Mot de passe oublié                                                                                                             | نسيت كلمة المرور                                                                              | ☐    |
 | Invitation | Un lien arrivera à votre adresse pour en choisir un nouveau.                                                                    | سيصل رابط إلى عنوانكم لاختيار كلمة جديدة.                                                     | ☐    |
 | Invitation | Regardez vos e-mails                                                                                                            | تفقدوا بريدكم                                                                                 | ☐    |
 | Invitation | Rien reçu après quelques minutes ? Regardez aussi dans les indésirables.                                                        | لم يصلكم شيء بعد دقائق؟ تفقدوا أيضًا البريد غير المرغوب فيه.                                   | ☐    |
 | Invitation | Si cette adresse peut être utilisée, un message vient de partir. Vous avez déjà un compte ? Connectez-vous.                     | إذا كان من الممكن استعمال هذا العنوان، فقد أُرسلت إليه رسالة. لديكم حساب بالفعل؟ سجّلوا الدخول. | ☐    |
 | Invitation | Si un compte existe avec cette adresse, un message vient de partir.                                                             | إذا كان هناك حساب بهذا العنوان، فقد أُرسلت إليه رسالة.                                         | ☐    |
-| Groupe     | Pas encore de compte : « Moi, le parent », puis « J’ai un code d’invitation », avec ce même code.                               | بلا حساب بعد: «لي أنا، ولي الأمر» ثم «لديّ رمز دعوة»، بالرمز نفسه.                             | ☐    |
+| Groupe     | Pas encore de compte : « Moi, le parent », puis « J’ai un code », avec ce même code.                                            | بلا حساب بعد: «لي أنا، ولي الأمر» ثم «لديّ رمز دعوة»، بالرمز نفسه.                             | ☐    |
 | Connexion  | Ce compte n’a pas encore accès à une famille. La personne qui vous a invité doit confirmer votre adresse.                       | ليس لهذا الحساب بعدُ عائلة. على من دعاكم أن يؤكد عنوانكم.                                      | ☐    |
 | Connexion  | Ce code n’est pas valable. Demandez-en un nouveau à la personne qui vous a invité.                                              | هذا الرمز غير صالح. اطلبوا رمزًا جديدًا ممن دعاكم.                                              | ☐    |
 | Connexion  | Vérifiez l’adresse e-mail.                                                                                                      | تحققوا من البريد الإلكتروني.                                                                  | ☐    |
@@ -381,12 +385,11 @@ Les e-mails sont dans [MODELES-EMAIL.md](MODELES-EMAIL.md).
 
 ### Première page : enfant ou parent (2026-12-25)
 
-| Écran | Français           | Arabe             | Relu |
-| ----- | ------------------ | ----------------- | ---- |
-| Choix | Je suis un enfant  | أنا طفل           | ☐    |
-| Choix | Touche ici         | المس هنا          | ☐    |
-| Choix | Moi, le parent     | لي أنا، ولي الأمر | ☑    |
-| Choix | Suivre mes enfants | متابعة أطفالي     | ☐    |
+| Écran | Français           | Arabe         | Relu |
+| ----- | ------------------ | ------------- | ---- |
+| Choix | Je suis un enfant  | أنا طفل       | ☐    |
+| Choix | Touche ici         | المس هنا      | ☐    |
+| Choix | Suivre mes enfants | متابعة أطفالي | ☐    |
 
 ### Fiche à imprimer en noir et blanc (2026-12-25)
 
@@ -521,9 +524,7 @@ Les textes repris tels quels de l’espace parent de la tablette ne sont pas lis
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---- |
 | Calcul        | Ensuite, vous choisirez votre code à 4 chiffres.                                                                              | بعد ذلك تختارون رمزكم المكوّن من 4 أرقام.                                                                            | ☐    |
 | Choix du code | Choisissez le code parent                                                                                                     | اختاروا رمز الوالدين                                                                                                | ☐    |
-| Choix du code | Il ouvre l’Espace parent. Ne le donnez pas aux enfants.                                                                       | يفتح هذا الرمز ركن الوالدين. لا تعطوه للأطفال.                                                                      | ☐    |
 | Choix du code | Nouveau code à 4 chiffres                                                                                                     | رمز جديد من 4 أرقام                                                                                                 | ☐    |
-| Choix du code | Le même code, encore une fois                                                                                                 | الرمز نفسه مرة أخرى                                                                                                 | ☐    |
 | Choix du code | Enregistrer le code                                                                                                           | حفظ الرمز                                                                                                           | ☐    |
 | Choix du code | Les deux codes ne sont pas identiques.                                                                                        | الرمزان غير متطابقين.                                                                                               | ☐    |
 | Réglages      | Changer le code parent                                                                                                        | تغيير رمز الوالدين                                                                                                  | ☐    |
@@ -619,17 +620,12 @@ Les textes repris tels quels de l’espace parent de la tablette ne sont pas lis
 
 ### Premier lancement et transformation de l’appareil (2026-12-31)
 
-| Écran                 | Français                                             | Arabe                                   | Relu |
-| --------------------- | ---------------------------------------------------- | --------------------------------------- | ---- |
-| Choix, titre          | Cet appareil est pour…                               | هذا الجهاز لـ…                          | ☐    |
-| Choix, haut           | Mes enfants                                          | أطفالي                                  | ☐    |
-| Choix, haut           | Ils notent ici leurs missions et gagnent des étoiles | يسجّلون هنا مهامهم ويكسبون النجوم        | ☐    |
-| Choix, bas            | Moi, le parent                                       | لي أنا، ولي الأمر                       | ☑    |
-| Choix, bas            | Suivre mes enfants à distance                        | متابعة أطفالي عن بُعد                    | ☐    |
-| Fiche, message        | Choisissez un code parent à 4 chiffres.              | اختاروا رمز الوالدين من 4 أرقام.        | ☐    |
-| Réglages, bouton      | Transformer cet appareil en téléphone de parent      | تحويل هذا الجهاز إلى هاتف أحد الوالدين  | ☐    |
-| Avertissement, titre  | Transformer cet appareil en téléphone de parent ?    | تحويل هذا الجهاز إلى هاتف أحد الوالدين؟ | ☐    |
-| Avertissement, bouton | Effacer et transformer l’appareil                    | المسح وتحويل الجهاز                     | ☐    |
+| Écran                 | Français                                          | Arabe                                   | Relu |
+| --------------------- | ------------------------------------------------- | --------------------------------------- | ---- |
+| Fiche, message        | Choisissez un code parent à 4 chiffres.           | اختاروا رمز الوالدين من 4 أرقام.        | ☐    |
+| Réglages, bouton      | Transformer cet appareil en téléphone de parent   | تحويل هذا الجهاز إلى هاتف أحد الوالدين  | ☐    |
+| Avertissement, titre  | Transformer cet appareil en téléphone de parent ? | تحويل هذا الجهاز إلى هاتف أحد الوالدين؟ | ☐    |
+| Avertissement, bouton | Effacer et transformer l’appareil                 | المسح وتحويل الجهاز                     | ☐    |
 
 ### Mémorisation d’un jour d’une autre sourate (2027-01-01)
 

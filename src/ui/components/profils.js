@@ -10,6 +10,7 @@ import {openSheet} from './fenetres.js';
 import {ill} from './illustrations.js';
 import {OUVERT} from '../../sync/supabase/suivi.js';
 import {champCode} from './porte.js';
+import {ligneRapports} from './rapports.js';
 
 function kidFields(s, p) {
   return `<label class="lab" for="${p}-name">${L('Prénom de l’enfant', 'اسم الطفل')}</label><input class="in" id="${p}-name" dir="auto" maxlength="30" autocomplete="off" value="${esc(s.name)}" placeholder="${L('Son prénom', 'الاسم')}" data-focus>
@@ -96,6 +97,7 @@ export function ficheEnfant() {
     ${champCode('ob-pin', L('Code parent à 4 chiffres', 'رمز الوالدين من 4 أرقام'))}
     ${champCode('ob-pin2', L('Le même code, encore une fois', 'الرمز نفسه مرة أخرى'))}
     <p class="note">${L('Il ouvre l’Espace parent. Ne le donnez pas aux enfants.', 'يفتح هذا الرمز ركن الوالدين. لا تعطوه للأطفال.')}</p>
+    ${ligneRapports()}
     <button class="btn" type="submit">${L('Continuer', 'متابعة')}</button></form>`,
     {lock: true},
   );

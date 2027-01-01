@@ -1,12 +1,12 @@
 # Base de données du suivi parent
 
 La conception est dans [docs/securite/conception-supabase.md](../docs/securite/conception-supabase.md). Le dépôt
-contient 16 migrations. D'après les notes du projet (2026-12-29), les 15 premières sont en production : à contrôler dans
-Supabase. La 16 (effacement automatique) n'est installée nulle part. Les étapes et l'état de chaque projet sont dans [docs/MISE-EN-PRODUCTION.md](../docs/MISE-EN-PRODUCTION.md).
+contient 17 migrations. D'après les notes du projet (2026-12-29), les 15 premières sont en production : à contrôler dans
+Supabase. La 16 (effacement automatique) et la 17 (rapports techniques) ne sont installées nulle part. Les étapes et l'état de chaque projet sont dans [docs/MISE-EN-PRODUCTION.md](../docs/MISE-EN-PRODUCTION.md).
 
 | Dossier ou fichier | Contenu                                                                                                           |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| `migrations/`      | 16 fichiers, 19 tables : suivi, accord, décors, listes, plans, défis, malus, groupes, et les règles d'accès (RLS) |
+| `migrations/`      | 17 fichiers, 20 tables : suivi, accord, décors, listes, plans, défis, malus, groupes, et les règles d'accès (RLS) |
 | `functions/`       | `relier-tablette` et `accepter-invitation` : le compte d'une tablette, ou d'un parent, contre un code             |
 | `tests/`           | tests pgTAP des règles et de l'appairage, sur des données fabriquées                                              |
 | `outils/`          | à lancer à la main : créer une famille ou rejoindre l'existante, essai de l'envoi, sauvegarde chiffrée            |

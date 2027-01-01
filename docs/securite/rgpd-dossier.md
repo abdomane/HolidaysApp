@@ -173,7 +173,13 @@ tard. Chez Google, les dernières copies disparaissent dans les mois qui suivent
 | Effacement après un retrait             | à la main                      | possible à la main sous 10 familles, avec un contrôle **chaque semaine**               |
 | Effacement après 24 mois sans connexion | à coder                        | peut attendre : les premiers comptes datent de décembre 2026, donc rien avant fin 2028 |
 | Réponses effacées après 30 jours        | codé, migration 16 à installer | non : cette durée est retirée du texte                                                 |
+| Rapports techniques effacés à 30 jours  | codé, migration 17 à installer | avec la publication qui les envoie : la politique le promet                            |
 | Export des données du compte            | la tablette sait exporter      | peut attendre : à la main, sur demande, sous un mois                                   |
+
+## À vérifier avant l'ouverture au grand public
+
+- [ ] 🧑 **NON VÉRIFIÉ** : envoyer un rapport technique par défaut, sans accord, depuis l'appareil d'un enfant. Détail :
+      [conception-erreurs.md](conception-erreurs.md), partie 7.
 
 [dpa]: https://supabase.com/legal/customer-resources/data-processing-addendum
 [faq]: https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq

@@ -109,6 +109,10 @@
   color: var(--ink-2);
   margin-top: 8px;
 }
+/* la ligne des rapports techniques, sous les notes de la fiche du premier lancement */
+.note + .rapl {
+  margin-top: 8px;
+}
 .sg {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));

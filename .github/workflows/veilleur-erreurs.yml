@@ -1,0 +1,27 @@
+name: Veilleur des erreurs de l'application
+
+# Chaque matin, demande à la base de production si une erreur jamais vue est arrivée la veille. Réponse : un seul mot, car
+# ces journaux sont publics. « alerte » : la tâche échoue, et GitHub envoie un e-mail, le jour où l'erreur est nouvelle
+# seulement. Le détail est dans la page admin/, « Erreurs techniques ». Aucun secret.
+# Éteinte tant que la variable du dépôt VEILLEUR_ERREURS ne vaut pas « oui » : la migration 17 arrive en production après
+# ce fichier. Quand l'allumer : docs/MISE-EN-PRODUCTION.md, « Migration 17 ».
+on:
+  schedule:
+    # 7 h 13 en heure universelle, une seule fois par jour : la base dit « alerte » un jour par erreur nouvelle
+    - cron: '13 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  demander:
+    if: vars.VEILLEUR_ERREURS == 'oui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/veilleur-effacement.mjs etat_erreurs

@@ -164,3 +164,26 @@ test('un parent déjà connecté retrouve ses enfants, sans écran de choix', as
   await expect(page.locator('#sf-body .sfk').first()).toBeVisible();
   await expect(page.locator('#accueil')).toBeHidden();
 });
+
+for (const [lang, largeur] of [
+  ['fr', 390],
+  ['ar', 390],
+  ['fr', 360],
+  ['ar', 360],
+])
+  test(`connexion : « Retour » en haut, et l’aide sur une seule ligne (${lang}, ${largeur} px)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({width: largeur, height: 844});
+    await page.goto('/index.html');
+    await page.locator(`label:has([name="ob-lang"][value="${lang}"])`).click();
+    await page.click('[data-act="fa-ouvrir"]');
+    const boite = quoi => page.locator(`#fa-form ${quoi}`).boundingBox();
+    const [retour, titre, oublie, code] = await Promise.all(
+      ['[data-act="fa-retour"]', 'h2', '[data-act="fa-oublie"]', '[data-act="inv-entrer"]'].map(boite),
+    );
+    expect(retour.y + retour.height).toBeLessThanOrEqual(titre.y);
+    const milieu = b => b.y + b.height / 2;
+    expect(Math.abs(milieu(oublie) - milieu(code))).toBeLessThan(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  });

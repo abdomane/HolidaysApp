@@ -11,4 +11,4 @@ export const RESEAUX = [
   ['Facebook', 'https://www.facebook.com/zahratiapp/'],
 ];
 /* La date du texte, à changer avec lui. Si le sens change, changer aussi `VERSION_ACCORD` (accord.js). */
-export const VERSION_POLITIQUE = '2026-12-28';
+export const VERSION_POLITIQUE = '2027-01-01';
