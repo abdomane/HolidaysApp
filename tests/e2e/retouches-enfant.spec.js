@@ -1,8 +1,8 @@
 // Retouches de l'audit côté enfant : la phrase de la période dans l'en-tête (2) ; la bande des étoiles, la même sur les
 // trois onglets des Résultats, et le détail des étoiles replié (7).
-import {expect, test} from '@playwright/test';
 import {enfant, famille, jour, journee, malus} from '../fixtures/jeux.js';
 import {fermer, onglet, ouvrir} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 const MOTS = {
   fr: {phrase: /Belle fin d’année/, gains: /D’où viennent mes étoiles/, totaux: 'Gagnées en tout'},

@@ -1,5 +1,4 @@
 // Parcours de la section 14 de l'audit (la famille connectée est dans famille.spec.js).
-import {expect, test} from '@playwright/test';
 import {AUJOURDHUI, enfant, famille, jour, journee} from '../fixtures/jeux.js';
 import {
   changerLangue,
@@ -13,6 +12,7 @@ import {
   onglet,
   ouvrir,
 } from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 const unEnfant = plus => famille([enfant('k1', 'Enfant A', plus)]);
 const etoiles = page => page.locator('#hstars');

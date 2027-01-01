@@ -1,10 +1,10 @@
 // Les plans de vacances depuis le téléphone du parent : les lire, en créer, les renommer, changer leurs dates, les
 // retirer ; et l'aperçu « avant → après », sur le téléphone comme sur la tablette.
-import {expect, test} from '@playwright/test';
 import {AUJOURDHUI, enfant, famille, jour, journee} from '../fixtures/jeux.js';
 import {espaceParent, lire, ouvrir} from '../support/app.js';
 import {NOTE, mesureNote} from '../support/note.js';
 import {JOURS, ligneDe, monter, ouvrirPlan, photo, rangs, tient} from '../support/plans-telephone.js';
+import {expect, test} from '../support/test.js';
 
 const A = 'GIDTEST000k1';
 const B = 'GIDTEST000k2';

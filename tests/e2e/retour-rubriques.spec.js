@@ -1,5 +1,4 @@
 // Chaque retour à l'espace parent montre la liste des rubriques, et non la dernière ouverte.
-import {expect, test} from '@playwright/test';
 import {enfant, famille} from '../fixtures/jeux.js';
 import {espaceParent, onglet, ouvrir} from '../support/app.js';
 import {
@@ -10,6 +9,7 @@ import {
   ouvrirRubrique,
   serveurParent,
 } from '../support/serveur-parent.js';
+import {expect, test} from '../support/test.js';
 
 const jeu = lang => ({...famille([enfant('k1', 'Enfant A')]), lang});
 const menu = async page => {

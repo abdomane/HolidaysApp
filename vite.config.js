@@ -1,5 +1,6 @@
 import {execSync} from 'node:child_process';
 import {defineConfig} from 'vite';
+import {fichierEntetes} from './scripts/entetes.mjs';
 import {PAGES, page} from './scripts/pages-legales.mjs';
 import {serviceWorker} from './scripts/service-worker.mjs';
 
@@ -50,6 +51,14 @@ const pageAbsente = () => ({
   },
 });
 
+/* Les en-têtes de sécurité, lus par Cloudflare Pages ; l'ancienne adresse (GitHub Pages) les ignore. */
+const entetes = () => ({
+  name: 'mes-vacances-entetes',
+  generateBundle() {
+    this.emitFile({type: 'asset', fileName: '_headers', source: fichierEntetes(projetSupabase())});
+  },
+});
+
 const pagesLegales = () => ({
   name: 'mes-vacances-pages-legales',
   generateBundle() {
@@ -79,5 +88,5 @@ export default defineConfig({
       },
     },
   },
-  plugins: [nonIndexee(), pageAbsente(), pagesLegales(), serviceWorker()],
+  plugins: [nonIndexee(), pageAbsente(), pagesLegales(), entetes(), serviceWorker()],
 });

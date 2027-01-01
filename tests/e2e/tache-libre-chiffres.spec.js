@@ -1,7 +1,7 @@
 // Audit du 2026-12-25, constat 12 : « Sport : 1 jour » au lieu de « 1 Sport (jour) », au Jardin et au Bilan.
-import {expect, test} from '@playwright/test';
 import {enCours} from '../fixtures/jeux.js';
 import {espaceParent, onglet, ouvrir} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 const TEXTES = {fr: 'Sport : 1 jour', ar: 'Sport: يوم واحد'};
 const photo = async (page, nom) =>

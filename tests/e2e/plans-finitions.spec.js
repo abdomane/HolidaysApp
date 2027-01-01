@@ -1,7 +1,7 @@
 // Finitions des plans : renommer un plan (français et arabe), créer le même plan pour plusieurs enfants.
-import {expect, test} from '@playwright/test';
 import {enfant, famille, jour, journee} from '../fixtures/jeux.js';
 import {espaceParent, lire, ouvrir} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 const unEnfant = (id = 'k1', nom = 'Enfant A', plus = {}) =>
   enfant(id, nom, {jours: {[jour(19)]: journee()}, ...plus});

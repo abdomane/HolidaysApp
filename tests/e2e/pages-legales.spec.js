@@ -1,6 +1,6 @@
 // Les deux pages demandées par Google Play : lisibles sans l'application, sans compte et sans JavaScript.
 import {readFileSync} from 'node:fs';
-import {expect, test} from '@playwright/test';
+import {expect, test} from '../support/test.js';
 
 test.use({javaScriptEnabled: false, viewport: {width: 390, height: 844}});
 

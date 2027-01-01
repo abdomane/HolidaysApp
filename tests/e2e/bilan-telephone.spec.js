@@ -1,5 +1,4 @@
 // Le téléphone du parent : le bilan d'un enfant, le même que sur la tablette.
-import {expect, test} from '@playwright/test';
 import {copieEnfant} from '../../src/core/copie.js';
 import {defi, enfant, famille, jour, journee, malus} from '../fixtures/jeux.js';
 import {espaceParent, ouvrir} from '../support/app.js';
@@ -11,6 +10,7 @@ import {
   ouvrirRubrique,
   serveurParent,
 } from '../support/serveur-parent.js';
+import {expect, surveiller, test} from '../support/test.js';
 
 const deborde = page => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 const carte = page => page.locator('#sf-body #c-bil');
@@ -70,6 +70,7 @@ test('le bilan du téléphone reprend celui de la tablette, et se copie', async 
   expect(telephone).toMatch(/Défi defiessai001 : 80\s%/);
 
   const autre = await browser.newContext({permissions: ['clipboard-read', 'clipboard-write']});
+  await surveiller(autre);
   const tablette = await autre.newPage();
   await ouvrir(tablette, famille([donnees.kid], {fam: donnees.fam, mco: MCO}));
   await espaceParent(tablette, 'bilan');

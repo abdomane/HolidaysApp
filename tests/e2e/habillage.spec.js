@@ -1,6 +1,6 @@
-import {expect, test} from '@playwright/test';
 import {enCours} from '../fixtures/jeux.js';
 import {fermer, ouvrir} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 for (const lang of ['fr', 'ar'])
   test(`le hibou guide vers la mission à faire, en tête, et les onglets sont alignés (${lang})`, async ({

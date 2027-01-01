@@ -1,7 +1,7 @@
 // Les actions qui demandent confirmation : on peut annuler, et la confirmation fait bien l'action.
-import {expect, test} from '@playwright/test';
 import {defi, enfant, famille, jour, journee} from '../fixtures/jeux.js';
 import {espaceParent, fermerFelicitations, lire, ouvrir} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 const unEnfant = plus => enfant('k1', 'Enfant A', {jours: {[jour(19)]: journee()}, ...plus});
 const planVide = pid => {

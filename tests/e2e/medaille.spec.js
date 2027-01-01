@@ -1,6 +1,6 @@
-import {expect, test} from '@playwright/test';
 import {enCours} from '../fixtures/jeux.js';
 import {fermer, onglet, ouvrir} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 for (const [genre, attendu] of [
   ['m', /Médaille de la sourate Al-.?Hashr : \d+ versets appris sur 24/],

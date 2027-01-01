@@ -1,8 +1,8 @@
 // Le code parent de la tablette : obligatoire, et impossible à contourner par un enfant.
-import {expect, test} from '@playwright/test';
 import {enfant, famille} from '../fixtures/jeux.js';
 import {composer, espaceParent, lire, ouvrir, versOnglet} from '../support/app.js';
 import {fausseFamille} from '../support/faux-famille.js';
+import {expect, test} from '../support/test.js';
 
 const jeu = (lang = 'fr', plus = {}) => ({...famille([enfant('k1', 'Enfant A')]), lang, ...plus});
 const parent = page => page.locator('#v-parent');

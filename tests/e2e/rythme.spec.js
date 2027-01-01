@@ -1,8 +1,8 @@
 // Combien de fois une tablette reliée parle au serveur, et quand. L'horloge est simulée : aucune attente réelle.
-import {expect, test} from '@playwright/test';
 import {AUJOURDHUI, enfant, famille} from '../fixtures/jeux.js';
 import {CLE, lire, onglet} from '../support/app.js';
 import {fausseFamille} from '../support/faux-famille.js';
+import {expect, test} from '../support/test.js';
 
 const A = 'GIDTEST000k1',
   TA = 'da000000-0000-4000-8000-000000000001';

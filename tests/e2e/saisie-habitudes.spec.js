@@ -1,7 +1,7 @@
 // Espace parent : noter les habitudes d'un jour passé, après plusieurs jours sur papier.
-import {expect, test} from '@playwright/test';
 import {enfant, famille, jour, journee} from '../fixtures/jeux.js';
 import {espaceParent, lire, onglet, ouvrir} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 const jeu = lang => famille([enfant('k1', 'Enfant A', {jours: {[jour(19)]: journee()}})], {lang});
 

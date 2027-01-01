@@ -1,9 +1,9 @@
 // Les tâches, les pièces par tâche et les histoires par jour d'un plan : depuis le téléphone du parent, et l'aperçu
 // « avant → après » sur la tablette pour les mêmes réglages.
-import {expect, test} from '@playwright/test';
 import {AUJOURDHUI, enfant, famille, jour, journee} from '../fixtures/jeux.js';
 import {espaceParent, lire, malgreLApercu, ouvrir} from '../support/app.js';
 import {JOURS, ligneDe, monter, ouvrirPlan, photo, tient} from '../support/plans-telephone.js';
+import {expect, test} from '../support/test.js';
 
 const PLEINE = {...JOURS, [AUJOURDHUI]: journee()};
 /* L'écriture du 19 a été faite hors de la liste du jour : une pièce d'or. */

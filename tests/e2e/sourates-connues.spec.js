@@ -1,10 +1,10 @@
 // Espace parent : les sourates déjà connues donnent leur badge, sans étoile ni pièce.
-import {expect, test} from '@playwright/test';
 import {enfant, famille, jour, journee} from '../fixtures/jeux.js';
 import {espaceParent, fermer, onglet, ouvrir} from '../support/app.js';
 import {sourates} from '../../src/core/plans.js';
 import {possedees} from '../../src/core/pieces.js';
 import {badgesCumules} from '../../src/core/etoiles.js';
+import {expect, test} from '../support/test.js';
 
 const RECITEE = {n: 112, a: 1, b: 4, d: '2026-11-10'};
 const jeu = ({lang = 'fr', ...plus} = {}) =>

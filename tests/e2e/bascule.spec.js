@@ -1,7 +1,7 @@
 // La tablette de la famille : passer d'un enfant à l'autre, et de l'enfant au parent, sans se tromper d'espace.
-import {expect, test} from '@playwright/test';
 import {enfant, famille} from '../fixtures/jeux.js';
 import {composer, lire, onglet, ouvrir} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 const COULEURS = ['rasp', 'ocean'];
 const jeu = (n = 2, lang = 'fr', plus = {}) => ({
