@@ -283,10 +283,11 @@ que la tablette, et aucun envoi n'est resté bloqué plus d'une journée sans ra
 | Plus rien n'arrive, partout          | 🧑 tableau de bord : projet en pause ? « Resume project » ; les tablettes renvoient ensuite                                                                                                                                                                                                                                          |
 | Mot de passe oublié                  | 🧑 « Users » > le compte > « Send password recovery » : le lien reçu ouvre « Choisir mon mot de passe » (voir « Inviter un parent par e-mail »). Si aucun e-mail n'arrive : créer un compte avec une **autre** adresse, le rattacher avec `rattacher-a-la-famille.sql`, **puis** supprimer l'ancien (la base refuse l'ordre inverse) |
 | Téléphone perdu                      | 🧑 fermer les sessions du compte (« SQL Editor », table `auth.sessions`) ; l'accès peut durer encore une heure. **Pas encore essayé** : 🤖 à préparer et essayer sur le test                                                                                                                                                         |
-| Base perdue                          | refaire les étapes 1 à 3 et relier les tablettes : elles renvoient leur copie                                                                                                                                                                                                                                                        |
+| Base perdue                          | [SAUVEGARDE-DE-LA-BASE.md](SAUVEGARDE-DE-LA-BASE.md), partie 7. Sans export : étapes 1 à 3, puis relier les tablettes                                                                                                                                                                                                                |
 
 **La tablette reste la source.** La copie en ligne ne sait pas la restaurer : garder la sauvegarde en texte. L'offre
-gratuite n'a pas de sauvegarde automatique.
+gratuite n'a pas de sauvegarde automatique. Un export chiffré se fait chaque semaine :
+[guide](SAUVEGARDE-DE-LA-BASE.md).
 
 ## Pas encore prêt, et accepté pour la famille seulement
 

@@ -9,7 +9,7 @@ Supabase. Les étapes et l'état de chaque projet sont dans [docs/MISE-EN-PRODUC
 | `migrations/`      | 15 fichiers, 18 tables : suivi, accord, décors, listes, plans, défis, malus, groupes, et les règles d'accès (RLS) |
 | `functions/`       | `relier-tablette` et `accepter-invitation` : le compte d'une tablette, ou d'un parent, contre un code             |
 | `tests/`           | tests pgTAP des règles et de l'appairage, sur des données fabriquées                                              |
-| `outils/`          | à lancer à la main : créer une famille ou rejoindre l'existante, essai de l'envoi                                 |
+| `outils/`          | à lancer à la main : créer une famille ou rejoindre l'existante, essai de l'envoi, sauvegarde chiffrée            |
 | `config.jsonc`     | réglages de la base **locale** (inscription fermée, comme en ligne)                                               |
 
 ## Tester en local
@@ -38,9 +38,15 @@ Le script efface ses copies et retire ses tablettes. Il reste dans le projet de 
 deux comptes techniques et parfois deux codes déjà utilisés : le parent n'a pas le droit de les effacer. Il donne aussi
 l'accord de la famille d'essai, demande son retrait, puis le redonne.
 
+## Sauvegarder la base en ligne
+
+`outils/sauvegarde.mjs` : un export chiffré, vérifié en le remontant dans une base jetable. Le propriétaire le lance
+lui-même, chaque semaine : [guide](../docs/SAUVEGARDE-DE-LA-BASE.md).
+
 ## Après une demande de retrait
 
 L'envoi est déjà arrêté. `outils/effacer-apres-retrait.sql` montre les demandes, puis efface les données en ligne.
+Des exports chiffrés peuvent encore les contenir : ils se suppriment au bout de 14 jours (guide ci-dessus, partie 4).
 
 ## Jamais dans le dépôt
 
