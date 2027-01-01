@@ -82,7 +82,7 @@ for (const lang of ['fr', 'ar']) {
     await page.click('#sf-pied [data-act="cf-ouvrir"]');
     await expect(fenetre(page)).toContainText('hello.zahrati@gmail.com');
     await expect(fenetre(page)).toContainText('Abderrhman LAKEHAL');
-    await expect(fenetre(page).locator('h3')).toHaveCount(10);
+    await expect(fenetre(page).locator('h3')).toHaveCount(11);
     await expect(fenetre(page)).not.toContainText('[');
     if (!fr) await expect(fenetre(page).locator('h2, h3').first()).not.toContainText(/[a-z]{3,}/i);
     expect(await debordeFenetre(page)).toBe(0);

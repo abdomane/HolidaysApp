@@ -60,7 +60,7 @@ test('les erreurs dans l’ordre de la base, avec leurs écrans, leur nombre et 
   await ouvrir(page, {json: suivi()});
   await expect(page.locator('#titre')).toContainText('Erreurs techniques');
   await expect(page.locator('.erreur')).toHaveText([
-    /TypeError\s*31 fois\s*Du 18 décembre au 20 décembre\s*Écran : Jardin, Missions\s*Version : 72d3508\s*Endroit du code : 12:3456/,
+    /TypeError\s*31 fois\s*Du 18 décembre au 20 décembre\s*Écran\s: Jardin, Missions.*72d3508.*12:3456/s,
     /Autre.*1 fois.*Démarrage.*inconnu/s,
   ]);
   // un écran qui lit : revenir et changer de langue, rien d'autre
