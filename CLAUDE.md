@@ -15,6 +15,7 @@ paliers ([ADR 0007](docs/adr/0007-architecture-par-paliers.md)).
 - règles : la partie « Règles métier » plus bas, puis `docs/REGLES-METIER.md` ; données :
   `docs/MODELE-DE-DONNEES.md` ;
 - décisions : `docs/adr/` ; base et publication : `supabase/README.md`, `docs/MISE-EN-PRODUCTION.md` ;
+- sauvegarde chiffrée de la base, lancée par le propriétaire : `docs/SAUVEGARDE-DE-LA-BASE.md` ;
 - branches et environnements : `docs/ORGANISATION-DU-REPO.md`, sections 6 et 8.
 
 `docs/PHASE-0-AUDIT.md` et `docs/HISTORIQUE.md` sont des photographies du passé. Pour l'état du code, le code fait

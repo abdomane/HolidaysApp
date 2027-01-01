@@ -78,7 +78,7 @@ async function confirmer(question) {
   if (reponse !== 'oui') throw new Refus('Arrêté : tu n’as pas tapé « oui ».');
 }
 
-const jourDe = date => date.toLocaleDateString('fr-FR', {day: 'numeric', month: 'long', year: 'numeric'});
+const jourDe = date => date.toLocaleDateString('fr-FR');
 const depuis = jours => (jours <= 0 ? 'aujourd’hui' : jours === 1 ? 'hier' : `il y a ${jours} jours`);
 
 /* Les exports d'un dossier, du plus récent au plus ancien. La date vient du fichier lui-même, pas de son nom. */
@@ -164,7 +164,8 @@ async function commandeExporter([dossier = DOSSIER, ...trop]) {
       `  ATTENTION : tables avec des données, PAS dans l’export : ${inventaire.horsExport.join(', ')}`,
     );
   montrerListe(dossier);
-  console.log('\nMaintenant, vérifie-le :\n  node supabase/outils/sauvegarde.mjs verifier');
+  const ou = dossier === DOSSIER ? '' : ` "${fichier}"`;
+  console.log(`\nMaintenant, vérifie-le :\n  node supabase/outils/sauvegarde.mjs verifier${ou}`);
 }
 
 async function commandeVerifier(args) {

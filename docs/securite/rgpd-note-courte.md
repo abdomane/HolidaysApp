@@ -54,6 +54,8 @@ Les sourates mémorisées et le Juz Amma peuvent révéler des convictions relig
 - Le parent peut supprimer un enfant depuis son téléphone : copie, réponses et listes sont effacées en base aussitôt
   (migration 8) ; la tablette garde ses données. Supprimer son compte est codé (migration 14), **à installer avant l'ouverture**.
 - Sauvegardes du fournisseur : durée à vérifier selon l'offre choisie.
+- Exports chiffrés sur l'ordinateur du propriétaire : 14 jours (proposition du 2027-01-01), puis supprimés à la main
+  ([guide](../SAUVEGARDE-DE-LA-BASE.md)).
 - Accès et export : la sauvegarde en texte existe déjà sur la tablette ; un export du compte est à prévoir.
 
 ## Hébergement
