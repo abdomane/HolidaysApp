@@ -708,6 +708,7 @@ export function quitterSuivi() {
   if (history.state?.fa) history.replaceState(null, '');
   ui.fa = null;
   $('#v-suivi').hidden = true;
+  $('#sf-body').innerHTML = ''; // ni prénom ni case en double ne restent cachés dans la page
   $('.tabs').hidden = $('#barre').hidden = false;
   return compte.deconnecter();
 }
