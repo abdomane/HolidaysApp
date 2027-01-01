@@ -32,6 +32,10 @@ pas faite.**
 Prestataires : Supabase (comptes, base), Cloudflare (hébergement), Google par un compte Gmail (e-mails 🔧), MyMemory
 (traduction, seulement si le parent touche le bouton). Firebase est abandonné ; sa base est vide, d'après le propriétaire.
 
+**Prévu 🔧 : Resend** (États-Unis) enverra les e-mails à la place de Gmail, qui restera en secours et recevra les réponses
+(décision du 2027-01-01). Il recevra l'adresse du parent et le contenu du message, gardés 30 jours aux États-Unis, même avec
+un envoi depuis l'Irlande. Aucune donnée d'enfant dans ces e-mails. Sources : [dossier RGPD](rgpd-dossier.md), « Resend ».
+
 ### Le trajet
 
 Tablette → Supabase → téléphone des parents. Aucune donnée d'enfant ne part avant l'accord et la liaison par un code ✅.
@@ -74,19 +78,19 @@ compte 🔧 ; recevoir ses données : sauvegarde en texte sur la tablette ✅ ; 
 
 Gravité et probabilité : 1 négligeable, 2 limitée, 3 importante, 4 maximale. « Après » suppose **toutes** les mesures faites.
 
-| N°  | Risque                                                                            | Gravité | Avant | Mesures                                                                                                             | Après |
-| --- | --------------------------------------------------------------------------------- | ------- | ----- | ------------------------------------------------------------------------------------------------------------------- | ----- |
-| R1  | Une autre famille ou un inconnu voit le programme d'un enfant                     | 3       | 3     | droits par famille dans la base, testés ✅ ; Firebase retiré 🔧 ; code à usage limité et « oui » de son créateur 🔧 | 1     |
-| R2  | Les **convictions religieuses** d'une famille sont révélées                       | 3       | 2     | sourates jamais partagées hors de la famille 🔧 ; surnom conseillé 🔧 ; base chiffrée chez l'hébergeur              | 1     |
-| R3  | Le compte d'un parent est volé                                                    | 3       | 2     | mot de passe de 12 caractères ✅ ; adresse vérifiée 🔧 ; mot de passe oublié sûr 🔧                                 | 2     |
-| R4  | Le compte d'administration est volé                                               | 4       | 2     | double authentification ; clé secrète hors du dépôt ✅ ; revue des accès chaque trimestre 🧑                        | 1     |
-| R5  | Une tablette est perdue ou volée                                                  | 2       | 3     | retrait depuis le téléphone ✅ ; verrouillage de la tablette 🧑 ; code parent encore en clair (F-10)                | 2     |
-| R6  | Un malus, un défi ou une étoile est modifié par une autre famille                 | 2       | 3     | plus de clé partagée 🔧 ; malus réservés aux parents de l'enfant 🔧                                                 | 1     |
-| R7  | Les données en ligne sont perdues                                                 | 2       | 2     | la tablette garde tout ✅ ; export chiffré chaque semaine 🧑                                                        | 1     |
-| R8  | Les données restent trop longtemps                                                | 2       | 3     | supprimer son compte 🔧 ; contrôle hebdomadaire des retraits 🧑                                                     | 1     |
-| R9  | L'enfant se sent surveillé, comparé ou puni                                       | 3       | 2     | malus à 0 par défaut ✅ ; participation aux défis choisie par enfant, départ possible 🔧 ; en parler avec lui       | 2     |
-| R10 | L'accord vient de quelqu'un sans autorité parentale, ou l'autre parent s'y oppose | 3       | 2     | familles connues ; déclaration dans l'accord ✅ ; contact pour s'opposer 🔧                                         | 1     |
-| R11 | Des autorités ou prestataires hors de l'Union accèdent aux données                | 2       | 2     | base à Francfort ✅ ; clauses types ✅ ; texte de l'accord complété 🔧 ; contrat archivé 🧑                         | 2     |
+| N°  | Risque                                                                            | Gravité | Avant | Mesures                                                                                                                                                  | Après |
+| --- | --------------------------------------------------------------------------------- | ------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| R1  | Une autre famille ou un inconnu voit le programme d'un enfant                     | 3       | 3     | droits par famille dans la base, testés ✅ ; Firebase retiré 🔧 ; code à usage limité et « oui » de son créateur 🔧                                      | 1     |
+| R2  | Les **convictions religieuses** d'une famille sont révélées                       | 3       | 2     | sourates jamais partagées hors de la famille 🔧 ; surnom conseillé 🔧 ; base chiffrée chez l'hébergeur                                                   | 1     |
+| R3  | Le compte d'un parent est volé                                                    | 3       | 2     | mot de passe de 12 caractères ✅ ; adresse vérifiée 🔧 ; mot de passe oublié sûr 🔧                                                                      | 2     |
+| R4  | Le compte d'administration est volé                                               | 4       | 2     | double authentification ; clé secrète hors du dépôt ✅ ; revue des accès chaque trimestre 🧑                                                             | 1     |
+| R5  | Une tablette est perdue ou volée                                                  | 2       | 3     | retrait depuis le téléphone ✅ ; verrouillage de la tablette 🧑 ; code parent encore en clair (F-10)                                                     | 2     |
+| R6  | Un malus, un défi ou une étoile est modifié par une autre famille                 | 2       | 3     | plus de clé partagée 🔧 ; malus réservés aux parents de l'enfant 🔧                                                                                      | 1     |
+| R7  | Les données en ligne sont perdues                                                 | 2       | 2     | la tablette garde tout ✅ ; export chiffré chaque semaine 🧑                                                                                             | 1     |
+| R8  | Les données restent trop longtemps                                                | 2       | 3     | supprimer son compte 🔧 ; contrôle hebdomadaire des retraits 🧑                                                                                          | 1     |
+| R9  | L'enfant se sent surveillé, comparé ou puni                                       | 3       | 2     | malus à 0 par défaut ✅ ; participation aux défis choisie par enfant, départ possible 🔧 ; en parler avec lui                                            | 2     |
+| R10 | L'accord vient de quelqu'un sans autorité parentale, ou l'autre parent s'y oppose | 3       | 2     | familles connues ; déclaration dans l'accord ✅ ; contact pour s'opposer 🔧                                                                              | 1     |
+| R11 | Des autorités ou prestataires hors de l'Union accèdent aux données                | 2       | 2     | base à Francfort ✅ ; clauses types ✅ ; texte de l'accord complété 🔧 ; contrat archivé, Resend compris 🧑 ; aucune donnée d'enfant dans les e-mails ✅ | 2     |
 
 À évaluer avant la reprise sur une nouvelle tablette (PR 3 à 5 de sa conception) : un code de reprise volé montrerait la
 copie des enfants cochés. Mesures prévues 🔧 : dix minutes, une seule fois, et le téléphone prévient.
@@ -113,7 +117,8 @@ familles, ou après un incident.
 À remplir par le propriétaire, et par lui seul. Ne pas mettre son nom dans ce dépôt : la version signée se garde ailleurs.
 
 - [ ] J'ai relu cette analyse et les notes de la section 3.
-- [ ] La double authentification est active sur Supabase, GitHub, Cloudflare et le compte Gmail de l'application.
+- [ ] La double authentification est active sur Supabase, GitHub, Cloudflare, le compte Gmail de l'application et Resend
+      dès son ouverture.
 - [ ] J'ai demandé l'avis d'un ou deux parents. Leur avis :
 - [ ] J'accepte les risques restants.
 - Date :

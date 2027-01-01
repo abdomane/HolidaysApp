@@ -141,6 +141,15 @@ const parties = () => [
         '<b>Google (Gmail)</b>: بريدكم الإلكتروني ورسائل التطبيق.',
       ),
       L(
+        '<b>Resend</b> (États-Unis), prévu, pas encore en service : il enverra les e-mails de l’application à la place de ' +
+          'Gmail, qui restera en secours et recevra vos réponses. Resend recevra votre adresse et le contenu de ces ' +
+          'messages, et les gardera 30 jours aux États-Unis, avec les clauses types de la Commission européenne. Ces ' +
+          'e-mails ne contiennent aucune donnée d’enfant.',
+        '<b>Resend</b> (الولايات المتحدة)، مخطَّط له ولم يبدأ بعد: سيتولى إرسال رسائل التطبيق الإلكترونية بدلًا من Gmail، ' +
+          'الذي سيبقى احتياطيًا ويستقبل ردودكم. سيتلقى Resend بريدكم الإلكتروني ومحتوى هذه الرسائل، ويحتفظ بها 30 يومًا في ' +
+          'الولايات المتحدة، وفق البنود النموذجية للمفوضية الأوروبية. لا تتضمن هذه الرسائل أي بيانات عن الأطفال.',
+      ),
+      L(
         '<b>Cloudflare</b> : hébergement de l’application, adresse IP des visiteurs.',
         '<b>Cloudflare</b>: استضافة التطبيق، وعنوان IP للزوار.',
       ),
