@@ -1,6 +1,6 @@
 -- Donne à un compte le droit de régler les décors pour toutes les tablettes (page « admin/ » de l'application).
 -- À coller dans le tableau de bord Supabase (« SQL Editor »), projet de test ou de production. Le compte doit exister :
--- un compte à part, sans famille, est conseillé (docs/DECORS.md, « Un compte à part pour la page »). Enregistre ses deux
+-- un compte à part, sans famille (docs/DECORS.md, « Un compte à part pour la page »). Enregistre ses deux
 -- appareils sur la page aussitôt après : avant, le mot de passe seul suffit pour en enregistrer un.
 -- Remplace l'adresse ci-dessous dans l'éditeur seulement : aucune adresse réelle ne va dans le dépôt.
 do $$

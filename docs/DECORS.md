@@ -59,7 +59,9 @@ rouvrir ce réglage avant d'en ajouter un. Ne le mets pas sur « désactivé » 
 Contrôlé le 2027-01-01 avec le vrai service d'authentification de Supabase (v2.199.0), sur une base locale et un compte
 inventé. Les projets en ligne peuvent avoir une autre version : l'essai sur le projet de test le confirmera.
 
-### Un compte à part pour la page (conseillé)
+### Un compte à part pour la page
+
+Décidé par le propriétaire le 2027-01-01.
 
 Supabase a deux effets sur un compte qui a un appareil enregistré, et aucun réglage pour les éviter :
 
@@ -74,7 +76,8 @@ Avec une autre adresse pour la page, le téléphone n'est jamais touché. 🧑 P
 2. « SQL Editor » : `supabase/outils/nommer-administrateur.sql`, avec cette adresse.
 3. Enregistrer ses deux appareils sur la page.
 4. Retirer le droit à l'ancien compte (même fichier, dernière ligne). **Ne pas l'oublier** : administrateur sans appareil,
-   il garderait la porte de la deuxième ligne du tableau. « Inviter une nouvelle famille » quitte alors son téléphone.
+   il garderait la porte de la deuxième ligne du tableau. « Inviter une nouvelle famille » quitte alors son téléphone,
+   et rien ne le remplace avant l'invitation depuis la page (lot 2).
 
 ### Appareils perdus
 

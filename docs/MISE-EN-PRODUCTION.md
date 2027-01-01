@@ -186,12 +186,12 @@ choix du compte : [DECORS.md](DECORS.md), « Connexion en deux étapes ».
 D'abord tout sur le projet de **test**, puis en production :
 
 1. [ ] 🤖 Vérifier que les migrations 16 et 17 sont installées.
-2. [ ] 🧑 Choisir le compte de la page : un compte à part (conseillé), ou ton compte parent.
+2. [ ] 🧑 Créer le compte à part de la page et lui donner le droit : [DECORS.md](DECORS.md), « Un compte à part pour la page ».
 3. [ ] 🧑 Supabase, « Authentication », réglages « Multi-Factor » : « TOTP » est activé (c'est le cas par défaut).
 4. [ ] 🤖 Publier la page : fusion dans `dev` (test), ou dans `main` (production).
 5. [ ] 🧑 **Aussitôt** : ouvrir la page, enregistrer les deux appareils, et vérifier que la liste n'en montre pas d'autre.
 6. [ ] 🧑 Se déconnecter, puis entrer une fois avec chaque appareil.
-7. [ ] 🧑 Avec un compte à part : retirer le droit à l'ancien compte.
+7. [ ] 🧑 Retirer le droit à l'ancien compte. « Inviter une nouvelle famille » quitte alors ton téléphone.
 8. [ ] 🤖 Installer `20270101000018_deux_etapes.sql`.
 9. [ ] 🧑 Rouvrir la page : les décors, « Effacement des données » et « Erreurs techniques » s'ouvrent.
 10. [ ] 🧑 Sur le téléphone du parent : la famille s'ouvre sans code.
