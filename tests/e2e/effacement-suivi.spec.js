@@ -1,17 +1,15 @@
 // L'administrateur suit l'effacement automatique depuis sa page : il lit, et ne peut rien lancer ni arrêter.
-import {readFile} from 'node:fs/promises';
-import {expect, test} from '@playwright/test';
 import {AUJOURDHUI} from '../fixtures/jeux.js';
+import {fichierPublie} from '../support/publie.js';
+import {expect, test} from '../support/test.js';
 
 const ADRESSE = 'https://dev.exemple.pages.dev';
 const SERVEUR = 'https://blsocgfhkxlgkjtrpirz.supabase.co/**';
-const TYPES = {html: 'text/html', js: 'text/javascript', css: 'text/css'};
 const ENTETES = {
   'access-control-allow-origin': '*',
   'access-control-allow-headers': '*',
   'access-control-allow-methods': '*',
 };
-const dossier = new URL('../../dist-essai/', import.meta.url);
 
 const ligne = (passage_le, type, familles, lignes, plus) => ({
   passage_le,
@@ -62,12 +60,9 @@ const BLOQUE = suivi({
 /* La version d'essai à son adresse, devant une fausse base. base.suivi : {statut, json}, ou null sans réseau. */
 async function ouvrir(page, base) {
   const recues = [];
-  await page.route(`${ADRESSE}/**`, async route => {
-    const chemin = new URL(route.request().url()).pathname.slice(1);
-    const nom = chemin.endsWith('/') ? chemin + 'index.html' : chemin;
-    const contentType = TYPES[nom.split('.').at(-1)] ?? 'application/octet-stream';
-    await route.fulfill({body: await readFile(new URL(nom, dossier)), contentType});
-  });
+  await page.route(`${ADRESSE}/**`, async route =>
+    route.fulfill(await fichierPublie('dist-essai', route.request().url())),
+  );
   await page.route(SERVEUR, route => {
     const q = route.request();
     if (q.method() === 'OPTIONS') return route.fulfill({status: 204, headers: ENTETES});
