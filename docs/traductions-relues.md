@@ -504,3 +504,9 @@ Validés par le propriétaire sur les captures de la PR 120.
 | Enfant, programme | Récitation prévue le [jour].                                                             | التسميع مقرّر يوم [jour].                                                 | ☑   |
 | Enfant suivant    | Dates : du [jour] au [jour].                                                             | التواريخ: من [jour] إلى [jour].                                          | ☑   |
 | Enfant suivant    | Même programme que pour [prénom]                                                         | اعتماد برنامج [prénom]                                                   | ☑   |
+
+## PR 123 (alerte des données illisibles), validé le 2027-01-01
+
+| Écran             | Français                                                                                                                                                                   | Arabe                                                                                                                 |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Premier lancement | Les anciennes données n’ont pas pu être lues, mais elles sont gardées. Après avoir ajouté un enfant, copiez-les dans l’espace parent, rubrique « Réglages et sauvegarde ». | تعذّرت قراءة البيانات القديمة، لكنها محفوظة. بعد إضافة طفل، انسخوها من ركن الوالدين، قسم «الإعدادات والنسخ الاحتياطي». |
