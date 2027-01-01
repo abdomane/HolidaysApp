@@ -146,6 +146,10 @@ export function hMax() {
   const x = st.d[ui.day];
   return TT(st) - (learned(st) - (mine(st, x) ? Number(x.h.n) || 0 : 0));
 }
+const quandMeme = x =>
+  x.r
+    ? `<p class="yay">${L(`Tu as quand même révisé, bravo${NB}!`, G('راجعتِ رغم ذلك، أحسنتِ!', 'راجعتَ رغم ذلك، أحسنتَ!'))}</p>`
+    : `<button class="lnk" data-act="h-rev">${L('J’ai quand même révisé', 'راجعتُ رغم ذلك')}</button>`;
 function pH(d, P, ro) {
   const row = P.by[d],
     xd = st.d[d],
@@ -160,7 +164,13 @@ function pH(d, P, ro) {
     `<div class="prl">${rng(a, b)
       .map(v => `<i class="${y ? 'y' : ''}">${v}</i>`)
       .join('')}</div>`;
-  const edit = ui.hEdit === d && !ro;
+  /* plus rien à noter ce jour-là, tout l'ayant été d'autres jours : le compteur n'a plus de place */
+  const plein = !ro && hMax() === 0;
+  /* un jour ne garde qu'une mémorisation : celle d'une autre sourate y reste, rien ne la remplace */
+  const autre = d < today() && !!xd?.h && !mine(st, xd) && (Number(xd.h.n) > 0 || !!xd.h.r);
+  /* comme plan() pour un jour qui vient après les derniers versets : le repos reste, le reste est une révision */
+  const kind = row && plein && row.kind !== 'recit' && row.kind !== 'rest' ? 'rev' : row?.kind;
+  const edit = ui.hEdit === d && !ro && !plein && !autre;
   const learnedBtn = L('J’ai appris des versets', 'حفظتُ آيات');
   let sub, body, label;
   if (!row) {
@@ -178,8 +188,11 @@ function pH(d, P, ro) {
   if (edit) {
     sub = L('Mes nouveaux versets', 'آياتي الجديدة');
     body = `<div class="hed"><p class="q">${L(`Combien de nouveaux versets as-tu appris${NB}?`, G('كم آية جديدة حفظتِ؟', 'كم آية جديدة حفظتَ؟'))}</p><div class="stp"><button data-act="h-minus" aria-label="${L('Un verset de moins', 'آية أقل')}">−</button><output id="h-val">${ui.hVal}</output><button data-act="h-plus" aria-label="${L('Un verset de plus', 'آية أكثر')}">+</button></div><button class="btn" data-act="h-save">${L('Valider', 'تأكيد')}</button><button class="lnk" data-act="h-cancel">${L('Annuler', 'إلغاء')}</button></div>`;
-  } else if (row.kind === 'recit') {
-    const versets = `<button class="btn" data-act="h-other">${learnedBtn}</button>`;
+  } else if (autre && kind !== 'recit') {
+    sub = L('Une autre sourate', 'سورة أخرى');
+    body = `<p class="msg">${L('La mémorisation de ce jour-là concernait une autre sourate.', 'كان حفظ ذلك اليوم لسورة أخرى.')}</p>`;
+  } else if (kind === 'recit') {
+    const versets = autre ? '' : `<button class="btn" data-act="h-other">${learnedBtn}</button>`;
     if (st.rec) {
       sub = L('Sourate récitée', 'تمّ التسميع');
       body = `<p class="yay">${esc(L(`Machallah${NB}! Tu as récité ${mWhat()}.`, G(`ما شاء الله! سمّعتِ ${mWhat()}.`, `ما شاء الله! سمّعتَ ${mWhat()}.`)))}</p><button class="btn gold" data-act="see-cert">${L('Voir mon certificat', 'عرض شهادتي')}</button>`;
@@ -194,7 +207,7 @@ function pH(d, P, ro) {
       sub = L('Le grand jour', 'اليوم الكبير');
       body = `${messagePasEncore() || `<p class="msg">${esc(L(`Récite ${mWhat()} devant Papa ou Maman.`, G(`سمّعي ${mWhat()} أمام بابا أو ماما.`, `سمّع ${mWhat()} أمام بابا أو ماما.`)))}</p>`}${ro ? `<p class="tip">${L('Ce sera le grand jour.', 'سيكون اليوم الكبير.')}</p>` : boutonRecite()}`;
     }
-  } else if (hs && row.kind !== 'rev') {
+  } else if (hs && kind !== 'rev' && !plein) {
     if (row.n > 0) {
       sub = L(`${vv(row.from, row.to)} appris`, `${vv(row.from, row.to)} محفوظة`);
       body =
@@ -207,7 +220,7 @@ function pH(d, P, ro) {
         `<p class="msg">${L(`Pas grave${NB}: la suite est décalée au jour suivant.`, 'لا بأس: نؤجّل الباقي إلى اليوم التالي.')}</p>` +
         (ro ? '' : `<button class="lnk" data-act="h-other">${L('Modifier', 'تعديل')}</button>`);
     }
-  } else if (row.kind === 'learn') {
+  } else if (kind === 'learn') {
     sub = vv(row.from, row.to);
     body =
       (type === 'c'
@@ -217,7 +230,7 @@ function pH(d, P, ro) {
       (ro
         ? `<p class="tip">${L('C’est prévu pour ce jour-là.', 'هذا مخطط لذلك اليوم.')}</p>`
         : `<button class="btn" data-act="h-ok">${L(`J’ai appris ${row.n > 1 ? `mes ${row.n} versets` : 'mon verset'}`, `حفظتُ ${N(row.n, 'v', 1)}`)}</button><button class="lnk" data-act="h-other">${L('J’en ai appris un autre nombre', 'حفظتُ عددًا آخر')}</button>${row.from > m.a ? `<p class="tip">${L(`Astuce${NB}: récite d’abord les versets d’hier, puis répète chaque nouveau verset 5 fois.`, G('نصيحة: سمّعي أولًا آيات الأمس، ثم كرّري كل آية جديدة 5 مرات.', 'نصيحة: سمّع أولًا آيات الأمس، ثم كرّر كل آية جديدة 5 مرات.'))}</p>` : ''}`);
-  } else if (row.kind === 'rev') {
+  } else if (kind === 'rev') {
     sub = mFull(st)
       ? L('Révision de toute la sourate', 'مراجعة السورة كاملة')
       : L('Révision de tous tes versets', 'مراجعة كل آياتك');
@@ -226,32 +239,33 @@ function pH(d, P, ro) {
       : ro
         ? `<p class="tip">${L('Ce jour-là, tu réviseras tout ce que tu as appris.', G('في ذلك اليوم ستراجعين كل ما حفظتِ.', 'في ذلك اليوم ستراجع كل ما حفظتَ.'))}</p>`
         : `<p class="msg">${L(`Récite du verset ${m.a} au verset ${m.b}.`, G(`سمّعي من الآية ${m.a} إلى الآية ${m.b}.`, `سمّع من الآية ${m.a} إلى الآية ${m.b}.`))}</p><button class="btn" data-act="h-rev">${L('J’ai tout révisé', 'راجعتُ كل شيء')}</button>`;
-  } else if (row.kind === 'shift') {
+  } else if (kind === 'shift') {
     sub = L('Centre de loisirs', 'مركز الترفيه');
     label = x.r ? L('Bonus', 'إضافي') : L('Pas aujourd’hui', 'ليس اليوم');
     body =
       `<p class="msg">${L(`Pas de nouveaux versets aujourd’hui${NB}: on décale au jour suivant.`, 'لا آيات جديدة اليوم: نؤجّلها إلى اليوم التالي.')}</p>` +
       (ro
         ? ''
-        : (x.r
-            ? `<p class="yay">${L(`Tu as quand même révisé, bravo${NB}!`, G('راجعتِ رغم ذلك، أحسنتِ!', 'راجعتَ رغم ذلك، أحسنتَ!'))}</p>`
-            : `<button class="lnk" data-act="h-rev">${L('J’ai quand même révisé', 'راجعتُ رغم ذلك')}</button><br>`) +
-          `<button class="lnk" data-act="h-other">${L('J’ai quand même appris des versets', 'حفظتُ آيات رغم ذلك')}</button>`);
-  } else if (row.kind === 'rest') {
+        : quandMeme(x) +
+          `<br><button class="lnk" data-act="h-other">${L('J’ai quand même appris des versets', 'حفظتُ آيات رغم ذلك')}</button>`);
+  } else if (kind === 'rest') {
     sub = L('Jour de repos', 'يوم راحة');
     label = L('Repos', 'راحة');
     body =
       `<p class="msg">${L(`Profite bien de ta journée${NB}!`, G('استمتعي بيومك!', 'استمتع بيومك!'))}</p>` +
       (ro
         ? ''
-        : `<button class="lnk" data-act="h-other">${L('J’ai quand même appris des versets', 'حفظتُ آيات رغم ذلك')}</button>`);
+        : plein
+          ? quandMeme(x)
+          : `<button class="lnk" data-act="h-other">${L('J’ai quand même appris des versets', 'حفظتُ آيات رغم ذلك')}</button>`);
   } else {
     sub = L('Rien de noté ce jour-là', 'لم يُسجَّل شيء في ذلك اليوم');
     body = `<p class="msg">${L('Si tu as appris des versets ce jour-là, note-les ici.', G('إذا حفظتِ آيات في ذلك اليوم، سجّليها هنا.', 'إذا حفظتَ آيات في ذلك اليوم، سجّلها هنا.'))}</p><button class="btn" data-act="h-other">${learnedBtn}</button>`;
   }
-  // la récitation garde son certificat sous les yeux ; des versets notés se corrigent dans leur propre saisie
+  // la récitation garde son certificat sous les yeux ; des versets notés se corrigent dans leur propre saisie ;
+  // le jour d'une autre sourate n'a rien à modifier
   const modifier =
-    edit || row.kind === 'recit' ? '' : hs && x.n > 0 && row.kind !== 'rev' ? 'h-other' : 'pan-ouvre';
+    edit || autre || kind === 'recit' ? '' : hs && x.n > 0 && kind !== 'rev' ? 'h-other' : 'pan-ouvre';
   return wrap('h', sub, body, done, label, modifier);
 }
 function pJ(d, P, ro) {
