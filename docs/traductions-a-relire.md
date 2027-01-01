@@ -631,3 +631,10 @@ Les textes repris tels quels de l’espace parent de la tablette ne sont pas lis
 | Réglages, bouton      | Transformer cet appareil en téléphone de parent                                                               | تحويل هذا الجهاز إلى هاتف أحد الوالدين                                           | ☐    |
 | Avertissement, titre  | Transformer cet appareil en téléphone de parent ?                                                             | تحويل هذا الجهاز إلى هاتف أحد الوالدين؟                                          | ☐    |
 | Avertissement, bouton | Effacer et transformer l’appareil                                                                             | المسح وتحويل الجهاز                                                              | ☐    |
+
+### Mémorisation d’un jour d’une autre sourate (2027-01-01)
+
+| Écran           | Français                                                    | Arabe                         | Relu |
+| --------------- | ----------------------------------------------------------- | ----------------------------- | ---- |
+| Enfant, mission | Une autre sourate                                           | سورة أخرى                     | ☐    |
+| Enfant, mission | La mémorisation de ce jour-là concernait une autre sourate. | كان حفظ ذلك اليوم لسورة أخرى. | ☐    |

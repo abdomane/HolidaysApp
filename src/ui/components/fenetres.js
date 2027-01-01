@@ -1,6 +1,6 @@
 /* Fenêtres, confirmation, message bref et copie. */
 import {L} from '../../i18n/langue.js';
-import {$} from '../dom.js';
+import {$, focusKey} from '../dom.js';
 import {esc} from '../../core/texte.js';
 import {safely, safelyAsync} from '../../core/outils.js';
 import {ui} from '../../state/interface.js';
@@ -9,18 +9,28 @@ export const confirmSheet = (title, text, act, id, label, danger) =>
   openSheet(
     `<h2 id="sht">${title}</h2><p class="lead">${text}</p><button class="btn${danger ? ' danger' : ''}" data-act="${act}" data-id="${esc(id)}">${label}</button><button class="lnk" data-act="close">${L('Annuler', 'إلغاء')}</button>`,
   );
-const derriere = inerte => {
-  for (const el of [$('main'), $('.tabs')]) el.inert = inerte;
+/* Ce qui est derrière une fenêtre n'est ni lu ni atteint au clavier. La bannière d'essai et le bandeau de mise à jour,
+   affichés par-dessus, ne sont pas concernés. */
+export const derriere = inerte => {
+  for (const el of [$('.saut'), $('main'), $('.tabs')]) el.inert = inerte;
 };
+/* Rend le curseur au bouton d'où la fenêtre a été ouverte, ou à celui qui l'a remplacé en se redessinant. */
+let rendreLeCurseur;
+function retenirLeCurseur() {
+  const el = document.activeElement,
+    cle = el && focusKey(el);
+  rendreLeCurseur = () => safely(() => (el.isConnected ? el : cle && $(cle))?.focus({preventScroll: true}));
+}
 export function openSheet(html, opts = {}) {
   const sh = $('#sheet');
+  if (sh.hidden) retenirLeCurseur(); // d'une fenêtre à la suivante, le départ reste le même
   $('#shc').innerHTML = html;
   $('#shx').hidden = !!(opts.lock || opts.sansCroix);
   sh.hidden = false;
   sh.classList.toggle('choix', !!opts.choix);
-  /* une page entière : ce qui est derrière n'est ni lu ni atteint au clavier ; la bannière d'essai reste au-dessus */
+  /* une page entière : la bannière d'essai reste au-dessus */
   sh.style.top = opts.choix ? `${$('#essai').offsetHeight}px` : '';
-  derriere(!!opts.choix);
+  derriere(true);
   ui.sheet = opts;
   document.body.style.overflow = 'hidden';
   $('.sh').scrollTop = 0;
@@ -36,6 +46,7 @@ export function closeSheet(ok) {
   sh.hidden = true;
   document.body.style.overflow = '';
   derriere(false);
+  rendreLeCurseur();
   const o = ui.sheet;
   ui.sheet = null;
   if (o && o.onClose) o.onClose(!!ok);
