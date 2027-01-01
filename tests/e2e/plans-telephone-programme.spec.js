@@ -1,9 +1,9 @@
 // La sourate, le planning et la révision d'un plan : depuis le téléphone du parent, et l'aperçu « avant → après » sur la
 // tablette pour les mêmes réglages.
-import {expect, test} from '@playwright/test';
 import {enfant, famille, jour} from '../fixtures/jeux.js';
 import {espaceParent, lire, malgreLApercu, ouvrir} from '../support/app.js';
 import {JOURS, ligneDe, monter, ouvrirPlan, photo, tient} from '../support/plans-telephone.js';
+import {expect, test} from '../support/test.js';
 
 const TEXTES = {
   fr: {
@@ -14,12 +14,9 @@ const TEXTES = {
     compte: '3 versets au programme',
     trop: '60 versets au plus par programme.',
     question: 'Nouvelle sourate',
-    certificat: /certificat sont gardés\. La récitation compte alors comme une ancienne.: 10 étoiles\./,
+    certificat: 'les étoiles gagnées et le certificat sont gardés.',
     annuler: 'Annuler',
-    apercu: 'Ce changement retire des étoiles',
     pertes: 'Ce changement retire ce qui était gagné',
-    passe: 'Il recalcule aussi les jours passés de ce plan.',
-    garder: 'Ne rien changer',
     amma: 'Juz Amma',
   },
   ar: {
@@ -30,12 +27,9 @@ const TEXTES = {
     compte: 'في البرنامج',
     trop: '60 آية كحد أقصى لكل برنامج.',
     question: 'سورة جديدة؟',
-    certificat: /نجوم المهام والشهادة\. ويُحسب التسميع عندها كتسميع سابق: 10 نجوم\./,
+    certificat: 'وتُحفظ النجوم المكتسبة والشهادة.',
     annuler: 'إلغاء',
-    apercu: 'هذا التغيير ينقص النجوم',
     pertes: 'هذا التغيير ينقص ما تم كسبه',
-    passe: 'يعيد أيضًا حساب الأيام الماضية في هذه الخطة.',
-    garder: 'إبقاء كل شيء',
     amma: 'جزء عمّ',
   },
 };
@@ -77,10 +71,10 @@ for (const [lang, T] of Object.entries(TEXTES)) {
     expect(base.ecrits).toEqual([]);
     await choisir108();
     await page.click('[data-act="fa-pl-sourate"]');
-    /* une récitation en cours vaut 12 étoiles sur deux jours, une ancienne 10 ; les badges des versets de l'ancienne
-       sourate disparaissent : l'aperçu le dit, puis tout part */
-    await expect(page.locator('#sht')).toHaveText(T.apercu);
-    await expect(page.locator('.apr li').first()).toContainText(/47 . 45/);
+    /* les étoiles sont acquises, récitation comprise ; les badges des versets de l'ancienne sourate disparaissent :
+       l'aperçu le dit, puis tout part */
+    await expect(page.locator('#sht')).toHaveText(T.pertes);
+    await expect(page.locator('.apr')).not.toContainText('47');
     await photo(page, `sourate-apercu-${lang}`);
     expect(base.ecrits).toEqual([]);
     await page.click('[data-act="fa-pl-ok"]');
@@ -133,16 +127,11 @@ for (const [lang, T] of Object.entries(TEXTES)) {
     expect(erreurs).toEqual([]);
   });
 
-  test(`un jour passé mis en repos : l’aperçu d’abord (${lang})`, async ({page}) => {
+  test(`un jour passé mis en repos garde ses étoiles : rien à confirmer (${lang})`, async ({page}) => {
     const {base, erreurs} = await monter(page, {lang});
     await fenetre(page, 'planning');
     await geste(page, 'type', jour(22), 'r');
     await enregistrer(page);
-    await expect(page.locator('#sht')).toHaveText(T.apercu);
-    await expect(page.locator('#sheet .lead')).toHaveText(T.passe);
-    await photo(page, `planning-apercu-${lang}`);
-    expect(base.ecrits).toEqual([]);
-    await page.click('[data-act="fa-pl-ok"]');
     await expect(page.locator('#toast')).toHaveText(T.enregistre);
     expect(ligneDe(base, 'planhiver1').contenu.types).toEqual({[jour(22)]: 'r'});
     expect(erreurs).toEqual([]);
@@ -184,19 +173,14 @@ for (const [lang, T] of Object.entries(TEXTES)) {
     expect(erreurs).toEqual([]);
   });
 
-  test(`sur la tablette, le même aperçu pour un jour passé (${lang})`, async ({page}) => {
+  test(`sur la tablette, un jour passé garde ses étoiles, une nouvelle sourate se confirme (${lang})`, async ({
+    page,
+  }) => {
     const erreurs = await ouvrir(page, famille([enfant('k1', 'Enfant A', {jours: JOURS})], {lang}));
     await espaceParent(page, 'plans');
     const types = async () => (await lire(page)).kids[0].s.types;
     const repos = `#c-plan [data-act="type"][data-d="${jour(22)}"][data-t="r"]`;
-    await page.click(repos);
-    await expect(page.locator('#sht')).toHaveText(T.apercu);
-    await photo(page, `planning-apercu-tablette-${lang}`);
-    await page.getByRole('button', {name: T.garder}).click();
-    await expect(page.locator('#sheet')).toBeHidden();
-    expect(await types()).toEqual({});
-    await page.click(repos);
-    await malgreLApercu(page);
+    await page.click(repos); // les étoiles de ce jour sont acquises : rien à confirmer
     await expect.poll(types).toEqual({[jour(22)]: 'r'});
     // la question de la nouvelle sourate est restée la même
     await page.selectOption('#m-s', '108');

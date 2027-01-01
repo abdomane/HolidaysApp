@@ -9,11 +9,13 @@ import {L} from '../../i18n/langue.js';
 import {N} from '../../i18n/nombres.js';
 import {initial, kidColor, kidName} from '../../state/enfant.js';
 import {ui} from '../../state/interface.js';
+import {ECART, RYTHME, aRefaire, etale, reprise} from '../../sync/rythme.js';
 import {OUVERT, compte} from '../../sync/supabase/suivi.js';
 import {closeSheet, openSheet, toast} from '../components/fenetres.js';
 import {boutonLangue} from '../components/drapeaux.js';
 import {ill} from '../components/illustrations.js';
 import {contact} from '../../i18n/politique.js';
+import {carteRapports, ligneRapports} from '../components/rapports.js';
 import {choisirPieces} from '../components/pieces-a-donner.js';
 import {$, $$, focusKey, isTyping} from '../dom.js';
 import {ic} from '../icones.js';
@@ -43,7 +45,6 @@ import {jourCourt} from './suivi-dates.js';
 import {nomPlan} from './suivi-plans.js';
 import {oublierCeux, oublierNoms, retenirNom} from './suivi-noms.js';
 
-const RYTHME = 60000;
 const DUREE_CODE = 10 * 60000; // comme `invitations.expire_le` dans la base
 
 export const ERREURS = {
@@ -137,7 +138,9 @@ function formulaire() {
     `Pas encore de code${NB}? L’application est en essai avec quelques familles. Écrivez à ${contact()}.`,
     `ليس لديكم رمز بعد؟ التطبيق قيد التجربة مع بعض العائلات. راسلونا على ${contact()}.`,
   );
-  return `<form class="card" id="fa-form"><h2>${L('Se connecter', 'تسجيل الدخول')}</h2>
+  return `<form class="card" id="fa-form">
+    <button class="lnk choix-r" type="button" data-act="fa-retour">${retour}</button>
+    <h2>${L('Se connecter', 'تسجيل الدخول')}</h2>
     <p class="lead2">${aide}</p>
     ${erreur()}
     <label class="lab" for="fa-mail">${L('Adresse e-mail', 'البريد الإلكتروني')}</label>
@@ -146,10 +149,9 @@ function formulaire() {
     <label class="lab" for="fa-mdp">${L('Mot de passe', 'كلمة المرور')}</label>
     <input class="in" id="fa-mdp" type="password" dir="ltr" autocomplete="current-password" required maxlength="200">
     <button class="btn" type="submit" ${occupe ? 'disabled' : ''}>${envoyer}</button>
-    <button class="lnk" type="button" data-act="fa-retour">${retour}</button>
-    <button class="lnk" type="button" data-act="fa-oublie">${L('Mot de passe oublié', 'نسيت كلمة المرور')}</button>
-    <button class="btn2" type="button" data-act="inv-entrer">${L('J’ai un code d’invitation', 'لديّ رمز دعوة')}</button>
-    <p class="small sans-code">${sansCode}</p></form>`;
+    <div class="fa-aide"><button class="lnk" type="button" data-act="fa-oublie">${L('Mot de passe oublié', 'نسيت كلمة المرور')}</button>
+    <button class="btn2" type="button" data-act="inv-entrer">${L('J’ai un code', 'لديّ رمز دعوة')}</button></div>
+    <p class="small sans-code">${sansCode}</p></form>${carteRapports()}`;
 }
 
 const ILLISIBLE = {
@@ -297,7 +299,7 @@ function boutonGrandeFamille(gf, courant) {
 }
 const boutonDefis = courant => `<button data-act="fa-defis" ${courant ? 'aria-current="page"' : ''}>
       <i class="sfi" aria-hidden="true">${ic('trophy')}</i>
-      <span>${L('Défis', 'التحديات')}<small>${L('Créer un défi, voir ceux en cours', 'إنشاء تحدٍّ ومتابعة الجارية')}</small></span>${ic('right')}</button>`;
+      <span>${L('Défis', 'التحديات')}<small>${L('Créer un défi, voir ceux en cours', 'إنشاء تحدٍّ والاطّلاع على التحديات الجارية')}</small></span>${ic('right')}</button>`;
 function sousCompte(inv) {
   const n = inv?.demandes.filter(d => d.verifiee).length;
   return n
@@ -332,10 +334,10 @@ function accueil(vus, courant) {
     <div class="sfm">${lu.dfs ? boutonDefis(ou.df) : ''}${lu.gf ? boutonGrandeFamille(lu.gf, ou.gf) : ''}<button data-act="fa-compte" ${ou.compte ? 'aria-current="page"' : ''}>
       <i class="sfi" aria-hidden="true">${ic('lock')}</i>
       <span>${L('Tablettes et compte', 'اللوحات والحساب')}${sousCompte(lu.inv)}</span>
-      ${ic('right')}</button></div><p class="small">${aide}</p>`;
+      ${ic('right')}</button></div><p class="small">${aide}</p>${ligneRapports()}`;
 }
 const pageCompte =
-  () => `${carteAutresParents(ui.fa.lu.moi)}${carteParents(ui.fa.lu.inv)}${carteTablettes(ui.fa.lu)}${carteAccord(ui.fa.lu.accordLe)}
+  () => `${carteAutresParents(ui.fa.lu.moi)}${carteParents(ui.fa.lu.inv)}${carteTablettes(ui.fa.lu)}${carteAccord(ui.fa.lu.accordLe)}${carteRapports()}
     <p class="sfpied">${boutonSupprimer(ui.fa.lu.moi)}</p>`;
 
 /* « il y a 2 minutes », depuis la dernière lecture réussie. */
@@ -362,7 +364,7 @@ function famille() {
   if (lu.accord !== 'donne')
     return {
       titre: L('Suivi des enfants', 'متابعة الأطفال'),
-      corps: alerte + pageAccord(lu.accord, lu.accordLe, lu.moi),
+      corps: alerte + pageAccord(lu.accord, lu.accordLe, lu.moi) + carteRapports(),
     };
   const vus = lisibles(),
     v = ici(vus),
@@ -416,6 +418,7 @@ function famille() {
 }
 
 export function renderSuiviFamille() {
+  document.documentElement.removeAttribute('data-neuf'); // l'écran caché du premier lancement (render.js)
   $$('.view').forEach(v => (v.hidden = v.id !== 'v-suivi'));
   $('.tabs').hidden = $('#barre').hidden = $('#duo').hidden = true;
   const coche = $('#fa-coche')?.checked;
@@ -435,6 +438,7 @@ export function renderSuiviFamille() {
   $('#sf-ret').innerHTML = ic('left');
   $('#sf-ret').setAttribute('aria-label', L('Retour', 'رجوع'));
   const lire = $('#sf-lire');
+  $('#sf-s').dataset.lu = suivi && ecran.sous === lecture() ? '1' : '';
   lire.hidden = !suivi || (ui.fa.lu && ui.fa.lu.accord !== 'donne');
   lire.disabled = !!ui.fa.occupe;
   lire.innerHTML = ic('relire');
@@ -454,10 +458,32 @@ export function renderSuiviFamille() {
 
 /* ——— Actions ——— */
 
-let minuteur = 0;
-/* La lecture suivante attend que le parent ait fini d'écrire. */
-function programmer() {
-  minuteur = setTimeout(() => (isTyping() ? programmer() : !document.hidden && actualiserSuivi()), RYTHME);
+let minuteur = 0,
+  horloge = 0;
+/* « il y a N minutes » avance entre deux lectures, sans rien demander au serveur. */
+function dater() {
+  const ligne = $('#sf-s');
+  if (ui.fa && ligne.dataset.lu) ligne.textContent = lecture();
+}
+/* La lecture suivante : au rythme commun, ou plus tôt après un échec. */
+function programmer(ms) {
+  clearTimeout(minuteur);
+  minuteur = setTimeout(lireAuCalme, ms ?? (ui.fa.echecs ? reprise(ui.fa.echecs) : etale(RYTHME)));
+}
+/* Elle attend que le parent ait fini d'écrire : on regarde de nouveau peu après. */
+function lireAuCalme() {
+  if (document.hidden) return; // « suiviRetour » reprendra
+  if (isTyping()) return programmer(ECART);
+  actualiserSuivi();
+}
+/* Retour dans l'application (reseau : le réseau revient). Trop tôt après la dernière lecture : on attend la suivante. */
+export function suiviRetour({reseau = false} = {}) {
+  const fa = ui.fa;
+  if (document.hidden || !fa || fa.page || !compte.connecte()) return;
+  const {essai, echecs} = fa;
+  if (aRefaire({essai, attente: false, echecs}, Date.now(), reseau)) return actualiserSuivi();
+  dater();
+  if (!fa.occupe) programmer(Math.max(0, essai + RYTHME - Date.now()));
 }
 export async function actualiserSuivi() {
   if (!ui.fa || ui.fa.page || !compte.connecte()) return;
@@ -469,11 +495,14 @@ export async function actualiserSuivi() {
   clearTimeout(minuteur);
   fa.occupe = true;
   fa.encore = false;
+  fa.essai = Date.now();
+  horloge ||= setInterval(dater, 15000);
   renderSuiviFamille();
   const r = await compte.lire();
   if (ui.fa !== fa) return; // déconnecté entre-temps
   fa.occupe = false;
   fa.erreur = r.ok ? '' : r.raison;
+  fa.echecs = r.ok ? 0 : fa.echecs + 1;
   if (r.ok) Object.assign(fa, {lu: r, luLe: Date.now()});
   else if (['session', 'sansFamille'].includes(r.raison)) fa.lu = null;
   renderSuiviFamille();
@@ -665,6 +694,7 @@ export function ouvrirSuivi({email = '', erreur: raison = ''} = {}) {
   if (!OUVERT) return;
   const ou = history.state?.fa || {};
   ui.fa = {email, erreur: raison, occupe: false, lu: null, luLe: 0, envois: new Map(), ou};
+  Object.assign(ui.fa, {essai: 0, echecs: 0}); // l'heure de la dernière lecture tentée, les échecs de suite
   closeSheet(true);
   renderSuiviFamille();
   revenirAuxRubriques(); // l'application rouverte
@@ -672,10 +702,13 @@ export function ouvrirSuivi({email = '', erreur: raison = ''} = {}) {
 }
 export function quitterSuivi() {
   clearTimeout(minuteur);
+  clearInterval(horloge);
+  horloge = 0;
   oublierNoms();
   if (history.state?.fa) history.replaceState(null, '');
   ui.fa = null;
   $('#v-suivi').hidden = true;
+  $('#sf-body').innerHTML = ''; // ni prénom ni case en double ne restent cachés dans la page
   $('.tabs').hidden = $('#barre').hidden = false;
   return compte.deconnecter();
 }

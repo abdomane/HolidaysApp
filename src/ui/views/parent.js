@@ -17,9 +17,12 @@ import {int} from '../../state/schema.js';
 import {NB, esc, wj} from '../../core/texte.js';
 import {piecesParMission} from '../../core/missions.js';
 import {avisTraduction, champsNom} from '../components/champs-nom.js';
+import {recitationAcquise} from '../../core/acquis.js';
+import {attentes, enAttente as enAttenteDuParent} from '../../core/declaration.js';
 import {ICONE_DE_DEPART, RW0} from '../../data/recompenses-defaut.js';
 import {avisCodeChange, dernierChangement} from '../components/code-oublie.js';
 import {champCode} from '../components/porte.js';
+import {carteRapports, ligneRapports} from '../components/rapports.js';
 import {boutonLangue} from '../components/drapeaux.js';
 import {ill} from '../components/illustrations.js';
 import {freeCol, rwName, tColor, tIcon, tName, tSub} from '../../regles/taches.js';
@@ -35,6 +38,7 @@ import {backupExtras} from '../restauration.js';
 import {defisCard} from './defis-creer.js';
 import {famCard, malusCard} from './parent-famille.js';
 import {envoieEnLigne, suiviCard} from './parent-suivi.js';
+import {carteTelephoneParent} from './mode-parent.js';
 import {listesEnLigne} from './listes-en-ligne.js';
 import {boutonFiche} from './fiche.js';
 import {bonusDuParent} from './mots.js';
@@ -49,6 +53,7 @@ import {
   demandesActions,
   lignesRecompenses,
   demandesHabitudes,
+  demandesRecitation,
 } from './pieces.js';
 import {RUBRIQUES_ENFANT} from './rubriques.js';
 import {enAttente} from '../../core/habitudes.js';
@@ -101,8 +106,8 @@ const texteSauvegarde = () =>
         'ترسل هذه اللوحة عبر الإنترنت نسخة من بيانات الأطفال المتابَعين عن بُعد إلى والديهم. ومع ذلك يُنصح بحفظ نسخة احتياطية من حين لآخر.',
       )
     : L(
-        `Les données de tous les enfants restent sur cet appareil${NB}: rien n’est envoyé sur Internet. Copiez la sauvegarde de temps en temps.`,
-        'تبقى بيانات كل الأطفال على هذا الجهاز: لا يُرسَل أي شيء عبر الإنترنت. يُنصح بحفظ نسخة احتياطية من حين لآخر.',
+        `Les données de tous les enfants restent sur cet appareil${NB}: aucune de ces données n’est envoyée sur Internet. Copiez la sauvegarde de temps en temps.`,
+        'تبقى بيانات كل الأطفال على هذا الجهاز: لا تُرسَل أي من هذه البيانات عبر الإنترنت. يُنصح بحفظ نسخة احتياطية من حين لآخر.',
       );
 /* Les rubriques de l'espace parent : une seule est affichée à la fois. La famille en premier, puis l'enfant, puis
    l'appareil, comme sur le téléphone. */
@@ -125,28 +130,52 @@ const carteCode =
 const large = () => matchMedia('(min-width: 900px)').matches;
 /* Menu vertical : sur grand écran il reste à côté du contenu, sur petit écran il fait office de page d'accueil. */
 function rubriques(rub) {
+  const accueil = !rub && ui.pr !== 'enfant';
   const habitudes = enAttente(st).length;
   const attente = {
+    plans: attentes(st).length,
     recompenses: st.rw.req.length,
     habitudes,
     actions: st.ba.req.length - habitudes + st.ba.creq.length,
   };
   const compteur = n =>
     n ? `<b class="cnt" aria-label="${L(`${n} en attente`, `${n} قيد الانتظار`)}">${n}</b>` : '';
-  $('#pnav').innerHTML = Object.entries(RUBRIQUES)
-    .map(
-      ([id, r]) =>
-        `${GROUPES[id] ? `<p class="pgn">${GROUPES[id]()}</p>` : ''}<button data-act="prub" data-v="${id}"` +
-        `${id === rub ? ' aria-current="page"' : ''}>${ic(r.ic)}<span>${r.nom()}</span>${compteur(attente[id])}</button>`,
-    )
-    .join('');
-  $('#v-parent').classList.toggle('pmenu', !rub);
+  const bouton = ([id, r]) =>
+    `<button data-act="prub" data-v="${id}"${id === rub ? ' aria-current="page"' : ''}>${ic(r.ic)}` +
+    `<span>${r.nom()}</span>${compteur(attente[id])}</button>`;
+  const nom = id => {
+    const av = id === 'plans' ? ` data-av="${esc(initial(st))}" style="--km:${kidColor(st)}"` : '';
+    return GROUPES[id] ? `<p class="pgn"${av}>${GROUPES[id]()}</p>` : '';
+  };
+  const menu = entrees => entrees.map(e => nom(e[0]) + bouton(e)).join('');
+  $('#pnav').innerHTML = accueil
+    ? `<h2 class="ptr">${L('Réglages', 'الإعدادات')}</h2>${store.kids.map(carteEnfant).join('')}` +
+      ['enfants', 'reglages'].map(id => bouton([id, RUBRIQUES[id]])).join('')
+    : menu(Object.entries(rub ? RUBRIQUES : RUBRIQUES_ENFANT));
+  const vue = $('#v-parent');
+  vue.classList.toggle('pmenu', !rub);
+  vue.classList.toggle('accueil', accueil);
   $('#prtitle').textContent = rub ? RUBRIQUES[rub].nom() : '';
-  $('#pback').innerHTML = `${ic('left')}<span>${L('Toutes les rubriques', 'كل الأقسام')}</span>`;
+  $('#p-qui').hidden = !(rub in RUBRIQUES_ENFANT);
+  /* d'une rubrique de l'enfant, sur petit écran, on revient à la liste de ses rubriques ; sinon à l'accueil */
+  const liste = rub in RUBRIQUES_ENFANT && !large(),
+    retour = $('#pback');
+  retour.dataset.v = liste ? 'enfant' : '';
+  retour.hidden = accueil;
+  const texte = liste ? L('Toutes les rubriques', 'كل الأقسام') : L('Retour', 'رجوع');
+  retour.innerHTML = `${ic('left')}<span>${texte}</span>`;
 }
+const carteEnfant = k =>
+  `<button class="pkc${k.id === st.id ? ' on' : ''}" data-act="pk-ouvrir" data-id="${esc(k.id)}" style="--km:${kidColor(k)}">` +
+  `<span class="av" aria-hidden="true">${esc(initial(k))}</span><span class="pkt"><b><bdi>${esc(kidName(k))}</bdi></b>` +
+  `<small>${L(
+    'Plans, récompenses, habitudes, bonnes actions, malus, bilan',
+    'الخطط، المكافآت، العادات، الأعمال الطيبة، الخصومات، الحصيلة',
+  )}</small></span>${ic('left')}</button>`;
 
 export function renderParent(P) {
-  if (!ui.pr && large()) ui.pr = 'enfants';
+  /* sur grand écran le menu d'un enfant reste à côté : sa première rubrique est ouverte */
+  if (ui.pr === 'enfant' && large()) ui.pr = 'plans';
   const s = st.s,
     T = today(),
     S = stars(st, P),
@@ -166,12 +195,10 @@ export function renderParent(P) {
           `Réglages et bilan de ${nm || 'cet enfant'}, ${nomPlan}.`,
           `إعدادات وحصيلة ${nm || 'هذا الطفل'}، ${nomPlanAr}.`,
         )
-      : store.kids.length > 1
-        ? L(`Réglages et bilan de ${nm || 'cet enfant'}.`, `إعدادات وحصيلة ${nm || 'هذا الطفل'}.`)
-        : L(
-            'Enfants, tâches, sourates, planning, récompenses et bilan.',
-            'الأطفال، المهام، السور، البرنامج، المكافآت والحصيلة.',
-          );
+      : L(`Réglages et bilan de ${nm || 'cet enfant'}.`, `إعدادات وحصيلة ${nm || 'هذا الطفل'}.`);
+  const qui = $('#p-qui');
+  qui.dataset.av = initial(st);
+  qui.style.setProperty('--km', kidColor(st));
   boutonLangue($('#plg'));
   poserPied($('#p-pied'));
   const stp = (k, lab, lo, hi) =>
@@ -233,13 +260,14 @@ export function renderParent(P) {
       famCard(),
     ],
     plans: () => [
+      demandesRecitation(),
       plansCard(
         has('l') && !termine(st) ? stp('goal', L('Histoires à lire par jour', 'عدد القصص يوميًا'), 1, 6) : '',
         boutonFiche(),
       ),
       carteObjectif(who),
       `<div class="card wide" id="c-tasks"><h2>${L('Tâches du programme', 'مهام البرنامج')}</h2><p class="lead2">${L(`Ajoutez, retirez ou changez l’ordre des tâches de ${who}. Chaque tâche est un pétale de la fleur du jour et rapporte une étoile. Faite hors de la liste du jour, elle rapporte des pièces d’or à la place (réglables ci-dessous).`, `يمكن إضافة مهام ${who} أو إزالتها أو تغيير ترتيبها. كل مهمة بتلة من زهرة اليوم وتربح نجمة. وإذا أُنجزت خارج قائمة اليوم فإنها تربح عملات ذهبية بدل النجمة (يمكن ضبطها أدناه).`)}</p><div class="tkl">${tlist}</div>
-      ${removed.length ? `<p class="lab">${L('Tâches retirées : touchez pour les remettre', 'مهام مُزالة: اضغط لإرجاعها')}</p><div class="chips">${removed.map(id => `<button class="chip" data-act="tk-on" data-id="${esc(id)}">+ ${esc(tName(id))}</button>`).join('')}</div>` : ''}
+      ${removed.length ? `<p class="lab">${L('Autres tâches : touchez pour les ajouter', 'مهام أخرى: اضغطوا لإضافتها')}</p><div class="chips">${removed.map(id => `<button class="chip" data-act="tk-on" data-id="${esc(id)}">+ ${esc(tName(id))}</button>`).join('')}</div>` : ''}
       <h3 class="h3">${L('Ajouter une tâche', 'إضافة مهمة')}</h3><label class="lab" for="tk-name">${L('Nom de la tâche', 'اسم المهمة')}</label><input class="in" id="tk-name" dir="auto" maxlength="40" autocomplete="off" placeholder="${L('Par exemple : Lecture en français', 'مثلًا: القراءة بالفرنسية')}">
       <p class="lab">${L('Idées', 'أفكار')}</p><div class="chips">${IDEAS.map(([k, f, a]) => `<button class="chip" data-act="tk-idea" data-k="${k}">${esc(L(f, a))}</button>`).join('')}</div>
       <p class="lab" id="tk-icl">${L('Icône', 'الأيقونة')}</p><div class="icg" role="radiogroup" aria-labelledby="tk-icl">${ICN.map(([k, f, a], i) => `<label><input type="radio" name="tk-ic" value="${k}" ${i === 0 ? 'checked' : ''} aria-label="${esc(L(f, a))}"><span>${ic(k)}</span></label>`).join('')}</div>
@@ -263,7 +291,7 @@ export function renderParent(P) {
         ? `<div class="card" id="c-sour"><h2>${L('Sourate à mémoriser', 'السورة المراد حفظها')}</h2><label class="lab" for="m-s">${L('Sourate', 'السورة')}</label><select class="in" id="m-s">${SFR.map((f, i) => `<option value="${i + 1}"${i + 1 === m.n ? ' selected' : ''}>${i + 1}. ${esc(L(f, SAR[i]))} (${N(SCN[i], 'v')})</option>`).join('')}</select>
       <div class="two"><div><label class="lab" for="m-a">${L('Du verset', 'من الآية')}</label><input class="in" id="m-a" type="number" inputmode="numeric" min="1" max="${mc}" value="${m.a}"></div><div><label class="lab" for="m-b">${L('Au verset', 'إلى الآية')}</label><input class="in" id="m-b" type="number" inputmode="numeric" min="1" max="${mc}" value="${m.b}"></div></div>
       <p class="note" id="m-note"></p><button class="btn2 main" data-act="mem-ok">${L('Appliquer', 'تطبيق')}</button><p class="small" style="margin-top:10px">${L('Le collier, le planning, les badges et la récitation suivent ce choix.', 'العقد والبرنامج والشارات والتسميع تتبع هذا الاختيار.')}</p></div>`
-        : `<div class="card" id="c-sour"><h2>${L('Sourate à mémoriser', 'السورة المراد حفظها')}</h2><p class="small">${L('La tâche Mémorisation est retirée. Remettez-la dans Tâches du programme pour choisir une sourate.', 'مهمة الحفظ مُزالة. يُرجى إرجاعها في مهام البرنامج لاختيار سورة.')}</p></div>`,
+        : `<div class="card" id="c-sour"><h2>${L('Sourate à mémoriser', 'السورة المراد حفظها')}</h2><p class="small">${L('La mémorisation n’est pas dans ce programme. Ajoutez-la dans Tâches du programme pour choisir une sourate.', 'الحفظ ليس ضمن هذا البرنامج. أضيفوه في مهام البرنامج لاختيار سورة.')}</p></div>`,
       has('j')
         ? `<div class="card" id="c-rev"><h2>${L('Sourates à réviser', 'السور المراد مراجعتها')}</h2><label class="lab" for="r-t">${L('Nom de la révision', 'اسم المراجعة')}</label><input class="in" id="r-t" dir="auto" maxlength="40" autocomplete="off" value="${esc(rName())}">
       <p class="lab">${L('Ajouter ou retirer un juz entier', 'إضافة أو إزالة جزء كامل')}</p><div class="chips">${JUZ.map(([k, f, a, lo, hi]) => `<button class="chip" data-act="juzp" data-k="${k}" aria-pressed="${allIn(lo, hi)}">${L(f, a)}</button>`).join('')}</div>
@@ -274,8 +302,8 @@ export function renderParent(P) {
       <div class="pg2">${SFR.map((f, i) => `<button class="sp${inL.has(i + 1) ? ' on' : ''}" data-act="revt" data-n="${i + 1}" aria-pressed="${inL.has(i + 1)}"><b>${i + 1}</b>${esc(L(f, SAR[i]))}</button>`).join('')}</div></details></div>`
         : '',
       carteConnues(who),
-      has('h')
-        ? `<div class="card" id="c-rec"><h2>${L('Récitation finale', 'التسميع الأخير')}</h2>${st.rec ? `<p class="okm">${L(`Récitation validée ${esc(dLow(st.rec.d))}.`, `تمّ تأكيد التسميع يوم ${esc(dLow(st.rec.d))}.`)}</p><button class="btn2" data-act="rec-undo">${L('Annuler la validation', 'إلغاء التأكيد')}</button>` : `<p class="small">${L(`${P.rec.length ? `Prévue ${P.rec.length > 1 ? 'le week-\u2060end du ' : 'le '}${esc(dLow(P.rec[0]))}. ` : ''}Quand ${who} a récité ${esc(mWhat())}, validez ici ou depuis sa mission du jour.`, `${P.rec.length ? `مقرّر يوم ${esc(dLow(P.rec[0]))}. ` : ''}عندما ${G('تسمّع', 'يسمّع')} ${who} ${esc(mWhat())}، يُرجى التأكيد هنا أو من مهمة اليوم.`)}</p><button class="btn2 main" data-act="rec-ok">${L('Valider la récitation', 'تأكيد التسميع')}</button>`}</div>`
+      has('h') && !enAttenteDuParent(st)
+        ? `<div class="card" id="c-rec"><h2>${L('Récitation finale', 'التسميع الأخير')}</h2>${st.rec ? `<p class="okm">${L(`Récitation validée ${esc(dLow(st.rec.d))}.`, `تمّ تأكيد التسميع يوم ${esc(dLow(st.rec.d))}.`)}</p>${recitationAcquise(st.rec) ? '' : `<button class="btn2" data-act="rec-undo">${L('Annuler la validation', 'إلغاء التأكيد')}</button>`}` : `<p class="small">${L(`${P.rec.length ? `Prévue ${P.rec.length > 1 ? 'le week-\u2060end du ' : 'le '}${esc(dLow(P.rec[0]))}. ` : ''}Quand ${who} a récité ${esc(mWhat())}, validez ici. Votre enfant peut aussi vous le demander avec « J’ai récité ».`, `${P.rec.length ? `مقرّر يوم ${esc(dLow(P.rec[0]))}. ` : ''}عندما ${G('تسمّع', 'يسمّع')} ${who} ${esc(mWhat())}، يُرجى التأكيد هنا. ويمكن لطفلكم أن يطلب ذلك بزر «لقد سمّعتُ».`)}</p><button class="btn2 main" data-act="rec-ok">${L('Valider la récitation', 'تأكيد التسميع')}</button>`}</div>`
         : '',
     ],
     recompenses: () => [
@@ -301,6 +329,8 @@ export function renderParent(P) {
       `<div class="card" id="c-bk"><h2>${L('Sauvegarde', 'النسخ الاحتياطي')}</h2><p class="small">${texteSauvegarde()}</p><button class="btn2 main" data-act="bk-copy">${L('Copier la sauvegarde', 'حفظ نسخة احتياطية')}</button>${framed ? '' : `<button class="btn2" data-act="bk-dl">${L('Télécharger la sauvegarde', 'تنزيل النسخة الاحتياطية')}</button>`}
       <label class="lab" for="bk-in">${L('Restaurer une sauvegarde', 'استرجاع نسخة احتياطية')}</label><textarea class="in ta" id="bk-in" rows="3" placeholder="${L('Collez ici le texte de la sauvegarde', 'ألصق هنا نص النسخة الاحتياطية')}"></textarea><button class="btn2" data-act="bk-load">${L('Restaurer', 'استرجاع')}</button><button class="btn2 danger" data-act="reset">${L('Tout effacer', 'مسح كل شيء')}</button>${backupExtras()}</div>`,
       `<div class="card"><h2>${L('Installer sur la tablette', 'التثبيت على اللوحة')}</h2>${app ? `<p class="okm">${L('L’application est installée sur cet appareil.', 'التطبيق مثبّت على هذا الجهاز.')}</p>` : L(`<ol class="steps"><li>Sur la tablette, ouvrez l’adresse de l’application dans Chrome.</li><li>Menu ⋮, puis «${NB}Ajouter à l’écran d’accueil${NB}» ou «${NB}Installer l’application${NB}».</li><li>Avec Family Link, si Chrome n’autorise que certains sites, ajoutez l’adresse dans Family Link, Paramètres (ou Contrôles), Google Chrome et Web.</li></ol>`, '<ol class="steps"><li>افتح عنوان التطبيق في Chrome على اللوحة.</li><li>القائمة ⋮، ثم «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».</li><li>مع Family Link، إذا كان Chrome لا يسمح إلا ببعض المواقع، أضف العنوان في تطبيق Family Link، ضمن إعدادات Google Chrome والويب.</li></ol>')}${framed ? `<p class="small">${L(`Vous regardez l’aperçu${NB}: pour la tablette, utilisez la version installable.`, 'هذه معاينة: للوحة، استخدم النسخة القابلة للتثبيت.')}</p><claude-share></claude-share>` : ''}</div>`,
+      carteRapports(),
+      carteTelephoneParent(),
     ],
   };
   const rub = ui.pr in RUBRIQUES ? ui.pr : '';
@@ -312,8 +342,9 @@ export function renderParent(P) {
   if (cadres.some(c => c[1] !== undefined) && window.scrollY !== page) window.scrollTo(0, page);
   $('#demenagement').innerHTML = carteDemenagement();
   $('#avis-code').innerHTML = avisCodeChange();
+  $('#p-rap').innerHTML = ui.pr ? '' : ligneRapports();
   /* à l'ouverture seulement : ailleurs, chaque rubrique montre ses demandes */
-  $('#attend').innerHTML = !ui.pr || ui.pr === 'enfants' ? attendReponse() : '';
+  $('#attend').innerHTML = ui.pr ? '' : attendReponse();
   rubriques(rub);
   if (termine(st)) {
     for (const id of ['c-tasks', 'c-sour', 'c-rev', 'c-rec']) {

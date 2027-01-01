@@ -29,6 +29,26 @@ const parties = () => [
     ),
   ],
   [
+    L('Les rapports techniques', 'التقارير التقنية'),
+    L(
+      'Si l’application a un problème, elle envoie un rapport technique, avec ou sans compte. Il contient la date, la ' +
+        'version de l’application, l’écran, le type d’erreur et l’endroit du code. Il ne contient rien sur votre enfant ni ' +
+        'sur vous, ni aucun numéro d’appareil. Il sert seulement à réparer l’application, et il est effacé après 30 jours.',
+      'إذا حدثت مشكلة في التطبيق، فإنه يرسل تقريرًا تقنيًا، بحساب أو من دون حساب. يتضمن التاريخ، وإصدار التطبيق، والشاشة، ' +
+        'ونوع الخطأ، ومكانه في الشيفرة. لا يتضمن أي شيء عن طفلكم ولا عنكم، ولا أي رقم للجهاز. يُستعمل فقط لإصلاح التطبيق، ' +
+        'ويُحذف بعد 30 يومًا.',
+    ),
+    L(
+      'L’envoi est activé au départ. Vous pouvez le refuser à tout moment, sur chaque appareil : case « Rapports ' +
+        'techniques », dans « Réglages et sauvegarde » sur la tablette, ou dans « Tablettes et compte » sur votre ' +
+        'téléphone. Supabase reçoit ces rapports et voit l’adresse IP de l’appareil, comme pour toute demande. Nous ne la ' +
+        'gardons pas avec le rapport.',
+      'الإرسال مفعّل في البداية. يمكنكم رفضه في أي وقت على كل جهاز: خانة «التقارير التقنية» في «الإعدادات والنسخ الاحتياطي» ' +
+        'على اللوحة، أو في «اللوحات والحساب» على هاتفكم. تستلم Supabase هذه التقارير وترى عنوان IP للجهاز، كما في كل طلب. ' +
+        'ولا نحتفظ به مع التقرير.',
+    ),
+  ],
+  [
     L('Avec un compte parent', 'مع حساب أحد الوالدين'),
     [
       L(
@@ -200,8 +220,8 @@ export const texteSuppression = () =>
       L('Dans l’application', 'داخل التطبيق'),
       [
         L(
-          'Ouvrez zahrati.app, choisissez « Je suis un parent » et connectez-vous.',
-          'افتحوا zahrati.app، واختاروا «أنا من الوالدين»، ثم سجّلوا الدخول.',
+          'Ouvrez zahrati.app, choisissez « Moi, le parent » et connectez-vous.',
+          'افتحوا zahrati.app، واختاروا «لي أنا، ولي الأمر»، ثم سجّلوا الدخول.',
         ),
         L(
           'Touchez « Tablettes et compte », puis « Supprimer mon compte ».',

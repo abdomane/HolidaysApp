@@ -1,8 +1,8 @@
 // Le mot du bonus : le parent écrit pourquoi il donne une étoile, l'enfant le lit.
-import {expect, test} from '@playwright/test';
 import {copieEnfant} from '../../src/core/copie.js';
 import {INSTANT, enfant, famille} from '../fixtures/jeux.js';
 import {espaceParent, lire, onglet, ouvrir} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 const jeu = (lang = 'fr', reste = {}) => famille([enfant('k1', 'Enfant A', reste)], {lang});
 const mot = (i, plus = {}) => ({id: `motnum${i}`, t: `Mot ${i}`, at: INSTANT, lu: 0, ...plus});

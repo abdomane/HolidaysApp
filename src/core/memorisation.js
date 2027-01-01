@@ -16,11 +16,11 @@ export function recit(all) {
   for (let i = all.length - 1; i > 0; i--) if (dow(all[i]) === 6) return all.slice(i, i + 2);
   return [all[all.length - 1]];
 }
-export function plan(k) {
+/* D : le jour où l'on se place, aujourd'hui sauf pour figer une journée passée (acquis.js). */
+export function plan(k, D = today()) {
   const s = k.s,
     T = TT(k),
     A = s.mem.a,
-    D = today(),
     all = span(s.start, s.end),
     rec = recit(all),
     r0 = rec[0] || '9999-99-99';
@@ -69,11 +69,11 @@ export function plan(k) {
 }
 /* L'objectif d'histoires d'un jour : un jour passé garde le sien, aujourd'hui et les jours à venir suivent
    le réglage. */
-export const objectif = (k, d) => {
+export const objectif = (k, d, T = today()) => {
   const x = k.d[d];
-  return d < today() && x && x.goal ? x.goal : k.s.goal;
+  return d < T && x && x.goal ? x.goal : k.s.goal;
 };
-export function isDone(k, d, id, row) {
+export function isDone(k, d, id, row, T = today()) {
   const x = k.d[d] || {};
   if (id === 'h')
     return row && row.kind === 'recit'
@@ -82,17 +82,19 @@ export function isDone(k, d, id, row) {
         ? !!(x.h && x.h.r)
         : Number(x.h && x.h.n) > 0 || !!(x.h && x.h.r);
   if (id === 'j') return (x.j || []).length > 0;
-  if (id === 'l') return (x.l || []).length >= objectif(k, d);
+  if (id === 'l') return (x.l || []).length >= objectif(k, d, T);
   if (id === 'e') return Number(x.e && x.e.p) > 0;
   if (id === 'a') return ((x.a && x.a.k) || []).length > 0 || !!((x.a && x.a.n) || '').trim();
   return !!(x.x && x.x[id] && x.x[id].k);
 }
-export function dayStat(k, d, P) {
+/* Un jour passé garde sa fleur (`x.g.f`), ou son absence de fleur : voir acquis.js. */
+export function dayStat(k, d, P, T = today()) {
   const row = P.by[d],
     type = k.s.types[d] || 'n',
     x = k.d[d];
-  const on = d < today() && x && Array.isArray(x.tk) && x.tk.length ? x.tk : k.s.tasks;
-  const rest = type === 'r' && !(row && row.kind === 'recit');
+  const g = d < T && x && x.g;
+  const on = d < T && x && Array.isArray(x.tk) && x.tk.length ? x.tk : k.s.tasks;
+  const rest = type === 'r' && !(g && g.f) && !(row && row.kind === 'recit');
   const req = rest
     ? []
     : on.filter(
@@ -100,9 +102,9 @@ export function dayStat(k, d, P) {
           (id !== 'h' || (row && row.kind !== 'shift' && row.kind !== 'rest')) &&
           (id !== 'j' || k.s.rev.l.length),
       );
-  const done = on.filter(id => isDone(k, d, id, row));
+  const done = on.filter(id => isDone(k, d, id, row, T));
   const n = req.filter(id => done.includes(id)).length;
-  return {row, req, done, n, full: req.length > 0 && n === req.length, rest, on};
+  return {row, req, done, n, full: g ? !!g.f : req.length > 0 && n === req.length, rest, on};
 }
 export function juzCount(k) {
   const c = {};

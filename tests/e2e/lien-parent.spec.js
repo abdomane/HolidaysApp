@@ -1,9 +1,9 @@
 // Le lien reçu par e-mail (invitation ou mot de passe oublié) : le parent choisit son mot de passe.
 // Le serveur est toujours simulé ici.
-import {expect, test} from '@playwright/test';
 import {enfant, famille} from '../fixtures/jeux.js';
 import {CLE, ouvrir} from '../support/app.js';
 import {PARENT, enfants, ligne, serveurParent} from '../support/serveur-parent.js';
+import {expect, test} from '../support/test.js';
 
 const NOUVEAU = 'un nouveau mot de passe';
 const lien = type =>

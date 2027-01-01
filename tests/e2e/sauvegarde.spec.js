@@ -1,7 +1,7 @@
 // Exporter sans secrets, restaurer sans rien perdre.
-import {expect, test} from '@playwright/test';
 import {defi, enfant, famille, malus} from '../fixtures/jeux.js';
 import {CLE, espaceParent, lire, ouvrir, rubrique} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 const AVANT = 'mesVacances.avantRestauration';
 const AILLEURS = 'GIDAILLEURS1';
@@ -56,15 +56,13 @@ test('F-04 : la restauration garde le code et la famille de la tablette', async 
   const donnees = jeu();
   donnees.fam.ap = 'tablette-1';
   await preparer(page, context, donnees);
-  // Une ancienne sauvegarde, qui contient encore un autre code et une clé Firebase.
-  const sync = {url: 'https://exemple.firebasedatabase.app', fam: 'CleDeFamilleFabriquee000', last: 0};
-  const ancienne = jeu({pin: '9999', sync});
+  // Une ancienne sauvegarde, qui contient un autre code.
+  const ancienne = jeu({pin: '9999'});
   ancienne.kids[0].bonus = 3;
   await restaurer(page, JSON.stringify(ancienne));
   await expect.poll(async () => (await lire(page)).kids[0].bonus).toBe(3);
   const apres = await lire(page);
   expect(apres.pin).toBe('1234');
-  expect(apres.sync).toBeUndefined();
   expect(apres.fam.ap).toBe('tablette-1');
   expect(Object.keys(apres.fam.malus.GIDTEST000k1)).toEqual(['mal0000001']);
 });

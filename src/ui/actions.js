@@ -1,7 +1,7 @@
 /* Actions déclenchées par les boutons (data-act). */
 import {SAR, SCN, SFR} from '../data/sourates.js';
 import {JUZ} from '../data/juz.js';
-import {MAXP, MAX_BA, MAX_HA, MAX_MOTIFS, MAX_RW, PIECES_PAR_ETOILE} from '../data/programme.js';
+import {MAXP, MAXT, MAX_BA, MAX_HA, MAX_MOTIFS, MAX_RW, PIECES_PAR_ETOILE} from '../data/programme.js';
 import {add, okISO, today} from '../core/dates.js';
 import {apercu} from '../core/apercu-plan.js';
 import {feuilleApercu} from './components/apercu.js';
@@ -14,6 +14,7 @@ import {obj, rng, safely} from '../core/outils.js';
 import {
   KEY1,
   LS,
+  ACQUIS_KEY,
   PLANS_KEY,
   UNDO_KEY,
   aLaMain,
@@ -28,6 +29,7 @@ import {
   store,
 } from '../state/store.js';
 import {avisLu, oublierEssais} from '../state/code.js';
+import {rapports} from '../sync/supabase/signaler.js';
 import {freshStore, int, normStore} from '../state/schema.js';
 import {
   ajouterTache,
@@ -55,6 +57,17 @@ import {day, kidName, retask} from '../state/enfant.js';
 import {defisConnus, dfTitle, dirty, famKid, malName, ranked, standings, unite} from '../regles/famille.js';
 import {PK, learned, mine, plan} from '../core/memorisation.js';
 import {newBadges, stars} from '../regles/etoiles.js';
+import {recitationAcquise} from '../core/acquis.js';
+import {
+  confirmer,
+  declarerRecitation,
+  enAttente,
+  pasEncore,
+  planPorteur,
+  retirerDeclaration,
+  validerSans,
+} from '../core/declaration.js';
+import {confirmation} from './views/recitation.js';
 import {afficher, changerConnues, creer, parSourate, renommer, retirer, verifier} from '../core/plans.js';
 import {accorderRecompense, refuserRecompense} from '../core/recompenses.js';
 import {
@@ -87,16 +100,8 @@ import {afterRestore, restore} from './restauration.js';
 import {ajouterMot, effacerMot, motLu} from './views/mots.js';
 import {ecrireObjectif} from './views/objectif.js';
 import {adresse, bump, buzz, go, plier, render, setLang, show, switchKid, sync} from './render.js';
-import {
-  SY,
-  afterFam,
-  awardPrizes,
-  famReset,
-  liee,
-  retirerEnLigne,
-  syncNow,
-  syncSoon,
-} from '../sync/famille.js';
+import {SY, awardPrizes, famReset, liee, retirerEnLigne, syncNow, syncSoon} from '../sync/famille.js';
+import {afterFam} from './rafraichir.js';
 import {lireCode} from '../sync/supabase/liaison.js';
 import {choisirPieces} from './components/pieces-a-donner.js';
 import {avantSuppression, changerValeur, ouvrirElement, supprimerElement} from './views/suivi-modifier.js';
@@ -158,12 +163,19 @@ import {ouvrirModeParent} from './views/mode-parent.js';
 import {enfantsChoisis} from './views/parent-suivi.js';
 import {closeSheet, confirmSheet, copy, openSheet, showText, toast} from './components/fenetres.js';
 import {ficheEnfant, kidSheet, onboard} from './components/profils.js';
+import {GESTES_DEPART, demanderSourates, oublierProgramme} from './components/programme.js';
 import {changerLangue, quiUtilise, rendreLaTablette} from './components/qui.js';
 import {recharger} from './recharger.js';
 import {codeOublie, demanderNouveauCode, parLeDelai} from './components/code-oublie.js';
-import {clavier, gate, toucheCode} from './components/porte.js';
+import {clavier, toucheCode} from './components/porte.js';
 import {juzSheet} from './components/fetes.js';
-import {TROP_DE_VERSETS, feuilleNouvelleSourate, lireSourate} from './components/sourate-a-memoriser.js';
+import {
+  SANS_SOURATE,
+  TROP_DE_VERSETS,
+  feuilleNouvelleSourate,
+  lireSourate,
+} from './components/sourate-a-memoriser.js';
+import {aChoisir} from '../core/choix-sourates.js';
 import {REFUS_TACHE, lireTacheLibre, proposerIdee, viderTacheLibre} from './components/tache-libre.js';
 
 function setLearned(n) {
@@ -215,6 +227,19 @@ function convert(b) {
   if (r.refus) return toast(L('Pas assez de pièces d’or.', 'لا تكفي العملات الذهبية.'));
   sync();
   toast(L(`+${N(q.p / PIECES_PAR_ETOILE, 'st')}`, `+${N(q.p / PIECES_PAR_ETOILE, 'st')}`));
+}
+/* La récitation dont le parent relit la confirmation définitive : [enfant, plan]. */
+let aConfirmer = [];
+/* Confirmée : la fête attend l'enfant, qui la verra en reprenant la tablette (components/fetes.js). */
+function repondreRecitation(k, faite) {
+  if (!faite) return;
+  sync();
+  toast(
+    L(
+      `Récitation confirmée${NB}: ${kidName(k)} verra son certificat.`,
+      `تم تأكيد التسميع: ستظهر الشهادة لـ ${kidName(k)}.`,
+    ),
+  );
 }
 function grant(b) {
   const k = enfantDe(b),
@@ -376,7 +401,31 @@ function messageDeMalus(enfant, m) {
     `خصم على ${enfant}: ${motif} (−${m.v}${part})`,
   );
 }
+/* Les plans du même nom et des mêmes dates, pour un ou plusieurs enfants ; sourates : {mem, rev}, celles que le parent
+   vient de choisir pour l'enfant affiché. */
+function creerLesPlans(cibles, saisie, sourates) {
+  let pid;
+  for (const k of cibles) {
+    const c = creer(k, saisie);
+    if (k === st) pid = c.pid;
+  }
+  afficher(st, pid);
+  Object.assign(st.s, sourates);
+  closeSheet(true);
+  ui.day = today();
+  ui.prev = null;
+  sync();
+  toast(
+    Object.keys(sourates).length
+      ? L('Plan créé.', 'تم إنشاء الخطة.')
+      : L(
+          'Plan créé. Réglez maintenant la sourate et les activités.',
+          'تم إنشاء الخطة. اضبطوا السورة والأنشطة الآن.',
+        ),
+  );
+}
 export const ACT = {
+  ...GESTES_DEPART,
   'pl-tout'() {
     ui.plOuvert = !ui.plOuvert;
     render();
@@ -421,8 +470,17 @@ export const ACT = {
     switchKid(b.dataset.id);
     render();
   },
+  /* à l'accueil de l'espace parent : la carte d'un enfant ouvre ses rubriques */
+  'pk-ouvrir': b => {
+    /* le même enfant garde le plan ouvert et les listes dépliées */
+    if (b.dataset.id !== st.id) switchKid(b.dataset.id);
+    ui.pr = 'enfant';
+    render();
+    window.scrollTo(0, 0);
+  },
   'kid-add': () => {
     ui.thTouched = false;
+    oublierProgramme();
     kidSheet('add');
   },
   'kid-edit': () => {
@@ -497,12 +555,37 @@ export const ACT = {
     x.h = {...h, r: !h.r, p: PK(st)};
     sync();
   },
-  recite: () =>
-    gate(() => {
-      const m = st.s.mem;
-      st.rec = {d: ui.day, at: Date.now(), n: m.n, a: m.a, b: m.b};
-      sync(true, {recit: true});
-    }, 'recit'),
+  /* l'enfant déclare ; le parent répond dans son espace (core/declaration.js) */
+  recite: b => {
+    if (!declarerRecitation(planPorteur(st, b.dataset.id), Date.now())) return;
+    sync();
+    toast(L('C’est envoyé à Papa ou Maman.', 'أُرسل إلى بابا أو ماما.'));
+  },
+  'recite-non': b => {
+    if (retirerDeclaration(planPorteur(st, b.dataset.id))) sync();
+  },
+  'rec-conf': b => {
+    const k = enfantDe(b),
+      v = k && planPorteur(k, b.dataset.id);
+    if (!v || !enAttente(v)) return;
+    const sur = confirmation(v);
+    if (!sur) return repondreRecitation(k, confirmer(v));
+    aConfirmer = [k.id, v.s.pid];
+    confirmSheet(sur.titre, sur.texte, 'rec-conf-ok', '', L('Confirmer', 'تأكيد'));
+  },
+  'rec-conf-ok': () => {
+    const k = store.kids.find(x => x.id === aConfirmer[0]),
+      v = k && planPorteur(k, aConfirmer[1]);
+    closeSheet(true);
+    if (v) repondreRecitation(k, confirmer(v));
+  },
+  'rec-non': b => {
+    const k = enfantDe(b),
+      v = k && planPorteur(k, b.dataset.id);
+    if (!v || !pasEncore(v)) return;
+    sync();
+    toast(L('Votre enfant pourra redemander.', 'يمكن لطفلكم أن يطلب مرة أخرى.'));
+  },
   'see-cert': () => {
     closeSheet(true);
     show('hashr');
@@ -587,34 +670,26 @@ export const ACT = {
       trop: L(`${MAXP} plans au plus.`, `${MAXP} خطة كحد أقصى.`),
       chevauche: L('Ces dates croisent un autre plan.', 'هذه التواريخ تتقاطع مع خطة أخرى.'),
       taches: L('Choisissez au moins une activité.', 'اختاروا نشاطًا واحدًا على الأقل.'),
+      sourate: SANS_SOURATE(),
     };
     if (!okISO(a) || !okISO(b)) return toast(MSG.dates);
     /* l'enfant affiché, puis les autres enfants cochés : tout est vérifié avant de créer quoi que ce soit */
     const cochés = $$('input[name="pl-kid"]:checked').map(x => x.value);
     const cibles = [st, ...store.kids.filter(k => k !== st && cochés.includes(k.id))];
-    const refus = cibles.map(k => [k, verifier(k, {start: a, end: b, tasks}).refus]).filter(([, r]) => r);
+    const sansSourate = k => k !== st && aChoisir(k, tasks).length > 0 && 'sourate';
+    const refus = cibles
+      .map(k => [k, verifier(k, {start: a, end: b, tasks}).refus || sansSourate(k)])
+      .filter(([, r]) => r);
     if (refus.length)
       return toast(
         cibles.length === 1
           ? MSG[refus[0][1]]
           : refus.map(([k, r]) => `${kidName(k)}${L(' : ', ': ')}${MSG[r]}`).join(L(' ; ', '؛ ')),
       );
-    let r;
-    for (const k of cibles) {
-      const c = creer(k, {t, ta, start: a, end: b, tasks});
-      if (k === st) r = c;
-    }
-    afficher(st, r.pid);
-    closeSheet(true);
-    ui.day = today();
-    ui.prev = null;
-    sync();
-    toast(
-      L(
-        'Plan créé. Réglez maintenant la sourate et les activités.',
-        'تم إنشاء الخطة. اضبطوا السورة والأنشطة الآن.',
-      ),
-    );
+    const suite = sourates => creerLesPlans(cibles, {t, ta, start: a, end: b, tasks}, sourates),
+      quoi = aChoisir(st, tasks);
+    if (!quoi.length) return suite({});
+    demanderSourates({quoi, plan: {per: st.s.per, start: a, end: b}, suite});
   },
   'plan-show': b => {
     if (!afficher(st, b.dataset.id)) return;
@@ -695,8 +770,26 @@ export const ACT = {
   'tk-on': b => {
     const id = b.dataset.id,
       nm = tName(id);
-    const apres = () => toast(L(`Tâche remise${NB}: ${nm}`, `أُعيدت المهمة: ${nm}`));
-    reglerPlan(k => remettreTache(k.s, id), {apres});
+    const apres = () => toast(L(`Tâche ajoutée${NB}: ${nm}`, `أُضيفت المهمة: ${nm}`));
+    const remettre = sourates =>
+      reglerPlan(
+        k => {
+          const r = remettreTache(k.s, id);
+          if (!r.refus) Object.assign(k.s, structuredClone(sourates));
+          return r;
+        },
+        {apres},
+      );
+    const quoi = st.s.tasks.length < MAXT ? aChoisir(st, [id]) : [];
+    if (!quoi.length) return remettre({});
+    demanderSourates({
+      quoi,
+      plan: st.s,
+      suite(sourates) {
+        closeSheet(true);
+        remettre(sourates);
+      },
+    });
   },
   'tk-idea': b => proposerIdee('tk', b.dataset.k),
   'tk-add': () => {
@@ -765,12 +858,12 @@ export const ACT = {
     setRev(basculerSourates(st.s.rev.l, [Number(b.dataset.n)]));
   },
   'rec-ok': () => {
-    const m = st.s.mem;
-    st.rec = {d: today(), at: Date.now(), n: m.n, a: m.a, b: m.b};
-    sync(true, {recit: true});
+    repondreRecitation(st, validerSans(st, Date.now()));
   },
   'rec-undo': () => {
+    if (recitationAcquise(st.rec)) return render();
     st.rec = null;
+    delete st.dem; // plus rien à fêter
     sync();
   },
   bonus: b => {
@@ -1490,7 +1583,8 @@ async function toutEffacer(suite) {
 }
 function wipe(suite) {
   if (!aLaMain()) return; // une autre fenêtre a pris la main pendant l'attente du réseau
-  if (LS) [UNDO_KEY, PLANS_KEY, KEY1, CLE_AVANT_REGLAGES, ...badKeys()].forEach(k => LS.removeItem(k));
+  if (LS)
+    [UNDO_KEY, PLANS_KEY, ACQUIS_KEY, KEY1, CLE_AVANT_REGLAGES, ...badKeys()].forEach(k => LS.removeItem(k));
   suivi.delier();
   famReset(); // arrête les échanges prévus
   ui.rlCode = '';
@@ -1503,6 +1597,7 @@ function wipe(suite) {
   applyTheme();
   ui.unlocked = false;
   oublierEssais();
+  rapports.oublier();
   ui.prev = null;
   ui.lastStars = null;
   saveNow();

@@ -1,7 +1,7 @@
 // Un seul gabarit d'en-tête : la même hauteur sur toutes les pages de l'enfant, et rien ne saute de l'une à l'autre.
-import {expect, test} from '@playwright/test';
 import {grandeFamille} from '../fixtures/jeux.js';
 import {creerProfil, espaceParent, fermer, onglet, ouvrir} from '../support/app.js';
+import {expect, surveiller, test} from '../support/test.js';
 
 const croisent = (a, b) =>
   a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
@@ -92,6 +92,7 @@ for (const lang of ['fr', 'ar'])
   }) => {
     const mesurer = async genre => {
       const appareil = await browser.newContext();
+      await surveiller(appareil);
       const page = await appareil.newPage();
       const donnees = {...grandeFamille(), lang};
       for (const k of donnees.kids) k.s.g = genre;
@@ -126,7 +127,7 @@ for (const lang of ['fr', 'ar'])
   }) => {
     const erreurs = await ouvrir(page, {...grandeFamille(), lang});
     await fermer(page);
-    await expect(page.locator('#barre svg.drap, #barre [data-act="lang"]')).toHaveCount(0);
+    await expect(page.locator('#barre svg.drap:visible, #barre [data-act="lang"]:visible')).toHaveCount(0);
     const boite = s => page.locator(s).boundingBox();
     const milieu = b => b.y + b.height / 2;
     for (const [largeur, hauteur] of [

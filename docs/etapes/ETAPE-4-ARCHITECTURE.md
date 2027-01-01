@@ -3,6 +3,11 @@
 Inventaire de lecture seule pour préparer le travail manuellement. Aucun changement de code n’est proposé comme déjà
 appliqué. Les extraits et emplacements ci-dessous décrivent les imports présents dans le dépôt au 2026-12-30.
 
+**Fait le 2026-12-31** : les sections 1 et 2 et, dans la section 4, les règles ESLint de `src/state/**` et
+`src/sync/**`. `src/main.js` branche l'alerte, la saisie en cours et l'affichage après un échange ; `softRender`,
+`afterFam` et l'annonce d'un malus sont dans `src/ui/rafraichir.js`. Restent la section 3 (`ui/` vers `sync/`), sa
+règle ESLint et le contrôle des cycles. Le texte ci-dessous décrit le dépôt d'avant.
+
 ## 1. État → interface : dépendance à retirer en premier
 
 - `src/state/store.js:4` importe `showAlert` depuis `src/ui/alerte.js`.

@@ -1,10 +1,10 @@
 // Les plans de vacances depuis le téléphone du parent : les lire, en créer, les renommer, changer leurs dates, les
 // retirer ; et l'aperçu « avant → après », sur le téléphone comme sur la tablette.
-import {expect, test} from '@playwright/test';
 import {AUJOURDHUI, enfant, famille, jour, journee} from '../fixtures/jeux.js';
 import {espaceParent, lire, ouvrir} from '../support/app.js';
 import {NOTE, mesureNote} from '../support/note.js';
 import {JOURS, ligneDe, monter, ouvrirPlan, photo, rangs, tient} from '../support/plans-telephone.js';
+import {expect, test} from '../support/test.js';
 
 const A = 'GIDTEST000k1';
 const B = 'GIDTEST000k2';
@@ -19,7 +19,7 @@ const TEXTES = {
     cree: 'Plan créé. La tablette le recevra bientôt.',
     enregistre: 'Enregistré. La tablette le recevra bientôt.',
     croise: 'Enfant A : Ces dates croisent un autre plan.',
-    apercu: 'Ce changement retire des étoiles',
+    apercu: 'Ce changement retire ce qui était gagné',
     garder: 'Ne rien changer',
     renommer: 'Renommer',
     supprimer: 'Retirer « Vacances de février » ?',
@@ -37,7 +37,7 @@ const TEXTES = {
     cree: 'تم إنشاء الخطة. ستستلمها اللوحة قريبًا.',
     enregistre: 'تمّ الحفظ. ستستلمه اللوحة قريبًا.',
     croise: 'Enfant A: هذه التواريخ تتقاطع مع خطة أخرى.',
-    apercu: 'هذا التغيير ينقص النجوم',
+    apercu: 'هذا التغيير ينقص ما تم كسبه',
     garder: 'إبقاء كل شيء',
     renommer: 'إعادة تسمية',
     supprimer: 'إزالة «عطلة فبراير»؟',
@@ -106,7 +106,7 @@ for (const [lang, T] of Object.entries(TEXTES)) {
     expect(erreurs).toEqual([]);
   });
 
-  test(`des dates qui retirent des étoiles sont d’abord montrées (${lang})`, async ({page}) => {
+  test(`des dates qui retirent des journées sont d’abord montrées (${lang})`, async ({page}) => {
     const {base, erreurs} = await monter(page, {lang});
     await ouvrirPlan(page, 'planhiver1');
     const avancer = async () => {
@@ -196,7 +196,7 @@ for (const [lang, T] of Object.entries(TEXTES)) {
     expect(erreurs).toEqual([]);
   });
 
-  test(`sur la tablette aussi, des dates qui retirent des étoiles sont montrées (${lang})`, async ({
+  test(`sur la tablette aussi, des dates qui retirent des journées sont montrées (${lang})`, async ({
     page,
   }) => {
     const kid = enfant('k1', 'Enfant A', {jours: {...JOURS, [AUJOURDHUI]: journee()}});

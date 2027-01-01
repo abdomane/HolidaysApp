@@ -31,12 +31,10 @@ export function feuilleApercu(kid, pid, r, {confirmer, envoi = ''}) {
   const titre = moinsDEtoiles
     ? L('Ce changement retire des étoiles', 'هذا التغيير ينقص النجوم')
     : L('Ce changement retire ce qui était gagné', 'هذا التغيير ينقص ما تم كسبه');
-  const passe = r.passe
-    ? L('Il recalcule aussi les jours passés de ce plan.', 'يعيد أيضًا حساب الأيام الماضية في هذه الخطة.')
-    : L(
-        'Il compte dès aujourd’hui. Les jours passés ne changent pas.',
-        'يُحتسب ابتداءً من اليوم. لا تتغير الأيام الماضية.',
-      );
+  const passe = L(
+    'Il compte dès aujourd’hui : les jours passés gardent leurs étoiles et leurs pièces.',
+    'يُحتسب ابتداءً من اليوم: تحتفظ الأيام الماضية بنجومها وعملاتها.',
+  );
   const jours = r.recitation?.map(d => dShort(d).toLowerCase()).join(L(' et ', ' و'));
   const point = jours?.endsWith('.') ? '' : '.'; // « 21 déc. » a déjà le sien
   const recitation = jours

@@ -22,7 +22,7 @@ import {renderDefis} from './views/defis.js';
 import {renderSuiviFamille} from './views/suivi-famille.js';
 import {gate} from './components/porte.js';
 import {majBarre} from './components/qui.js';
-import {celebrate} from './components/fetes.js';
+import {celebrate, feterRecitation} from './components/fetes.js';
 
 const actif = (b, oui) => (oui ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
 /* L'onglet Défis seulement si l'enfant en a. La sourate est dans le Jardin : un sélecteur passe de l'un à l'autre. */
@@ -41,6 +41,7 @@ function majOnglets() {
   $$('#duo button').forEach(b => actif(b, b.dataset.v === ui.view));
 }
 export function render(P = plan(st)) {
+  document.documentElement.toggleAttribute('data-neuf', !st.ok);
   if (ui.fa) return renderSuiviFamille();
   decorer();
   majBarre();
@@ -60,6 +61,7 @@ export function render(P = plan(st)) {
   else if (ui.view === 'tresor') renderTresor(P);
   else if (ui.view === 'defis') renderDefis();
   else renderParent(P);
+  feterRecitation();
   if (key && !document.contains(ae)) {
     // le bouton a disparu avec la mission repliée ou dépliée : on reste dans cette mission
     const el = $(key) || (pan && ($(`#${pan} .pmod`) || $(`#${pan} h3`)));
@@ -107,7 +109,7 @@ export function sync(full = true, extra = {}) {
   ui.prev = {d, done: ds.done, full: ds.full};
   const nb = newBadges(st, P);
   if (nb.length) cel.badges = nb;
-  if (cel.full || cel.badges || cel.recit || cel.gift || cel.prize) setTimeout(() => celebrate(cel), 380);
+  if (cel.full || cel.badges || cel.gift || cel.prize) setTimeout(() => celebrate(cel), 380);
   save();
 }
 /* L'adresse de l'écran affiché, avec l'onglet des Résultats s'il n'est pas le premier. */

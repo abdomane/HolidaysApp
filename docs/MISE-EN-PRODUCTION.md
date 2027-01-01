@@ -8,10 +8,15 @@ elle seule. Claude ne demande et ne reçoit jamais un mot de passe.
 
 ## Où on en est
 
+**Au 2027-01-01.** Le dépôt contient 17 migrations. D'après les notes du projet (relève du 2026-12-29), **les 15
+premières sont en production** ; la 16 et la 17 ne sont installées nulle part, et la version du 2026-12-28 (PR 92) est publiée sur `https://zahrati.app/`. Ce n'est pas contrôlé
+dans Supabase : les cases plus bas restent vides tant que le propriétaire ou Claude ne l'a pas vu dans chaque projet
+(« Database » > « Migrations »). Une migration installée ne veut pas dire que son essai est fait.
+
 |                           | Test (`HolidaysApp-TST`)          | Production (`HolidaysApp-PRD`) |
 | ------------------------- | --------------------------------- | ------------------------------ |
 | Inscription publique      | fermée                            | fermée                         |
-| Tables et règles d'accès  | migrations 1 à 10                 | migrations 1 à 10              |
+| Tables et règles d'accès  | 1 à 14 ; la 15 est à contrôler    | 1 à 15, à contrôler            |
 | Fonction de liaison       | installée                         | installée                      |
 | Compte parent et famille  | un compte d'essai                 | compte du propriétaire         |
 | Écrans dans l'application | visibles sur l'ordinateur de dév. | publiés et visibles            |
@@ -48,7 +53,7 @@ projet. Sans elles, les tablettes reliées affichent « Pas de connexion » pour
 
 **Migration 13 et fonction `accepter-invitation` (inviter un parent, mot de passe oublié)**, après la 12, avec un « oui »
 pour chaque projet. Sans la migration, la carte « Inviter un parent » reste cachée. Sans la fonction ou sans envoi
-d'e-mails, « J'ai un code d'invitation » et « Mot de passe oublié » répondent par une erreur.
+d'e-mails, « J'ai un code » et « Mot de passe oublié » répondent par une erreur.
 
 1. [x] 🧑 Créer le compte Gmail de l'application, avec un mot de passe d'application. Régler l'envoi (SMTP) dans Supabase,
        projet de test (2026-12-26 : une invitation est arrivée, dans les indésirables). Reste la production. Textes des
@@ -80,7 +85,101 @@ cours sont repris.
 - [ ] 🧑 Avec des comptes d'essai : deux groupes, un défi dans chacun, et vérifier qu'aucun ne voit l'autre.
 - [ ] 🤖 La même migration en production, à la fusion dans `main`.
 
-**Passer à zahrati.app** ([ADR 0006](adr/0006-zahrati-app.md)), après les migrations 11 à 14 :
+**Migration 16 (effacement automatique)**, après la publication de la bascule, avec un « oui » pour chaque projet.
+Installée, elle **compte sans effacer**, chaque nuit à 3 h 17 (heure universelle). Elle n'efface qu'une fois activée.
+Étude : [conception-effacement.md](securite/conception-effacement.md).
+
+Ce qu'elle efface : les données en ligne d'une famille 7 jours après son retrait d'accord (restent la famille, avec ses
+dates, et le compte du parent), les réponses traitées depuis 30 jours ou jamais reçues 30 jours après leur date limite,
+les comptes jamais confirmés après 7 jours, les codes périmés. Ce qu'elle n'efface jamais : une famille active, une
+tablette d'une autre famille, un compte confirmé, un administrateur. Rien sur les tablettes ne change.
+
+Les commandes se tapent dans Supabase, « SQL Editor ». D'abord tout sur le projet de **test**, puis en production :
+
+1. [ ] 🧑 Faire un export et le vérifier : [SAUVEGARDE-DE-LA-BASE.md](SAUVEGARDE-DE-LA-BASE.md), parties 2 et 3. Après un
+       effacement, c'est le seul retour possible.
+2. [ ] 🤖 Installer `20270101000016_effacement_auto.sql`. Si l'installation s'arrête sur `pg_cron`, ne rien forcer :
+       rien n'est installé, et l'étude est à revoir.
+3. [ ] 🧑 Lancer un passage à blanc, puis lire le résultat :
+
+   ```sql
+   select private.effacer_chaque_jour();
+   select type, etat, a_blanc, familles, lignes, erreur from private.effacements order by id desc limit 5;
+   ```
+
+   Chaque ligne doit dire `ok` et `a_blanc` = `true`. Une ligne `bloque` : trop de familles ou de comptes à la fois.
+
+4. [ ] 🧑 Regarder qui serait effacé, **une requête à la fois** (l'éditeur ne montre que la dernière). Le résultat montre des adresses : ne le copie ni dans une conversation, ni dans le
+       dépôt. **Un doute sur une ligne : n'active pas.**
+
+   ```sql
+   select id, retrait_demande_le from public.familles where id in (select private.familles_a_effacer());
+   ```
+
+   ```sql
+   select u.email, u.created_at from auth.users u join private.comptes_a_effacer() c on c.compte = u.id;
+   ```
+
+5. [ ] 🧑 Laisser passer deux nuits. La deuxième commande de l'étape 3 doit montrer un passage par nuit. La page
+       `admin/`, bouton « Effacement des données », montre la même chose, une fois publiée.
+6. [ ] 🧑 Production seulement : allumer et essayer le veilleur (ci-dessous), **avant** d'activer.
+7. [ ] 🧑 Activer : `select private.regler_effacement('actif');` répond `actif`. Le premier effacement a lieu la nuit
+       suivante. Le lendemain, relire le journal : `a_blanc` = `false`.
+
+**Tout arrêter**, à tout moment : `select private.regler_effacement('arret');` répond `arret`. Revenir au comptage seul :
+`'blanc'`. Savoir où on en est : `select private.mode_effacement();`. Ce qui est déjà effacé ne revient pas.
+
+**Si une ligne dit `bloque`** : refaire l'étape 4. Si tout est normal, lancer une seule fois avec un seuil plus haut, par
+exemple `select private.effacer_chaque_jour(false, p_max_familles => 4);`. **Si elle dit `erreur`** : rien de ce type n'a
+été effacé ; donner à Claude le contenu de la colonne `erreur`, qui ne contient aucune donnée de famille.
+
+**Le veilleur** ([tâche GitHub](../.github/workflows/veilleur-effacement.yml)) demande chaque matin à la production si
+tout va bien. Il reste éteint tant que tu ne l'allumes pas : sans la migration 16, il se tromperait chaque jour.
+
+1. [ ] 🧑 GitHub, le dépôt > « Settings » > « Secrets and variables » > « Actions » > onglet « Variables » > « New repository
+       variable ». Nom : `VEILLEUR_EFFACEMENT`. Valeur : `oui`.
+2. [ ] 🧑 Essayer l'alerte. Supabase, production : `select private.regler_effacement('arret');`. GitHub > « Actions » >
+       « Veilleur de l'effacement » > « Run workflow » : la tâche devient rouge, avec le mot `alerte`, et un e-mail
+       arrive. Sinon : GitHub, ton profil > « Settings » > « Notifications » > « Actions » > « Email ».
+3. [ ] 🧑 Remettre : `select private.regler_effacement('blanc');`, puis « Run workflow ». La tâche devient verte : `ok`.
+       Si elle reste rouge, l'écran « Effacement des données » dit pourquoi.
+
+| Ce que le veilleur écrit | Quand                                                                                                                         |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `ok`, pas d'e-mail       | mode `actif` ou `blanc`, un passage cette nuit, sans erreur, et personne n'attend depuis trop longtemps                       |
+| `alerte`                 | mode `arret` ; aucun passage depuis 26 heures ; erreur ou blocage ; une famille en retard d'un jour, **même en mode `blanc`** |
+| `silence`                | la base ne répond pas : projet en pause, panne, ou migration 16 absente                                                       |
+
+Après `alerte`, ouvre l'écran « Effacement des données ». Après `silence`, regarde d'abord si le projet Supabase est en
+pause. Pour éteindre le veilleur, mets la variable à `non`. Tant qu'il est éteint, relis le journal une fois par semaine,
+avec l'export. GitHub éteint aussi une tâche planifiée après 60 jours sans activité dans le dépôt : ouvre l'écran de temps
+en temps.
+
+**Migration 17 (rapports techniques)**, après la 16, avec un « oui » pour chaque projet. Sans elle, l'application se tait :
+rien ne s'affiche, et elle ne réessaie que le lendemain. Étude : [conception-erreurs.md](securite/conception-erreurs.md).
+
+1. [ ] 🤖 Installer `20270101000017_erreurs.sql` sur le projet de **test**.
+2. [ ] 🧑 Supabase, « SQL Editor » : `select public.signaler_erreur('0000000', 'jardin', 'Error', '1:1');`, puis
+       `select * from private.erreurs;`. Une ligne doit s'afficher.
+3. [ ] 🧑 Page `admin/` de la version d'essai, « Erreurs techniques » : la même erreur, une fois. Elle s'effacera seule.
+4. [ ] 🧑 Le lendemain : `select status, start_time from cron.job_run_details order by start_time desc limit 5;`. Un passage
+       à 3 h 37 doit dire `succeeded`.
+5. [ ] 🧑 Relire en arabe la partie « Les rapports techniques » de la politique et les deux messages du réglage. Le
+       reste est relu, et `VERSION_ACCORD` ne change pas (étude, partie 7).
+6. [ ] 🤖 Installer en production, **avant** de publier la version qui envoie les rapports. 🧑 Puis l'étape 4.
+7. [ ] 🧑 Allumer l'alerte : GitHub, variable `VEILLEUR_ERREURS`, valeur `oui` (même endroit que `VEILLEUR_EFFACEMENT`,
+       ci-dessus). Puis « Actions » > « Veilleur des erreurs de l'application » > « Run workflow » : vert, avec `ok`.
+
+| Ce que ce veilleur écrit | Quand                                                                                          |
+| ------------------------ | ---------------------------------------------------------------------------------------------- |
+| `ok`, pas d'e-mail       | aucune erreur nouvelle hier                                                                    |
+| `alerte`                 | une erreur est apparue hier pour la première fois dans sa version ; ou le ménage ne passe plus |
+| `silence`                | la base ne répond pas : projet en pause, panne, ou migration 17 absente                        |
+
+Après `alerte`, ouvre « Erreurs techniques », et donne à Claude la version et l'endroit du code.
+
+**Passer à zahrati.app** ([ADR 0006](adr/0006-zahrati-app.md)), après les migrations 11 à 14 (la 15 est venue ensuite,
+avec la publication du 2026-12-28). L'adresse répond : contrôlé le 2026-12-31. Les autres étapes sont à confirmer :
 
 1. [ ] 🤖 Redéployer `relier-tablette` et installer `accepter-invitation` en production : elles contiennent l'adresse.
 2. [ ] 🧑 Supabase, projet de production : « Site URL » et adresse autorisée `https://zahrati.app/`, envoi des e-mails, modèles.
@@ -277,13 +376,15 @@ que la tablette, et aucun envoi n'est resté bloqué plus d'une journée sans ra
 | Plus rien n'arrive, partout          | 🧑 tableau de bord : projet en pause ? « Resume project » ; les tablettes renvoient ensuite                                                                                                                                                                                                                                          |
 | Mot de passe oublié                  | 🧑 « Users » > le compte > « Send password recovery » : le lien reçu ouvre « Choisir mon mot de passe » (voir « Inviter un parent par e-mail »). Si aucun e-mail n'arrive : créer un compte avec une **autre** adresse, le rattacher avec `rattacher-a-la-famille.sql`, **puis** supprimer l'ancien (la base refuse l'ordre inverse) |
 | Téléphone perdu                      | 🧑 fermer les sessions du compte (« SQL Editor », table `auth.sessions`) ; l'accès peut durer encore une heure. **Pas encore essayé** : 🤖 à préparer et essayer sur le test                                                                                                                                                         |
-| Base perdue                          | refaire les étapes 1 à 3 et relier les tablettes : elles renvoient leur copie                                                                                                                                                                                                                                                        |
+| Base perdue                          | [SAUVEGARDE-DE-LA-BASE.md](SAUVEGARDE-DE-LA-BASE.md), partie 7. Sans export : étapes 1 à 3, puis relier les tablettes                                                                                                                                                                                                                |
 
 **La tablette reste la source.** La copie en ligne ne sait pas la restaurer : garder la sauvegarde en texte. L'offre
-gratuite n'a pas de sauvegarde automatique.
+gratuite n'a pas de sauvegarde automatique. Un export chiffré se fait chaque semaine :
+[guide](SAUVEGARDE-DE-LA-BASE.md).
 
 ## Pas encore prêt, et accepté pour la famille seulement
 
-- L'effacement automatique après 24 mois et la suppression du compte par le parent.
-- L'effacement après une demande de retrait se fait à la main : à regarder souvent, le délai légal est d'un mois.
+- L'effacement automatique après 24 mois. La suppression du compte par le parent est codée (migration 14), pas essayée.
+- L'effacement après une demande de retrait se fait à la main tant que la migration 16 n'est pas installée et activée : à
+  regarder souvent, le délai légal est d'un mois.
 - Aucun e-mail n'est envoyé : personne n'est prévenu d'une demande de retrait.

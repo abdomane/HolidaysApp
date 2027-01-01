@@ -1,4 +1,6 @@
-/* Zahrati : fonctionne hors connexion. Le cache se met à jour en arrière-plan. */
+/* Zahrati : fonctionne hors connexion. Le cache d'une version est rempli à son installation, puis ne change plus : ses
+   fichiers vont ensemble. Une publication arrive par un nouveau sw.js, qui remplit son propre cache ; tant que son
+   installation n'a pas réussi, l'ancienne version reste entière. */
 const CACHE = 'mes-vacances-v6';
 const FILES = ['./', './index.html', './fonts.css', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
@@ -48,9 +50,9 @@ self.addEventListener('fetch', e => {
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
     const hit = await c.match(req, {ignoreSearch: true});
-    const net = fetch(req, {cache: 'no-cache'}).then(r => { if (r && r.ok) c.put(req, r.clone()); return r; });
-    if (hit) { e.waitUntil(net.catch(() => {})); return servir(hit); }
-    try { return await net; }
-    catch { return servir(await c.match('./index.html')) || Response.error(); }
+    if (hit) return servir(hit);
+    try { return await fetch(req, {cache: 'no-cache'}); }
+    /* hors connexion, index.html remplace une page, jamais un script ou un autre fichier */
+    catch { return (req.mode === 'navigate' && servir(await c.match('./index.html'))) || Response.error(); }
   })());
 });

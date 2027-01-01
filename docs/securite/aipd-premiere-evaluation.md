@@ -1,5 +1,8 @@
 # Faut-il une analyse d'impact (AIPD) ? Première évaluation
 
+> **Mention du 2026-12-31**, sans toucher au texte : l'application n'utilise plus Firebase
+> ([ADR 0005](../adr/0005-une-seule-base.md)). Le risque lié à la clé partagée décrit l'état d'alors.
+
 **Écrite le 2026-12-26. Ce n'est pas un avis juridique.** L'analyse complète est dans
 [aipd.md](aipd.md), qui fait foi pour les risques et les mesures.
 

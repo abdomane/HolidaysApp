@@ -1,5 +1,9 @@
 # Conception de sécurité : suivi parent sur Supabase
 
+> **Document historique (2026-12-31).** Firebase est abandonné : défis et malus passent par Supabase depuis les
+> migrations 11 et 12 ([ADR 0005](../adr/0005-une-seule-base.md)). Les phrases qui les laissent sur Firebase sont
+> dépassées. Les règles d'accès et les choix T1 à T10 restent la référence.
+
 **Validé par le propriétaire le 2026-12-22** : les tables, les choix T1 à T10 et les décisions 1 à 12, avec la
 recommandation de chaque ligne. Aucune clé ni mot de passe ici.
 
@@ -424,7 +428,7 @@ La validation prend effet **à la prochaine ouverture de l'application sur la ta
 
 **État du code** : habitudes, bonnes actions et conversions sont faites (`src/core/reponses.js`,
 `src/sync/supabase/envoi.js`). La tablette applique, enregistre, envoie sa copie, puis confirme : une étape qui échoue
-est refaite au passage suivant, chaque minute. Un parent peut annuler sa réponse tant qu'elle n'est pas appliquée.
+est refaite au passage suivant (15 minutes au plus). Un parent peut annuler sa réponse tant qu'elle n'est pas appliquée.
 Essayé avec succès par le propriétaire sur la version d'essai, avec le projet de test, le 2026-12-23. Les récompenses
 sont codées depuis, pas encore essayées en ligne.
 
@@ -468,8 +472,10 @@ session du parent. Ne publie sous ce compte aucun autre site qui charge du code 
 - Supabase recommande un export régulier avec `supabase db dump`, gardé ailleurs ;
 - un projet gratuit est mis en pause après une semaine de faible activité.
 
-**Non vérifié** : si cet export contient les comptes (probablement pas par défaut) ; s'il demande Docker (installé
-sur ce poste, pas l'outil `supabase`). Aucune restauration n'a été essayée.
+**Essayé le 2027-01-01**, en local, avec des données inventées : `supabase db dump` seul ne sort que la structure, sans
+aucune ligne. Avec `--data-only`, il sort les données, dont les comptes et leurs mots de passe hachés, et `private`. Il
+demande Docker et écrit deux fichiers en clair, lus à deux instants différents. L'outil du dépôt le remplace : un seul
+instantané, chiffré, et une restauration comparée table par table ([guide](../SAUVEGARDE-DE-LA-BASE.md)).
 
 **Plan de secours** (recommandé pour la phase familiale) : la tablette reste la source. Si la base est perdue, on
 recrée la structure à partir du dépôt, les deux comptes à la main, on relie les tablettes et elles renvoient leurs

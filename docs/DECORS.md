@@ -32,7 +32,7 @@ Aïd pendant l'été). Le parent garde le dernier mot sur sa tablette : « Autom
 
 - Table `decors`, 20 décors lus au plus. Seul un compte de `private.administrateurs` y écrit, et la base le vérifie à
   chaque demande. Être propriétaire d'une famille ne suffit pas.
-- Une tablette qui a au moins un enfant, même non reliée, appelle la seule fonction ouverte à tous, `decors_publies`. Elle n'envoie rien sur
+- Une tablette qui a au moins un enfant, même non reliée, appelle une fonction ouverte à tous, `decors_publies`. Elle n'envoie rien sur
   l'enfant : seulement l'empreinte des décors qu'elle a déjà.
 - Sans réseau, elle garde les derniers décors reçus (`mesVacances.decors`), sinon ceux de `src/data/periodes.js`.
 - La photo est réduite dans le navigateur (640 × 360, 80 000 caractères au plus) et rangée dans la ligne.

@@ -4,9 +4,13 @@
 
 L'ancienne clé `mesVacances.v1` est migrée au démarrage si `v2` est absente.
 
+À part, et jamais dans la sauvegarde exportée : `zahrati.rapports` (`non` : le parent refuse les rapports techniques ; gardée
+par « Tout effacer ») et `zahrati.erreurs` (les rapports qui attendent ; effacée par « Tout effacer »). Voir
+[conception-erreurs.md](securite/conception-erreurs.md).
+
 ```
 store = {
-  v: 3,                                   // 3 : plans de vacances (kid.pl)
+  v: 4,                                   // 3 : plans de vacances (kid.pl) ; 4 : passé acquis (journée.g)
   lang: 'fr' | 'ar',
   pin: '1234' | '',                        // code parent en clair (F-10)
   cur: identifiant du profil affiché,
@@ -20,7 +24,7 @@ kid = {
   gid,                                     // identifiant partagé avec la famille
   ok,                                      // profil créé
   prix: [ { id, t, v, at } ],
-  pl: [ { s, d, rec, old } ],              // autres plans de vacances, 11 au plus
+  pl: [ { s, d, rec, old, dem? } ],        // autres plans de vacances, 11 au plus
   s: { pid, t, ta?,                        // identifiant, titre en français et titre en arabe (facultatif)
        name, g: 'f'|'m', theme, start, end, per, cdl, goal,
        tasks: [ 'h','j','l','e','a','c…' ],
@@ -30,8 +34,11 @@ kid = {
        mem: { n, a, b },                   // sourate, versets a à b
        rev: { t, auto, j, l: [ n° de sourates ] } },
   d: { 'AAAA-MM-JJ': journée },
-  rec: { d, at, n, a, b } | null,          // récitation en cours
+  rec: { d, at, n, a, b, s } | null,       // récitation en cours ; s : jours suivants, à 2 étoiles
   old: [ récitations ],
+  dem: { at, n, a, b, s, f?, e? },         // « J'ai récité », facultatif. at : heure de la déclaration ; f : jours dont
+                                           // la fleur attend la réponse ; e : absent (attend le parent), 'non' (« Pas
+                                           // encore »), 'ok' (confirmée, à fêter). Reste sur la tablette
   bonus, seen: [ badges vus ],
   rw: { list, req, got }                   // catalogue, demandes, obtenues ; chaque nom : t (français), a (arabe, facultatif)
   ba: { list, req, got, conv, creq }       // pièces d'or : catalogue des bonnes actions, déclarées,
@@ -42,6 +49,7 @@ kid = {
 journée = {
   tk: [ tâches de ce jour-là ],
   goal: 1..6,                              // histoires demandées ce jour-là
+  g: { e: {tâche: 1}, p: {tâche: pièces}, f: 1 },  // jour passé : ce qu'il a rapporté, acquis
   h: { n, at, p, r },                      // mémorisation
   j: [ n° de sourates révisées ],
   l: [ { t, at } ],                        // histoires
@@ -51,10 +59,17 @@ journée = {
 }
 ```
 
+**Un plan sans mémorisation** garde dans `mem` la valeur de repli (Al-Hashr, 1 à 24), jamais montrée ; **sans
+révision**, `rev` est vide. « Aucune sourate choisie » n'a pas de champ : `src/core/choix-sourates.js` le déduit (mission
+absente du plan, valeur de repli intacte ou Juz Amma entier, aucune trace de récitation ni de journée). Conséquence : si
+un parent retire Al-Hashr 1 à 24 avant que rien ne soit noté, puis remet la mémorisation, la sourate lui est redemandée.
+
 Dates calendaires locales `AAAA-MM-JJ` ; horodatages en millisecondes.
 
-Autres clés : `mesVacances.illisible.<horodatage>` (données non lues, mises de côté) et
-`mesVacances.avantRestauration` (état précédant la dernière restauration).
+Autres clés : `mesVacances.illisible.<horodatage>` (données non lues, mises de côté),
+`mesVacances.avantRestauration` (état précédant la dernière restauration), `mesVacances.avantPlans` et
+`mesVacances.avantAcquis` (données d'avant les versions 3 et 4). La dernière est retirée si la place manque pour
+enregistrer.
 
 ## En ligne (Supabase) : défis, malus et groupes
 

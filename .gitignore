@@ -9,9 +9,13 @@ Thumbs.db
 # Ne jamais versionner une sauvegarde reelle de l application (PIN, cle de famille).
 sauvegarde*.json
 mes-vacances-sauvegarde*.json
+# Ni un export chiffre de la base en ligne (supabase/outils/sauvegarde.mjs).
+*.sauvegarde
+*.sauvegarde.partiel
 test-results/
 dist-test/
 dist-essai/
+.trouver-erreur/
 playwright-report/
 
 # Graphe de connaissances genere par graphify.

@@ -15,15 +15,15 @@ const autrePlan = (kid, pid, t, ta, start, end) => ({
   old: [],
 });
 /* Le premier enfant : un plan passé, le plan en cours avec cinq journées, un plan à venir. Le second : le même plan
-   en cours, sans journée. */
-function enfants({jours = JOURS, ...plus} = {}) {
+   en cours, sans journée ; frere : ses réglages. */
+function enfants({jours = JOURS, frere, ...plus} = {}) {
   const reglages = {pid: 'planhiver1', t: 'Vacances d’hiver', ta: 'عطلة الشتاء'};
   const a = enfant('k1', 'Enfant A', {reglages: {...reglages, ...plus}, jours});
   a.pl = [
     autrePlan(a, 'planpasse1', 'Vacances d’automne', 'عطلة الخريف', '2026-10-17', '2026-11-01'),
     autrePlan(a, 'planfutur1', 'Vacances de février', 'عطلة فبراير', '2027-02-13', '2027-02-28'),
   ];
-  const b = enfant('k2', 'Enfant B', {reglages: {...reglages, pid: 'planhiver2', g: 'm'}});
+  const b = enfant('k2', 'Enfant B', {reglages: {...reglages, pid: 'planhiver2', g: 'm', ...frere}});
   return [a, b];
 }
 /* Les lignes qu'une vraie tablette aurait envoyées : ses données sont déjà remises d'aplomb. */

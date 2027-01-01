@@ -20,6 +20,20 @@ export default [
   },
   {files: ['tests/**/*.{js,mjs}'], languageOptions: {globals: {...globals.browser}}},
   {
+    // tests/unit tourne sans construction ni serveur (npm run test:rapide) : un test qui ouvre une page va dans e2e.
+    files: ['tests/unit/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'CallExpression > ArrowFunctionExpression > ObjectPattern > Property[key.name=/^(page|context|browser|request)$/]',
+          message: 'Un test qui ouvre un navigateur va dans tests/e2e/.',
+        },
+      ],
+    },
+  },
+  {
     files: ['src/sw.js'],
     languageOptions: {sourceType: 'script', globals: {...globals.serviceworker}},
     rules: {'no-unused-vars': 'error'},
@@ -35,6 +49,11 @@ export default [
       'preserve-caught-error': 'off',
       'no-useless-assignment': 'error',
     },
+  },
+  {
+    // Règle d'architecture : les données et les échanges ignorent l'interface (src/main.js les relie).
+    files: ['src/state/**', 'src/sync/**'],
+    rules: {'no-restricted-imports': ['error', {patterns: ['**/ui/**']}]},
   },
   {
     // Règle d'architecture : le domaine ne dépend ni du navigateur ni du réseau.

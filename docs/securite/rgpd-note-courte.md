@@ -1,5 +1,10 @@
 # Données personnelles : note courte
 
+> **État au 2026-12-31**, ajouté sans toucher au texte ni aux cases. Les comptes parents sont codés et publiés.
+> L'application n'envoie plus rien à Firebase depuis la sortie décidée le 2026-12-26
+> ([ADR 0005](../adr/0005-une-seule-base.md)) ; la suppression du projet Firebase est à confirmer par le propriétaire. La
+> migration 14 (supprimer son compte) est en production d'après les notes du projet, à contrôler.
+
 **Note du 2026-12-22, choix validés par le propriétaire.** Elle prépare les comptes parents (Supabase), qui ne sont
 pas encore codés. Ce n'est pas un avis juridique.
 
@@ -44,11 +49,14 @@ Les sourates mémorisées et le Juz Amma peuvent révéler des convictions relig
 
 - Données gardées tant que le compte est actif, effacées après **24 mois** sans connexion (**à coder**).
 - Une seule copie par enfant, la dernière : aucun historique en ligne.
-- Demandes des parents : expirent après 7 jours, effacées 30 jours après traitement (**à coder**).
+- Demandes des parents : expirent après 7 jours, effacées 30 jours après traitement, ou après leur date limite si la
+  tablette ne les a jamais reçues (codé, migration 16, **à installer et activer**).
 - Codes pour relier une tablette : valables 10 minutes, effacés après un jour (au code demandé ensuite).
 - Le parent peut supprimer un enfant depuis son téléphone : copie, réponses et listes sont effacées en base aussitôt
   (migration 8) ; la tablette garde ses données. Supprimer son compte est codé (migration 14), **à installer avant l'ouverture**.
 - Sauvegardes du fournisseur : durée à vérifier selon l'offre choisie.
+- Exports chiffrés sur l'ordinateur du propriétaire : 14 jours (proposition du 2027-01-01), puis supprimés à la main
+  ([guide](../SAUVEGARDE-DE-LA-BASE.md)).
 - Accès et export : la sauvegarde en texte existe déjà sur la tablette ; un export du compte est à prévoir.
 
 ## Hébergement

@@ -1,15 +1,16 @@
 # Base de données du suivi parent
 
-La conception est dans [docs/securite/conception-supabase.md](../docs/securite/conception-supabase.md). Les
-migrations 1 à 10 et `relier-tablette` sont appliquées aux deux projets (test et production). Les étapes sont dans [docs/MISE-EN-PRODUCTION.md](../docs/MISE-EN-PRODUCTION.md).
+La conception est dans [docs/securite/conception-supabase.md](../docs/securite/conception-supabase.md). Le dépôt
+contient 17 migrations. D'après les notes du projet (2026-12-29), les 15 premières sont en production : à contrôler dans
+Supabase. La 16 (effacement automatique) et la 17 (rapports techniques) ne sont installées nulle part. Les étapes et l'état de chaque projet sont dans [docs/MISE-EN-PRODUCTION.md](../docs/MISE-EN-PRODUCTION.md).
 
-| Dossier ou fichier | Contenu                                                                                                        |
-| ------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `migrations/`      | les 10 tables, leurs règles d'accès (RLS), l'appairage, l'accord, les décors, les récompenses, listes et plans |
-| `functions/`       | `relier-tablette` et `accepter-invitation` : le compte d'une tablette, ou d'un parent, contre un code          |
-| `tests/`           | tests pgTAP des règles et de l'appairage, sur des données fabriquées                                           |
-| `outils/`          | à lancer à la main : créer une famille ou rejoindre l'existante, essai de l'envoi                              |
-| `config.jsonc`     | réglages de la base **locale** (inscription fermée, comme en ligne)                                            |
+| Dossier ou fichier | Contenu                                                                                                           |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `migrations/`      | 17 fichiers, 20 tables : suivi, accord, décors, listes, plans, défis, malus, groupes, et les règles d'accès (RLS) |
+| `functions/`       | `relier-tablette` et `accepter-invitation` : le compte d'une tablette, ou d'un parent, contre un code             |
+| `tests/`           | tests pgTAP des règles et de l'appairage, sur des données fabriquées                                              |
+| `outils/`          | à lancer à la main : créer une famille ou rejoindre l'existante, essai de l'envoi, sauvegarde chiffrée            |
+| `config.jsonc`     | réglages de la base **locale** (inscription fermée, comme en ligne)                                               |
 
 ## Tester en local
 
@@ -37,9 +38,17 @@ Le script efface ses copies et retire ses tablettes. Il reste dans le projet de 
 deux comptes techniques et parfois deux codes déjà utilisés : le parent n'a pas le droit de les effacer. Il donne aussi
 l'accord de la famille d'essai, demande son retrait, puis le redonne.
 
+## Sauvegarder la base en ligne
+
+`outils/sauvegarde.mjs` : un export chiffré, vérifié en le remontant dans une base jetable. Le propriétaire le lance
+lui-même, chaque semaine : [guide](../docs/SAUVEGARDE-DE-LA-BASE.md).
+
 ## Après une demande de retrait
 
-L'envoi est déjà arrêté. `outils/effacer-apres-retrait.sql` montre les demandes, puis efface les données en ligne.
+L'envoi est déjà arrêté. Une fois la migration 16 installée **et activée**, la base efface seule les données en ligne 7
+jours après la demande ([étapes](../docs/MISE-EN-PRODUCTION.md), [étude](../docs/securite/conception-effacement.md)).
+D'ici là, ou si elle est arrêtée : `outils/effacer-apres-retrait.sql` montre les demandes, puis efface.
+Des exports chiffrés peuvent encore les contenir : ils se suppriment au bout de 14 jours (guide ci-dessus, partie 4).
 
 ## Jamais dans le dépôt
 

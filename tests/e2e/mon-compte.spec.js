@@ -1,6 +1,5 @@
 // Retirer un parent, supprimer son compte, lire la politique, et l'avertissement de la traduction. Les droits sont
 // vérifiés dans supabase/tests/supprimer-compte.test.sql.
-import {expect, test} from '@playwright/test';
 import {espaceParent, ouvrir} from '../support/app.js';
 import {enCours} from '../fixtures/jeux.js';
 import {
@@ -12,6 +11,7 @@ import {
   ouvrirCompte,
   serveurParent,
 } from '../support/serveur-parent.js';
+import {expect, test} from '../support/test.js';
 
 const AUTRE = {id: 'p2', email: 'autre.parent@essai.invalid', le: '2026-12-20T10:00:00Z'};
 const moi = plus => ({proprietaire: true, administrateur: false, autres: 1, parents: [AUTRE], ...plus});
@@ -82,7 +82,7 @@ for (const lang of ['fr', 'ar']) {
     await page.click('#sf-pied [data-act="cf-ouvrir"]');
     await expect(fenetre(page)).toContainText('hello.zahrati@gmail.com');
     await expect(fenetre(page)).toContainText('Abderrhman LAKEHAL');
-    await expect(fenetre(page).locator('h3')).toHaveCount(10);
+    await expect(fenetre(page).locator('h3')).toHaveCount(11);
     await expect(fenetre(page)).not.toContainText('[');
     if (!fr) await expect(fenetre(page).locator('h2, h3').first()).not.toContainText(/[a-z]{3,}/i);
     expect(await debordeFenetre(page)).toBe(0);

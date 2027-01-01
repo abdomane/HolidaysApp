@@ -1,8 +1,8 @@
 // Habitude à 0 pièce d'or : à l'écran, ni « +0 pièce », ni promesse de pièces ; la validation tient.
-import {expect, test} from '@playwright/test';
 import {enfant, famille, jour, journee} from '../fixtures/jeux.js';
 import {espaceParent, lire, onglet, ouvrir} from '../support/app.js';
 import {connecter, ligne, ouvrirEnfant, ouvrirRubrique, serveurParent} from '../support/serveur-parent.js';
+import {expect, test} from '../support/test.js';
 
 const HABITUDES = [
   {id: 'ha1', k: 'lit', t: 'Faire mon lit', c: 0, i: '🛏️'},

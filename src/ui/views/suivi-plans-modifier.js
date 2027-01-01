@@ -1,8 +1,9 @@
 /* Le téléphone du parent : créer un plan, le renommer, le régler ou le retirer. Il faut Internet : en cas
    d'échec, la fenêtre reste ouverte avec sa saisie. Ce qui ferait perdre quelque chose est d'abord montré
    (docs/securite/conception-plans-telephone.md, § 2 et 3). */
-import {IDS, MAXP} from '../../data/programme.js';
+import {IDS, MAXP, MAXT} from '../../data/programme.js';
 import {apercu} from '../../core/apercu-plan.js';
+import {aChoisir} from '../../core/choix-sourates.js';
 import {add, today} from '../../core/dates.js';
 import {rid} from '../../core/ids.js';
 import {preparerPlan, refusDates} from '../../core/plan-neuf.js';
@@ -17,7 +18,8 @@ import {tName} from '../../regles/taches.js';
 import {compte} from '../../sync/supabase/suivi.js';
 import {feuilleApercu} from '../components/apercu.js';
 import {closeSheet, openSheet, toast} from '../components/fenetres.js';
-import {TROP_DE_VERSETS, feuilleNouvelleSourate} from '../components/sourate-a-memoriser.js';
+import {demanderSourates} from '../components/programme.js';
+import {SANS_SOURATE, TROP_DE_VERSETS, feuilleNouvelleSourate} from '../components/sourate-a-memoriser.js';
 import {REFUS_TACHE} from '../components/tache-libre.js';
 import {$, $$} from '../dom.js';
 import {champsNomPlan} from './parent-plans.js';
@@ -49,6 +51,7 @@ const REFUS = {
   trop: () => L(`${MAXP} plans au plus.`, `${MAXP} خطة كحد أقصى.`),
   chevauche: () => L('Ces dates croisent un autre plan.', 'هذه التواريخ تتقاطع مع خطة أخرى.'),
   taches: () => L('Choisissez au moins une activité.', 'اختاروا نشاطًا واحدًا على الأقل.'),
+  sourate: SANS_SOURATE,
 };
 /* « trop » n’y a pas le même sens : trop de tâches, pas trop de plans */
 const REFUS_REGLAGE = {...REFUS_TACHE, versets: TROP_DE_VERSETS};
@@ -78,11 +81,14 @@ const caseACocher = (nomChamp, valeur, texte, coche, fige = false) =>
 /* ——— Créer ——— */
 
 /* Un nouveau plan reprend les réglages du plan du jour de l'enfant. */
-function modele(e) {
+function planModele(e) {
   const {plans} = plansEnfant(e);
   const pid = planDuJour(e.kid);
-  return (plans.find(p => p.pid === pid) || plans.at(-1)).s;
+  return plans.find(p => p.pid === pid) || plans.at(-1);
 }
+const modele = e => planModele(e).s;
+/* Les missions taches dont la sourate reste à choisir ; vue : ce que la tablette a de ce plan, ou rien. */
+const sansSourate = ({s, vue}, taches) => aChoisir({...vue, s}, taches);
 /* Les dates proposées suivent le dernier plan. */
 function formulaireNeuf(e) {
   const T = today();
@@ -128,14 +134,12 @@ async function creerPlan() {
   };
   const autres = $$('input[name="pln-kid"]:checked:not(:disabled)').map(x => x.value);
   const cibles = [ouvert.gid, ...autres].map(enfant).filter(Boolean);
-  const prets = cibles.map(e => ({
-    e,
-    ...preparerPlan(
-      modele(e),
-      plansEnfant(e).plans.map(p => p.s),
-      saisie,
-    ),
-  }));
+  const prets = cibles.map((e, i) => {
+    const connus = plansEnfant(e).plans.map(p => p.s);
+    const pret = {e, ...preparerPlan(modele(e), connus, saisie)};
+    if (i && !pret.refus && sansSourate(planModele(e), saisie.tasks).length) pret.refus = 'sourate';
+    return pret;
+  });
   const refus = prets.filter(p => p.refus);
   if (refus.length) {
     const texte =
@@ -144,9 +148,15 @@ async function creerPlan() {
         : refus.map(p => `${kidName(p.e.kid)}${L(' : ', ': ')}${REFUS[p.refus]()}`).join(L(' ; ', '؛ '));
     return avertir(`<p class="warn">${esc(texte)}</p>`);
   }
-  const lignes = prets.map(p => ({gid: p.e.gid, id: rid(8), contenu: p.contenu}));
-  const message = L('Plan créé. La tablette le recevra bientôt.', 'تم إنشاء الخطة. ستستلمها اللوحة قريبًا.');
-  await envoyer(() => compte.creerPlans(lignes), message);
+  const suite = sourates => {
+    Object.assign(prets[0].contenu, sourates);
+    const lignes = prets.map(p => ({gid: p.e.gid, id: rid(8), contenu: p.contenu}));
+    const message = L('Plan créé. La tablette le recevra bientôt.', 'تم إنشاء الخطة. ستستلمها اللوحة قريبًا.');
+    return envoyer(() => compte.creerPlans(lignes), message);
+  };
+  const quoi = sansSourate(planModele(cibles[0]), saisie.tasks);
+  if (!quoi.length) return suite({});
+  demanderSourates({quoi, plan: prets[0].contenu, suite});
 }
 
 /* ——— Modifier ——— */
@@ -191,9 +201,27 @@ function redessiner() {
   $('#pln-vif').innerHTML = vif(s, vue);
   marquer?.(s);
 }
+/* La mission n'a pas encore de sourate : le parent la choisit, puis retrouve la fenêtre des tâches et son brouillon. */
+function choisirAvantDAjouter(quoi, id) {
+  const revenir = () => openSheet(formulaireReglage(ouvert));
+  demanderSourates({
+    quoi,
+    plan: ouvert.s,
+    annuler: revenir,
+    suite(sourates) {
+      GESTES.remettre(ouvert.s, id);
+      Object.assign(ouvert.s, sourates);
+      revenir();
+    },
+  });
+}
 /* Un bouton d'une fenêtre de réglage : il change le brouillon, puis la partie vive est redessinée. */
 export function reglerBrouillon(bouton) {
   const {q, id, v} = bouton.dataset;
+  if (q === 'remettre' && ouvert.s.tasks.length < MAXT) {
+    const quoi = sansSourate(ouvert, [id]);
+    if (quoi.length) return choisirAvantDAjouter(quoi, id);
+  }
   const {refus} = GESTES[q](ouvert.s, id, v) || {};
   if (refus) return toast(REFUS_REGLAGE[refus]());
   if (q === 'idee') return;

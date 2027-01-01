@@ -34,7 +34,11 @@ Prestataires : Supabase (comptes, base), Cloudflare (hébergement), Google par u
 
 ### Le trajet
 
-Tablette → Supabase → téléphone des parents. Rien ne part avant l'accord et la liaison par un code ✅.
+Tablette → Supabase → téléphone des parents. Aucune donnée d'enfant ne part avant l'accord et la liaison par un code ✅.
+
+À part, et sans accord : un **rapport technique** quand l'application a un problème, sans donnée sur l'enfant ni numéro
+d'appareil, effacé après 30 jours, que le parent peut refuser ([conception-erreurs.md](conception-erreurs.md)). Le droit de
+l'envoyer par défaut est **NON VÉRIFIÉ**.
 
 ## 2. Nécessité et proportion
 
@@ -47,6 +51,7 @@ Tablette → Supabase → téléphone des parents. Rien ne part avant l'accord e
 | Textes libres                      | non                                   | rappeler : ni nom, ni adresse, ni santé 🔧                       |
 | Date de naissance, photo, position | oui                                   | jamais demandées ✅                                              |
 | Statistiques, publicité            | oui                                   | aucune ✅                                                        |
+| Rapport technique d'erreur         | oui, mais les pannes restent cachées  | liste blanche, refus possible ; droit **NON VÉRIFIÉ**            |
 
 **Droits** : voir et corriger ✅ ; effacer un enfant ✅ ; retirer l'accord ✅ (effacement à la main ensuite) ; supprimer son
 compte 🔧 ; recevoir ses données : sauvegarde en texte sur la tablette ✅ ; l'autre parent peut s'opposer par le contact 🔧.

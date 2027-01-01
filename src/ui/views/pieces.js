@@ -1,18 +1,20 @@
 /* Pièces d'or et bonnes actions : écran de l'enfant (Étoiles) et cartes de l'espace parent. */
 import {PIECES_PAR_ETOILE as TAUX, MAX_BA, MAX_HA} from '../../data/programme.js';
-import {iso} from '../../core/dates.js';
+import {iso, today} from '../../core/dates.js';
 import {G, L, isoler} from '../../i18n/langue.js';
 import {N, enPieces} from '../../i18n/nombres.js';
 import {dLow} from '../../i18n/dates.js';
 import {$} from '../dom.js';
 import {st, store} from '../../state/store.js';
-import {kidName} from '../../state/enfant.js';
+import {initial, kidColor, kidName} from '../../state/enfant.js';
 import {esc} from '../../core/texte.js';
 import {baName, nomAction, rwName} from '../../regles/taches.js';
 import {avisTraduction, champsNom} from '../components/champs-nom.js';
 import {BA0} from '../../data/bonnes-actions-defaut.js';
 import {HA0} from '../../data/habitudes-defaut.js';
 import {enAttente} from '../../core/habitudes.js';
+import {attentes} from '../../core/declaration.js';
+import {mWhat} from '../../regles/libelles.js';
 import {ic} from '../icones.js';
 import {ill} from '../components/illustrations.js';
 import {blocsLibres, libres, piecesHorsListe, possedees, reservees} from '../../core/pieces.js';
@@ -72,16 +74,28 @@ const bouton = (k, act, id, texte, plus = '') =>
 const refuser = (k, act, id) => bouton(k, act, id, L('Refuser', 'رفض'));
 const accorder = (k, act, id) => bouton(k, act, id, L('Accorder', 'موافقة'), ' main');
 const valide = (k, act, id) => bouton(k, act, id, L('Valider', 'تأكيد'), ' main');
-const ligne = (titre, detail, boutons) =>
-  `<div class="preq"><span><b>${titre}</b><small>${detail}</small></span>${boutons}</div>`;
+const ligne = (titre, detail, boutons, gain = '') =>
+  `<div class="preq"><span><b>${titre}</b><small>${detail}</small></span>${gain && `<em>${gain}</em>`}` +
+  `<div class="pbt">${boutons}</div></div>`;
+/* « +2 pièces d'or » : le signe reste collé au nombre, de droite à gauche aussi */
+const gagne = n => enPieces(n).replace(/^\d+/, x => isoler(`+${x}`));
+const depuis = at => {
+  const jour = iso(new Date(at)),
+    hier = new Date(`${today()}T12:00:00`);
+  hier.setDate(hier.getDate() - 1);
+  if (jour === today()) return L('aujourd’hui', 'اليوم');
+  return jour === iso(hier) ? L('hier', 'أمس') : quand(at);
+};
+const detail = (sorte, at) => `${sorte} · ${depuis(at)}`;
 
 export const lignesRecompenses = k =>
   k.rw.req
     .map(q =>
       ligne(
         esc(rwName(q)),
-        L(`${N(q.c, 'st')}, demandée ${quand(q.at)}`, `${N(q.c, 'st')}، طُلبت يوم ${quand(q.at)}`),
+        detail(L('Récompense', 'مكافأة'), q.at),
         accorder(k, 'rw-grant', q.id) + refuser(k, 'rw-refuse', q.id),
+        N(q.c, 'st'),
       ),
     )
     .join('');
@@ -91,9 +105,9 @@ const lignesActions = k =>
     .map(q =>
       ligne(
         esc(baName(q)),
-        L(`Bonne action déclarée ${quand(q.at)}`, `عمل طيب أُعلن عنه يوم ${quand(q.at)}`) +
-          (q.note ? `, ${esc(q.note)}` : ''),
+        detail(L('Bonne action', 'عمل طيب'), q.at) + (q.note ? `, ${esc(q.note)}` : ''),
         valide(k, 'ba-valid', q.id) + refuser(k, 'ba-grant', q.id).replace('data-act', 'data-n="0" data-act'),
+        gagne(q.c),
       ),
     )
     .join('') +
@@ -104,11 +118,26 @@ const lignesActions = k =>
           `Conversion : ${N(q.p, 'pc')} contre ${N(q.p / TAUX, 'st')}`,
           `تحويل: ${N(q.p, 'pc')} مقابل ${N(q.p / TAUX, 'st')}`,
         ),
-        L(`Demandée ${quand(q.at)}`, `طُلب يوم ${quand(q.at)}`),
+        detail(L('Conversion', 'تحويل'), q.at),
         accorder(k, 'pc-grant', q.id) + refuser(k, 'pc-refuse', q.id),
       ),
     )
     .join('');
+/* « J'ai récité », dans tous les plans de l'enfant : la récitation tombe souvent le dernier jour d'un plan. */
+const lignesRecitations = k =>
+  attentes(k)
+    .map(v =>
+      ligne(
+        esc(majuscule(mWhat(v.dem))),
+        detail(L('Récitation', 'تسميع'), v.dem.at),
+        bouton(k, 'rec-conf', v.s.pid, L('Confirmer', 'تأكيد'), ' main') +
+          bouton(k, 'rec-non', v.s.pid, L('Pas encore', 'ليس بعد')),
+      ),
+    )
+    .join('');
+const majuscule = s => s.charAt(0).toUpperCase() + s.slice(1);
+export const demandesRecitation = () =>
+  aValider(L('Récitation à confirmer', 'تسميع بانتظار التأكيد'), lignesRecitations(st));
 function lignesHabitudes(k) {
   const hab = enAttente(k);
   /* le dessin d'une habitude cochée : celui du catalogue, s'il existe encore */
@@ -120,8 +149,9 @@ function lignesHabitudes(k) {
       .map(q =>
         ligne(
           `${esc(icone(q))} ${esc(nomAction(q))}`,
-          L(`Habitude du ${quand(q.at)} : ${enPieces(q.c)}`, `عادة يوم ${quand(q.at)}: ${enPieces(q.c)}`),
+          detail(L('Habitude', 'عادة'), q.at),
           valide(k, 'ha-valid', q.id) + refuser(k, 'ha-refuse', q.id),
+          gagne(q.c),
         ),
       )
       .join('')
@@ -135,11 +165,17 @@ export const demandesHabitudes = () =>
 export function attendReponse() {
   const enfants = store.kids
     .map(k => {
-      const lignes = lignesRecompenses(k) + lignesActions(k) + lignesHabitudes(k);
-      return lignes && `<h3 class="h3"><bdi>${esc(kidName(k))}</bdi></h3>${lignes}`;
+      const lignes = lignesRecitations(k) + lignesRecompenses(k) + lignesActions(k) + lignesHabitudes(k);
+      return (
+        lignes &&
+        `<div class="card atk"><h3 class="h3" data-av="${esc(initial(k))}" style="--km:${kidColor(k)}">` +
+          `<bdi>${esc(kidName(k))}</bdi></h3>${lignes}</div>`
+      );
     })
     .join('');
-  return enfants && `<div class="card"><h2>${L('Attend votre réponse', 'بانتظار ردّكم')}</h2>${enfants}</div>`;
+  const n = enfants.split('class="preq"').length - 1,
+    titre = L('Attend votre réponse', 'بانتظار ردّكم');
+  return enfants && `<div class="atth"><h2>${titre}</h2><b class="cnt">${n}</b></div>${enfants}`;
 }
 
 /* Espace parent : les habitudes de chaque jour (nom dans les deux langues, dessin, pièces d'or). */

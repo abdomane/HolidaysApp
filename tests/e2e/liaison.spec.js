@@ -1,8 +1,9 @@
 // Espace parent, « Suivi à distance » : relier la tablette avec un code. Le serveur est toujours simulé ici.
-import {expect, test} from '@playwright/test';
 import {enfant, famille, malus} from '../fixtures/jeux.js';
-import {espaceParent, ouvrir, rubrique} from '../support/app.js';
+import {espaceParent, ouvrir, rubrique, uneMinutePlusTard} from '../support/app.js';
 import {fauxReglages} from '../support/faux-reglages.js';
+import {fichierPublie} from '../support/publie.js';
+import {expect, test} from '../support/test.js';
 
 const SERVEUR = 'https://blsocgfhkxlgkjtrpirz.supabase.co/**';
 const CODE = 'ABCDEFGH2345';
@@ -334,7 +335,7 @@ test('en arabe : la carte se lit de droite à gauche, le code de gauche à droit
 test.describe('application publiée', () => {
   test.use({serviceWorkers: 'block'});
 
-  test('une tablette reliée n’écrit que vers la production, pour l’enfant relié', async ({page, baseURL}) => {
+  test('une tablette reliée n’écrit que vers la production, pour l’enfant relié', async ({page}) => {
     // rien ne sort vraiment : chaque demande vers Supabase est notée, puis coupée
     const versSupabase = [];
     await page.route('https://*.supabase.co/**', route => {
@@ -343,8 +344,7 @@ test.describe('application publiée', () => {
     });
     // l'application construite, servie sous l'adresse des tablettes
     await page.route('https://zahrati.app/**', async route => {
-      const {pathname} = new URL(route.request().url());
-      await route.fulfill({response: await route.fetch({url: baseURL + pathname})});
+      await route.fulfill(await fichierPublie('dist-test', route.request().url()));
     });
     const url = 'https://bvosethvvzxayzbylsbp.supabase.co';
     const liee = {url, famille: 'f1', appareil: 'a1', enfants: ['GIDTEST000k1'], le: '2026-12-22T00:00:00Z'};
@@ -485,6 +485,7 @@ for (const [lang, ajoute, modifie, partout] of [
       contenu: {t: 'Retard', a: 'تأخر', c: 3, o: 9},
     });
     await rubrique(page, 'defis');
+    await uneMinutePlusTard(page);
     await page.evaluate(() => dispatchEvent(new Event('online')));
     await expect(page.locator('#c-malus .mtb')).toHaveCount(5);
     await expect(page.locator('#c-malus .mtb').first()).toHaveText(modifie);

@@ -1,7 +1,7 @@
 # Conception : plusieurs groupes par famille
 
-**État au 2026-12-28 : maquette et règles validées par le propriétaire, en cours de codage.** Le mot « groupe » (مجموعة) remplace « grande famille » dans
-l'application ; les tables gardent leur nom. Ce document complète
+**État au 2026-12-28 : maquette et règles validées par le propriétaire, codées et publiées le même jour (PR 92).** Le
+mot « groupe » (مجموعة) remplace « grande famille » dans l'application ; les tables gardent leur nom. Ce document complète
 [conception-grandes-familles.md](conception-grandes-familles.md), dont les autres règles restent valables : code partagé,
 accord du créateur du code, rien de visible avant cet accord.
 

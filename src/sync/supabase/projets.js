@@ -39,3 +39,7 @@ export const ancienneAdresse = (hote, version) => hote === ANCIENNE && version =
 
 /* Les décors réglés en ligne : partout où le suivi est ouvert, sauf en local, où rien ne doit dépendre d'un serveur. */
 export const decorsOuverts = (hote, version) => suiviOuvert(hote, version) && !LOCALES.includes(hote);
+
+/* Les rapports d'erreurs techniques (erreurs.js) : ni en local, ni depuis l'ancienne adresse. */
+export const rapportsOuverts = (hote, version) =>
+  decorsOuverts(hote, version) && !ancienneAdresse(hote, version);

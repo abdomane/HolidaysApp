@@ -1,5 +1,10 @@
 # Dossier RGPD avant la bêta
 
+> **État au 2026-12-31**, ajouté sans toucher au texte ni aux cases. Point 4 : l'application n'utilise plus Firebase
+> ([ADR 0005](../adr/0005-une-seule-base.md)) ; l'effacement de la base et du projet reste à confirmer par le
+> propriétaire. Migration 14 (supprimer son compte) : en production d'après les notes du projet, à contrôler et à
+> essayer.
+
 **Préparé le 2026-12-26. Ce n'est pas un avis juridique.** Il reprend un par un les quatre points de la
 [note courte](rgpd-note-courte.md). **Aucune case n'y est cochée** : c'est au propriétaire de le faire, une fois
 satisfait.
@@ -167,8 +172,14 @@ tard. Chez Google, les dernières copies disparaissent dans les mois qui suivent
 | Supprimer son compte soi-même           | codé, migration 14 à installer | **oui**                                                                                |
 | Effacement après un retrait             | à la main                      | possible à la main sous 10 familles, avec un contrôle **chaque semaine**               |
 | Effacement après 24 mois sans connexion | à coder                        | peut attendre : les premiers comptes datent de décembre 2026, donc rien avant fin 2028 |
-| Réponses effacées après 30 jours        | à coder                        | non : cette durée est retirée du texte                                                 |
+| Réponses effacées après 30 jours        | codé, migration 16 à installer | non : cette durée est retirée du texte                                                 |
+| Rapports techniques effacés à 30 jours  | codé, migration 17 à installer | avec la publication qui les envoie : la politique le promet                            |
 | Export des données du compte            | la tablette sait exporter      | peut attendre : à la main, sur demande, sous un mois                                   |
+
+## À vérifier avant l'ouverture au grand public
+
+- [ ] 🧑 **NON VÉRIFIÉ** : envoyer un rapport technique par défaut, sans accord, depuis l'appareil d'un enfant. Détail :
+      [conception-erreurs.md](conception-erreurs.md), partie 7.
 
 [dpa]: https://supabase.com/legal/customer-resources/data-processing-addendum
 [faq]: https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq

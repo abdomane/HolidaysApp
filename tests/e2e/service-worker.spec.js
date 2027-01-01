@@ -1,6 +1,6 @@
-import {expect, test} from '@playwright/test';
 import {enfant, famille, jour, journee} from '../fixtures/jeux.js';
 import {onglet, ouvrir} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 test('F-05 : la mise à jour ne supprime que les anciens caches de l’application', async ({page}) => {
   await page.goto('/index.html');
@@ -26,15 +26,72 @@ test('après une première visite, l’application démarre sans connexion', asy
     await navigator.serviceWorker.ready;
   });
   const {pathname} = new URL(page.url());
+  // sw.js n'est pas gardé : la liste se lit tant qu'on est en ligne
+  const liste = [...(await (await page.request.get('/sw.js')).text()).matchAll(/'\.\/([^']+)'/g)].map(
+    m => m[1],
+  );
+  expect(liste.length).toBeGreaterThan(5);
   await context.setOffline(true);
   await page.goto(pathname);
   await expect(page.locator('#accueil')).toBeVisible();
-  const manquants = await page.evaluate(async () => {
-    const liste = [...(await (await fetch('sw.js')).text()).matchAll(/'\.\/([^']+)'/g)].map(m => m[1]);
+  const manquants = await page.evaluate(async liste => {
     const etats = await Promise.all(liste.map(async f => ((await caches.match(f)) ? null : f)));
     return etats.filter(Boolean);
-  });
+  }, liste);
   expect(manquants).toEqual([]);
+});
+
+/* Les fichiers gardés par la version installée, avec leur date de réception. */
+const noyau = page =>
+  page.evaluate(async () => {
+    const nom = (await caches.keys()).find(k => k.startsWith('mes-vacances-') && k !== 'mes-vacances-img');
+    const c = await caches.open(nom);
+    const lignes = await Promise.all(
+      (await c.keys()).map(async r => `${r.url} ${(await c.match(r)).headers.get('date')}`),
+    );
+    return lignes.sort();
+  });
+
+test('le cache d’une version installée ne change plus', async ({page}) => {
+  await page.goto('/index.html');
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.register('/sw.js');
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  const avant = await noyau(page);
+  await page.waitForTimeout(1100); // la date d'une réponse est à la seconde près
+  // servis, mais hors du noyau : les icônes de 512 px et les pages légales
+  const statuts = await page.evaluate(async () => {
+    const adresses = ['/index.html', '/icon-512.png', '/icon-maskable-512.png'];
+    adresses.push('/confidentialite.html', '/suppression-compte.html');
+    return Promise.all(adresses.map(async a => (await fetch(a)).status));
+  });
+  expect(statuts).toEqual([200, 200, 200, 200, 200]);
+  await page.reload();
+  await page.waitForTimeout(500); // le temps des rangements en arrière-plan
+  expect(await noyau(page)).toEqual(avant);
+});
+
+test('sans connexion, seule une page reçoit l’application à la place d’un fichier absent', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/index.html');
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.register('/sw.js');
+    await navigator.serviceWorker.ready;
+  });
+  await context.setOffline(true);
+  await page.goto('/page-jamais-vue.html');
+  await expect(page.locator('#accueil')).toBeVisible();
+  const recu = await page.evaluate(() =>
+    fetch('/assets/absent-AAAAAAAA.js').then(
+      r => r.headers.get('content-type'),
+      () => 'refusé',
+    ),
+  );
+  expect(recu).toBe('refusé');
 });
 
 const unEnfantAvecCadeau = () => {

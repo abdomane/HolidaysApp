@@ -1,7 +1,7 @@
 // Habitudes du jour : l'enfant coche, le parent valide, les pièces d'or arrivent ensuite.
-import {expect, test} from '@playwright/test';
 import {enfant, famille, jour, journee} from '../fixtures/jeux.js';
 import {espaceParent, lire, onglet, ouvrir} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 const jeu = lang => ({
   ...famille([enfant('k1', 'Enfant A', {jours: {[jour(19)]: journee()}})]),

@@ -625,15 +625,32 @@ body {
   flex-direction: column;
   min-height: 100%;
 }
+/* avec une alerte, les deux moitiés se partagent la place qui reste */
+.sheet.choix .sh:has(> .alerte:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+}
+.sheet.choix .alerte {
+  top: -16px;
+  margin: -16px 0 16px;
+}
+.sheet.choix .alerte:not([hidden]) ~ #shc {
+  flex: 1 0 auto;
+  min-height: 0;
+}
 .sheet.choix .lsw {
   margin-inline: var(--gut);
 }
-.choix-t {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+/* cet écran n'a pas de bouton « fermer » : le titre ne lui réserve pas de place, il reste centré */
+.sh h2.choix-t {
+  padding-inline-end: 0;
+  margin: 2px var(--gut) 14px;
+  text-align: center;
+  color: var(--ink);
+}
+/* le titre reçoit le curseur à l'ouverture : il n'est pas un bouton, pas de cadre */
+.choix-t:focus-visible {
+  outline: 0;
 }
 .choix-z {
   flex: 1;
@@ -666,6 +683,10 @@ body {
   outline: 4px solid var(--gold);
   outline-offset: -8px;
 }
+.choix-b span {
+  text-align: center;
+  text-wrap: balance;
+}
 .choix-b b {
   font: 800 clamp(28px, 8vw, 36px)/1.2 var(--fd);
 }
@@ -685,6 +706,19 @@ body {
 .choix-b.enfant i > * {
   width: 86%;
   height: 86%;
+}
+/* petit écran : les deux moitiés tiennent sans défiler */
+@media (max-height: 640px) {
+  .choix-b {
+    gap: 2px;
+    padding-block: 10px;
+  }
+  .choix-b i {
+    font-size: 38px;
+  }
+  .choix-b.enfant i {
+    width: 22vh;
+  }
 }
 .choix-r {
   width: auto;
@@ -929,4 +963,13 @@ body {
   grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
   margin: 12px 0;
   text-align: center;
+}
+/* « J'ai récité » : la réponse attendue, ou à redemander, quand la mission du jour ne la montre pas */
+#demande p {
+  margin: 4px 0 0;
+  font: 700 17px/1.4 var(--fd);
+  overflow-wrap: anywhere;
+}
+#demande p ~ p {
+  margin-top: 12px;
 }

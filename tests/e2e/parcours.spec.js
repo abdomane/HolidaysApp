@@ -1,10 +1,9 @@
 // Parcours de la section 14 de l'audit (la famille connectée est dans famille.spec.js).
-import {expect, test} from '@playwright/test';
 import {AUJOURDHUI, enfant, famille, jour, journee} from '../fixtures/jeux.js';
 import {
   changerLangue,
   CLE,
-  composer,
+  choisirProgramme,
   creerProfil,
   espaceParent,
   fermer,
@@ -14,6 +13,7 @@ import {
   onglet,
   ouvrir,
 } from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 const unEnfant = plus => famille([enfant('k1', 'Enfant A', plus)]);
 const etoiles = page => page.locator('#hstars');
@@ -51,14 +51,15 @@ test('journée de l’enfant : toutes les missions rapportent 7 étoiles et surv
   expect(erreurs).toEqual([]);
 });
 
-test('récitation : validée seulement avec le code parent', async ({page}) => {
+test('récitation : déclarée par l’enfant, confirmée seulement dans l’espace parent', async ({page}) => {
   // Programme fini aujourd'hui et tous les versets appris : c'est le jour de la récitation.
   const jours = {[jour(19)]: journee({versets: 24})};
   await ouvrir(page, unEnfant({reglages: {end: AUJOURDHUI}, jours}));
   await page.click('[data-act="recite"]');
-  await composer(page, '0000');
+  await expect.poll(async () => (await lire(page)).kids[0].dem).toMatchObject({n: 59, a: 1, b: 24});
   expect((await lire(page)).kids[0].rec).toBeNull();
-  await composer(page);
+  await espaceParent(page, '');
+  await page.click('#attend [data-act="rec-conf"]');
   await expect.poll(async () => (await lire(page)).kids[0].rec).toMatchObject({d: AUJOURDHUI, n: 59});
 });
 
@@ -95,6 +96,7 @@ test('deuxième enfant : profil séparé et choix au lancement', async ({page}) 
   await page.click('[data-act="kid-add"]');
   await page.fill('#kf-name', 'Enfant B');
   await page.click('#kf button[type=submit]');
+  await choisirProgramme(page);
   await onglet(page, 'aujourdhui');
   await expect(page.locator('#hi')).toContainText('Enfant B');
   await expect(etoiles(page)).toHaveText(/\b0\b/);

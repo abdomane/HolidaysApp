@@ -3,22 +3,19 @@ import {safely} from '../core/outils.js';
 import {coefMalus} from '../core/malus.js';
 import {THEMES} from '../data/themes.js';
 import {IDEAS} from '../data/programme.js';
-import {add, okISO, span, today} from '../core/dates.js';
+import {okISO, today} from '../core/dates.js';
 import {AR, L} from '../i18n/langue.js';
 import {dShort} from '../i18n/dates.js';
 import {$, isTyping} from './dom.js';
 import {aLaMain, save, saveNow, st, store} from '../state/store.js';
-import {freshKid} from '../state/schema.js';
 import {ui} from '../state/interface.js';
 import {day} from '../state/enfant.js';
 import {plan} from '../core/memorisation.js';
-import {newBadges} from '../regles/etoiles.js';
-import {isFramed} from './plateforme.js';
 import {applyLang, applyTheme} from './theme.js';
 import {dayLine} from './views/bilan.js';
 import {memNote} from './views/parent.js';
-import {adresse, bump, buzz, go, render, setLang, show, switchKid, sync} from './render.js';
-import {syncNow} from '../sync/famille.js';
+import {adresse, bump, buzz, go, render, setLang, show, sync} from './render.js';
+import {syncCache, syncRetour} from '../sync/famille.js';
 import {OUVERT, compte, envois} from '../sync/supabase/suivi.js';
 import {dfDraft} from './views/defis-creer.js';
 import {ouvrirConfidentialite} from './views/confidentialite.js';
@@ -31,7 +28,7 @@ import {afficherJour} from './views/saisie-habitudes.js';
 import {enregistrerElement, reglerCoefficient} from './views/suivi-modifier.js';
 import {changerMotDePasse} from './views/mot-de-passe.js';
 import {
-  actualiserSuivi,
+  suiviRetour,
   connecterParent,
   ouvrirSuivi,
   quitterSuivi,
@@ -40,9 +37,12 @@ import {
 import {closeSheet, toast} from './components/fenetres.js';
 import {ficheEnfant, garderBrouillon, obNote, onboard, radioVal} from './components/profils.js';
 import {verifierCompte} from './components/code-oublie.js';
+import {reglerRapports} from './components/rapports.js';
 import {changerCode, choisirCode, codeChoisi} from './components/porte.js';
 import {partir, revenir, suivreLesGestes} from './verrou.js';
 import {ACT, setDates} from './actions.js';
+import {revenirALaFiche, validerFiche, validerProfil} from './nouvel-enfant.js';
+import {choisirSourate, noterVersets, validerProgramme} from './components/programme.js';
 import {enregistrerPlan} from './views/suivi-plans-modifier.js';
 import {noterSourate} from './views/suivi-plans-programme.js';
 import {sourateChoisie} from './components/sourate-a-memoriser.js';
@@ -77,9 +77,10 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') fermerFiche();
   if (e.key === 'Escape' && !$('#sheet').hidden && !(ui.sheet && ui.sheet.lock)) closeSheet(false);
   if (e.target.role === 'tab') changerOnglet(e);
-  if (e.key === 'Enter' && e.target.id === 'l-in') {
+  const ajout = e.key === 'Enter' && {'l-in': 'l-add', 'pg-nom': 'pg-libre'}[e.target.id];
+  if (ajout) {
     e.preventDefault();
-    ACT['l-add']();
+    ACT[ajout](e.target);
   }
 });
 /* Le champ français ou arabe d'un nom : l'autre version est figée avant, pour ne pas se perdre. */
@@ -112,6 +113,7 @@ document.addEventListener('input', e => {
     save();
   } else if (t.id === 'm-a' || t.id === 'm-b') memNote();
   else if (t.id === 'ps-a' || t.id === 'ps-b') noterSourate();
+  else if (t.id === 'pg-a' || t.id === 'pg-b') noterVersets();
   else if (t.id === 'tk-name') {
     if (t.dataset.k) {
       const it = IDEAS.find(x => x[0] === t.dataset.k);
@@ -158,6 +160,7 @@ document.addEventListener('change', e => {
   else if (t.id === 'hj-d') afficherJour();
   else if (t.id === 'fi-jeux') choisirJeux(t.checked);
   else if (t.id === 'fi-couleur') choisirCouleur(t.checked);
+  else if (t.id === 'rap') reglerRapports(t.checked, render);
   else if (t.name === 'p-lang') setLang(t.value);
   else if (t.name === 'fa-mco') reglerCoefficient(t);
   else if (t.name === 'mco') {
@@ -181,7 +184,8 @@ document.addEventListener('change', e => {
   } else if (t.id === 'm-s') {
     sourateChoisie('m');
     memNote();
-  } else if (t.id === 'ps-s') {
+  } else if (t.id === 'pg-s') choisirSourate();
+  else if (t.id === 'ps-s') {
     sourateChoisie('ps');
     noterSourate();
   } else if (t.name === 'df-ty') {
@@ -244,41 +248,9 @@ document.addEventListener('submit', e => {
   else if (f.id === 'co') verifierCompte(f);
   else if (f.id === 'ou-form') envoyerOubli(f);
   else if (f.id === 'mc-form') supprimerCompte(f, () => ACT['fa-retour']());
-  else if (f.id === 'ob') {
-    const a = $('#ob-start').value,
-      b = $('#ob-end').value,
-      pin = $('#ob-pin').value.trim(),
-      nm = $('#ob-name').value.trim().slice(0, 30);
-    if (!okISO(a) || !okISO(b) || b < a) {
-      toast(L('Vérifiez les dates.', 'يُرجى التحقق من التواريخ.'));
-      return;
-    }
-    if (pin && !/^\d{4}$/.test(pin)) {
-      toast(L('Le code doit avoir 4 chiffres.', 'يجب أن يتكوّن الرمز من 4 أرقام.'));
-      return;
-    }
-    Object.assign(st.s, {
-      name: nm,
-      g: radioVal('ob-g') === 'm' ? 'm' : 'f',
-      theme: THEMES[radioVal('ob-th')] ? radioVal('ob-th') : 'rasp',
-      start: a,
-      end: span(a, b).length > 62 ? add(a, 61) : b,
-    });
-    store.pin = pin;
-    st.ok = true;
-    const pas = history.state?.premier;
-    applyTheme();
-    newBadges(st, plan(st));
-    saveNow();
-    closeSheet(true);
-    ui.day = today();
-    show('aujourdhui', true);
-    if (pas) history.back(); // le « retour » du téléphone ne doit pas rester sans effet
-    safely(() => {
-      if (!isFramed() && navigator.storage && navigator.storage.persist)
-        navigator.storage.persist().catch(() => {});
-    });
-  } else if (f.id === 'kf') {
+  else if (f.id === 'ob') validerFiche();
+  else if (f.id === 'pg') validerProgramme();
+  else if (f.id === 'kf') {
     const nm = $('#kf-name').value.trim().slice(0, 30),
       gg = radioVal('kf-g') === 'm' ? 'm' : 'f',
       th = THEMES[radioVal('kf-th')] ? radioVal('kf-th') : gg === 'm' ? 'ocean' : 'rasp';
@@ -286,45 +258,14 @@ document.addEventListener('submit', e => {
       toast(L('Indiquez un prénom.', 'يُرجى كتابة اسم.'));
       return;
     }
-    if (f.dataset.mode === 'add') {
-      if (store.kids.length >= 8) {
-        toast(L('8 profils au plus.', '8 ملفات كحد أقصى.'));
-        return;
-      }
-      const c = st,
-        k = freshKid('k' + Date.now().toString(36));
-      k.ok = true;
-      k.s = {
-        ...k.s,
-        name: nm,
-        g: gg,
-        theme: th,
-        start: c.s.start,
-        end: c.s.end,
-        per: c.s.per,
-        cdl: c.s.cdl,
-        goal: c.s.goal,
-        tasks: [...c.s.tasks],
-        cust: JSON.parse(JSON.stringify(c.s.cust)),
-        types: {...c.s.types},
-        mem: {...c.s.mem},
-        rev: {t: c.s.rev.t, auto: c.s.rev.auto, l: [...c.s.rev.l]},
-      };
-      k.rw.list = c.rw.list.map(r => ({...r}));
-      store.kids.push(k);
-      switchKid(k.id);
-      closeSheet(true);
-      saveNow();
-      render();
-      toast(L(`Profil de ${nm} créé`, `تم إنشاء ملف ${nm}`));
-    } else {
-      Object.assign(st.s, {name: nm, g: gg, theme: th});
-      applyTheme();
-      closeSheet(true);
-      save();
-      render();
-      toast(L('Profil enregistré', 'تم حفظ الملف'));
-    }
+    const profil = {name: nm, g: gg, theme: th};
+    if (f.dataset.mode === 'add') return validerProfil(profil);
+    Object.assign(st.s, profil);
+    applyTheme();
+    closeSheet(true);
+    save();
+    render();
+    toast(L('Profil enregistré', 'تم حفظ الملف'));
   } else if (f.id === 'mg') {
     const gt = ui.gate,
       v = Number(($('#mg-in') || {}).value);
@@ -342,7 +283,10 @@ addEventListener('popstate', e => {
   const pas = e.state?.premier,
     fenetre = !$('#sheet').hidden;
   if (pas) {
-    if (!fenetre || !$('#accueil')) return;
+    if (!fenetre) return;
+    if (pas === 'programme') return $('#ob') && history.back(); // « suivant » : la fiche se valide par son bouton
+    if ($('#pg')) return revenirALaFiche();
+    if (!$('#accueil')) return;
     return pas === 'enfant' ? ficheEnfant() : ouvrirSuivi(); // « suivant », après un « retour »
   }
   if (fenetre && $('#ob')) garderBrouillon();
@@ -366,7 +310,8 @@ addEventListener('hashchange', () => {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     saveNow();
-    envois.maintenant();
+    envois.cacher();
+    syncCache();
     partir();
     return;
   }
@@ -379,12 +324,16 @@ document.addEventListener('visibilitychange', () => {
     ui.prev = null;
     render();
   }
-  syncNow();
-  envois.maintenant();
+  syncRetour();
+  envois.retour();
   revenirAuxRubriques(); // téléphone du parent
-  actualiserSuivi();
+  suiviRetour();
 });
-addEventListener('online', () => envois.maintenant());
+addEventListener('online', () => {
+  syncRetour({reseau: true});
+  envois.retour({reseau: true});
+  suiviRetour({reseau: true});
+});
 addEventListener('pagehide', saveNow);
 addEventListener('claude:export', e => {
   safely(() =>

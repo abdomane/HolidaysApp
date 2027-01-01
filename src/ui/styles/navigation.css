@@ -70,6 +70,11 @@
     border-radius: 32px;
   }
 }
+/* l'alerte, dans une fenêtre du premier lancement : d'un bord à l'autre, sans la marge de la fenêtre */
+.sh > .alerte {
+  top: -26px; /* le bord de la fenêtre, pas celui de son contenu */
+  margin: -26px calc(-1 * var(--gut)) 16px;
+}
 @keyframes up {
   from {
     transform: translateY(60px);
@@ -107,6 +112,10 @@
   font-size: 15px;
   line-height: 1.4;
   color: var(--ink-2);
+  margin-top: 8px;
+}
+/* la ligne des rapports techniques, sous les notes de la fiche du premier lancement */
+.note + .rapl {
   margin-top: 8px;
 }
 .sg {

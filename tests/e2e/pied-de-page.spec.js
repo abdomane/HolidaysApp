@@ -1,5 +1,4 @@
 // Le bas de page des parents, et « Mon compte » dans l'en-tête de leur téléphone. Rien de tout cela chez l'enfant.
-import {expect, test} from '@playwright/test';
 import {grandeFamille} from '../fixtures/jeux.js';
 import {espaceParent, fermer, onglet, ouvrir, rubrique} from '../support/app.js';
 import {
@@ -13,6 +12,7 @@ import {
   ouvrirRubrique,
   serveurParent,
 } from '../support/serveur-parent.js';
+import {expect, test} from '../support/test.js';
 
 const RESEAUX = [
   'https://www.instagram.com/zahrati.app/',

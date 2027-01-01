@@ -1,8 +1,8 @@
 // Audit du 2026-12-25, constat 9 : le texte blanc des missions se lit (contraste d'au moins 4,5), dans tous les thèmes.
-import {expect, test} from '@playwright/test';
 import {THEMES} from '../../src/data/themes.js';
 import {enfant, famille} from '../fixtures/jeux.js';
 import {ouvrir} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 /* Le contraste, au sens du WCAG, entre le texte d'un élément et son fond uni. */
 const contraste = locator =>

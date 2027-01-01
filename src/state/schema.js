@@ -25,7 +25,8 @@ import {BA0} from '../data/bonnes-actions-defaut.js';
 import {HA0} from '../data/habitudes-defaut.js';
 import {MAL0} from '../data/malus-defaut.js';
 import {HE, HS} from '../data/vacances.config.js';
-import {add, okISO, span, today} from '../core/dates.js';
+import {add, iso, okISO, span, today} from '../core/dates.js';
+import {figer} from '../core/acquis.js';
 import {badgesCumules} from '../core/etoiles.js';
 import {okId, rid} from '../core/ids.js';
 import {AR} from '../i18n/langue.js';
@@ -38,6 +39,7 @@ import {
   facultatif,
   nombre,
   shape,
+  siPresent,
   tableau,
   tel,
   texte,
@@ -163,16 +165,48 @@ const normRec = shape(
         c = SCN[n - 1];
       return int(v, 1, c, n === 59 ? 24 : c);
     },
+    s: siPresent(entier(0, 6, 0)), // jours suivants de récitation, acquis
   },
   {refuse: r => !okISO(r.d)},
 );
-/* Un enfant : le plan affiché (s, d, rec, old) et, dans pl, ses autres plans de vacances. */
+/* « J'ai récité », en attente du parent, à redemander ou à fêter (core/declaration.js). */
+const normDem = shape(
+  'déclaration',
+  {
+    at: nombre,
+    n: entier(1, 114, 59),
+    a: (v, e) => int(v, 1, SCN[sourate(e) - 1], 1),
+    b: (v, e) => int(v, 1, SCN[sourate(e) - 1], SCN[sourate(e) - 1]),
+    s: entier(0, 6, 0),
+    f: facultatif(v => {
+      const jours = (Array.isArray(v) ? v : []).filter(okISO);
+      return jours.length && [...new Set(jours)].slice(0, 7);
+    }),
+    e: facultatif(choix(['non', 'ok'], '')),
+  },
+  {refuse: r => !(Number(r.at) > 0 && okISO(iso(new Date(Number(r.at)))))},
+);
+/* Ce qu'une journée passée a rapporté (core/acquis.js) : {e: {tâche: 1}, p: {tâche: pièces}, f}. */
+function normAcquis(g) {
+  const gains = (o, max) =>
+    Object.entries(o)
+      .filter(([id]) => IDS.includes(id) || /^c[a-z0-9]{1,16}$/.test(id))
+      .map(([id, n]) => [id, int(n, 0, max, 0)]);
+  const e = obj(g.e) ? gains(g.e, 1).filter(([, n]) => n) : [], // une étoile à 0 n'en est pas une
+    p = obj(g.p) ? gains(g.p, 10) : [];
+  return {
+    ...(e.length && {e: Object.fromEntries(e)}),
+    ...(p.length && {p: Object.fromEntries(p)}),
+    ...(g.f && {f: 1}),
+  };
+}
+/* Un enfant : le plan affiché (s, d, rec, old, dem) et, dans pl, ses autres plans de vacances. */
 export function normKid(x, id) {
   const k = normProfil(x, id);
   const autres = obj(x) && Array.isArray(x.pl) ? x.pl.filter(p => obj(p) && obj(p.s)) : [];
   k.pl = autres.slice(0, MAXP - 1).map(p => {
-    const n = normProfil({...x, s: p.s, d: p.d, rec: p.rec, old: p.old}, id);
-    return {s: n.s, d: n.d, rec: n.rec, old: n.old};
+    const n = normProfil({...x, s: p.s, d: p.d, rec: p.rec, old: p.old, dem: p.dem}, id);
+    return {s: n.s, d: n.d, rec: n.rec, old: n.old, ...(n.dem && {dem: n.dem})};
   });
   const vus = new Set();
   for (const p of [k, ...k.pl]) {
@@ -285,11 +319,14 @@ function normProfil(x, id) {
     }
     v.tk = Array.isArray(v.tk) ? v.tk.filter(t => IDS.includes(t) || cust[t]) : [...s.tasks];
     v.goal = int(v.goal || s.goal, 1, 6, s.goal);
+    if (obj(v.g)) v.g = normAcquis(v.g);
+    else delete v.g;
   }
   const rw = obj(x.rw) ? x.rw : f.rw;
   const lst = tableau(recompense, {garde: v => obj(v) && v.id});
   const prix = tableau(prixDeDefi, {garde: p => obj(p) && okId(p.id)})(x.prix);
-  const simples = valeursDeKid(x, {id, defaut: f.gid}),
+  const dem = normDem(x.dem),
+    simples = valeursDeKid(x, {id, defaut: f.gid}),
     mots = motsDuBonus(x.mots);
   return {
     id,
@@ -300,6 +337,7 @@ function normProfil(x, id) {
     d: dd,
     rec: normRec(x.rec),
     old: (Array.isArray(x.old) ? x.old : []).map(r => normRec(r)).filter(Boolean),
+    ...(dem && {dem}),
     bonus: simples.bonus,
     ...(mots.length ? {mots} : {}),
     ...(simples.obj ? {obj: simples.obj} : {}), // « Mon objectif » : une phrase, à l'enfant et non à un plan
@@ -461,7 +499,7 @@ const normMty = a =>
 const coefficient = shape('coefficient des malus', {c: choix(COEFS_MALUS, 0), u: nombre});
 export const normCoef = v => coefficient(v) || {c: 0, u: 0};
 export const freshStore = () => ({
-  v: 3,
+  v: 4,
   lang: 'fr',
   deco: 'auto',
   pin: '',
@@ -507,21 +545,18 @@ export function normStore(x) {
               .map(b => b.id),
           ]),
         ];
+  /* Avant la version 4, le passé se recalculait : il garde le total du jour de la mise à jour. */
+  for (const k of kids) figer(k, today(), !(Number(x.v) >= 4));
   const tablette = reglagesDeTablette(x, {kids}),
     fam = normFam(x.fam);
   return {
-    v: 3,
+    v: 4,
     lang: tablette.lang,
     deco: tablette.deco,
     pin: tablette.pin,
     cur: tablette.cur,
     kids,
-    fam: obj(x.sync)
-      ? detacher(
-          fam,
-          kids.map(k => k.gid),
-        )
-      : fam, // x.sync : l'ancienne famille Firebase, quittée
+    fam,
     mty: normMty(x.mty),
     mco: normCoef(x.mco),
   };

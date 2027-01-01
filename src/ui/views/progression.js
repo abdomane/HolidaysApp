@@ -30,13 +30,14 @@ export function serieDuJour(P, T) {
 }
 
 /* Entre l'en-tête et les missions : la prochaine mission à faire, ou les félicitations si tout est fait. */
-export function carteFocus(ds, P, T) {
+export function carteFocus(ds, P, T, enAttente) {
   const serieN = serieDuJour(P, T),
     flamme = serieN
       ? `<span class="serie" title="${L('Journées complètes d’affilée', 'أيام مكتملة متتالية')}">${ill('flame', 'petit')}${L(`Série de ${N(serieN, 'd')}`, `سلسلة من ${N(serieN, 'd', 1)}`)}</span>`
       : '';
   if (!ds.req.length) return '';
-  const suivante = ds.req.find(id => !ds.done.includes(id));
+  const suivante = ds.req.find(id => !ds.done.includes(id) && !(enAttente && id === 'h'));
+  if (!suivante && enAttente) return ''; // il ne manque que la réponse du parent
   if (!suivante)
     return `<div class="focus fete">${ill('owl-fete', 'fh')}<div class="fx"><b>${L('Bravo ! Toutes tes missions sont faites.', G('أحسنتِ! أنجزتِ كل مهامك.', 'أحسنتَ! أنجزتَ كل مهامك.'))}</b>${flamme}</div></div>`;
   return `<div class="focus">${ill('owl', 'fh')}<div class="fx"><small>${L('À faire maintenant', 'المهمة التالية')}</small><b>${esc(NAMEX(suivante))}</b>${flamme}</div><button class="fgo" data-act="pan-go" data-id="${esc(suivante)}" aria-label="${L('Aller à', 'الانتقال إلى')} ${esc(NAMEX(suivante))}">${ic(tIcon(suivante))}<span>${L('J’y vais !', 'هيّا بنا!')}</span></button></div>`;

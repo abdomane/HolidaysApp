@@ -13,6 +13,7 @@ import {IDS} from '../../data/programme.js';
 import {CCOL} from '../../data/themes.js';
 import {kidName} from '../../state/enfant.js';
 import {st} from '../../state/store.js';
+import {derriere} from '../components/fenetres.js';
 import {ill} from '../components/illustrations.js';
 import {$} from '../dom.js';
 import {ic} from '../icones.js';
@@ -194,6 +195,7 @@ export function ouvrirFiche() {
   f.style.setProperty('--zoom', Math.min(1, (innerWidth - 24) / LARGEUR));
   f.classList.remove('sans-jeux', 'gris');
   f.hidden = false;
+  derriere(true);
   f.scrollTop = 0;
   document.body.classList.add('imprime');
   /* le nom que le téléphone propose pour le fichier */
@@ -207,6 +209,7 @@ export function fermerFiche() {
   const f = $('#fiche');
   if (f.hidden) return;
   f.hidden = true;
+  derriere(false);
   f.innerHTML = '';
   document.body.classList.remove('imprime');
   document.title = titre;

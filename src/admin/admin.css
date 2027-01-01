@@ -107,6 +107,34 @@ button.danger {
   border-radius: 12px;
   background: #f0e9f7;
 }
+.alerte {
+  padding: 8px 14px;
+  border: 2px solid #b3261e;
+  border-radius: 12px;
+  background: #fdecea;
+}
+table {
+  width: 100%;
+  margin-bottom: 16px;
+  border-collapse: collapse;
+  font-size: 0.85em;
+}
+th,
+td {
+  padding: 6px 4px;
+  border-bottom: 1px solid #cdbfd6;
+  text-align: start;
+  vertical-align: top;
+}
+tbody th[scope='row'] {
+  font-weight: 400;
+}
+[scope='rowgroup'] {
+  padding-top: 14px;
+}
+code {
+  overflow-wrap: anywhere;
+}
 .apercu {
   overflow: hidden;
   border-radius: 18px;

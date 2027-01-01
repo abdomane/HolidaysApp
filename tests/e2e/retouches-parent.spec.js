@@ -1,6 +1,5 @@
 // Retouches de l'audit côté parent : « À valider » se distingue de « Validée » et mène à la réponse (10) ; les
 // sourates pas encore révisées se résument à un nombre, avec leur liste à ouvrir (11).
-import {expect, test} from '@playwright/test';
 import {enfant, famille, jour} from '../fixtures/jeux.js';
 import {espaceParent, ouvrir} from '../support/app.js';
 import {
@@ -11,6 +10,7 @@ import {
   ouvrirRubrique,
   serveurParent,
 } from '../support/serveur-parent.js';
+import {expect, test} from '../support/test.js';
 
 const deborde = page => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 const COCHE = 'path[d^="M5 12.6"]';

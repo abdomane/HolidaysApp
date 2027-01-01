@@ -44,6 +44,10 @@ export async function ouvrir(page, donnees, {horlogeQuiAvance = false, hash = ''
   return erreurs;
 }
 
+/* L'horloge arrêtée avance d'une minute : en deçà, un retour dans l'application n'échange pas de nouveau. */
+export const uneMinutePlusTard = page =>
+  page.evaluate(() => Date.now()).then(t => page.clock.setFixedTime(new Date(t + 61000)));
+
 export const lire = page => page.evaluate(cle => JSON.parse(localStorage.getItem(cle)), CLE);
 
 export async function fermer(page) {
@@ -63,6 +67,12 @@ export async function versOnglet(page, vue) {
     if (!(await page.locator('.qui').isVisible())) await page.click('#havb');
     await page.click('.qui [data-act="parent"]');
     return;
+  }
+  // l'espace parent n'a pas la barre du bas : on rend d'abord la tablette, à l'enfant qui était affiché
+  if (await page.locator('#v-parent').isVisible()) {
+    const {cur} = await lire(page);
+    await page.click('#rendre');
+    if (await page.locator('.qui').isVisible()) await page.click(`.qui [data-id="${cur}"]`);
   }
   await page.click(`.tabs [data-v="${vue === 'hashr' ? 'jardin' : vue}"]`);
   if (vue === 'hashr') await page.click('#duo [data-v="hashr"]');
@@ -122,14 +132,35 @@ export async function creerProfil(page, {nom = 'Enfant A', code = PIN} = {}) {
   await choisirEnfant(page);
   await page.fill('#ob-name', nom);
   await page.fill('#ob-pin', code);
+  await page.fill('#ob-pin2', code);
   await page.click('#ob button[type=submit]');
+  await choisirProgramme(page);
+}
+
+/* L'étape « Son programme » : par défaut les cinq missions, Al-Hashr (1 à 24) et le Juz Amma. */
+export const LES_CINQ = ['h', 'j', 'l', 'e', 'a'];
+export const mission = (page, id) => page.locator(`#pg [data-act="pg-tk"][data-id="${id}"]`);
+export async function choisirProgramme(page, missions = LES_CINQ) {
+  await expect(page.locator('#pg')).toBeVisible();
+  for (const id of missions) await mission(page, id).click();
+  if (missions.includes('h')) {
+    await page.selectOption('#pg-s', '59');
+    await page.fill('#pg-b', '24');
+  }
+  if (missions.includes('j')) await page.click('#pg [data-act="pg-juz"][data-k="30"]');
+  await page.click('#pg button[type=submit]');
   await expect(page.locator('#sheet')).toBeHidden();
 }
 
 /* Ouvre une rubrique de l'espace parent (enfants, plans, recompenses, habitudes, actions, defis, bilan, reglages). */
 export async function rubrique(page, id) {
-  // Sur petit écran, le menu est la page d'accueil : on y revient avant de changer de rubrique.
-  if (!(await page.locator('#pnav').isVisible())) await page.click('#pback');
-  await page.click(`#pnav [data-v="${id}"]`);
+  const bouton = page.locator(`#pnav [data-v="${id}"]`);
+  // Sinon on revient à l'accueil ; les rubriques d'un enfant sont derrière sa carte.
+  const accueil = page.locator('#v-parent.accueil');
+  for (let n = 0; n < 2 && !(await bouton.isVisible()) && !(await accueil.count()); n++)
+    await page.click('#pback');
+  if (!(await bouton.isVisible())) await page.click('#pnav .pkc.on');
+  // sur grand écran, la carte de l'enfant ouvre déjà sa première rubrique
+  if ((await bouton.getAttribute('aria-current')) !== 'page') await bouton.click();
   await expect(page.locator(`#pnav [data-v="${id}"]`)).toHaveAttribute('aria-current', 'page');
 }

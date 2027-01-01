@@ -1,5 +1,4 @@
 // Chaque retour à l'espace parent montre la liste des rubriques, et non la dernière ouverte.
-import {expect, test} from '@playwright/test';
 import {enfant, famille} from '../fixtures/jeux.js';
 import {espaceParent, onglet, ouvrir} from '../support/app.js';
 import {
@@ -10,6 +9,7 @@ import {
   ouvrirRubrique,
   serveurParent,
 } from '../support/serveur-parent.js';
+import {expect, test} from '../support/test.js';
 
 const jeu = lang => ({...famille([enfant('k1', 'Enfant A')]), lang});
 const menu = async page => {
@@ -29,14 +29,13 @@ for (const lang of ['fr', 'ar']) {
   });
 }
 
-test('grand écran : au retour, la première rubrique et non la dernière', async ({page}) => {
+test('grand écran : au retour, l’accueil et non la dernière rubrique', async ({page}) => {
   await ouvrir(page, jeu('fr'));
   await page.setViewportSize({width: 1280, height: 800});
   await espaceParent(page, 'reglages');
   await onglet(page, 'aujourdhui');
   await espaceParent(page, null);
-  await expect(page.locator('#pnav [data-v="enfants"]')).toHaveAttribute('aria-current', 'page');
-  await expect(page.locator('#c-set')).toHaveCount(0);
+  await menu(page);
 });
 
 /* Le téléphone d'un parent : on revient sur la page de l'enfant, qui liste ses rubriques. */

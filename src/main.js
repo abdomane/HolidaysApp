@@ -1,13 +1,15 @@
+import {rapports} from './sync/supabase/signaler.js'; // en premier : voir ce fichier
 import {okId} from './core/ids.js';
 import {safely} from './core/outils.js';
 import {avecRapport, resume} from './core/normaliser.js';
 import {brancherLangue} from './i18n/langue.js';
-import {$, $$} from './ui/dom.js';
+import {$, $$, isTyping} from './ui/dom.js';
 import {
   KEY,
   KEY1,
   badData,
-  copieAvantPlans,
+  brancherAlerte,
+  copieDeSecours,
   curKid,
   prendreLaMain,
   readLS,
@@ -18,6 +20,7 @@ import {
   store,
   surEnregistrement,
 } from './state/store.js';
+import {figerLePasse} from './state/acquis.js';
 import {freshStore, migrate, normDefi, normKid, normMal, normStore} from './state/schema.js';
 import {showAlert} from './ui/alerte.js';
 import {ic} from './ui/icones.js';
@@ -36,8 +39,9 @@ import {decorer, suivreDecors} from './ui/periode.js';
 import {VIEWS, applyLang, applyTheme} from './ui/theme.js';
 import {necklace} from './ui/components/dessins.js';
 import {ecran, show} from './ui/render.js';
-import {awardPrizes, liee, softRender, syncNow, syncSoon} from './sync/famille.js';
-import {ESSAI, OUVERT, compte, envois} from './sync/supabase/suivi.js';
+import {awardPrizes, liee, surEchange, syncNow, syncSoon} from './sync/famille.js';
+import {ESSAI, OUVERT, brancherSaisie, compte, envois} from './sync/supabase/suivi.js';
+import {apresEchange, softRender} from './ui/rafraichir.js';
 import {majSuivi} from './ui/views/parent-suivi.js';
 import {DEMENAGE, partir} from './ui/views/demenagement.js';
 import {ouvrirConfidentialite} from './ui/views/confidentialite.js';
@@ -52,6 +56,13 @@ brancherLangue(
   () => store.lang,
   () => st.s.g,
 );
+/* le stockage et la synchronisation ne connaissent pas l'interface : tout se branche avant start() */
+brancherAlerte(showAlert);
+brancherSaisie(isTyping);
+surEchange(apresEchange);
+/* avant tout geste, et avant que l'écran ne se redessine au retour */
+for (const geste of ['click', 'input', 'change', 'submit', 'keydown', 'visibilitychange'])
+  document.addEventListener(geste, figerLePasse, true);
 surEnregistrement(() => {
   syncSoon();
   envois.bientot();
@@ -74,7 +85,7 @@ function start(data) {
   surveillerFenetres();
   const v2 = readLS(KEY),
     v1 = v2 ? null : readLS(KEY1);
-  if (v2 && !(Number(v2.v) >= 3)) copieAvantPlans();
+  if (v2 && !(Number(v2.v) >= 4)) copieDeSecours(Number(v2.v));
   /* des valeurs corrigées à la lecture ne bloquent rien : on les signale dans la console, pour qui cherche */
   const {valeur, anomalies} = avecRapport(() =>
     v2 ? normStore(v2) : v1 ? migrate(v1) : data && data.store ? normStore(data.store) : freshStore(),
@@ -111,6 +122,7 @@ function start(data) {
   else if (!st.ok) onboard();
   else if (store.kids.length > 1 && !repris) quiUtilise();
   if (h === 'confidentialite' && !lien) ouvrirConfidentialite(); // une adresse à donner à qui n'a pas l'application
+  rapports.suivreEcran(() => (ui.fa ? 'suivi' : ui.view)); // avant cette ligne, une erreur est « au démarrage »
   if (liee()) {
     awardPrizes();
     syncNow();

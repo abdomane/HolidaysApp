@@ -1,6 +1,11 @@
 # Étape 3 — Endroits à mettre à jour dans la documentation
 
-Ce fichier recense les endroits à corriger manuellement. Aucun des documents listés ci-dessous n’est modifié ici.
+> **Traitée le 2026-12-31** (branche `docs/architecture-echelle`). Les documents anciens ont reçu un bandeau daté ;
+> leur texte n’a pas été réécrit. Restent au propriétaire : contrôler les migrations dans Supabase, et relire
+> `politique-confidentialite-projet.md`, laissé tel quel. Une correction à cet inventaire : l’ordre L0 à L7 de l’audit
+> n’est plus le plan. L5 vient après la séparation des modules, la bascule et l’essai par deux familles (`CLAUDE.md`).
+
+Ce fichier recense les endroits à corriger manuellement. Les numéros de ligne sont ceux du 2026-12-30.
 
 Au 2026-12-30, le dépôt contient **15 fichiers de migration SQL** dans `supabase/migrations/`. Ce nombre ne dit pas
 lesquelles sont réellement installées sur les projets en ligne : vérifier les projets test et production avant de

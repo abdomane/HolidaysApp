@@ -1,7 +1,7 @@
 // Annonce d'une nouvelle version : le bandeau apparaît quand une version prend le relais, jamais seul au rechargement.
-import {expect, test} from '@playwright/test';
 import {debutante} from '../fixtures/jeux.js';
 import {espaceParent, ouvrir} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 const AVEC_VERSION_EN_PLACE = () => Object.defineProperty(navigator.serviceWorker, 'controller', {value: {}});
 const prendreLeRelais = page =>

@@ -1,9 +1,14 @@
 # Conception : les plans de vacances depuis le mode parent (téléphone)
 
+> **Document historique (2026-12-31).** Firebase est abandonné : défis et malus passent par Supabase depuis les
+> migrations 11 et 12 ([ADR 0005](../adr/0005-une-seule-base.md)). La section 12 est donc dépassée ; les défis se
+> créent sur le téléphone depuis la migration 15. Depuis la version 4 des données, le passé est acquis : plus aucun
+> réglage ne recalcule les étoiles ni les pièces des jours passés (`src/core/acquis.js`, `docs/REGLES-METIER.md`).
+
 **Statut : validée par le propriétaire le 2026-12-24 (les sept recommandations de la section 14). Les lots 0 à 4
 sont publiés depuis le 2026-12-25 (PR 71).** La migration 9 (`20261224000009_plans.sql`) est installée en test et en
 production. Écart avec les maquettes : tous les réglages d'un plan s'ouvrent dans
-des fenêtres, pas des pages, car l'écran du téléphone est redessiné toutes les minutes.
+des fenêtres, pas des pages, car l'écran du téléphone est redessiné à chaque lecture.
 
 Elle complète `conception-synchro-reglages.md`, dont elle reprend les règles : le premier arrivé en ligne gagne et
 l'autre est prévenu, une ligne par élément, suppression masquée, résultats écrits par la tablette seule. Elle réunit

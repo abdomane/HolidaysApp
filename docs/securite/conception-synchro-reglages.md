@@ -1,5 +1,9 @@
 # Conception : synchroniser les réglages entre le mode parent et la tablette
 
+> **Document historique (2026-12-31).** Firebase est abandonné : défis et malus passent par Supabase depuis les
+> migrations 11 et 12 ([ADR 0005](../adr/0005-une-seule-base.md)). Les plans (lots 4 et 5) et la sortie de Firebase
+> (lot 6) sont codés et publiés.
+
 **Statut : validée par le propriétaire le 2026-12-23 (les sept choix de la section 11). Lots 1 à 3 publiés
 le 2026-12-25 (PR 71). Les migrations 6 (réponses aux récompenses) et 7 (`20261224000007_reglages.sql`, les listes) sont
 installées en test et en production.**
@@ -79,7 +83,7 @@ trace.
 - **Premier passage :** si rien n'existe en ligne pour cet enfant, la tablette envoie ses listes. Aucune étape
   « reprendre les listes » n'est nécessaire.
 - **Avant la première réception,** la tablette met ses anciennes listes de côté une fois (copie de secours).
-- **Quand :** après chaque enregistrement (environ 4 s, comme la copie), toutes les 60 s et au retour dans
+- **Quand :** après chaque enregistrement (environ 4 s, comme la copie), toutes les 15 minutes (`src/sync/rythme.js`) et au retour dans
   l'application. **Hors ligne,** la tablette travaille comme aujourd'hui et envoie à la reconnexion.
 
 ## 5. Côté téléphone du parent

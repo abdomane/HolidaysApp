@@ -1,8 +1,9 @@
 ZAHRATI : installer l'application sur la tablette
 
 Ce dossier contient l'application complète. Elle fonctionne hors connexion
-et garde les données sur la tablette. Rien n'est envoyé sur Internet, sauf si
-vous reliez plusieurs tablettes (voir la partie 4).
+et garde les données sur la tablette. Sans compte parent, les données des
+enfants y restent : elles ne partent en ligne que si vous reliez la tablette
+à votre compte (voir la partie 4).
 
 
 1. Mettre l'application en ligne (une seule fois, sur un ordinateur)
@@ -27,9 +28,12 @@ vous reliez plusieurs tablettes (voir la partie 4).
 
 3. Premier lancement
 
-   Créez le profil de votre enfant (prénom, fille ou garçon, couleur), les dates
-   des vacances et un code parent à 4 chiffres (commun à toute la famille).
-   Dans l'Espace parent (onglet Parent), vous pouvez ensuite :
+   « Cet appareil est pour… » : choisissez « Mes enfants » (« Moi, le parent »
+   sert à votre propre téléphone). Créez le profil de votre enfant (prénom,
+   fille ou garçon, couleur), les dates des vacances et un code parent à
+   4 chiffres, saisi deux fois (commun à toute la famille).
+   Dans l'Espace parent (touchez le rond de l'enfant, en haut, puis « Parent »),
+   vous pouvez ensuite :
    - ajouter d'autres enfants : chacun a son programme, ses étoiles et ses
      récompenses, et l'appli demande « Qui es-tu ? » au lancement ;
    - choisir la sourate à mémoriser (et la plage de versets) et la liste des
@@ -46,7 +50,7 @@ vous reliez plusieurs tablettes (voir la partie 4).
 
 4. Compétitions entre enfants, malus et tablettes reliées
 
-   Tout se règle dans l'Espace parent (onglet Parent).
+   Tout se règle dans l'Espace parent.
 
    Malus (carte « Malus »)
    - Choisissez l'enfant, puis touchez un motif : prière oubliée, comportement
@@ -70,36 +74,28 @@ vous reliez plusieurs tablettes (voir la partie 4).
    - Avec une seule tablette, les enfants de cette tablette peuvent déjà
      s'affronter, sans rien d'autre à installer.
 
-   Relier des tablettes (carte « Famille connectée »), pour que des enfants qui
-   ont chacun leur tablette jouent ensemble. Il faut une base en ligne gratuite
-   de Google (Firebase), créée une seule fois sur un ordinateur, environ 10
-   minutes. Les étapes détaillées et le texte des règles à copier sont dans la
-   carte elle-même. Résumé :
-   a) console.firebase.google.com : créer un projet (sans Google Analytics) ;
-   b) Créer > Realtime Database, emplacement Belgique, mode verrouillé ;
-   c) onglet Règles : coller les règles données par l'appli, puis Publier ;
-   d) copier l'adresse de la base (finit par firebasedatabase.app) dans l'appli,
-      puis « Créer la famille » ;
-   e) sur la tablette suivante : « Inviter une tablette » affiche un QR code et
-      un lien ; scannez-le avec l'autre tablette (appareil photo ou Google Lens),
-      ou collez le lien dans la carte Famille connectée. Saisissez le code parent
-      de cette tablette pour confirmer.
-   Ce qui est partagé : prénoms, scores des jours, défis et malus. Les récits, les
-   écrits et les sourates restent sur chaque tablette.
-   Attention : le lien d'invitation donne accès aux données de la famille. Ne
-   l'envoyez qu'à vos propres appareils. Toute tablette reliée peut, avec son
-   code parent, donner un malus ou lancer un défi pour n'importe quel enfant de
-   la famille.
-   Si la tablette d'un enfant est effacée, retirez l'ancien profil avec la croix
-   à côté de son prénom (carte Famille connectée), puis reliez la tablette de nouveau.
+   Relier des tablettes, pour suivre les enfants depuis votre téléphone et pour
+   que des enfants qui ont chacun leur tablette jouent ensemble. Il faut un
+   compte parent (adresse e-mail) :
+   a) sur votre téléphone, dans l'espace parent, choisissez « Relier une
+      tablette » : un code s'affiche, valable 10 minutes et une seule fois ;
+   b) sur la tablette de l'enfant, ouvrez l'Espace parent, « Enfants et
+      famille », carte « Suivi à distance » ;
+   c) saisissez le code, cochez les enfants à suivre, puis « Relier cette
+      tablette ».
+   Ce qui est envoyé en ligne pour les enfants reliés : prénom ou surnom,
+   missions, sourates, étoiles, récompenses et les textes saisis dans
+   l'application. Le code parent reste sur la tablette.
+   Toute tablette reliée peut, avec son code parent, donner un malus ou lancer
+   un défi pour n'importe quel enfant de la famille.
 
 
 Sauvegarde : Espace parent > Sauvegarde > Copier la sauvegarde.
 Si les données de Chrome sont effacées sur la tablette, la progression est
 perdue : gardez une copie de temps en temps.
 La sauvegarde contient les prénoms et la progression des enfants, mais ni le
-code parent ni le lien de la famille. Sur une nouvelle tablette, choisissez un
-code, puis reliez de nouveau la tablette à la famille.
+code parent ni la liaison avec votre compte. Sur une nouvelle tablette,
+choisissez un code, puis reliez de nouveau la tablette.
 Restaurer remplace les données actuelles : elles sont mises de côté, et
 « Annuler la dernière restauration » les fait revenir.
 Si l'application annonce que des données n'ont pas pu être lues, allez dans

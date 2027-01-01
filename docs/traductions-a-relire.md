@@ -15,6 +15,18 @@ bloquent pas une publication.
 354 lignes au 2026-12-28. Les textes datés du 2026-12-25 ou avant sont **déjà publiés sur les tablettes** (PR 71) : relire
 d'abord ceux que lit l'enfant (mot du bonus, « Mon objectif », première page, écran des habitudes, feuille imprimée).
 
+### Rapports techniques (2027-01-01)
+
+La ligne du parent et la carte du réglage sont relues. Restent les messages ci-dessous, et la partie « Les rapports
+techniques » de la politique de confidentialité, à relire dans l'application ou dans
+[le projet de politique](securite/politique-confidentialite-projet.md).
+
+| Français                                                                   | Arabe                                      | OK  |
+| -------------------------------------------------------------------------- | ------------------------------------------ | --- |
+| Rapports techniques activés                                                | تم تفعيل التقارير التقنية                  |     |
+| Plus aucun rapport ne sera envoyé                                          | لن يُرسَل أي تقرير بعد الآن                  |     |
+| … aucune de ces données n’est envoyée sur Internet. (réglages, sauvegarde) | … لا تُرسَل أي من هذه البيانات عبر الإنترنت. |     |
+
 ### Plusieurs groupes, et défis sur le téléphone (2026-12-28)
 
 | Français                                                                                     | Arabe                                                                       | OK  |
@@ -38,8 +50,8 @@ d'abord ceux que lit l'enfant (mot du bonus, « Mon objectif », première page,
 | Trop de défis. Supprimez-en un ancien d’abord.                                               | التحديات كثيرة جدًا. احذفوا تحديًا قديمًا أولًا.                                |     |
 | Votre famille est déjà dans ce groupe.                                                       | عائلتكم في هذه المجموعة بالفعل.                                             |     |
 | Groupes                                                                                      | المجموعات                                                                   |     |
-| Créer un défi, voir ceux en cours                                                            | إنشاء تحدٍّ ومتابعة الجارية                                                   |     |
-| Les défis se créent sur le téléphone des parents : « Je suis un parent », puis « Défis ».    | تُنشأ التحديات من هاتف الوالدين: «أنا من الوالدين» ثم «التحديات».            |     |
+| Créer un défi, voir ceux en cours                                                            | إنشاء تحدٍّ والاطّلاع على التحديات الجارية                                     |     |
+| Les défis se créent sur le téléphone des parents : « Moi, le parent », puis « Défis ».       | تُنشأ التحديات من هاتف الوالدين: «لي أنا، ولي الأمر» ثم «التحديات».          |     |
 | Seules les familles de ce groupe verront ce défi.                                            | لن ترى هذا التحدي إلا عائلات هذه المجموعة.                                  |     |
 | Aucune autre famille ne verra ce défi.                                                       | لن ترى أي عائلة أخرى هذا التحدي.                                            |     |
 | Ma famille seulement                                                                         | عائلتي فقط                                                                  |     |
@@ -105,7 +117,7 @@ Lue par les parents et par Google, sans ouvrir l’application.
 | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- | --- |
 | Supprimer un compte Zahrati                                                                                                          | حذف حساب في تطبيق زهرتي                                                                            |     |
 | Dans l’application                                                                                                                   | داخل التطبيق                                                                                       |     |
-| Ouvrez zahrati.app, choisissez « Je suis un parent » et connectez-vous.                                                              | افتحوا zahrati.app، واختاروا «أنا من الوالدين»، ثم سجّلوا الدخول.                                   |     |
+| Ouvrez zahrati.app, choisissez « Moi, le parent » et connectez-vous.                                                                 | افتحوا zahrati.app، واختاروا «لي أنا، ولي الأمر»، ثم سجّلوا الدخول.                                 |     |
 | Touchez « Tablettes et compte », puis « Supprimer mon compte ».                                                                      | اضغطوا على «اللوحات والحساب»، ثم على «حذف حسابي».                                                  |     |
 | Confirmez avec votre mot de passe. La suppression est immédiate et définitive.                                                       | أكّدوا بكلمة المرور. يتم الحذف فورًا، ولا يمكن التراجع عنه.                                          |     |
 | Sans l’application                                                                                                                   | من دون التطبيق                                                                                     |     |
@@ -159,12 +171,6 @@ Les e-mails sont dans [MODELES-EMAIL.md](MODELES-EMAIL.md).
 | Menu           | Cet appareil                                          | هذا الجهاز                             | ☐    |
 | Habitudes      | Habitudes à valider                                   | عادات بانتظار التأكيد                  | ☐    |
 | Malus et défis | Donner un malus et gérer les défis : sur la tablette. | إعطاء خصم وإدارة التحديات: على اللوحة. | ☐    |
-
-### Connexion sans invitation (2026-12-27)
-
-| Écran     | Français                                                                                     | Arabe                                                                          | Relu |
-| --------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ---- |
-| Connexion | Pas encore de code ? L’application est en essai avec quelques familles. Écrivez à [adresse]. | ليس لديكم رمز بعد؟ التطبيق قيد التجربة مع بعض العائلات. راسلونا على [adresse]. | ☐    |
 
 ### Compte et politique de confidentialité (2026-12-26)
 
@@ -247,23 +253,21 @@ Les e-mails sont dans [MODELES-EMAIL.md](MODELES-EMAIL.md).
 | Invitation | Code valable jusqu’au [date]                                                                                                    | الرمز صالح حتى [date]                                                                         | ☐    |
 | Invitation | L’autre parent verra tous vos enfants, une fois que vous aurez confirmé son adresse.                                            | سيرى الوالد الآخر كل أطفالكم بعد أن تؤكدوا عنوانه.                                            | ☐    |
 | Invitation | Inviter un parent                                                                                                               | دعوة أحد الوالدين                                                                             | ☐    |
-| Invitation | Donnez-le à cette personne seulement. Sur son téléphone : « Je suis un parent », puis « J’ai un code d’invitation ».            | أعطوه لهذا الشخص فقط. على هاتفه: «أنا من الوالدين» ثم «لديّ رمز دعوة».                         | ☐    |
+| Invitation | Donnez-le à cette personne seulement. Sur son téléphone : « Moi, le parent », puis « J’ai un code ».                            | أعطوه لهذا الشخص فقط. على هاتفه: «لي أنا، ولي الأمر» ثم «لديّ رمز دعوة».                       | ☐    |
 | Invitation | Code d’invitation                                                                                                               | رمز الدعوة                                                                                    | ☐    |
 | Invitation | Valable 24 heures, une seule fois. Il ne sera plus affiché.                                                                     | صالح 24 ساعة، ولمرة واحدة. لن يظهر مرة أخرى.                                                  | ☐    |
 | Invitation | Invitation annulée                                                                                                              | أُلغيت الدعوة                                                                                  | ☐    |
 | Invitation | Donner accès à vos enfants ?                                                                                                    | السماح برؤية أطفالكم؟                                                                         | ☐    |
 | Invitation | Cette personne verra tous vos enfants et pourra répondre à leurs demandes, comme vous.                                          | سيرى هذا الشخص كل أطفالكم وسيتمكن من الرد على طلباتهم مثلكم.                                  | ☐    |
 | Invitation | Accès donné                                                                                                                     | تم السماح                                                                                     | ☐    |
-| Invitation | J’ai un code d’invitation                                                                                                       | لديّ رمز دعوة                                                                                  | ☐    |
 | Invitation | Un lien arrivera à cette adresse pour choisir votre mot de passe. La personne qui vous a invité verra votre adresse.            | سيصل رابط إلى هذا العنوان لاختيار كلمة المرور. وسيرى من دعاكم عنوانكم.                        | ☐    |
 | Invitation | Recevoir le lien                                                                                                                | استلام الرابط                                                                                 | ☐    |
-| Invitation | Mot de passe oublié                                                                                                             | نسيت كلمة المرور                                                                              | ☐    |
 | Invitation | Un lien arrivera à votre adresse pour en choisir un nouveau.                                                                    | سيصل رابط إلى عنوانكم لاختيار كلمة جديدة.                                                     | ☐    |
 | Invitation | Regardez vos e-mails                                                                                                            | تفقدوا بريدكم                                                                                 | ☐    |
 | Invitation | Rien reçu après quelques minutes ? Regardez aussi dans les indésirables.                                                        | لم يصلكم شيء بعد دقائق؟ تفقدوا أيضًا البريد غير المرغوب فيه.                                   | ☐    |
 | Invitation | Si cette adresse peut être utilisée, un message vient de partir. Vous avez déjà un compte ? Connectez-vous.                     | إذا كان من الممكن استعمال هذا العنوان، فقد أُرسلت إليه رسالة. لديكم حساب بالفعل؟ سجّلوا الدخول. | ☐    |
 | Invitation | Si un compte existe avec cette adresse, un message vient de partir.                                                             | إذا كان هناك حساب بهذا العنوان، فقد أُرسلت إليه رسالة.                                         | ☐    |
-| Groupe     | Pas encore de compte : « Je suis un parent », puis « J’ai un code d’invitation », avec ce même code.                            | بلا حساب بعد: «أنا من الوالدين» ثم «لديّ رمز دعوة»، بالرمز نفسه.                               | ☐    |
+| Groupe     | Pas encore de compte : « Moi, le parent », puis « J’ai un code », avec ce même code.                                            | بلا حساب بعد: «لي أنا، ولي الأمر» ثم «لديّ رمز دعوة»، بالرمز نفسه.                             | ☐    |
 | Connexion  | Ce compte n’a pas encore accès à une famille. La personne qui vous a invité doit confirmer votre adresse.                       | ليس لهذا الحساب بعدُ عائلة. على من دعاكم أن يؤكد عنوانكم.                                      | ☐    |
 | Connexion  | Ce code n’est pas valable. Demandez-en un nouveau à la personne qui vous a invité.                                              | هذا الرمز غير صالح. اطلبوا رمزًا جديدًا ممن دعاكم.                                              | ☐    |
 | Connexion  | Vérifiez l’adresse e-mail.                                                                                                      | تحققوا من البريد الإلكتروني.                                                                  | ☐    |
@@ -381,12 +385,11 @@ Les e-mails sont dans [MODELES-EMAIL.md](MODELES-EMAIL.md).
 
 ### Première page : enfant ou parent (2026-12-25)
 
-| Écran | Français           | Arabe           | Relu |
-| ----- | ------------------ | --------------- | ---- |
-| Choix | Je suis un enfant  | أنا طفل         | ☐    |
-| Choix | Touche ici         | المس هنا        | ☐    |
-| Choix | Je suis un parent  | أنا من الوالدين | ☐    |
-| Choix | Suivre mes enfants | متابعة أطفالي   | ☐    |
+| Écran | Français           | Arabe         | Relu |
+| ----- | ------------------ | ------------- | ---- |
+| Choix | Je suis un enfant  | أنا طفل       | ☐    |
+| Choix | Touche ici         | المس هنا      | ☐    |
+| Choix | Suivre mes enfants | متابعة أطفالي | ☐    |
 
 ### Fiche à imprimer en noir et blanc (2026-12-25)
 
@@ -453,7 +456,6 @@ Les noms et les réglages repris tels quels de la tablette ne sont pas listés.
 | Refus    | Dates déjà prises / Trop de plans                                                                                               | التواريخ محجوزة / خطط كثيرة جدًا                                                                    | ☐    |
 | Refus    | Plan terminé : On peut seulement le renommer.                                                                                   | خطة منتهية: يمكن فقط إعادة تسميتها.                                                                | ☐    |
 | Aperçu   | Ce changement retire des étoiles / Ce changement retire ce qui était gagné                                                      | هذا التغيير ينقص النجوم / هذا التغيير ينقص ما تم كسبه                                              | ☐    |
-| Aperçu   | Il recalcule aussi les jours passés de ce plan.                                                                                 | يعيد أيضًا حساب الأيام الماضية في هذه الخطة.                                                        | ☐    |
 | Aperçu   | La récitation passe au [jours].                                                                                                 | ينتقل التسميع إلى [jours].                                                                         | ☐    |
 | Aperçu   | Badge qui disparaît / Badges qui disparaissent                                                                                  | شارة ستختفي / شارات ستختفي                                                                         | ☐    |
 | Aperçu   | Calculé avec le dernier envoi de la tablette : [date].                                                                          | حُسب من آخر إرسال للوحة: [date].                                                                    | ☐    |
@@ -489,18 +491,25 @@ Le bilan lui-même reprend les textes déjà utilisés sur la tablette.
 
 Les textes repris tels quels de l’espace parent de la tablette ne sont pas listés.
 
-| Écran              | Français                                                                                                           | Arabe                                                                 | Relu |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- | ---- |
-| Tâches             | Tâches du plan                                                                                                     | مهام الخطة                                                            | ☐    |
-| Tâches             | ☆ Pièces d’or : tâche faite hors de la liste du jour                                                               | ☆ العملات: لمهمة خارج قائمة اليوم                                     | ☐    |
-| Histoires          | ☆ Les jours passés gardent leur objectif.                                                                          | ☆ الأيام الماضية تحتفظ بهدفها.                                        | ☐    |
-| Aperçu             | Il compte dès aujourd’hui. Les jours passés ne changent pas.                                                       | يُحتسب ابتداءً من اليوم. لا تتغير الأيام الماضية.                       | ☐    |
-| Sourate            | ☆ 60 versets au plus                                                                                               | ☆ 60 آية كحد أقصى                                                     | ☐    |
-| Planning           | ☆ En rose, les jours passés : étoiles recalculées                                                                  | ☆ بالوردي الأيام الماضية: يُعاد حساب نجومها                            | ☐    |
-| Planning           | ☆ Le planning se recalcule tout seul.                                                                              | ☆ يُعاد حساب البرنامج تلقائيًا.                                         | ☐    |
-| Révision           | ☆ Un juz entier donne son nom à la révision.                                                                       | ☆ الجزء الكامل يعطي اسمه للمراجعة.                                    | ☐    |
-| Révision           | Aucune sourate pour l’instant : choisissez-en au moins une.                                                        | لا توجد سورة بعد: يُرجى اختيار سورة واحدة على الأقل.                   | ☐    |
-| Nouvelle sourate ? | les étoiles des missions et le certificat sont gardés. La récitation compte alors comme une ancienne : 10 étoiles. | وتُحفظ نجوم المهام والشهادة. ويُحسب التسميع عندها كتسميع سابق: 10 نجوم. | ☐    |
+| Écran     | Français                                                    | Arabe                                               | Relu |
+| --------- | ----------------------------------------------------------- | --------------------------------------------------- | ---- |
+| Tâches    | Tâches du plan                                              | مهام الخطة                                          | ☐    |
+| Tâches    | ☆ Pièces d’or : tâche faite hors de la liste du jour        | ☆ العملات: لمهمة خارج قائمة اليوم                   | ☐    |
+| Histoires | ☆ Les jours passés gardent leur objectif.                   | ☆ الأيام الماضية تحتفظ بهدفها.                      | ☐    |
+| Sourate   | ☆ 60 versets au plus                                        | ☆ 60 آية كحد أقصى                                   | ☐    |
+| Planning  | ☆ Le planning se recalcule tout seul.                       | ☆ يُعاد حساب البرنامج تلقائيًا.                       | ☐    |
+| Révision  | ☆ Un juz entier donne son nom à la révision.                | ☆ الجزء الكامل يعطي اسمه للمراجعة.                  | ☐    |
+| Révision  | Aucune sourate pour l’instant : choisissez-en au moins une. | لا توجد سورة بعد: يُرجى اختيار سورة واحدة على الأقل. | ☐    |
+
+### Passé acquis (2026-12-26)
+
+| Écran                         | Français                                                                                                       | Arabe                                                                      | Relu |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ---- |
+| Missions, jour passé (fille)  | Cette journée est finie : ce que tu as gagné est à toi. Tu peux encore noter, mais cela ne rapporte plus rien. | انتهى هذا اليوم: ما ربحتِه فهو لكِ. يمكنكِ أن تسجّلي المزيد، لكن دون ربح جديد. | ☐    |
+| Missions, jour passé (garçon) | idem                                                                                                           | انتهى هذا اليوم: ما ربحتَه فهو لك. يمكنك أن تسجّل المزيد، لكن دون ربح جديد.  | ☐    |
+| Aperçu                        | Il compte dès aujourd’hui : les jours passés gardent leurs étoiles et leurs pièces.                            | يُحتسب ابتداءً من اليوم: تحتفظ الأيام الماضية بنجومها وعملاتها.              | ☐    |
+| Planning (téléphone)          | ☆ En rose, les jours passés : leurs étoiles sont gardées                                                       | ☆ بالوردي الأيام الماضية: نجومها محفوظة                                    | ☐    |
+| Nouvelle sourate ?            | les étoiles gagnées et le certificat sont gardés.                                                              | وتُحفظ النجوم المكتسبة والشهادة.                                            | ☐    |
 
 ### Une seule fenêtre à la fois (2026-12-29)
 
@@ -515,9 +524,7 @@ Les textes repris tels quels de l’espace parent de la tablette ne sont pas lis
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---- |
 | Calcul        | Ensuite, vous choisirez votre code à 4 chiffres.                                                                              | بعد ذلك تختارون رمزكم المكوّن من 4 أرقام.                                                                            | ☐    |
 | Choix du code | Choisissez le code parent                                                                                                     | اختاروا رمز الوالدين                                                                                                | ☐    |
-| Choix du code | Il ouvre l’Espace parent. Ne le donnez pas aux enfants.                                                                       | يفتح هذا الرمز ركن الوالدين. لا تعطوه للأطفال.                                                                      | ☐    |
 | Choix du code | Nouveau code à 4 chiffres                                                                                                     | رمز جديد من 4 أرقام                                                                                                 | ☐    |
-| Choix du code | Le même code, encore une fois                                                                                                 | الرمز نفسه مرة أخرى                                                                                                 | ☐    |
 | Choix du code | Enregistrer le code                                                                                                           | حفظ الرمز                                                                                                           | ☐    |
 | Choix du code | Les deux codes ne sont pas identiques.                                                                                        | الرمزان غير متطابقين.                                                                                               | ☐    |
 | Réglages      | Changer le code parent                                                                                                        | تغيير رمز الوالدين                                                                                                  | ☐    |
@@ -580,3 +587,102 @@ Les textes repris tels quels de l’espace parent de la tablette ne sont pas lis
 | Mon compte          | Adresse indisponible pour l’instant. | تعذّر عرض البريد الإلكتروني حاليًا. | ☐    |
 | Tablettes et compte | Relier, inviter, votre accord        | ربط ودعوة وموافقتكم               | ☐    |
 | Lecteur d’écran     | Zahrati sur les réseaux sociaux      | زهرتي على مواقع التواصل           | ☐    |
+
+### Espace parent en plein écran (2026-12-31)
+
+| Écran          | Français                                                    | Arabe                                                       | Relu |
+| -------------- | ----------------------------------------------------------- | ----------------------------------------------------------- | ---- |
+| Accueil parent | Plans, récompenses, habitudes, bonnes actions, malus, bilan | الخطط، المكافآت، العادات، الأعمال الطيبة، الخصومات، الحصيلة | ☐    |
+| Accueil parent | Réglages                                                    | الإعدادات                                                   | ☐    |
+| Demandes       | Récompense · aujourd’hui                                    | مكافأة · اليوم                                              | ☐    |
+| Demandes       | Bonne action · hier                                         | عمل طيب · أمس                                               | ☐    |
+| Demandes       | Habitude                                                    | عادة                                                        | ☐    |
+| Demandes       | Conversion                                                  | تحويل                                                       | ☐    |
+
+### « J’ai récité » (2026-12-31)
+
+| Écran                | Français                                                                                                    | Arabe                                                                                                                 | Relu |
+| -------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ---- |
+| Enfant, mission      | J’ai récité                                                                                                 | لقد سمّعتُ                                                                                                              | ☐    |
+| Enfant, mission      | Tu as dit que tu as récité [sourate]. Papa ou Maman va te répondre.                                         | f. قلتِ إنكِ سمّعتِ [السورة]. سيجيبكِ بابا أو ماما. / m. قلتَ إنك سمّعتَ [السورة]. سيجيبك بابا أو ماما.                       | ☐    |
+| Enfant, mission      | Annuler ma demande                                                                                          | إلغاء طلبي                                                                                                            | ☐    |
+| Enfant, message bref | C’est envoyé à Papa ou Maman.                                                                               | أُرسل إلى بابا أو ماما.                                                                                                | ☐    |
+| Enfant, mission      | Pas encore, mais tu y es presque ! Révise [sourate], puis récite encore.                                    | f. ليس بعد، لكنكِ اقتربتِ! راجعي [السورة]، ثم سمّعي مرة أخرى. / m. ليس بعد، لكنك اقتربت! راجع [السورة]، ثم سمّع مرة أخرى. | ☐    |
+| Demandes             | Récitation · hier                                                                                           | تسميع · أمس                                                                                                           | ☐    |
+| Demandes             | Confirmer                                                                                                   | تأكيد                                                                                                                 | ☐    |
+| Demandes             | Pas encore                                                                                                  | ليس بعد                                                                                                               | ☐    |
+| Plans et programme   | Récitation à confirmer                                                                                      | تسميع بانتظار التأكيد                                                                                                 | ☐    |
+| Confirmation         | Confirmer la récitation de [jour] ?                                                                         | تأكيد التسميع ليوم [اليوم]؟                                                                                           | ☐    |
+| Confirmation         | Votre enfant reçoit les mêmes étoiles que si vous aviez répondu ce jour-là. Vous ne pourrez plus l’annuler. | يحصل طفلكم على النجوم نفسها كما لو أجبتم في ذلك اليوم. لن يمكنكم إلغاء التأكيد بعد ذلك.                               | ☐    |
+| Parent, message bref | Récitation confirmée : [prénom] verra son certificat.                                                       | تم تأكيد التسميع: ستظهر الشهادة لـ [prénom].                                                                          | ☐    |
+| Parent, message bref | Votre enfant pourra redemander.                                                                             | يمكن لطفلكم أن يطلب مرة أخرى.                                                                                         | ☐    |
+| Récitation finale    | … validez ici. Votre enfant peut aussi vous le demander avec « J’ai récité ».                               | … يُرجى التأكيد هنا. ويمكن لطفلكم أن يطلب ذلك بزر «لقد سمّعتُ».                                                          | ☐    |
+
+### Premier lancement et transformation de l’appareil (2026-12-31)
+
+| Écran                 | Français                                          | Arabe                                   | Relu |
+| --------------------- | ------------------------------------------------- | --------------------------------------- | ---- |
+| Fiche, message        | Choisissez un code parent à 4 chiffres.           | اختاروا رمز الوالدين من 4 أرقام.        | ☐    |
+| Réglages, bouton      | Transformer cet appareil en téléphone de parent   | تحويل هذا الجهاز إلى هاتف أحد الوالدين  | ☐    |
+| Avertissement, titre  | Transformer cet appareil en téléphone de parent ? | تحويل هذا الجهاز إلى هاتف أحد الوالدين؟ | ☐    |
+| Avertissement, bouton | Effacer et transformer l’appareil                 | المسح وتحويل الجهاز                     | ☐    |
+
+### Mémorisation d’un jour d’une autre sourate (2027-01-01)
+
+| Écran           | Français                                                    | Arabe                         | Relu |
+| --------------- | ----------------------------------------------------------- | ----------------------------- | ---- |
+| Enfant, mission | Une autre sourate                                           | سورة أخرى                     | ☐    |
+| Enfant, mission | La mémorisation de ce jour-là concernait une autre sourate. | كان حفظ ذلك اليوم لسورة أخرى. | ☐    |
+
+### Page de l’administrateur : effacement des données (2027-01-01)
+
+Lue par le propriétaire seulement.
+
+| Endroit          | Français                                                                                | Arabe                                                                                | Relu |
+| ---------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ---- |
+| Liste des décors | Effacement des données                                                                  | حذف البيانات                                                                         | ☐    |
+| Mode             | Actif : efface chaque nuit                                                              | مفعّل: يحذف كل ليلة                                                                   | ☐    |
+| Mode             | À blanc : compte chaque nuit, sans effacer                                              | تجربة: يعدّ كل ليلة دون حذف                                                           | ☐    |
+| Mode             | Arrêté : rien n’est effacé                                                              | متوقف: لا يُحذف شيء                                                                   | ☐    |
+| Haut             | Dernier passage : [date, heure] / aucun                                                 | آخر مرة: [التاريخ، الساعة] / لا يوجد                                                 | ☐    |
+| État             | Rien à signaler                                                                         | كل شيء على ما يرام                                                                   | ☐    |
+| État             | À regarder                                                                              | يحتاج إلى مراجعة                                                                     | ☐    |
+| Alerte           | La tâche est arrêtée : rien n’est effacé.                                               | المهمة متوقفة: لا يُحذف شيء.                                                          | ☐    |
+| Alerte           | Aucun passage depuis plus de 26 heures.                                                 | لم تعمل المهمة منذ أكثر من 26 ساعة.                                                  | ☐    |
+| Alerte           | Bloqué : trop d’un coup (familles : 3, comptes : 0). Rien n’a été effacé, d’aucun type. | توقّف الحذف: العدد كبير دفعة واحدة (العائلات: 3، الحسابات: 0). لم يُحذف شيء من أي نوع. | ☐    |
+| Alerte           | Erreur : [type]. Rien de ce type n’a été effacé.                                        | خطأ: [النوع]. لم يُحذف شيء من هذا النوع.                                              | ☐    |
+| Alerte           | 3 familles attendent depuis trop longtemps.                                             | 3 عائلات في الانتظار منذ مدة أطول من اللازم.                                         | ☐    |
+| Alerte           | Quoi faire : guide « Mise en production », partie « Migration 16 ».                     | ما العمل: دليل النشر، قسم الترحيل رقم 16.                                            | ☐    |
+| En attente       | En attente                                                                              | في الانتظار                                                                          | ☐    |
+| En attente       | Fin du délai de 7 jours, par date. L’effacement a lieu la nuit suivante.                | نهاية مهلة 7 أيام حسب التاريخ. يتم الحذف في الليلة التالية.                          | ☐    |
+| En attente       | Aucune famille n’attend.                                                                | لا توجد عائلة في الانتظار.                                                           | ☐    |
+| En attente       | Rien ne sera effacé tant que le mode n’est pas « Actif ».                               | لن يُحذف شيء ما لم يكن الوضع «مفعّل».                                                  | ☐    |
+| Tableau          | Derniers passages · Type, Familles, Lignes, Résultat                                    | آخر المرات · النوع، العائلات، الأسطر، النتيجة                                        | ☐    |
+| Tableau          | Retraits d’accord                                                                       | سحب الموافقة                                                                         | ☐    |
+| Tableau          | Réponses                                                                                | الردود                                                                               | ☐    |
+| Tableau          | Comptes jamais confirmés                                                                | حسابات لم تُؤكَّد                                                                       | ☐    |
+| Tableau          | Codes périmés                                                                           | رموز منتهية الصلاحية                                                                 | ☐    |
+| Tableau          | Garde-fou                                                                               | حد الأمان                                                                            | ☐    |
+| Tableau          | effacé, compté, bloqué, erreur                                                          | حُذف، عُدّ فقط، موقوف، خطأ                                                              | ☐    |
+| Bas              | Retour aux décors                                                                       | العودة إلى الزينة                                                                    | ☐    |
+| Message          | L’effacement automatique n’est pas encore installé sur cette base.                      | لم يُثبَّت الحذف التلقائي على هذه القاعدة بعد.                                          | ☐    |
+
+### Le programme d’un nouvel enfant (2027-01-01)
+
+| Écran                     | Français                                                                                                   | Arabe                                                             | Relu |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ---- |
+| Enfant sans prénom, titre | Son programme                                                                                              | برنامج الطفل                                                      | ☐    |
+| Enfant, programme         | Choisissez une sourate                                                                                     | اختاروا سورة                                                      | ☐    |
+| Enfant, programme         | Aucune sourate choisie.                                                                                    | لم تُختر أي سورة.                                                  | ☐    |
+| Fiche, bouton             | Continuer                                                                                                  | متابعة                                                            | ☐    |
+| Message                   | Choisissez au moins une mission.                                                                           | اختاروا مهمة واحدة على الأقل.                                     | ☐    |
+| Message                   | Choisissez la sourate à mémoriser.                                                                         | اختاروا السورة المراد حفظها.                                      | ☐    |
+| Message                   | Choisissez au moins une sourate à réviser.                                                                 | اختاروا سورة واحدة على الأقل للمراجعة.                            | ☐    |
+| Mission ajoutée, titre    | Quelle sourate mémoriser ?                                                                                 | أي سورة للحفظ؟                                                    | ☐    |
+| Mission ajoutée, titre    | Quelles sourates réviser ?                                                                                 | أي سور للمراجعة؟                                                  | ☐    |
+| Nouveau plan, titre       | Sourates de ce plan                                                                                        | سور هذه الخطة                                                     | ☐    |
+| Nouveau plan, refus       | Sa sourate n’est pas encore choisie. Créez son plan à part.                                                | لم تُختر سورته بعد. أنشئوا خطته على حدة.                           | ☐    |
+| Nouveau plan, message     | Plan créé.                                                                                                 | تم إنشاء الخطة.                                                   | ☐    |
+| Tâches du programme       | Autres tâches : touchez pour les ajouter                                                                   | مهام أخرى: اضغطوا لإضافتها                                        | ☐    |
+| Tâches du programme       | Tâche ajoutée : [tâche]                                                                                    | أُضيفت المهمة: [tâche]                                             | ☐    |
+| Plans et programme        | La mémorisation n’est pas dans ce programme. Ajoutez-la dans Tâches du programme pour choisir une sourate. | الحفظ ليس ضمن هذا البرنامج. أضيفوه في مهام البرنامج لاختيار سورة. | ☐    |

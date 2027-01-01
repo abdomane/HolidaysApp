@@ -1,9 +1,9 @@
 // Coefficient des malus : à 0 (par défaut) l'enfant ne voit aucun malus ; au-dessus, il les retrouve.
-import {expect, test} from '@playwright/test';
 import {enfant, famille, jour, journee, malus} from '../fixtures/jeux.js';
-import {espaceParent, lire, onglet, ouvrir} from '../support/app.js';
+import {espaceParent, lire, onglet, ouvrir, uneMinutePlusTard} from '../support/app.js';
 import {fausseFamille} from '../support/faux-famille.js';
 import {connecter, ligne, ouvrirEnfant, ouvrirRubrique, serveurParent} from '../support/serveur-parent.js';
+import {expect, test} from '../support/test.js';
 
 const GID = 'GIDTEST000k1';
 // 3, plus 5 rattrapé (2) : 5 étoiles de malus, sur 7 gagnées
@@ -145,6 +145,7 @@ test('à la réception d’un malus, l’enfant n’est prévenu que si le coeff
   const at = Date.parse(`${jour(24)}T11:00:00+01:00`);
   const arrive = async id => {
     (serveur.base.malus.f1 ||= {})[GID] = {[id]: {...malus(id, 3), at}};
+    await uneMinutePlusTard(page);
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
     await expect.poll(async () => (await lire(page)).fam.malus[GID]?.[id]?.v).toBe(3);
   };

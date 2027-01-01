@@ -1,5 +1,4 @@
-// Le téléphone du parent : « Je suis parent » au premier lancement, connexion, puis suivi en lecture seule.
-import {expect, test} from '@playwright/test';
+// Le téléphone du parent : « Moi, le parent » au premier lancement, connexion, puis suivi en lecture seule.
 import {enfant, famille} from '../fixtures/jeux.js';
 import {creerProfil, espaceParent, ouvrir, rubrique} from '../support/app.js';
 import {
@@ -15,6 +14,8 @@ import {
   ouvrirRubrique,
   serveurParent,
 } from '../support/serveur-parent.js';
+import {fichierPublie} from '../support/publie.js';
+import {expect, test} from '../support/test.js';
 
 const copies = noms => enfants(noms).map(k => ligne(k));
 /* L'accueil : une ligne par enfant. La fiche : l'enfant ouvert. */
@@ -80,7 +81,7 @@ test('en arabe : textes, noms et sens de lecture', async ({page}) => {
   await serveurParent(page, {copies: copies(['سلمى', 'يونس'])});
   await ouvrir(page);
   await page.locator('label:has([name="ob-lang"][value="ar"])').click();
-  await expect(page.locator('[data-act="fa-ouvrir"]')).toContainText('أنا من الوالدين');
+  await expect(page.locator('[data-act="fa-ouvrir"]')).toContainText('لي أنا، ولي الأمر');
   await connecter(page);
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('#v-suivi h1')).toHaveText('أطفالكم');
@@ -483,24 +484,20 @@ test.describe('application publiée', () => {
   test.use({serviceWorkers: 'block'});
 
   // Sert l'application locale sous l'adresse publiée, et note tout ce qui part vers Supabase (sans le laisser partir).
-  async function publiee(page, baseURL) {
+  async function publiee(page) {
     const versSupabase = [];
     await page.route('https://*.supabase.co/**', route => {
       versSupabase.push(route.request().url());
       return route.abort();
     });
     await page.route('https://zahrati.app/**', async route => {
-      const {pathname} = new URL(route.request().url());
-      await route.fulfill({response: await route.fetch({url: baseURL + pathname})});
+      await route.fulfill(await fichierPublie('dist-test', route.request().url()));
     });
     return versSupabase;
   }
 
-  test('« Je suis parent » s’affiche au premier lancement, et rien ne part vers Supabase', async ({
-    page,
-    baseURL,
-  }) => {
-    const versSupabase = await publiee(page, baseURL);
+  test('« Moi, le parent » s’affiche au premier lancement, et rien ne part vers Supabase', async ({page}) => {
+    const versSupabase = await publiee(page);
     await page.goto('https://zahrati.app/index.html');
     await expect(page.locator('#accueil')).toBeVisible();
     await expect(page.locator('[data-act="fa-ouvrir"]')).toBeVisible();
@@ -508,8 +505,8 @@ test.describe('application publiée', () => {
     expect(versSupabase).toEqual([]);
   });
 
-  test('une tablette non reliée n’envoie rien, même après des changements', async ({page, baseURL}) => {
-    const versSupabase = await publiee(page, baseURL);
+  test('une tablette non reliée n’envoie rien, même après des changements', async ({page}) => {
+    const versSupabase = await publiee(page);
     await page.goto('https://zahrati.app/index.html');
     await creerProfil(page);
     await espaceParent(page);
@@ -524,9 +521,8 @@ test.describe('application publiée', () => {
 
   test('une tablette non reliée avec un enfant ne demande que les décors, sans rien dire de lui', async ({
     page,
-    baseURL,
   }) => {
-    const versSupabase = await publiee(page, baseURL);
+    const versSupabase = await publiee(page);
     const demandes = [];
     page.on('request', r => {
       if (r.url().includes('supabase')) demandes.push([r.method(), r.postData(), r.headers().authorization]);
@@ -540,8 +536,8 @@ test.describe('application publiée', () => {
     expect(demandes).toEqual([['POST', '{"p_connu":""}', undefined]]);
   });
 
-  test('une session de parent oubliée ne vise que la production, jamais le test', async ({page, baseURL}) => {
-    const versSupabase = await publiee(page, baseURL);
+  test('une session de parent oubliée ne vise que la production, jamais le test', async ({page}) => {
+    const versSupabase = await publiee(page);
     await page.addInitScript(() => {
       const url = 'https://bvosethvvzxayzbylsbp.supabase.co';
       localStorage.setItem('mesVacances.parent', url);

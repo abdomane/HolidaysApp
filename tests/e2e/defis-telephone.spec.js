@@ -1,8 +1,8 @@
 // Créer, clôturer et supprimer un défi depuis le téléphone du parent, pour sa famille ou pour un seul groupe.
-import {expect, test} from '@playwright/test';
 import {defi, jour} from '../fixtures/jeux.js';
 import {ouvrir} from '../support/app.js';
 import {connecter, enfants, ligne, serveurParent} from '../support/serveur-parent.js';
+import {expect, test} from '../support/test.js';
 
 const [A, B, C, D] = ['GIDTEST000k1', 'GIDTEST000k2', 'GIDCOUSIN001', 'GIDAMI000001'];
 const T = {
@@ -65,6 +65,8 @@ async function ouvrirDefis(page, {lang = 'fr', defis = {}} = {}) {
   const erreurs = await ouvrir(page);
   if (lang === 'ar') await page.locator('label:has([name="ob-lang"][value="ar"])').click();
   await connecter(page);
+  const sousTitre = {fr: 'Créer un défi, voir ceux en cours', ar: 'إنشاء تحدٍّ والاطّلاع على التحديات الجارية'};
+  await expect(page.locator('[data-act="fa-defis"] small')).toHaveText(sousTitre[lang]);
   await page.click('[data-act="fa-defis"]');
   return {etat, recues, erreurs};
 }

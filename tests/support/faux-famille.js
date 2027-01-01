@@ -9,6 +9,8 @@ const ENTETES = {'access-control-allow-origin': '*', 'access-control-allow-heade
 export function fausseFamille(tablettes) {
   const base = {enfants: {}, defis: {}, malus: {}};
   const etat = {base, panne: null, partages: new Set(), envois: [], reglages: {}};
+  /* les réponses qu'un parent a données sur son téléphone, et les copies reçues des tablettes */
+  Object.assign(etat, {demandes: [], copies: []});
   const appareils = {...tablettes};
 
   etat.echanger = (appareil, envoi) => {
@@ -75,7 +77,12 @@ export function fausseFamille(tablettes) {
       const repondre = (status, json) => route.fulfill({status, headers: ENTETES, json});
       if (table === 'echanger_famille')
         return repondre(200, etat.echanger(appareil, q.postDataJSON().p_envoi));
-      if (table === 'demandes') return repondre(200, []);
+      if (table === 'demandes') {
+        if (q.method() === 'GET') return repondre(200, etat.demandes);
+        const id = new URL(q.url()).searchParams.get('id')?.replace('eq.', '');
+        etat.demandes = etat.demandes.filter(d => d.id !== id);
+      }
+      if (table === 'copies') etat.copies.push(q.postDataJSON());
       if (table === 'reglages') {
         const r = reglages.repondre(q.method(), q.url(), q.postDataJSON());
         return repondre(r.statut, r.donnees);

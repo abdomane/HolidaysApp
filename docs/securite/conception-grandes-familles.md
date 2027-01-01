@@ -1,5 +1,10 @@
 # Conception : famille, grande famille, et une seule base
 
+> **Document historique (2026-12-31).** Firebase est abandonné : défis et malus passent par Supabase depuis les
+> migrations 11 et 12 ([ADR 0005](../adr/0005-une-seule-base.md)). Les migrations 11 et 12, dites « pas encore
+> installées » plus bas, sont en production d'après les notes du projet, à contrôler. Une famille peut avoir plusieurs
+> groupes depuis la migration 15. Le passage depuis Firebase (section 4) n'a plus lieu d'être.
+
 Depuis le 2026-12-28, l'application dit « groupe » (مجموعة) au lieu de « grande famille ». Suite prévue :
 [conception-plusieurs-groupes.md](conception-plusieurs-groupes.md).
 

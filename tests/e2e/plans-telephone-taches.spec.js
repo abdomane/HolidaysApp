@@ -1,9 +1,9 @@
 // Les tâches, les pièces par tâche et les histoires par jour d'un plan : depuis le téléphone du parent, et l'aperçu
 // « avant → après » sur la tablette pour les mêmes réglages.
-import {expect, test} from '@playwright/test';
 import {AUJOURDHUI, enfant, famille, jour, journee} from '../fixtures/jeux.js';
 import {espaceParent, lire, malgreLApercu, ouvrir} from '../support/app.js';
 import {JOURS, ligneDe, monter, ouvrirPlan, photo, tient} from '../support/plans-telephone.js';
+import {expect, test} from '../support/test.js';
 
 const PLEINE = {...JOURS, [AUJOURDHUI]: journee()};
 /* L'écriture du 19 a été faite hors de la liste du jour : une pièce d'or. */
@@ -14,9 +14,7 @@ const TEXTES = {
     taches: 'Tâches du plan',
     enregistre: 'Enregistré. La tablette le recevra bientôt.',
     apercu: 'Ce changement retire des étoiles',
-    pertes: 'Ce changement retire ce qui était gagné',
-    jour: 'Il compte dès aujourd’hui. Les jours passés ne changent pas.',
-    passe: 'Il recalcule aussi les jours passés de ce plan.',
+    jour: 'Il compte dès aujourd’hui : les jours passés gardent leurs étoiles et leurs pièces.',
     garder: 'Ne rien changer',
     change: 'Modifié depuis un autre appareil',
     idee: 'Sport',
@@ -25,9 +23,7 @@ const TEXTES = {
     taches: 'مهام الخطة',
     enregistre: 'تمّ الحفظ. ستستلمه اللوحة قريبًا.',
     apercu: 'هذا التغيير ينقص النجوم',
-    pertes: 'هذا التغيير ينقص ما تم كسبه',
-    jour: 'يُحتسب ابتداءً من اليوم. لا تتغير الأيام الماضية.',
-    passe: 'يعيد أيضًا حساب الأيام الماضية في هذه الخطة.',
+    jour: 'يُحتسب ابتداءً من اليوم: تحتفظ الأيام الماضية بنجومها وعملاتها.',
     garder: 'إبقاء كل شيء',
     change: 'عُدِّل من جهاز آخر',
     idee: 'الرياضة',
@@ -124,15 +120,13 @@ for (const [lang, T] of Object.entries(TEXTES)) {
     expect(erreurs).toEqual([]);
   });
 
-  test(`moins de pièces pour une tâche déjà faite hors liste : l’aperçu (${lang})`, async ({page}) => {
+  test(`moins de pièces pour une tâche déjà faite hors liste : les siennes sont acquises (${lang})`, async ({
+    page,
+  }) => {
     const {base, erreurs} = await monter(page, {lang, donnees: {jours: HORS_LISTE}});
     await fenetre(page, 'taches');
     await geste(page, 'pieces', 'e', -1);
     await enregistrer(page);
-    await expect(page.locator('#sht')).toHaveText(T.pertes);
-    await expect(page.locator('#sheet .lead')).toHaveText(T.passe);
-    await photo(page, `pieces-apercu-${lang}`);
-    await page.click('[data-act="fa-pl-ok"]');
     await expect(page.locator('#toast')).toHaveText(T.enregistre);
     expect(ligneDe(base, 'planhiver1').contenu.pcm).toEqual({e: 0});
     expect(erreurs).toEqual([]);
