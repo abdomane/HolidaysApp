@@ -49,6 +49,19 @@ test('la politique distingue les usages d’aujourd’hui de ceux qui sont prév
     await expect(ar).toContainText(m);
 });
 
+test('la politique annonce Resend comme prévu, et garde Gmail', async ({page}) => {
+  await page.goto('/confidentialite.html');
+  for (const [l, textes] of [
+    ['#fr', ['prévu, pas encore en service', 'États-Unis', '30 jours', 'aucune donnée d’enfant']],
+    ['#ar', ['مخطَّط له ولم يبدأ بعد', 'الولايات المتحدة', '30 يومًا', 'أي بيانات عن الأطفال']],
+  ]) {
+    const ligne = page.locator(`${l} li`).filter({has: page.locator('b', {hasText: 'Resend'})});
+    await expect(ligne).toHaveCount(1);
+    for (const m of textes) await expect(ligne).toContainText(m);
+    await expect(page.locator(`${l} li b`, {hasText: 'Google (Gmail)'})).toHaveCount(1);
+  }
+});
+
 test('elles ne sont pas dans le noyau hors connexion, et la version d’essai ne les fait pas indexer', () => {
   expect(readFileSync('dist-test/sw.js', 'utf8')).not.toMatch(
     /confidentialite\.html|suppression-compte\.html/,

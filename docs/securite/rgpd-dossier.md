@@ -79,7 +79,29 @@ famille, la tienne comprise. Le suivi sur le téléphone reste fermé jusque-là
 - [ ] 🧑 Vérifier que l'adresse e-mail du compte Supabase est lue : c'est là qu'arrive une alerte d'incident.
 - [ ] 🤖 Préparer le nouveau texte de l'accord (PR 1 de la [conception](conception-invitations.md)).
 - [ ] 🤖 Forcer l'exécution des fonctions à Francfort, `relier-tablette` comprise.
-- [ ] 🧑 Même démarche pour le service d'envoi d'e-mails, qui verra les adresses des parents.
+- [ ] 🧑 Même démarche pour le service d'envoi d'e-mails, qui verra les adresses des parents : voir « Resend ».
+
+### Resend, pour les e-mails : prévu, pas encore en service
+
+Décision du propriétaire, le 2027-01-01 : Resend remplacera Gmail avant la première vraie invitation depuis la page
+d'administration. Gmail restera en secours et recevra les réponses. Pages lues le 2027-01-01 :
+
+| Fait                                                                                                          | Source                       |
+| ------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| Compte, journaux et contenu des messages sont stockés aux États-Unis, **même avec un envoi depuis l'Irlande** | [régions][rer], [RGPD][reg2] |
+| E-mails et journaux gardés 30 jours (offres Free, Pro et Scale), tant que le compte est actif                 | [RGPD][reg2]                 |
+| Compte fermé : le reste est effacé sous 90 jours ; les sauvegardes durent 7 jours                             | [RGPD][reg2]                 |
+| Aucun réglage n'efface un e-mail déjà envoyé ; un effacement anticipé se demande à Resend                     | [RGPD][reg2]                 |
+| Sous-traitant : Plus Five Five, Inc. (États-Unis) ; clauses contractuelles types (SCC) dans le contrat        | [DPA][red], 6.2              |
+| Resend se dit aussi certifié pour l'accord Europe–États-Unis (DPF) ; liste officielle **non consultée**       | [DPA][red], 11               |
+| Le suivi des ouvertures et des clics est une option ; l'état par défaut n'est pas écrit dans ces pages        | [DPA][red], annexe A         |
+
+Les modèles actuels ([MODELES-EMAIL.md](../MODELES-EMAIL.md)) ne contiennent aucune donnée d'enfant. À garder vrai pour
+tout nouveau message, celui de l'invitation compris.
+
+- [ ] 🧑 Avant le premier envoi : enregistrer le contrat et la liste des sous-traitants, hors du dépôt, et vérifier que le
+      suivi des ouvertures et des clics est éteint.
+- [ ] 🤖 Le jour de la mise en service : retirer « prévu, pas encore en service » de la politique.
 
 ## Point 2 : politique de confidentialité, avec un contact
 
@@ -168,7 +190,9 @@ tard. Chez Google, les dernières copies disparaissent dans les mois qui suivent
 ## Le nouvel accord `2027-01-e` (2027-01-01)
 
 Il couvre, en une seule demande, deux usages prévus : retrouver un enfant sur une nouvelle tablette, et des totaux sans nom
-lus par l'administrateur. La politique ne dit plus que les données servent « seulement » au suivi.
+lus par l'administrateur. La politique ne dit plus que les données servent « seulement » au suivi. Elle annonce aussi Resend
+(e-mails), pour ne pas redemander l'accord à son arrivée. L'écran d'accord ne le nomme pas : il ne cite que Supabase, pour
+le lieu des données des enfants, et Resend n'en recevra aucune.
 
 | Situation                                         | Ce qui se passe                                                                                 |
 | ------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
@@ -206,10 +230,15 @@ ne lui dit pas que le nouvel accord est donné.
       encore disponibles ».
 - [ ] 🧑 **NON VÉRIFIÉ** : les totaux sans nom. Sont-ils vraiment anonymes avec dix familles au plus ? Combien de temps les
       garder, et que deviennent-ils après un retrait ? Proposition : un total déjà compté ne change pas.
+- [ ] 🧑 **NON VÉRIFIÉ** : Resend. Les clauses types suffisent-elles pour ce transfert vers les États-Unis ? Et sur quelle base
+      juridique envoyer une invitation, qui part **avant** que le parent ait donné son accord ? (Déjà vrai avec Gmail.)
 
 [dpa]: https://supabase.com/legal/customer-resources/data-processing-addendum
 [faq]: https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq
 [subs]: https://supabase.com/legal/customer-resources/subprocessor-list
+[rer]: https://resend.com/docs/dashboard/domains/regions
+[reg2]: https://resend.com/security/gdpr
+[red]: https://resend.com/legal/dpa
 [reg]: https://supabase.com/docs/guides/functions/regional-invocation
 [bak]: https://supabase.com/docs/guides/platform/backups
 [pau]: https://supabase.com/docs/guides/platform/free-project-pausing
