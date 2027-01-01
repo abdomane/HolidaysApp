@@ -1,8 +1,10 @@
 # Conception : retrouver son enfant sur une nouvelle tablette
 
-**Statut : proposition du 2027-01-01, à valider par le propriétaire.** Rien n'est codé. Le code ne commence qu'après la
-publication de la bascule. Les maquettes sont dans [`docs/design/nouvelle-tablette/`](design/nouvelle-tablette/), avec
-des prénoms inventés et sans vrai code.
+**Statut : les neuf choix sont validés par le propriétaire le 2027-01-01.** Rien n'est codé. Le code commence après la
+publication de la bascule. Les textes arabes restent à relire : l'accord porte sur les neuf choix, pas sur eux.
+
+Les maquettes sont dans [`docs/design/nouvelle-tablette/`](design/nouvelle-tablette/), avec des prénoms inventés et sans
+vrai code.
 
 ## En bref
 
@@ -11,15 +13,15 @@ Une tablette est perdue, cassée ou remplacée. Un parent qui a un compte retrou
 
 - **C'est possible sans rien perdre d'important.** La copie en ligne contient déjà presque tout. Il manque deux choses :
   la récitation que l'enfant a déclarée, et les sourates « déjà connues ».
-- **Mon conseil : tout part du téléphone du parent.** Il choisit l'enfant, lit ce qui va se passer, et reçoit un code
+- **Tout part du téléphone du parent.** Il choisit l'enfant, lit ce qui va se passer, et reçoit un code
   spécial, valable 10 minutes, une seule fois, pour cet enfant seulement. Il le tape sur la nouvelle tablette.
 - **L'ancienne tablette s'arrête pour cet enfant.** Elle garde ses données, mais ne peut plus rien écraser en ligne.
 - **Ce qui n'a pas été envoyé ne revient pas.** Le parent voit la date de la copie avant de dire oui.
 - **Sans compte, rien ne change** : la sauvegarde en texte ou en fichier reste la seule solution.
 
-Il y a 9 choix à faire, à la [fin de la partie simple](#les-choix-à-faire).
+Les neuf décisions sont à la [fin de la partie simple](#les-décisions-prises).
 
-## Le parcours conseillé (version A)
+## Le parcours retenu (version A)
 
 Téléphone : [français](design/nouvelle-tablette/1-telephone-fr.png),
 [arabe](design/nouvelle-tablette/1-telephone-ar.png). Nouvelle tablette :
@@ -41,7 +43,7 @@ Tant que l'étape 7 n'est pas finie, rien ne change pour l'ancienne tablette.
 Le même parcours s'ouvre depuis l'Espace parent d'une tablette déjà utilisée. Sur grand écran :
 [français](design/nouvelle-tablette/6-grand-ecran-fr.png), [arabe](design/nouvelle-tablette/6-grand-ecran-ar.png).
 
-### La version B, que je ne conseille pas
+### La version B, écartée
 
 Le parent tape son adresse et son mot de passe sur la nouvelle tablette, puis choisit l'enfant
 ([français](design/nouvelle-tablette/5-version-b-fr.png), [arabe](design/nouvelle-tablette/5-version-b-ar.png)).
@@ -108,20 +110,20 @@ reprise par enfant, qui augmente à chaque changement de tablette. Une tablette 
 Maquettes : [français](design/nouvelle-tablette/3-cas-particuliers-fr.png),
 [arabe](design/nouvelle-tablette/3-cas-particuliers-ar.png).
 
-| Cas                                                 | Ce qui se passe                                                                                             |
-| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Plusieurs enfants, un seul à reprendre              | Le parent coche. Les autres restent sur l'ancienne tablette, qui continue pour eux.                         |
-| L'enfant a déjà été recréé à la main                | Les deux profils restent. On ne devine pas d'après le prénom. Le parent compare, puis peut en supprimer un. |
-| Le même enfant est déjà là (sauvegarde restaurée)   | On montre les deux dates. Le parent choisit, et une copie de secours est gardée avant.                      |
-| Copie vieille de plusieurs jours                    | La date et « il y a 12 jours » s'affichent avant le oui.                                                    |
-| Application plus ancienne que la copie              | « Mettez l'application à jour ». Rien n'a bougé.                                                            |
-| Copie envoyée par une ancienne version              | La reprise est possible, et l'écran dit ce qui manque (badges, récitation déclarée).                        |
-| Accord retiré                                       | Pas de reprise. Si le parent redonne son accord dans les 7 jours, elle redevient possible.                  |
-| Données effacées                                    | Plus rien à retrouver en ligne : l'écran renvoie vers une sauvegarde.                                       |
-| Enfant dans un groupe de familles                   | Il garde son identifiant : groupes, défis et malus le suivent, sans nouvelle invitation.                    |
-| Réseau coupé au milieu                              | On réessaie sans retaper le code. L'enfant n'est jamais sur deux tablettes, ni sur aucune.                  |
-| Déjà 8 enfants sur la nouvelle tablette             | Refus clair, avant de toucher à l'ancienne.                                                                 |
-| La nouvelle tablette est reliée à une autre famille | Refus : il faut d'abord la délier.                                                                          |
+| Cas                                                 | Ce qui se passe                                                                                                                       |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Plusieurs enfants, un seul à reprendre              | Le parent coche. Les autres restent sur l'ancienne tablette, qui continue pour eux.                                                   |
+| L'enfant a déjà été recréé à la main                | Les deux profils restent. On ne devine pas d'après le prénom. Le parent compare, puis peut en supprimer un.                           |
+| Le même enfant est déjà là (sauvegarde restaurée)   | On montre les deux dates. Pour prendre la copie en ligne, le parent retire d'abord le profil d'ici ; une copie de secours est gardée. |
+| Copie vieille de plusieurs jours                    | La date et « il y a 12 jours » s'affichent avant le oui.                                                                              |
+| Application plus ancienne que la copie              | « Mettez l'application à jour ». Rien n'a bougé.                                                                                      |
+| Copie envoyée par une ancienne version              | La reprise est possible, et l'écran dit ce qui manque (badges, récitation déclarée).                                                  |
+| Accord retiré                                       | Pas de reprise. Si le parent redonne son accord dans les 7 jours, elle redevient possible.                                            |
+| Données effacées                                    | Plus rien à retrouver en ligne : l'écran renvoie vers une sauvegarde.                                                                 |
+| Enfant dans un groupe de familles                   | Il garde son identifiant : groupes, défis et malus le suivent, sans nouvelle invitation.                                              |
+| Réseau coupé au milieu                              | On réessaie sans retaper le code. L'enfant n'est jamais sur deux tablettes, ni sur aucune.                                            |
+| Déjà 8 enfants sur la nouvelle tablette             | Refus clair, avant de toucher à l'ancienne.                                                                                           |
+| La nouvelle tablette est reliée à une autre famille | Refus : il faut d'abord la délier.                                                                                                    |
 
 ## Sécurité
 
@@ -133,24 +135,23 @@ Maquettes : [français](design/nouvelle-tablette/3-cas-particuliers-fr.png),
   « Retirer ». **Retirer ne reprend pas ce qui a déjà été lu.** Il faudrait ensuite un nouveau code pour l'ancienne
   tablette.
 - **Plus sûr encore** : demander un dernier « oui » sur le téléphone, comme pour l'invitation d'un autre parent. C'est
-  une étape de plus (choix 3).
+  une étape de plus, écartée pour le début (décision 3).
 - **Le code parent à 4 chiffres** n'est jamais envoyé en ligne, et cela ne change pas. Sur une tablette neuve, le parent
   en choisit un. Sur une tablette déjà utilisée, le sien reste.
 
 ## Confidentialité : ce que cela change
-
-J'explique, je ne tranche pas.
 
 - **Les deux ajouts** sont de même nature que ce que la politique annonce déjà (« ses sourates », ses missions). « Déjà
   connues » dit quand même un peu plus sur la pratique religieuse de l'enfant.
 - **Le but change.** La politique dit que les données servent « seulement » à montrer le programme à distance, à répondre
   aux demandes et aux défis. Retrouver un enfant sur une autre tablette est un usage de plus. Ce mot « seulement » doit
   donc changer, même si l'on n'ajoutait aucune donnée.
-- **Faut-il un nouvel accord ?** La politique promet : « si le sens de ce texte change, l'application vous demande un
-  nouvel accord ». À mon avis, ce cas en fait partie. Conséquence : chaque parent doit accepter de nouveau, et son
-  téléphone n'affiche plus ses enfants tant qu'il ne l'a pas fait.
-- **Pour ne déranger qu'une fois** : le signalement des erreurs, préparé à part, pourrait aussi changer ce texte. Les
-  deux changements peuvent partager un seul nouvel accord.
+- **Un nouvel accord est donc demandé** (décision 7). La politique promet : « si le sens de ce texte change, l'application
+  vous demande un nouvel accord ». Conséquence : chaque parent doit accepter de nouveau, et son téléphone n'affiche plus
+  ses enfants tant qu'il ne l'a pas fait.
+- **Une seule demande**, faite avec cette fonction. Pour les rapports d'erreurs seuls
+  ([PR 120](https://github.com/abdomane/HolidaysApp/pull/120)), le conseil donné au propriétaire est de ne pas redemander
+  l'accord.
 - La copie reste unique par enfant : toujours la dernière, jamais un historique. Aucune durée de conservation ne change.
 
 ## Sans compte
@@ -160,24 +161,34 @@ dans l'Espace parent seulement, si la tablette n'est pas reliée, si l'enfant a 
 sauvegarde n'a été faite depuis 30 jours. « Plus tard » la cache 30 jours. L'enfant ne la voit jamais. Maquette : même
 planche que l'ancienne tablette.
 
-## Les choix à faire
+## Les décisions prises
 
-| N°  | Question                                                          | Mon conseil                                                                                |
-| --- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| 1   | Version A (téléphone et code) ou B (mot de passe sur la tablette) | **A**. B pourra s'ajouter plus tard.                                                       |
-| 2   | Ajouter à la copie la récitation déclarée et les sourates connues | **Oui, les deux.** Sans la première, des étoiles se perdent ; sans la seconde, des badges. |
-| 3   | Demander un dernier « oui » sur le téléphone                      | **Non au début** : le code est court, limité à l'enfant, et le téléphone prévient.         |
-| 4   | « Mon objectif » et les mots des bonus                            | **Les laisser perdus**, en le disant au parent.                                            |
-| 5   | Les journées jamais envoyées par l'ancienne tablette              | **Ne jamais les mélanger.** Le parent peut donner un bonus.                                |
-| 6   | L'enfant recréé à la main                                         | **Garder les deux profils**, puis proposer d'en supprimer un. Jamais de fusion.            |
-| 7   | Nouveau texte de confidentialité et nouvel accord                 | **Oui, un seul**, groupé avec le signalement des erreurs si son texte change aussi.        |
-| 8   | Rappel de sauvegarde sans compte                                  | **Oui, mais en dernier** : utile, pas nécessaire au reste.                                 |
-| 9   | Une règle écrite à changer (voir ci-dessous)                      | **Accepter cette seule exception.**                                                        |
+Validées par le propriétaire le 2027-01-01.
 
-**Choix 9.** `CLAUDE.md` dit : « Les étoiles, pièces et journées ne viennent jamais d'en ligne », et « La déclaration
-n'est pas envoyée au téléphone ». La reprise est une exception à la première phrase : une seule fois, à la demande d'un
-parent, sur une tablette où cet enfant n'est pas encore. La seconde change aussi : la déclaration serait dans la copie,
-sans être affichée sur le téléphone. Le calcul des étoiles, lui, ne change pas.
+| N°  | Sujet                                                | Décision                                                                           |
+| --- | ---------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| 1   | Le parcours                                          | **Version A** : téléphone et code. La version B pourra s'ajouter plus tard.        |
+| 2   | Ce qui s'ajoute à la copie                           | **La récitation déclarée et les sourates « déjà connues ».**                       |
+| 3   | Un dernier « oui » sur le téléphone                  | **Pas au début** : le code est court, limité à l'enfant, et le téléphone prévient. |
+| 4   | « Mon objectif » et les mots des bonus               | **Ils restent perdus**, et le parent en est prévenu.                               |
+| 5   | Les journées jamais envoyées par l'ancienne tablette | **Jamais mélangées.** Le parent peut donner un bonus.                              |
+| 6   | L'enfant recréé à la main                            | **Les deux profils restent**, puis on propose d'en supprimer un. Jamais de fusion. |
+| 7   | Nouveau texte de confidentialité                     | **Un seul nouvel accord**, demandé avec cette fonction.                            |
+| 8   | Rappel de sauvegarde sans compte                     | **Oui, en dernier.**                                                               |
+| 9   | La règle « jamais d'en ligne »                       | **Une seule exception**, avec la limite ci-dessous.                                |
+
+**La limite de la décision 9.** `CLAUDE.md` dit : « Les étoiles, pièces et journées ne viennent jamais d'en ligne ». La
+reprise est la seule exception, et seulement si les trois conditions sont réunies :
+
+- une seule fois : chaque code de reprise ne sert qu'une fois, et rien ne revient ensuite d'en ligne tout seul ;
+- à la demande d'un parent ;
+- sur une tablette où cet enfant n'est pas encore.
+
+Le calcul des étoiles ne change pas.
+
+**`CLAUDE.md` ne change pas maintenant** : la règle reste vraie tant que la reprise n'existe pas. Elle changera dans la PR
+qui code la reprise (PR 5 du découpage). De même, « La déclaration n'est pas envoyée au téléphone » changera dans la PR qui
+ajoute la déclaration à la copie (PR 2), sans être affichée sur le téléphone.
 
 ---
 
@@ -243,7 +254,7 @@ Chaque PR se publie seule. Le bouton n'apparaît qu'à la cinquième, quand l'an
 | 3   | Migration 18, `relier-tablette`, tests SQL                                | non                  |
 | 4   | Ancienne tablette : numéro, état « parti », retraits neutralisés          | seulement si déplacé |
 | 5   | Nouvelle tablette et téléphone : tout le parcours                         | oui                  |
-| 6   | Rappel de sauvegarde sans compte (choix 8)                                | oui                  |
+| 6   | Rappel de sauvegarde sans compte (décision 8)                             | oui                  |
 
 La migration s'installe en production avant la publication de la PR 4. Entre la PR 2 et la PR 5, les tablettes envoient
 des copies complètes : plus ce temps est long, plus la première reprise sera sûre. À corriger avec la PR 5 : la phrase
@@ -281,7 +292,7 @@ des copies complètes : plus ce temps est long, plus la première reprise sera s
   une tablette d'avant la version 4 n'ont pas été essayées.
 - Les maquettes sont des écrans de l'application complétés à la main : aucun bouton nouveau ne fonctionne. Elles n'ont pas
   été montrées à un parent ni vues sur une vraie tablette.
-- Les textes arabes neufs ne sont pas relus par un arabophone.
+- Les textes arabes neufs ne sont pas relus par un arabophone. L'accord du 2027-01-01 ne porte pas sur eux.
 
 ## Textes proposés
 
