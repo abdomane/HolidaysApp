@@ -69,9 +69,19 @@ Le refus est la clé `zahrati.rapports` = `non`, **sur cet appareil, hors des do
 - effacer les données du navigateur l'efface aussi : l'envoi reprend, et la ligne d'information s'affiche de nouveau ;
 - si le stockage est illisible, rien ne part.
 
-**Être informé.** Une ligne, sans bouton : au premier lancement, puis toujours sur l'accueil de l'espace parent et du
-téléphone, tant que l'envoi est permis. Les tablettes déjà installées l'ont donc aussi. Jamais sur un écran de l'enfant.
-Limite : une erreur pendant le tout premier démarrage peut partir avant que la ligne soit lue.
+**Être informé.** Une ligne, sans bouton, tant que l'envoi est permis :
+
+- « Mes enfants » : en bas de la fiche du premier lancement, sous le code parent, juste au-dessus du bouton qui la
+  termine. Ajouter un enfant plus tard passe par une autre fenêtre, sans la ligne ;
+- « Moi, le parent » : la page de connexion montre la carte « Rapports techniques », avec la case pour refuser. La ligne
+  est ensuite sur l'accueil du téléphone ;
+- toujours sur l'accueil de l'espace parent. Les tablettes déjà installées l'ont donc aussi.
+
+Elle n'est ni sur la première page (« Cet appareil est pour… », décision du propriétaire du 2027-01-01), ni sur un écran
+de l'enfant.
+
+Limite : une erreur sur la première page, ou avant que le parent arrive en bas de la fiche, peut partir avant que la
+ligne soit lue. Rien ne part alors de plus que les quatre champs habituels.
 
 ## 5. Dans la base (migration 17)
 

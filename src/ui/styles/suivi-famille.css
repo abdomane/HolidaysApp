@@ -10,6 +10,11 @@
 #sf-body {
   padding-top: 18px;
 }
+/* la carte des rapports techniques, sous la connexion et sous l'accord */
+#fa-form + #c-rap,
+#c-accord + #c-rap {
+  margin-top: 16px;
+}
 #sf-ret {
   margin-inline-end: 12px;
 }

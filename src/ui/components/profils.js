@@ -66,7 +66,6 @@ export function onboard() {
   const titre = L('Cet appareil est pour…', 'هذا الجهاز لـ…');
   openSheet(
     `${choixLangue()}<h2 id="sht" class="choix-t" tabindex="-1" data-focus>${titre}</h2>
-    ${ligneRapports()}
     <div class="choix-z" id="accueil">${enfant}${parent}</div>`,
     {lock: true, choix: true},
   );
@@ -101,6 +100,7 @@ export function ficheEnfant() {
     ${champCode('ob-pin2', L('Le même code, encore une fois', 'الرمز نفسه مرة أخرى'))}
     <p class="note">${L('Il ouvre l’Espace parent. Ne le donnez pas aux enfants.', 'يفتح هذا الرمز ركن الوالدين. لا تعطوه للأطفال.')}</p>
     <p class="note">${L('La sourate à mémoriser, les révisions, les tâches et les récompenses se règlent ensuite dans l’Espace parent.', 'تُضبط لاحقًا في ركن الوالدين: السورة المراد حفظها وسور المراجعة والمهام والمكافآت.')}</p>
+    ${ligneRapports()}
     <button class="btn" type="submit">${L(`C’est parti${NB}!`, 'هيا بنا!')}</button></form>`,
     {lock: true},
   );

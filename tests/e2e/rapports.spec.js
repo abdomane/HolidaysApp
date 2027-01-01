@@ -170,6 +170,8 @@ test('opposition sur la tablette : rien ne part plus, même après une restaurat
   await page.click('[data-act="reset"]');
   await page.click('[data-act="reset-ok"]');
   await expect(page.locator('#accueil')).toBeVisible();
+  await page.click('[data-act="ac-enfant"]');
+  await expect(page.locator('#ob-pin')).toBeVisible();
   await expect(page.locator('.rapl'), 'rien à annoncer : rien ne part').toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('zahrati.rapports'))).toBe('non');
 });
@@ -187,19 +189,36 @@ test('« Tout effacer » efface les rapports qui attendent', async ({page}) => {
   expect(await page.evaluate(() => localStorage.getItem('zahrati.erreurs'))).toBeNull();
 });
 
-test('le parent est informé au premier lancement et dans son espace, jamais l’enfant', async ({page}) => {
+test('premier lancement : la ligne est en bas de la fiche, sous le code parent, pas sur la première page', async ({
+  page,
+}) => {
   await visiter(page);
-  const debut = 'Si l’application a un problème, elle envoie un rapport technique';
-  await expect(page.locator('#shc .rapl')).toContainText(debut);
-  expect(await sansDebordement(page)).toBe(true);
-  // les deux moitiés tiennent encore sans défiler
-  expect(await page.locator('#sheet .sh').evaluate(e => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(
-    0,
-  );
-  await page.locator('label:has([name="ob-lang"][value="ar"])').click();
-  await expect(page.locator('#shc .rapl')).toContainText('إذا حدثت مشكلة في التطبيق');
-  await expect(page.locator('#shc .rapl')).not.toContainText(/[a-z]/i);
-  expect(await sansDebordement(page)).toBe(true);
+  const ligne = page.locator('.rapl');
+  for (const [langue, debut] of [
+    ['fr', 'Si l’application a un problème, elle envoie un rapport technique'],
+    ['ar', 'إذا حدثت مشكلة في التطبيق'],
+  ]) {
+    await page.locator(`label:has([name="ob-lang"][value="${langue}"])`).click();
+    await expect(page.locator('#accueil')).toBeVisible();
+    await expect(ligne).toHaveCount(0);
+    await page.click('[data-act="ac-enfant"]');
+    await expect(page.locator('#ob-pin2 ~ .rapl')).toContainText(debut);
+    if (langue === 'ar') await expect(ligne).not.toContainText(/[a-z]/i);
+    // le parent la voit en même temps que le bouton qui termine la fiche
+    await page.locator('#ob .btn').scrollIntoViewIfNeeded();
+    await expect(page.locator('#ob .btn')).toBeInViewport({ratio: 1});
+    await expect(ligne).toBeInViewport({ratio: 1});
+    expect(await sansDebordement(page)).toBe(true);
+    await page.click('[data-act="ac-retour"]');
+  }
+});
+
+test('ajouter un enfant plus tard ne montre pas la ligne', async ({page}) => {
+  await visiter(page, {donnees: DONNEES});
+  await espaceParent(page, 'enfants');
+  await page.click('[data-act="kid-add"]');
+  await expect(page.locator('#kf')).toBeVisible();
+  await expect(page.locator('#sheet .rapl')).toHaveCount(0);
 });
 
 test('une tablette déjà installée : la ligne est dans l’espace parent, le réglage aussi, dans les deux langues', async ({

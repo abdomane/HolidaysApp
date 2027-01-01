@@ -639,13 +639,6 @@ body {
 .choix-t:focus-visible {
   outline: 0;
 }
-/* la ligne qui annonce les rapports techniques */
-.sheet.choix .rapl {
-  max-width: 560px;
-  margin: 0 auto 14px;
-  padding-inline: var(--gut);
-  text-align: center;
-}
 .choix-z {
   flex: 1;
   display: flex;
