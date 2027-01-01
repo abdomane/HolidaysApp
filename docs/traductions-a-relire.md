@@ -638,3 +638,36 @@ Les textes repris tels quels de l’espace parent de la tablette ne sont pas lis
 | --------------- | ----------------------------------------------------------- | ----------------------------- | ---- |
 | Enfant, mission | Une autre sourate                                           | سورة أخرى                     | ☐    |
 | Enfant, mission | La mémorisation de ce jour-là concernait une autre sourate. | كان حفظ ذلك اليوم لسورة أخرى. | ☐    |
+
+### Page de l’administrateur : effacement des données (2027-01-01)
+
+Lue par le propriétaire seulement.
+
+| Endroit          | Français                                                                                | Arabe                                                                                | Relu |
+| ---------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ---- |
+| Liste des décors | Effacement des données                                                                  | حذف البيانات                                                                         | ☐    |
+| Mode             | Actif : efface chaque nuit                                                              | مفعّل: يحذف كل ليلة                                                                   | ☐    |
+| Mode             | À blanc : compte chaque nuit, sans effacer                                              | تجربة: يعدّ كل ليلة دون حذف                                                           | ☐    |
+| Mode             | Arrêté : rien n’est effacé                                                              | متوقف: لا يُحذف شيء                                                                   | ☐    |
+| Haut             | Dernier passage : [date, heure] / aucun                                                 | آخر مرة: [التاريخ، الساعة] / لا يوجد                                                 | ☐    |
+| État             | Rien à signaler                                                                         | كل شيء على ما يرام                                                                   | ☐    |
+| État             | À regarder                                                                              | يحتاج إلى مراجعة                                                                     | ☐    |
+| Alerte           | La tâche est arrêtée : rien n’est effacé.                                               | المهمة متوقفة: لا يُحذف شيء.                                                          | ☐    |
+| Alerte           | Aucun passage depuis plus de 26 heures.                                                 | لم تعمل المهمة منذ أكثر من 26 ساعة.                                                  | ☐    |
+| Alerte           | Bloqué : trop d’un coup (familles : 3, comptes : 0). Rien n’a été effacé, d’aucun type. | توقّف الحذف: العدد كبير دفعة واحدة (العائلات: 3، الحسابات: 0). لم يُحذف شيء من أي نوع. | ☐    |
+| Alerte           | Erreur : [type]. Rien de ce type n’a été effacé.                                        | خطأ: [النوع]. لم يُحذف شيء من هذا النوع.                                              | ☐    |
+| Alerte           | 3 familles attendent depuis trop longtemps.                                             | 3 عائلات في الانتظار منذ مدة أطول من اللازم.                                         | ☐    |
+| Alerte           | Quoi faire : guide « Mise en production », partie « Migration 16 ».                     | ما العمل: دليل النشر، قسم الترحيل رقم 16.                                            | ☐    |
+| En attente       | En attente                                                                              | في الانتظار                                                                          | ☐    |
+| En attente       | Fin du délai de 7 jours, par date. L’effacement a lieu la nuit suivante.                | نهاية مهلة 7 أيام حسب التاريخ. يتم الحذف في الليلة التالية.                          | ☐    |
+| En attente       | Aucune famille n’attend.                                                                | لا توجد عائلة في الانتظار.                                                           | ☐    |
+| En attente       | Rien ne sera effacé tant que le mode n’est pas « Actif ».                               | لن يُحذف شيء ما لم يكن الوضع «مفعّل».                                                  | ☐    |
+| Tableau          | Derniers passages · Type, Familles, Lignes, Résultat                                    | آخر المرات · النوع، العائلات، الأسطر، النتيجة                                        | ☐    |
+| Tableau          | Retraits d’accord                                                                       | سحب الموافقة                                                                         | ☐    |
+| Tableau          | Réponses                                                                                | الردود                                                                               | ☐    |
+| Tableau          | Comptes jamais confirmés                                                                | حسابات لم تُؤكَّد                                                                       | ☐    |
+| Tableau          | Codes périmés                                                                           | رموز منتهية الصلاحية                                                                 | ☐    |
+| Tableau          | Garde-fou                                                                               | حد الأمان                                                                            | ☐    |
+| Tableau          | effacé, compté, bloqué, erreur                                                          | حُذف، عُدّ فقط، موقوف، خطأ                                                              | ☐    |
+| Bas              | Retour aux décors                                                                       | العودة إلى الزينة                                                                    | ☐    |
+| Message          | L’effacement automatique n’est pas encore installé sur cette base.                      | لم يُثبَّت الحذف التلقائي على هذه القاعدة بعد.                                          | ☐    |

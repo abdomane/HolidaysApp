@@ -172,7 +172,7 @@ tard. Chez Google, les dernières copies disparaissent dans les mois qui suivent
 | Supprimer son compte soi-même           | codé, migration 14 à installer | **oui**                                                                                |
 | Effacement après un retrait             | à la main                      | possible à la main sous 10 familles, avec un contrôle **chaque semaine**               |
 | Effacement après 24 mois sans connexion | à coder                        | peut attendre : les premiers comptes datent de décembre 2026, donc rien avant fin 2028 |
-| Réponses effacées après 30 jours        | à coder                        | non : cette durée est retirée du texte                                                 |
+| Réponses effacées après 30 jours        | codé, migration 16 à installer | non : cette durée est retirée du texte                                                 |
 | Export des données du compte            | la tablette sait exporter      | peut attendre : à la main, sur demande, sous un mois                                   |
 
 [dpa]: https://supabase.com/legal/customer-resources/data-processing-addendum

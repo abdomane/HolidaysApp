@@ -49,7 +49,8 @@ Les sourates mémorisées et le Juz Amma peuvent révéler des convictions relig
 
 - Données gardées tant que le compte est actif, effacées après **24 mois** sans connexion (**à coder**).
 - Une seule copie par enfant, la dernière : aucun historique en ligne.
-- Demandes des parents : expirent après 7 jours, effacées 30 jours après traitement (**à coder**).
+- Demandes des parents : expirent après 7 jours, effacées 30 jours après traitement, ou après leur date limite si la
+  tablette ne les a jamais reçues (codé, migration 16, **à installer et activer**).
 - Codes pour relier une tablette : valables 10 minutes, effacés après un jour (au code demandé ensuite).
 - Le parent peut supprimer un enfant depuis son téléphone : copie, réponses et listes sont effacées en base aussitôt
   (migration 8) ; la tablette garde ses données. Supprimer son compte est codé (migration 14), **à installer avant l'ouverture**.

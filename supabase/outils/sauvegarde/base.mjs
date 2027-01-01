@@ -23,7 +23,9 @@ export const BASE_JETABLE = 'zahrati-verification';
 const SCHEMAS = ['auth', 'public', 'private', 'storage', 'supabase_migrations'];
 
 // Tenu par Supabase et sans donnée de l'application : ne rien en dire. Le reste est signalé s'il contient une ligne.
-const SANS_INTERET = ['_realtime', 'realtime', 'extensions', 'information_schema'];
+// « cron » (les tâches planifiées) n'est pas exporté, exprès : une base restaurée ne doit rien effacer toute seule. La
+// migration 16 recrée la tâche, qui compte sans effacer.
+const SANS_INTERET = ['cron', '_realtime', 'realtime', 'extensions', 'information_schema'];
 
 /* Ce que contient la base : lignes et empreinte par table. Ne fait que lire ; « row_security off » fait échouer la
    lecture plutôt que de cacher des lignes. */

@@ -1,4 +1,5 @@
-/* La page de l'administrateur : les décors de toutes les tablettes, sans publier de version. À part de l'application :
+/* La page de l'administrateur : les décors de toutes les tablettes, sans publier de version, et le suivi de
+   l'effacement automatique (effacement.js). À part de l'application :
    elle n'est ni dans son poids, ni dans ce qui marche hors connexion. La base vérifie le droit à chaque demande. */
 import {add, today} from '../core/dates.js';
 import {contraste} from '../core/couleurs.js';
@@ -11,6 +12,7 @@ import {fmt} from '../i18n/dates.js';
 import {AR, L, brancherLangue} from '../i18n/langue.js';
 import {connexion} from '../sync/supabase/client.js';
 import {projetPour, versionEssai} from '../sync/supabase/projets.js';
+import {ecranEffacement} from './effacement.js';
 import {reduire} from './photo.js';
 
 const $ = s => document.querySelector(s);
@@ -22,7 +24,7 @@ brancherLangue(
   () => langue,
   () => 'm',
 );
-const etat = {ecran: 'connexion', lignes: [], id: '', photo: '', occupe: false};
+const etat = {ecran: 'connexion', lignes: [], id: '', photo: '', occupe: false, suivi: null};
 
 /* ── Ce que la base contient, et ce que l'application apporte ─────────────────────────────── */
 const deLApplication = id => {
@@ -116,6 +118,7 @@ const ECRANS = {
         )
         .join('')}
       <button type="button" class="plein" data-act="ajouter">${L('Ajouter un décor', 'إضافة زينة')}</button>
+      <button type="button" data-act="effacement">${L('Effacement des données', 'حذف البيانات')}</button>
       <button type="button" data-act="sortir">${L('Se déconnecter', 'تسجيل الخروج')}</button>`;
   },
   fiche() {
@@ -172,6 +175,7 @@ const ECRANS = {
     )}</p>
     <button type="button" class="danger" data-act="effacer-ok">${L('Oui, effacer', 'نعم، احذف')}</button>
     <button type="button" data-act="modifier" data-id="${esc(etat.id)}">${L('Annuler', 'إلغاء')}</button>`,
+  effacement: () => ecranEffacement(etat.suivi),
 };
 const dire = texte => ($('#message').textContent = texte);
 function montrer(ecran, message = '') {
@@ -179,7 +183,11 @@ function montrer(ecran, message = '') {
   document.documentElement.lang = langue;
   document.documentElement.dir = AR() ? 'rtl' : 'ltr';
   const essai = versionEssai(location.hostname, __PROJET__) ? L(' (version d’essai)', ' (نسخة تجريبية)') : '';
-  $('#titre').textContent = L('Décors des tablettes', 'زينة اللوحات') + essai;
+  const titre =
+    ecran === 'effacement'
+      ? L('Effacement des données', 'حذف البيانات')
+      : L('Décors des tablettes', 'زينة اللوحات');
+  $('#titre').textContent = titre + essai;
   $('#langue').textContent = AR() ? 'Français' : 'العربية';
   $('#page').innerHTML = ECRANS[ecran]();
   if (ecran === 'fiche') rafraichir();
@@ -283,6 +291,19 @@ async function effacer() {
   if (!r.ok) return dire(panne(r));
   await charger(L('Effacé.', 'تم الحذف.'));
 }
+async function suivreEffacement() {
+  const r = await client.rest('rpc/suivi_effacement', {methode: 'POST', corps: {}});
+  if (r.statut === 404)
+    return dire(
+      L(
+        'L’effacement automatique n’est pas encore installé sur cette base.',
+        'لم يُثبَّت الحذف التلقائي على هذه القاعدة بعد.',
+      ),
+    );
+  if (!r.ok || !r.donnees) return montrer(client.connecte() ? 'liste' : 'connexion', panne(r));
+  etat.suivi = r.donnees;
+  montrer('effacement');
+}
 /* Une demande à la fois : un double appui n'enregistre pas deux fois. */
 async function seul(travail) {
   if (etat.occupe) return;
@@ -310,6 +331,7 @@ const ACTIONS = {
   retour: () => montrer('liste'),
   effacer: () => montrer('effacer'),
   'effacer-ok': () => seul(effacer),
+  effacement: () => seul(suivreEffacement),
   'sans-photo'() {
     etat.photo = '';
     $('#fichier').value = '';

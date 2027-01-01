@@ -8,8 +8,8 @@ elle seule. Claude ne demande et ne reçoit jamais un mot de passe.
 
 ## Où on en est
 
-**Au 2026-12-31.** Le dépôt contient 15 migrations. D'après les notes du projet (relève du 2026-12-29), **les 15 sont
-en production**, et la version du 2026-12-28 (PR 92) est publiée sur `https://zahrati.app/`. Ce n'est pas contrôlé
+**Au 2027-01-01.** Le dépôt contient 16 migrations. D'après les notes du projet (relève du 2026-12-29), **les 15
+premières sont en production** ; la 16 n'est installée nulle part, et la version du 2026-12-28 (PR 92) est publiée sur `https://zahrati.app/`. Ce n'est pas contrôlé
 dans Supabase : les cases plus bas restent vides tant que le propriétaire ou Claude ne l'a pas vu dans chaque projet
 (« Database » > « Migrations »). Une migration installée ne veut pas dire que son essai est fait.
 
@@ -84,6 +84,76 @@ cours sont repris.
 - [ ] 🤖 `20261228000015_plusieurs_groupes.sql` sur le projet de test, à la fusion dans `dev`.
 - [ ] 🧑 Avec des comptes d'essai : deux groupes, un défi dans chacun, et vérifier qu'aucun ne voit l'autre.
 - [ ] 🤖 La même migration en production, à la fusion dans `main`.
+
+**Migration 16 (effacement automatique)**, après la publication de la bascule, avec un « oui » pour chaque projet.
+Installée, elle **compte sans effacer**, chaque nuit à 3 h 17 (heure universelle). Elle n'efface qu'une fois activée.
+Étude : [conception-effacement.md](securite/conception-effacement.md).
+
+Ce qu'elle efface : les données en ligne d'une famille 7 jours après son retrait d'accord (restent la famille, avec ses
+dates, et le compte du parent), les réponses traitées depuis 30 jours ou jamais reçues 30 jours après leur date limite,
+les comptes jamais confirmés après 7 jours, les codes périmés. Ce qu'elle n'efface jamais : une famille active, une
+tablette d'une autre famille, un compte confirmé, un administrateur. Rien sur les tablettes ne change.
+
+Les commandes se tapent dans Supabase, « SQL Editor ». D'abord tout sur le projet de **test**, puis en production :
+
+1. [ ] 🧑 Faire un export et le vérifier : [SAUVEGARDE-DE-LA-BASE.md](SAUVEGARDE-DE-LA-BASE.md), parties 2 et 3. Après un
+       effacement, c'est le seul retour possible.
+2. [ ] 🤖 Installer `20270101000016_effacement_auto.sql`. Si l'installation s'arrête sur `pg_cron`, ne rien forcer :
+       rien n'est installé, et l'étude est à revoir.
+3. [ ] 🧑 Lancer un passage à blanc, puis lire le résultat :
+
+   ```sql
+   select private.effacer_chaque_jour();
+   select type, etat, a_blanc, familles, lignes, erreur from private.effacements order by id desc limit 5;
+   ```
+
+   Chaque ligne doit dire `ok` et `a_blanc` = `true`. Une ligne `bloque` : trop de familles ou de comptes à la fois.
+
+4. [ ] 🧑 Regarder qui serait effacé, **une requête à la fois** (l'éditeur ne montre que la dernière). Le résultat montre des adresses : ne le copie ni dans une conversation, ni dans le
+       dépôt. **Un doute sur une ligne : n'active pas.**
+
+   ```sql
+   select id, retrait_demande_le from public.familles where id in (select private.familles_a_effacer());
+   ```
+
+   ```sql
+   select u.email, u.created_at from auth.users u join private.comptes_a_effacer() c on c.compte = u.id;
+   ```
+
+5. [ ] 🧑 Laisser passer deux nuits. La deuxième commande de l'étape 3 doit montrer un passage par nuit. La page
+       `admin/`, bouton « Effacement des données », montre la même chose, une fois publiée.
+6. [ ] 🧑 Production seulement : allumer et essayer le veilleur (ci-dessous), **avant** d'activer.
+7. [ ] 🧑 Activer : `select private.regler_effacement('actif');` répond `actif`. Le premier effacement a lieu la nuit
+       suivante. Le lendemain, relire le journal : `a_blanc` = `false`.
+
+**Tout arrêter**, à tout moment : `select private.regler_effacement('arret');` répond `arret`. Revenir au comptage seul :
+`'blanc'`. Savoir où on en est : `select private.mode_effacement();`. Ce qui est déjà effacé ne revient pas.
+
+**Si une ligne dit `bloque`** : refaire l'étape 4. Si tout est normal, lancer une seule fois avec un seuil plus haut, par
+exemple `select private.effacer_chaque_jour(false, p_max_familles => 4);`. **Si elle dit `erreur`** : rien de ce type n'a
+été effacé ; donner à Claude le contenu de la colonne `erreur`, qui ne contient aucune donnée de famille.
+
+**Le veilleur** ([tâche GitHub](../.github/workflows/veilleur-effacement.yml)) demande chaque matin à la production si
+tout va bien. Il reste éteint tant que tu ne l'allumes pas : sans la migration 16, il se tromperait chaque jour.
+
+1. [ ] 🧑 GitHub, le dépôt > « Settings » > « Secrets and variables » > « Actions » > onglet « Variables » > « New repository
+       variable ». Nom : `VEILLEUR_EFFACEMENT`. Valeur : `oui`.
+2. [ ] 🧑 Essayer l'alerte. Supabase, production : `select private.regler_effacement('arret');`. GitHub > « Actions » >
+       « Veilleur de l'effacement » > « Run workflow » : la tâche devient rouge, avec le mot `alerte`, et un e-mail
+       arrive. Sinon : GitHub, ton profil > « Settings » > « Notifications » > « Actions » > « Email ».
+3. [ ] 🧑 Remettre : `select private.regler_effacement('blanc');`, puis « Run workflow ». La tâche devient verte : `ok`.
+       Si elle reste rouge, l'écran « Effacement des données » dit pourquoi.
+
+| Ce que le veilleur écrit | Quand                                                                                                                         |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `ok`, pas d'e-mail       | mode `actif` ou `blanc`, un passage cette nuit, sans erreur, et personne n'attend depuis trop longtemps                       |
+| `alerte`                 | mode `arret` ; aucun passage depuis 26 heures ; erreur ou blocage ; une famille en retard d'un jour, **même en mode `blanc`** |
+| `silence`                | la base ne répond pas : projet en pause, panne, ou migration 16 absente                                                       |
+
+Après `alerte`, ouvre l'écran « Effacement des données ». Après `silence`, regarde d'abord si le projet Supabase est en
+pause. Pour éteindre le veilleur, mets la variable à `non`. Tant qu'il est éteint, relis le journal une fois par semaine,
+avec l'export. GitHub éteint aussi une tâche planifiée après 60 jours sans activité dans le dépôt : ouvre l'écran de temps
+en temps.
 
 **Passer à zahrati.app** ([ADR 0006](adr/0006-zahrati-app.md)), après les migrations 11 à 14 (la 15 est venue ensuite,
 avec la publication du 2026-12-28). L'adresse répond : contrôlé le 2026-12-31. Les autres étapes sont à confirmer :
@@ -292,5 +362,6 @@ gratuite n'a pas de sauvegarde automatique. Un export chiffré se fait chaque se
 ## Pas encore prêt, et accepté pour la famille seulement
 
 - L'effacement automatique après 24 mois. La suppression du compte par le parent est codée (migration 14), pas essayée.
-- L'effacement après une demande de retrait se fait à la main : à regarder souvent, le délai légal est d'un mois.
+- L'effacement après une demande de retrait se fait à la main tant que la migration 16 n'est pas installée et activée : à
+  regarder souvent, le délai légal est d'un mois.
 - Aucun e-mail n'est envoyé : personne n'est prévenu d'une demande de retrait.
