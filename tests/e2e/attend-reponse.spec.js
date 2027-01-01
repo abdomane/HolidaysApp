@@ -1,7 +1,7 @@
 // À l'ouverture de l'espace parent : les demandes de tous les enfants, et la réponse va au bon enfant.
-import {expect, test} from '@playwright/test';
 import {enfant, famille, jour, journee} from '../fixtures/jeux.js';
 import {espaceParent, fermer, lire, onglet, ouvrir} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 const T = {
   fr: {titre: 'Attend votre réponse', attente: 'En attente de Papa ou Maman', valide: 'Papa ou Maman valide'},

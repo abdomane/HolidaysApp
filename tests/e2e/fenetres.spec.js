@@ -1,8 +1,8 @@
 // Fenêtres : le curseur placé à l'ouverture ne doit pas gêner une saisie déjà commencée, et rien derrière une fenêtre
 // ne s'atteint.
-import {expect, test} from '@playwright/test';
 import {debutante, enfant, famille, jour} from '../fixtures/jeux.js';
 import {choisirEnfant, espaceParent, fermer, ouvrir} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 /* Une fenêtre place le curseur un peu après son ouverture (80 ms, plus sur une tablette lente).
    À partir d'ici, ce retard dure jusqu'à placer(), qui dit combien de fenêtres attendaient. */

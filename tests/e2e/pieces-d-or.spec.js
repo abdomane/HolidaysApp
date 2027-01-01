@@ -1,7 +1,7 @@
 // Pièces d'or : bonnes actions validées par le parent, conversion demandée dans les récompenses (4 pour 1).
-import {expect, test} from '@playwright/test';
 import {enfant, famille, jour, journee} from '../fixtures/jeux.js';
 import {espaceParent, fermer, lire, onglet, ouvrir} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 const gain = (n, i = 0) => ({id: `gain${i}aaaa`, t: 'Lire le Coran', k: 'coran', n, at: 1});
 const unEnfant = (...pieces) => {

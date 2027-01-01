@@ -1,7 +1,7 @@
 // Les calculs faits pour un enfant qui n'est pas à l'écran ne doivent pas se mélanger avec ceux de l'autre.
-import {expect, test} from '@playwright/test';
 import {enfant, famille, jour, journee, malus} from '../fixtures/jeux.js';
 import {fermer, lire, ouvrir} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 test('badges, étoiles et malus restent propres à chaque enfant', async ({page}) => {
   const lecteur = enfant('k1', 'Enfant A', {jours: {[jour(19)]: journee()}});

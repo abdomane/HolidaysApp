@@ -1,8 +1,8 @@
 // Défis et malus partagés entre deux tablettes reliées, contre un serveur simulé.
-import {expect, test} from '@playwright/test';
 import {defi, enfant, famille, malus} from '../fixtures/jeux.js';
 import {espaceParent, lire, onglet, ouvrir} from '../support/app.js';
 import {fausseFamille} from '../support/faux-famille.js';
+import {expect, surveiller, test} from '../support/test.js';
 
 const A = 'GIDTEST000k1',
   B = 'GIDTEST000k2',
@@ -19,6 +19,7 @@ test.afterEach(async () => {
 
 async function tablette(browser, serveur, appareil, id, nom, plus) {
   const contexte = await browser.newContext();
+  await surveiller(contexte);
   contextes.push(contexte);
   const page = await contexte.newPage();
   await serveur.relier(page, appareil);

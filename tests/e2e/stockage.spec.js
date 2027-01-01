@@ -1,7 +1,7 @@
 // Le stockage de la tablette : ne jamais perdre des données sans le dire.
-import {expect, test} from '@playwright/test';
 import {enfant, famille} from '../fixtures/jeux.js';
 import {changerLangue, CLE, creerProfil, espaceParent, fermer, lire, ouvrir} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 const jeu = () => famille([enfant('k1', 'Enfant A')]);
 const refuserLEcriture = () => page =>

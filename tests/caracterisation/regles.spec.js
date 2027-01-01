@@ -1,7 +1,7 @@
 // Règles métier écrites noir sur blanc, avec des valeurs calculées à la main.
-import {expect, test} from '@playwright/test';
 import {AUJOURDHUI, defi, enfant, famille, grandeFamille, jour, journee, malus} from '../fixtures/jeux.js';
 import {mesurer, ouvrirRegles} from '../support/regles.js';
+import {expect, test} from '../support/test.js';
 
 test.beforeEach(({page}) => ouvrirRegles(page));
 

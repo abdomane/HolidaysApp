@@ -1,8 +1,8 @@
 // Créer, clôturer et supprimer un défi depuis le téléphone du parent, pour sa famille ou pour un seul groupe.
-import {expect, test} from '@playwright/test';
 import {defi, jour} from '../fixtures/jeux.js';
 import {ouvrir} from '../support/app.js';
 import {connecter, enfants, ligne, serveurParent} from '../support/serveur-parent.js';
+import {expect, test} from '../support/test.js';
 
 const [A, B, C, D] = ['GIDTEST000k1', 'GIDTEST000k2', 'GIDCOUSIN001', 'GIDAMI000001'];
 const T = {

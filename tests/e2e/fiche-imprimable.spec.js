@@ -1,7 +1,7 @@
 // La fiche à imprimer (ou à enregistrer en PDF) pour un enfant sans tablette.
-import {expect, test} from '@playwright/test';
 import {enfant, famille, jour} from '../fixtures/jeux.js';
 import {espaceParent, lire, ouvrir} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 const HABITUDES = [
   {id: 'ha1', k: 'lit', t: 'Faire mon lit', c: 1, i: '🛏️'},

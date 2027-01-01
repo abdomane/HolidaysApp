@@ -1,7 +1,7 @@
 // PR D : dette de malus, pièces d'or pour les missions hors liste, récitation sur plusieurs jours.
-import {expect, test} from '@playwright/test';
 import {enfant, famille, jour, journee, malus} from '../fixtures/jeux.js';
 import {espaceParent, lire, onglet, ouvrir} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 const enDette = lang => {
   const k = enfant('k1', 'Enfant A', {jours: {[jour(19)]: journee()}});

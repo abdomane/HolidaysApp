@@ -1,5 +1,5 @@
 // Le nom de l'application, partout où une famille le lit.
-import {expect, test} from '@playwright/test';
+import {expect, test} from '../support/test.js';
 
 test('le nom est « Zahrati », en français et en arabe', async ({page, request}) => {
   const manifeste = await (await request.get('/manifest.json')).json();

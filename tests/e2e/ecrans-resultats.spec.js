@@ -1,7 +1,7 @@
 // Écran Résultats (trois colonnes), pièces d'or lisibles, sourates déjà révisées, plages de sourates.
-import {expect, test} from '@playwright/test';
 import {enfant, famille, jour, journee, malus} from '../fixtures/jeux.js';
 import {espaceParent, fermer, lire, onglet, ouvrir} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 const jeu = lang => {
   const k = enfant('k1', 'Enfant A', {

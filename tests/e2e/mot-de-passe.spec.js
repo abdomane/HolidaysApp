@@ -1,5 +1,4 @@
 // Le parent change son mot de passe depuis son téléphone. Le serveur est toujours simulé ici.
-import {expect, test} from '@playwright/test';
 import {ouvrir} from '../support/app.js';
 import {
   PARENT,
@@ -9,6 +8,7 @@ import {
   ouvrirMonCompte,
   serveurParent,
 } from '../support/serveur-parent.js';
+import {expect, test} from '../support/test.js';
 
 const NOUVEAU = 'un nouveau mot de passe';
 const erreur = page => page.locator('#mp-form [role=alert]');

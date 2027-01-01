@@ -1,9 +1,9 @@
 // Audit du 2026-12-25, constat 4 : en arabe, le signe reste devant son nombre (« -5 », et non « 5- »).
-import {expect, test} from '@playwright/test';
 import {INSTANT, defi, enCours, jour} from '../fixtures/jeux.js';
 import {espaceParent, onglet, ouvrir} from '../support/app.js';
 import {connecter, enfants, ligne, ouvrirEnfant, serveurParent} from '../support/serveur-parent.js';
 import {signes} from '../support/signes.js';
+import {expect, test} from '../support/test.js';
 
 /* Des malus qui comptent, des pièces gagnées, une habitude validée et un défi : de quoi montrer des signes. */
 function jeu(lang) {

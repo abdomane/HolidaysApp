@@ -1,21 +1,15 @@
 // La version d'essai (branche dev), publiée à une autre adresse que les tablettes : bandeau, non indexée, projet de test.
 import {createServer} from 'node:http';
-import {readFile} from 'node:fs/promises';
-import {expect, test} from '@playwright/test';
 import {enfant, famille} from '../fixtures/jeux.js';
 import {espaceParent} from '../support/app.js';
+import {fichierPublie} from '../support/publie.js';
+import {expect, test} from '../support/test.js';
 
 const ADRESSE_ESSAI = 'https://dev.exemple.pages.dev';
 const PUBLIEE = 'https://zahrati.app';
-const TYPES = {html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json'};
-const dossier = new URL('../../dist-essai/', import.meta.url);
 const jeu = (plus = {}) => famille([enfant('k1', 'Enfant A')], plus);
 
-const fichier = async chemin => {
-  const nom = chemin === '/' ? 'index.html' : chemin.slice(1);
-  const type = TYPES[nom.split('.').at(-1)] ?? 'application/octet-stream';
-  return {body: await readFile(new URL(nom, dossier)), contentType: type};
-};
+const fichier = chemin => fichierPublie('dist-essai', chemin);
 
 /* Sert la version d'essai construite sous une adresse donnée, et note ce qui part vers Supabase. */
 async function visiter(page, adresse, donnees) {
@@ -102,8 +96,8 @@ test('hors connexion, la version d’essai s’ouvre malgré les redirections de
   const serveur = createServer(async (requete, reponse) => {
     const {pathname} = new URL(requete.url, 'http://local');
     if (pathname === '/index.html') return reponse.writeHead(308, {Location: '/'}).end();
-    const {body, contentType} = await fichier(pathname).catch(() => fichier('/'));
-    reponse.writeHead(200, {'Content-Type': contentType}).end(body);
+    const {body, contentType, headers} = await fichier(pathname).catch(() => fichier('/'));
+    reponse.writeHead(200, {...headers, 'Content-Type': contentType}).end(body);
   });
   await new Promise(pret => serveur.listen(0, '127.0.0.1', pret));
   const adresse = `http://127.0.0.1:${serveur.address().port}`;

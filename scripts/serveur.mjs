@@ -2,6 +2,7 @@
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {extname, resolve, sep} from 'node:path';
+import {lireEntetes, pourCePoste} from './entetes.mjs';
 
 // Usage : node scripts/serveur.mjs [port] [dossier]. Sert l’application construite par défaut.
 const racine = resolve(import.meta.dirname, '..', process.argv[3] ?? 'dist');
@@ -19,7 +20,11 @@ createServer(async (requete, reponse) => {
     const fichier = resolve(racine, '.' + (chemin === '/' ? '/index.html' : chemin));
     if (!fichier.startsWith(racine + sep)) throw new Error('hors du projet');
     const contenu = await readFile(fichier);
-    reponse.writeHead(200, {'Content-Type': TYPES[extname(fichier)] ?? 'application/octet-stream'});
+    /* Les mêmes en-têtes que la version publiée, relus à chaque fois : une nouvelle construction les change. */
+    reponse.writeHead(200, {
+      'Content-Type': TYPES[extname(fichier)] ?? 'application/octet-stream',
+      ...pourCePoste(lireEntetes(racine)),
+    });
     reponse.end(contenu);
   } catch {
     reponse.writeHead(404);

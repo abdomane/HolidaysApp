@@ -1,7 +1,7 @@
 // Le téléphone du parent lit au même rythme que les tablettes. L'horloge est simulée : aucune attente réelle.
-import {expect, test} from '@playwright/test';
 import {AUJOURDHUI} from '../fixtures/jeux.js';
 import {connecter, enfants, ligne, serveurParent} from '../support/serveur-parent.js';
+import {expect, test} from '../support/test.js';
 
 const MINUTE = 60000;
 let erreurs, etat, parties, enCours;

@@ -1,7 +1,7 @@
 // Aucun texte saisi ou reçu d'une autre tablette ne doit être interprété comme du HTML.
-import {expect, test} from '@playwright/test';
 import {AUJOURDHUI, defi, enfant, famille, jour, journee, malus} from '../fixtures/jeux.js';
 import {espaceParent, fermer, onglet, ouvrir, rubrique} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 const IMG = '<img src=x onerror="window.__xss=1">';
 const SVG = '"><svg onload="window.__xss=1">';

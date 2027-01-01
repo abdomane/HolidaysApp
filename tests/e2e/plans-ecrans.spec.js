@@ -1,7 +1,7 @@
 // Plans de vacances : création, affichage, cumul des étoiles, plan terminé en lecture seule, temps par langue.
-import {expect, test} from '@playwright/test';
 import {enfant, famille, jour, journee} from '../fixtures/jeux.js';
 import {espaceParent, fermer, fermerFelicitations, lire, onglet, ouvrir} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 const unEnfant = (plus = {}) => enfant('k1', 'Enfant A', {jours: {[jour(19)]: journee()}, ...plus});
 

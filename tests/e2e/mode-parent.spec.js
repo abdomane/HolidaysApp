@@ -1,8 +1,8 @@
 // Passer un appareil d'enfant en téléphone de parent : avertir, sauvegarder, effacer, puis ouvrir la connexion.
-import {expect, test} from '@playwright/test';
 import {enfant, famille} from '../fixtures/jeux.js';
 import {creerProfil, espaceParent, lire, ouvrir, rubrique} from '../support/app.js';
 import {serveurParent} from '../support/serveur-parent.js';
+import {expect, test} from '../support/test.js';
 
 const jeu = (plus = {}) => famille([enfant('k1', 'Enfant A', {bonus: 3}), enfant('k2', 'Enfant B')], plus);
 const fenetre = page => page.locator('#shc');

@@ -1,7 +1,7 @@
 // « J'ai récité » : l'enfant déclare, le parent répond dans son espace, l'enfant fête en reprenant la tablette.
-import {expect, test} from '@playwright/test';
 import {AUJOURDHUI, enfant, famille, jour, journee} from '../fixtures/jeux.js';
 import {espaceParent, fermer, lire, ouvrir} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 const T = {
   fr: {
