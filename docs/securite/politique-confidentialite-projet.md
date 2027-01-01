@@ -17,7 +17,7 @@ Version du 2027-01-02.
 
 ### Qui est responsable
 
-Abderrhman LAKEHAL, qui gère l'application. Pour toute question ou demande : hello.zahrati@gmail.com.
+Abderrahman LAKEHAL, qui gère l'application. Pour toute question ou demande : hello.zahrati@gmail.com.
 
 ### Sans compte
 
@@ -129,7 +129,7 @@ peuvent tout arrêter. »
 
 ### من المسؤول
 
-إدارة التطبيق: Abderrhman LAKEHAL. لأي سؤال أو طلب: hello.zahrati@gmail.com.
+إدارة التطبيق: Abderrahman LAKEHAL. لأي سؤال أو طلب: hello.zahrati@gmail.com.
 
 ### من دون حساب
 

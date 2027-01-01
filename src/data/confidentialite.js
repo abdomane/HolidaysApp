@@ -1,7 +1,7 @@
 /* Ce que la politique de confidentialité affiche, et que seul le propriétaire décide. */
 
 /* Le nom du responsable (RGPD, article 13), publié avec l'accord du propriétaire le 2026-12-26. */
-export const RESPONSABLE = 'Abderrhman LAKEHAL';
+export const RESPONSABLE = 'Abderrahman LAKEHAL';
 export const CONTACT = 'hello.zahrati@gmail.com';
 /* Les comptes de Zahrati : de simples liens, montrés aux parents seulement. */
 export const RESEAUX = [
