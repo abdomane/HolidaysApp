@@ -17,12 +17,12 @@ import {expect, test} from '../support/test.js';
 
 const TEXTES = {
   fr: {
-    titre: 'Le programme de Enfant A',
+    titre: 'Enfant A : son programme',
     aucune: 'Choisissez au moins une mission.',
     sourate: 'Choisissez la sourate à mémoriser.',
     revision: 'Choisissez au moins une sourate à réviser.',
     recitation: 'Récitation prévue',
-    reprendre: 'Reprendre le programme de Enfant A',
+    reprendre: 'Même programme que pour Enfant A',
     demander: /Quelle sourate mémoriser/,
     reviser: /Quelles sourates réviser/,
     plan: 'Sourates de ce plan',
@@ -341,6 +341,17 @@ test('idées et tâche libre : elles s’ajoutent, se retirent et gardent leur n
   expect(s.rev.l).toEqual([]);
   await changerLangue(page, 'ar');
   await expect(page.locator('#panels')).toContainText('الرياضيات');
+});
+
+test('un prénom qui commence par une voyelle : aucun « de Adam »', async ({page}) => {
+  await ouvrir(page, famille([enfant('k1', 'Adam')]));
+  await espaceParent(page);
+  await page.click('[data-act="kid-add"]');
+  await page.fill('#kf-name', 'Inès');
+  await page.click('#kf button[type=submit]');
+  await expect(page.locator('#sht')).toHaveText('Inès : son programme');
+  await expect(page.getByRole('button', {name: 'Même programme que pour Adam'})).toBeVisible();
+  await expect(page.locator('#pg')).not.toContainText(/\b(de|que) (Adam|Inès)/);
 });
 
 test('dix tâches au plus', async ({page}) => {

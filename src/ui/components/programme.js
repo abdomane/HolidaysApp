@@ -149,12 +149,13 @@ const ouvrir = (html, options) => openSheet(`<form id="pg" novalidate>${html}</f
 export function composerProgramme({prenom, aide = '', bouton, reprendre, verrou, ...opts}) {
   etape = {...rien(), per: 3, ...garde, ...opts, reprendre};
   garde = null;
+  /* ni « de » ni « que » devant le prénom : il faudrait les élider devant une voyelle */
   const titre = prenom
-    ? L(`Le programme de ${esc(prenom)}`, `برنامج ${esc(prenom)}`)
+    ? L(`${esc(prenom)}${NB}: son programme`, `برنامج ${esc(prenom)}`)
     : L('Son programme', 'برنامج الطفل');
   const copie = reprendre
     ? `<button class="btn2 pgr" type="button" data-act="pg-reprendre">${L(
-        `Reprendre le programme de ${esc(reprendre.nom)}`,
+        `Même programme que pour ${esc(reprendre.nom)}`,
         `اعتماد برنامج ${esc(reprendre.nom)}`,
       )}</button>`
     : '';

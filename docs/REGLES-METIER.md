@@ -54,7 +54,7 @@ Décision du propriétaire, le 2027-01-01 : rien n'est choisi d'avance, le paren
   sans rien de coché. Il en faut au moins une (10 au plus). La mémorisation demande sa sourate et ses versets, la
   révision au moins une sourate : sans ce choix, la création ne se termine pas. Rien n'est enregistré avant la fin.
 - **Enfant suivant** : la même étape, avec les dates du plan de l'enfant affiché (ou les dates ordinaires si ce plan est
-  terminé). « Reprendre le programme de … » copie d'un geste ses dates, ses missions, ses sourates, son rythme, ses types
+  terminé). « Même programme que pour … » copie d'un geste ses dates, ses missions, ses sourates, son rythme, ses types
   de journée et ses récompenses.
 - **Plus tard**, ajouter la mémorisation ou la révision à un plan demande la sourate si le parent n'en a jamais choisi,
   sur la tablette comme sur le téléphone. Annuler ne change rien. C'est vrai aussi à la création d'un plan ; créé pour

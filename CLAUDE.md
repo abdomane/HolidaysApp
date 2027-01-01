@@ -89,7 +89,7 @@ accesseur (`setStore`, `setSt`, `setBadData`). `state/` et `sync/` n'importent p
   mot « mode parent » ne s'affiche plus ; on dit « Espace parent » / « ركن الوالدين ».
 - Programme de départ (`ui/nouvel-enfant.js`, `ui/components/programme.js`) : rien n'est coché d'avance. Après la fiche,
   le parent compose « Son programme » (au moins une mission ; la sourate est obligatoire avec la mémorisation ou la
-  révision). Enfant suivant : même étape, ou « Reprendre le programme de … ». Plus tard, ajouter une de ces deux missions
+  révision). Enfant suivant : même étape, ou « Même programme que pour … ». Plus tard, ajouter une de ces deux missions
   demande la sourate si aucune n'a été choisie (`core/choix-sourates.js`, sans champ de données). `freshKid()` garde ses
   valeurs de repli : la lecture des données en dépend.
 - Code parent à 4 chiffres, obligatoire (`ui/components/porte.js`) : le changer demande l'ancien, 5 codes faux font

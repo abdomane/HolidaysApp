@@ -675,7 +675,7 @@ Lue par le propriétaire seulement.
 
 | Écran                  | Français                                                                                                   | Arabe                                                                    | Relu |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ---- |
-| Enfant, programme      | Le programme de [prénom] / Son programme                                                                   | برنامج [prénom] / برنامج الطفل                                           | ☐    |
+| Enfant, programme      | [prénom] : son programme / Son programme                                                                   | برنامج [prénom] / برنامج الطفل                                           | ☐    |
 | Enfant, programme      | Choisissez au moins une mission. Vous pourrez tout changer ensuite dans l’Espace parent.                   | اختاروا مهمة واحدة على الأقل. يمكنكم تغيير كل شيء لاحقًا في ركن الوالدين. | ☐    |
 | Enfant, programme      | Une sourate, verset par verset                                                                             | سورة، آية بعد آية                                                        | ☐    |
 | Enfant, programme      | Des sourates déjà apprises                                                                                 | سور سبق حفظها                                                            | ☐    |
@@ -685,7 +685,7 @@ Lue par le propriétaire seulement.
 | Enfant, programme      | Aucune sourate choisie.                                                                                    | لم تُختر أي سورة.                                                         | ☐    |
 | Fiche, bouton          | Continuer                                                                                                  | متابعة                                                                   | ☐    |
 | Enfant suivant         | Dates : du [jour] au [jour].                                                                               | التواريخ: من [jour] إلى [jour].                                          | ☐    |
-| Enfant suivant         | Reprendre le programme de [prénom]                                                                         | اعتماد برنامج [prénom]                                                   | ☐    |
+| Enfant suivant         | Même programme que pour [prénom]                                                                           | اعتماد برنامج [prénom]                                                   | ☐    |
 | Message                | Choisissez au moins une mission.                                                                           | اختاروا مهمة واحدة على الأقل.                                            | ☐    |
 | Message                | Choisissez la sourate à mémoriser.                                                                         | اختاروا السورة المراد حفظها.                                             | ☐    |
 | Message                | Choisissez au moins une sourate à réviser.                                                                 | اختاروا سورة واحدة على الأقل للمراجعة.                                   | ☐    |
