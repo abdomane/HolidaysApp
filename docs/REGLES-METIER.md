@@ -46,6 +46,22 @@ Ces règles sont figées par `tests/caracterisation/`. Ne les change pas sans ac
   Écriture et anglais : jours faits ÷ jours demandés. Équipe : l'objectif `o` est dans la même unité.
 - Un prix n'est attribué qu'une fois par défi et par enfant.
 
+## Le départ d'un enfant
+
+Décision du propriétaire, le 2027-01-01 : rien n'est choisi d'avance, le parent compose le programme de son enfant.
+
+- **À la création**, après la fiche, l'étape « Son programme » propose les cinq missions, des idées et une tâche libre,
+  sans rien de coché. Il en faut au moins une (10 au plus). La mémorisation demande sa sourate et ses versets, la
+  révision au moins une sourate : sans ce choix, la création ne se termine pas. Rien n'est enregistré avant la fin.
+- **Enfant suivant** : la même étape, avec les dates du plan de l'enfant affiché (ou les dates ordinaires si ce plan est
+  terminé). « Même programme que pour … » copie d'un geste ses dates, ses missions, ses sourates, son rythme, ses types
+  de journée et ses récompenses.
+- **Plus tard**, ajouter la mémorisation ou la révision à un plan demande la sourate si le parent n'en a jamais choisi,
+  sur la tablette comme sur le téléphone. Annuler ne change rien. C'est vrai aussi à la création d'un plan ; créé pour
+  plusieurs enfants, il est refusé, avec le prénom, si un frère ou une sœur n'a pas encore sa sourate.
+- Un nouveau plan d'un enfant déjà créé part toujours de ses activités actuelles. Les habitudes, les récompenses, les
+  bonnes actions et les malus gardent leurs exemples de départ.
+
 ## Badges et limites
 
 - 13 badges au plus, filtrés selon les tâches actives.

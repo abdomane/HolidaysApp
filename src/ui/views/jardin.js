@@ -39,7 +39,7 @@ export function renderJardin(P) {
       const ds = dayStat(st, d, P),
         isT = d === T,
         fut = d > T,
-        rc = P.rec.includes(d);
+        rc = has('h') && P.rec.includes(d);
       const lab = isT
         ? L('Aujourd’hui', 'اليوم')
         : ds.rest

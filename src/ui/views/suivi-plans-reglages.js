@@ -51,7 +51,7 @@ function listeDesTaches(s) {
     )
     .join('');
   const remettre = retirees.length
-    ? `<p class="lab">${L('Tâches retirées : touchez pour les remettre', 'مهام مُزالة: اضغط لإرجاعها')}</p>
+    ? `<p class="lab">${L('Autres tâches : touchez pour les ajouter', 'مهام أخرى: اضغطوا لإضافتها')}</p>
       <div class="chips">${chips}</div>`
     : '';
   return `<div class="tkl">${s.tasks.map((id, i) => tache(s, id, i)).join('')}</div>

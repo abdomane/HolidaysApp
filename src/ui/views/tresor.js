@@ -5,6 +5,7 @@ import {N, pl} from '../../i18n/nombres.js';
 import {dLow} from '../../i18n/dates.js';
 import {$} from '../dom.js';
 import {st, store} from '../../state/store.js';
+import {has} from '../../state/enfant.js';
 import {ui} from '../../state/interface.js';
 import {NB, esc} from '../../core/texte.js';
 import {rwName, tColor, tIcon, tName} from '../../regles/taches.js';
@@ -141,8 +142,11 @@ export function renderTresor(P) {
     : L('aucun malus, bravo', 'لا خصومات، أحسنت');
   $('#tr-lvl').innerHTML = carteNiveau(S.earned);
   $('#tr-st').innerHTML = colonneEtoiles(P, S);
+  const recitation = has('h')
+    ? `<li><b>+10</b> <span>${L('pour la récitation de ta sourate', 'لتسميع سورتك')}</span></li>`
+    : '';
   $('#tr-earn').innerHTML = isoler(
-    `<li><b>+1</b> <span>${L('pour chaque mission faite', 'لكل مهمة منجزة')}</span></li><li><b>+2</b> <span>${L('quand ta fleur du jour fleurit', 'عندما تتفتّح زهرة يومك')}</span></li><li><b>+10</b> <span>${L('pour la récitation de ta sourate', 'لتسميع سورتك')}</span></li><li><b>+?</b> <span>${L('des bonus de Papa ou Maman', 'مكافآت من بابا أو ماما')}</span></li>`,
+    `<li><b>+1</b> <span>${L('pour chaque mission faite', 'لكل مهمة منجزة')}</span></li><li><b>+2</b> <span>${L('quand ta fleur du jour fleurit', 'عندما تتفتّح زهرة يومك')}</span></li>${recitation}<li><b>+?</b> <span>${L('des bonus de Papa ou Maman', 'مكافآت من بابا أو ماما')}</span></li>`,
   );
   if (voit)
     $('#tr-earn').insertAdjacentHTML(

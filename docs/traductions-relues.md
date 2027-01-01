@@ -491,3 +491,16 @@ Validés par le propriétaire sur les captures de la PR 120.
 | Carte, titre       | Rapports techniques                                                                                                                                                            | التقارير التقنية                                                                                                                  | ☑   |
 | Carte, case        | Envoyer un rapport quand l’application a un problème                                                                                                                           | إرسال تقرير عند حدوث مشكلة في التطبيق                                                                                             | ☑   |
 | Carte, explication | Il contient la date, la version de l’application, l’écran, le type d’erreur et l’endroit du code. Rien d’autre : ni prénom, ni sourate, ni code. Il est effacé après 30 jours. | يتضمن التاريخ، وإصدار التطبيق، والشاشة، ونوع الخطأ، ومكانه في الشيفرة. لا شيء غير ذلك: لا اسم ولا سورة ولا رمز. يُحذف بعد 30 يومًا. | ☑   |
+
+## Le programme d’un nouvel enfant (validé le 2027-01-01, sur captures)
+
+| Écran             | Français                                                                                 | Arabe                                                                    | OK  |
+| ----------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | --- |
+| Enfant, programme | [prénom] : son programme                                                                 | برنامج [prénom]                                                          | ☑   |
+| Enfant, programme | Choisissez au moins une mission. Vous pourrez tout changer ensuite dans l’Espace parent. | اختاروا مهمة واحدة على الأقل. يمكنكم تغيير كل شيء لاحقًا في ركن الوالدين. | ☑   |
+| Enfant, programme | Une sourate, verset par verset                                                           | سورة، آية بعد آية                                                        | ☑   |
+| Enfant, programme | Des sourates déjà apprises                                                               | سور سبق حفظها                                                            | ☑   |
+| Enfant, programme | Autres idées / Ou écrivez une tâche                                                      | أفكار أخرى / أو اكتبوا مهمة                                              | ☑   |
+| Enfant, programme | Récitation prévue le [jour].                                                             | التسميع مقرّر يوم [jour].                                                 | ☑   |
+| Enfant suivant    | Dates : du [jour] au [jour].                                                             | التواريخ: من [jour] إلى [jour].                                          | ☑   |
+| Enfant suivant    | Même programme que pour [prénom]                                                         | اعتماد برنامج [prénom]                                                   | ☑   |

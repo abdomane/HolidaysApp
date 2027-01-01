@@ -666,3 +666,23 @@ Lue par le propriétaire seulement.
 | Tableau          | effacé, compté, bloqué, erreur                                                          | حُذف، عُدّ فقط، موقوف، خطأ                                                              | ☐    |
 | Bas              | Retour aux décors                                                                       | العودة إلى الزينة                                                                    | ☐    |
 | Message          | L’effacement automatique n’est pas encore installé sur cette base.                      | لم يُثبَّت الحذف التلقائي على هذه القاعدة بعد.                                          | ☐    |
+
+### Le programme d’un nouvel enfant (2027-01-01)
+
+| Écran                     | Français                                                                                                   | Arabe                                                             | Relu |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ---- |
+| Enfant sans prénom, titre | Son programme                                                                                              | برنامج الطفل                                                      | ☐    |
+| Enfant, programme         | Choisissez une sourate                                                                                     | اختاروا سورة                                                      | ☐    |
+| Enfant, programme         | Aucune sourate choisie.                                                                                    | لم تُختر أي سورة.                                                  | ☐    |
+| Fiche, bouton             | Continuer                                                                                                  | متابعة                                                            | ☐    |
+| Message                   | Choisissez au moins une mission.                                                                           | اختاروا مهمة واحدة على الأقل.                                     | ☐    |
+| Message                   | Choisissez la sourate à mémoriser.                                                                         | اختاروا السورة المراد حفظها.                                      | ☐    |
+| Message                   | Choisissez au moins une sourate à réviser.                                                                 | اختاروا سورة واحدة على الأقل للمراجعة.                            | ☐    |
+| Mission ajoutée, titre    | Quelle sourate mémoriser ?                                                                                 | أي سورة للحفظ؟                                                    | ☐    |
+| Mission ajoutée, titre    | Quelles sourates réviser ?                                                                                 | أي سور للمراجعة؟                                                  | ☐    |
+| Nouveau plan, titre       | Sourates de ce plan                                                                                        | سور هذه الخطة                                                     | ☐    |
+| Nouveau plan, refus       | Sa sourate n’est pas encore choisie. Créez son plan à part.                                                | لم تُختر سورته بعد. أنشئوا خطته على حدة.                           | ☐    |
+| Nouveau plan, message     | Plan créé.                                                                                                 | تم إنشاء الخطة.                                                   | ☐    |
+| Tâches du programme       | Autres tâches : touchez pour les ajouter                                                                   | مهام أخرى: اضغطوا لإضافتها                                        | ☐    |
+| Tâches du programme       | Tâche ajoutée : [tâche]                                                                                    | أُضيفت المهمة: [tâche]                                             | ☐    |
+| Plans et programme        | La mémorisation n’est pas dans ce programme. Ajoutez-la dans Tâches du programme pour choisir une sourate. | الحفظ ليس ضمن هذا البرنامج. أضيفوه في مهام البرنامج لاختيار سورة. | ☐    |

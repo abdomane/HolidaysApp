@@ -418,6 +418,7 @@ function famille() {
 }
 
 export function renderSuiviFamille() {
+  document.documentElement.removeAttribute('data-neuf'); // l'écran caché du premier lancement (render.js)
   $$('.view').forEach(v => (v.hidden = v.id !== 'v-suivi'));
   $('.tabs').hidden = $('#barre').hidden = $('#duo').hidden = true;
   const coche = $('#fa-coche')?.checked;

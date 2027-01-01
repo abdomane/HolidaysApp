@@ -59,6 +59,11 @@ journée = {
 }
 ```
 
+**Un plan sans mémorisation** garde dans `mem` la valeur de repli (Al-Hashr, 1 à 24), jamais montrée ; **sans
+révision**, `rev` est vide. « Aucune sourate choisie » n'a pas de champ : `src/core/choix-sourates.js` le déduit (mission
+absente du plan, valeur de repli intacte ou Juz Amma entier, aucune trace de récitation ni de journée). Conséquence : si
+un parent retire Al-Hashr 1 à 24 avant que rien ne soit noté, puis remet la mémorisation, la sourate lui est redemandée.
+
 Dates calendaires locales `AAAA-MM-JJ` ; horodatages en millisecondes.
 
 Autres clés : `mesVacances.illisible.<horodatage>` (données non lues, mises de côté),

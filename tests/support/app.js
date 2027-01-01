@@ -134,6 +134,21 @@ export async function creerProfil(page, {nom = 'Enfant A', code = PIN} = {}) {
   await page.fill('#ob-pin', code);
   await page.fill('#ob-pin2', code);
   await page.click('#ob button[type=submit]');
+  await choisirProgramme(page);
+}
+
+/* L'étape « Son programme » : par défaut les cinq missions, Al-Hashr (1 à 24) et le Juz Amma. */
+export const LES_CINQ = ['h', 'j', 'l', 'e', 'a'];
+export const mission = (page, id) => page.locator(`#pg [data-act="pg-tk"][data-id="${id}"]`);
+export async function choisirProgramme(page, missions = LES_CINQ) {
+  await expect(page.locator('#pg')).toBeVisible();
+  for (const id of missions) await mission(page, id).click();
+  if (missions.includes('h')) {
+    await page.selectOption('#pg-s', '59');
+    await page.fill('#pg-b', '24');
+  }
+  if (missions.includes('j')) await page.click('#pg [data-act="pg-juz"][data-k="30"]');
+  await page.click('#pg button[type=submit]');
   await expect(page.locator('#sheet')).toBeHidden();
 }
 

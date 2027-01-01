@@ -12,7 +12,7 @@ import {dLow, dShort} from '../../i18n/dates.js';
 import {L} from '../../i18n/langue.js';
 import {N} from '../../i18n/nombres.js';
 import {rName} from '../../regles/libelles.js';
-import {TROP_DE_VERSETS, lireSourate} from '../components/sourate-a-memoriser.js';
+import {compteDesVersets, lireSourate} from '../components/sourate-a-memoriser.js';
 import {$, $$} from '../dom.js';
 import {geste, pasAPas} from './suivi-plans-gestes.js';
 
@@ -24,15 +24,6 @@ const options = choisie =>
 
 /* ——— La sourate à mémoriser ——— */
 
-function compteDesVersets({a, b, trop}, per) {
-  if (trop) return TROP_DE_VERSETS();
-  const total = b - a + 1,
-    jours = Math.ceil(total / per);
-  return L(
-    `${N(total, 'v')} au programme, environ ${N(jours, 'd')} à ${N(per, 'v')} par jour.`,
-    `${N(total, 'v')} في البرنامج، حوالي ${N(jours, 'd')} بمعدل ${N(per, 'v')} يوميًا.`,
-  );
-}
 function sourate(s) {
   const {n, a, b} = s.mem;
   const verset = (id, titre, v) => `<div><label class="lab" for="${id}">${titre}</label>
