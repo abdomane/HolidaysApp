@@ -106,14 +106,14 @@ ligne soit lue. Rien ne part alors de plus que les quatre champs habituels.
 
 ## 7. Accord des parents, et droit
 
-**Changer `VERSION_ACCORD` ?** Pas fait, à décider. Ce que cela ferait : chaque parent déjà connecté reverrait la page de
-l'accord, et **ne verrait plus ses enfants sur son téléphone** tant qu'il n'a pas touché « J'accepte ». Les tablettes,
-elles, continueraient d'envoyer : la base regarde la date de l'accord et un retrait éventuel, pas la version du texte.
-« Je refuse » arrêterait le suivi et lancerait l'effacement en ligne.
+**`VERSION_ACCORD` ne change pas** (décision du propriétaire, 2027-01-01). Les rapports ne contiennent aucune donnée des
+enfants, l'accord ne porte donc pas sur eux. Un seul nouvel accord sera demandé plus tard, avec la fonction « nouvelle
+tablette » : les parents ne seront pas dérangés deux fois.
 
-Conseil : **ne pas le changer**. L'accord porte sur les données des enfants ; un rapport n'en contient aucune. Un doute
-reste : la politique promet un nouvel accord « si le sens de ce texte change ». Une partie ajoutée sur un autre sujet n'en
-change pas le sens, à notre avis. La décision est au propriétaire.
+Ce que ce changement fera ce jour-là : chaque parent déjà connecté reverra la page de l'accord, et **ne verra plus ses
+enfants sur son téléphone** tant qu'il n'aura pas touché « J'accepte ». Les tablettes, elles, continueront d'envoyer : la
+base regarde la date de l'accord et un retrait éventuel, pas la version du texte. « Je refuse » arrêtera le suivi et
+lancera l'effacement en ligne.
 
 > **NON VÉRIFIÉ : a-t-on le droit d'envoyer par défaut, sans accord, depuis l'appareil d'un enfant ?** Aucun juriste n'a
 > répondu. À regarder : la règle sur la lecture et l'écriture dans l'appareil (article 82 de la loi Informatique et

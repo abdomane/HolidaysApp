@@ -164,7 +164,8 @@ rien ne s'affiche, et elle ne réessaie que le lendemain. Étude : [conception-e
 3. [ ] 🧑 Page `admin/` de la version d'essai, « Erreurs techniques » : la même erreur, une fois. Elle s'effacera seule.
 4. [ ] 🧑 Le lendemain : `select status, start_time from cron.job_run_details order by start_time desc limit 5;`. Un passage
        à 3 h 37 doit dire `succeeded`.
-5. [ ] 🧑 Décider pour `VERSION_ACCORD` (étude, partie 7), et relire la ligne, le réglage et la politique en arabe.
+5. [ ] 🧑 Relire en arabe la partie « Les rapports techniques » de la politique et les deux messages du réglage. Le
+       reste est relu, et `VERSION_ACCORD` ne change pas (étude, partie 7).
 6. [ ] 🤖 Installer en production, **avant** de publier la version qui envoie les rapports. 🧑 Puis l'étape 4.
 7. [ ] 🧑 Allumer l'alerte : GitHub, variable `VEILLEUR_ERREURS`, valeur `oui` (même endroit que `VEILLEUR_EFFACEMENT`,
        ci-dessus). Puis « Actions » > « Veilleur des erreurs de l'application » > « Run workflow » : vert, avec `ok`.
