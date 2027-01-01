@@ -66,6 +66,9 @@ if (sql(autres) !== '0') throw new Error('cette base a de vrais comptes : essai 
 if (sql('select count(*) from auth.users') === '0')
   sql(readFileSync(new URL('./donnees-inventees.sql', import.meta.url), 'utf8'));
 
+// l'effacement quotidien est activé dans la base exportée : le cas le plus dangereux pour une base restaurée
+sql(`select private.regler_effacement('actif')`);
+
 const dossier = mkdtempSync(join(tmpdir(), 'zahrati-essai-'));
 const exportsEnCours = () =>
   execFileSync('docker', ['ps', '-aq', '--filter', 'name=zahrati-export-'], {encoding: 'utf8'}).trim();
@@ -150,6 +153,13 @@ try {
     (await sqlJetable(vu)) === '2',
     'les règles d’accès sont revenues : un parent ne voit que ses enfants',
   );
+  const taches = `select (select count(*) from pg_extension where extname = 'pg_cron'), (select count(*) from cron.job),
+    private.mode_effacement(), (select count(*) from private.familles_a_effacer())`;
+  constater(
+    (await sqlJetable(taches)) === '1|0|arret|1',
+    'base restaurée : aucune tâche planifiée, la famille à effacer y est toujours',
+    await sqlJetable(taches),
+  );
   const reseau = ['inspect', '-f', '{{.HostConfig.NetworkMode}} {{len .Mounts}}', BASE_JETABLE];
   constater(
     /^none 0\n/.test(execFileSync('docker', reseau, {encoding: 'utf8'})),
@@ -167,7 +177,7 @@ try {
   constater(effacerBaseJetable() && !effacerBaseJetable(), 'la base jetable s’efface');
 } finally {
   verrou?.kill();
-  sql('drop table if exists public.essai_coupure');
+  sql(`drop table if exists public.essai_coupure; select private.regler_effacement('blanc')`);
   effacerBaseJetable();
   rmSync(dossier, {recursive: true, force: true});
 }

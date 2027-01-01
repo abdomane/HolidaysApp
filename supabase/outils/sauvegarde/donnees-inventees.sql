@@ -16,9 +16,11 @@ insert into auth.refresh_tokens (instance_id, token, user_id, revoked, created_a
   select '00000000-0000-0000-0000-000000000000', 'jeton-invente-' || s.id, s.user_id::text, false, now(), now(), s.id
   from auth.sessions s;
 
-insert into public.familles (id, consentement_version, consentement_le, consentement_par)
+-- la famille C a retiré son accord il y a 8 jours : elle est à effacer, mais jamais par une base restaurée
+insert into public.familles (id, consentement_version, consentement_le, consentement_par, retrait_demande_le)
   select ('f' || l || '000000-0000-0000-0000-000000000000')::uuid, '2027-01-b', now(),
-    (repeat(l, 8) || '-0000-0000-0000-0000000000' || l || '1')::uuid from unnest(array['a', 'b', 'c']) l;
+    (repeat(l, 8) || '-0000-0000-0000-0000000000' || l || '1')::uuid,
+    case when l = 'c' then now() - interval '8 days' end from unnest(array['a', 'b', 'c']) l;
 insert into public.parents (famille_id, compte_id, role)
   select id, consentement_par, 'proprietaire' from public.familles;
 insert into public.appareils (id, famille_id, compte_id, nom, relie_par)

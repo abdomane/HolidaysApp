@@ -73,6 +73,10 @@ node supabase/outils/sauvegarde.mjs liste
 Le calcul, dans le pire des cas : 7 jours pour effacer en ligne après la demande (tu regardes chaque semaine), 14 jours de
 garde, 7 jours jusqu'à l'export suivant. Total : 28 jours. Il ne tient que si tu fais les deux **chaque semaine**.
 
+Avec l'effacement automatique (migration 16, une fois activée), la base efface entre 7 et 8 jours après la demande : le
+pire des cas devient 29 jours. C'est un jour de trop pour une demande faite en février : ce mois-là, supprime les exports
+au bout de 13 jours.
+
 Si tous tes exports sont trop vieux, fais-en d'abord un nouveau et vérifie-le, puis supprime les autres.
 
 ## 5. Où garder les fichiers
@@ -105,7 +109,8 @@ D'abord, vérifie qu'elle l'est vraiment : un projet **en pause** se relance dan
 3. Ouvre une session Claude et écris : « La production est perdue, lis `docs/SAUVEGARDE-DE-LA-BASE.md`, partie 8 ».
 4. Tu crées toi-même le nouveau projet Supabase, à Francfort, et son mot de passe.
 5. Avant de rouvrir : **refais les effacements** demandés par des parents depuis la date de l'export. Ils sont revenus
-   avec lui.
+   avec lui. N'active l'effacement automatique qu'après : le nouveau projet compte sans effacer, tant que tu ne l'actives
+   pas.
 
 L'outil ne sait pas écrire dans une base en ligne, exprès : une erreur d'adresse écraserait la production.
 
@@ -125,7 +130,9 @@ fonctionnent. **Jamais essayé sur un vrai projet en ligne.** Chaque étape en l
    ligne, les déclencheurs changent les dates des copies. Elle est refusée comme option de connexion : il faut la
    commande `SET`. Rien en clair sur le disque.
 4. Comparer le nombre de lignes, table par table, avec l'inventaire.
-5. Refaire ce que la partie 6 dit absent, mettre la nouvelle adresse et la nouvelle clé dans
+5. L'effacement automatique n'est pas dans l'export, exprès : la base jetable n'efface rien, et la migration 16 recrée la
+   tâche en mode « blanc ». Vérifier `select private.mode_effacement();` avant de charger les données : `blanc`.
+6. Refaire ce que la partie 6 dit absent, mettre la nouvelle adresse et la nouvelle clé dans
    `src/sync/supabase/projets.js`, publier. Les tablettes et les téléphones devront sans doute se relier de nouveau : à
    essayer.
 
