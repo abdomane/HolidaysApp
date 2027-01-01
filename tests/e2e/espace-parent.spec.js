@@ -1,7 +1,7 @@
 // L'espace parent de la tablette est à part : plein écran, ses couleurs, et un retour aux enfants toujours à portée.
-import {expect, test} from '@playwright/test';
 import {enfant, famille, jour, journee} from '../fixtures/jeux.js';
 import {espaceParent, ouvrir, rubrique} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 const demandeur = (id, nom, theme) => {
   const k = enfant(id, nom, {reglages: {theme}, jours: {[jour(19)]: journee()}, bonus: 10});

@@ -1,6 +1,6 @@
-import {expect, test} from '@playwright/test';
 import {enfant, famille, jour, journee} from '../fixtures/jeux.js';
 import {onglet, ouvrir} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 test('F-05 : la mise à jour ne supprime que les anciens caches de l’application', async ({page}) => {
   await page.goto('/index.html');

@@ -1,12 +1,12 @@
 // L'administrateur change le décor de toutes les tablettes depuis sa page, sans publier de version.
 import {readFile} from 'node:fs/promises';
-import {expect, test} from '@playwright/test';
 import {AID, decor} from '../fixtures/decors.js';
 import {AUJOURDHUI, enfant, famille} from '../fixtures/jeux.js';
+import {fichierPublie} from '../support/publie.js';
+import {expect, test} from '../support/test.js';
 
 const ADRESSE = 'https://dev.exemple.pages.dev';
 const SERVEUR = 'https://blsocgfhkxlgkjtrpirz.supabase.co/**';
-const TYPES = {html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json'};
 const ENTETES = {
   'access-control-allow-origin': '*',
   'access-control-allow-headers': '*',
@@ -18,10 +18,7 @@ const dossier = new URL('../../dist-essai/', import.meta.url);
 async function preparer(page, base, donnees) {
   const recues = [];
   await page.route(`${ADRESSE}/**`, async route => {
-    const chemin = new URL(route.request().url()).pathname.slice(1);
-    const nom = !chemin || chemin.endsWith('/') ? chemin + 'index.html' : chemin;
-    const contentType = TYPES[nom.split('.').at(-1)] ?? 'application/octet-stream';
-    await route.fulfill({body: await readFile(new URL(nom, dossier)), contentType});
+    await route.fulfill(await fichierPublie('dist-essai', route.request().url()));
   });
   await page.route(SERVEUR, route => {
     const q = route.request();

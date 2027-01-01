@@ -1,8 +1,8 @@
 // Inviter un parent, entrer avec un code, mot de passe oublié : les écrans du téléphone. Les droits sont vérifiés dans
 // supabase/tests/invitations-parents.test.sql, l'envoi dans tests/unit/accepter-invitation.spec.js.
-import {expect, test} from '@playwright/test';
 import {ouvrir} from '../support/app.js';
 import {connecter, enfants, ligne, ouvrirCompte, serveurParent} from '../support/serveur-parent.js';
+import {expect, test} from '../support/test.js';
 
 const CODE = 'ABCDEFGHJKMN2345';
 const DEMANDE = {id: 'i1', email: 'autre.parent@essai.invalid', verifiee: true, le: '2026-12-24T10:00:00Z'};

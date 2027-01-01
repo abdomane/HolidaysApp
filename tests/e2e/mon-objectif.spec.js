@@ -1,8 +1,8 @@
 // Audit du 2026-12-25, constat 13 : « Mon objectif », une phrase choisie en famille, sans effet sur les étoiles.
-import {expect, test} from '@playwright/test';
 import {copieEnfant} from '../../src/core/copie.js';
 import {AUJOURDHUI, enfant, famille, journee} from '../fixtures/jeux.js';
 import {espaceParent, lire, onglet, ouvrir} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 const jeu = (lang = 'fr', reste = {}) =>
   famille(

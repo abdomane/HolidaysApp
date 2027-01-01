@@ -1,8 +1,8 @@
 // L'anonymisation ne change aucun calcul : les règles tournent dans la page, donc le test est ici et pas dans unit/.
-import {expect, test} from '@playwright/test';
 import {anonymiser} from '../../scripts/anonymiser.mjs';
 import {grandeFamille} from '../fixtures/jeux.js';
 import {mesurer, ouvrirRegles} from '../support/regles.js';
+import {expect, test} from '../support/test.js';
 
 test('anonymisation : les étoiles et les journées restent les mêmes', async ({page}) => {
   await ouvrirRegles(page);

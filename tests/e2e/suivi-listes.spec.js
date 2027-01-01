@@ -1,10 +1,10 @@
 // Le téléphone du parent : ajouter, modifier et retirer des récompenses, des habitudes et des bonnes actions.
-import {expect, test} from '@playwright/test';
 import {enfant} from '../fixtures/jeux.js';
 import {ouvrir} from '../support/app.js';
 import {fauxReglages} from '../support/faux-reglages.js';
 import {NOTE, mesureNote} from '../support/note.js';
 import {connecter, ligne, ouvrirEnfant, ouvrirRubrique, serveurParent} from '../support/serveur-parent.js';
+import {expect, test} from '../support/test.js';
 
 const GID = 'GIDTEST000k1';
 const ELEMENTS = {

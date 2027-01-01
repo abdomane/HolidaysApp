@@ -1,8 +1,8 @@
 // Tablette reliée : les plans de vacances partent en ligne, et reviennent quand un parent les a changés.
-import {expect, test} from '@playwright/test';
 import {AUJOURDHUI, enfant, famille, journee} from '../fixtures/jeux.js';
 import {espaceParent, lire, ouvrir, rubrique, uneMinutePlusTard} from '../support/app.js';
 import {fauxReglages} from '../support/faux-reglages.js';
+import {expect, test} from '../support/test.js';
 
 const SERVEUR = 'https://blsocgfhkxlgkjtrpirz.supabase.co/**';
 const ENTETES = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*'};

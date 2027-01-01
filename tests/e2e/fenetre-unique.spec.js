@@ -1,7 +1,7 @@
 // L'application ouverte deux fois sur la même tablette : une seule fenêtre écrit, rien de noté ne se perd.
-import {expect, test} from '@playwright/test';
 import {enfant, famille} from '../fixtures/jeux.js';
 import {espaceParent, lire, onglet, ouvrir, versOnglet} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 const jeu = lang => ({...famille([enfant('k1', 'Enfant A')]), lang});
 const cocher = (page, i) => page.locator('#ha-body .hr').nth(i).locator('.hk').click();

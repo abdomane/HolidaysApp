@@ -1,7 +1,7 @@
 // Le passé est acquis, vu à l'écran : note d'un jour passé, saisie tardive, minuit tablette ouverte, récitation.
-import {expect, test} from '@playwright/test';
 import {enfant, famille, jour, journee} from '../fixtures/jeux.js';
 import {CLE, changerLangue, espaceParent, fermer, lire, ouvrir} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 const midi = n => new Date(`${jour(n)}T12:00:00+01:00`);
 const etoiles = page => page.locator('#hstars');

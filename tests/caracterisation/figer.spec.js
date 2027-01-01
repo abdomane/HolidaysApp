@@ -1,9 +1,9 @@
 // Tests de caractérisation : le comportement actuel des règles, figé à l'identique.
 // Après un changement de règle VOULU : MAJ_ATTENDUS=1 npx playwright test tests/caracterisation
 import {readFileSync, writeFileSync} from 'node:fs';
-import {expect, test} from '@playwright/test';
 import {JEUX} from '../fixtures/jeux.js';
 import {mesurer, ouvrirRegles} from '../support/regles.js';
+import {expect, test} from '../support/test.js';
 
 for (const [nom, jeu] of Object.entries(JEUX)) {
   test(`résultats figés : ${nom}`, async ({page}) => {

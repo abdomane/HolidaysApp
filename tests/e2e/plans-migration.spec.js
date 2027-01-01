@@ -1,7 +1,7 @@
 // Passage des données à la version actuelle : copie de secours, rien d'ajouté en félicitations, étoiles inchangées.
-import {expect, test} from '@playwright/test';
 import {enfant, famille, jour, journee} from '../fixtures/jeux.js';
 import {CLE, fermer, lire, ouvrir} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 test('des données de la version 2 sont copiées à part et migrées sans fête', async ({page}) => {
   const k = enfant('k1', 'Enfant A', {

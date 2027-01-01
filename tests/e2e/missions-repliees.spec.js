@@ -1,7 +1,7 @@
 // Audit du 2026-12-25, constat 1 : une mission faite se réduit à une ligne « Fait · Modifier », sans changer l'ordre.
-import {expect, test} from '@playwright/test';
 import {AUJOURDHUI, enfant, famille, jour, journee} from '../fixtures/jeux.js';
 import {fermer, fermerFelicitations, lire, onglet, ouvrir} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 const CUST = {
   csport: {t: 'Sport', ic: 'ball', col: 'rose', note: false, k: ''},

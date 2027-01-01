@@ -1,8 +1,8 @@
 // Premier lancement : « Cet appareil est pour… », les enfants en haut, le parent en bas, puis la fiche et son code.
-import {expect, test} from '@playwright/test';
 import {debutante} from '../fixtures/jeux.js';
 import {composer, creerProfil, lire, onglet, ouvrir, versOnglet} from '../support/app.js';
 import {connecter, enfants, ligne, serveurParent} from '../support/serveur-parent.js';
+import {expect, test} from '../support/test.js';
 
 const TEXTES = {
   fr: {

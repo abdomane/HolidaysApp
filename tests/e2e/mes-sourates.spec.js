@@ -1,8 +1,8 @@
 // « Mes sourates » : un badge par sourate récitée, tous plans confondus ; le collier est la sourate en cours.
-import {expect, test} from '@playwright/test';
 import {enfant, famille, jour, journee} from '../fixtures/jeux.js';
 import {fermer, onglet, ouvrir} from '../support/app.js';
 import {sourates} from '../../src/core/plans.js';
+import {expect, test} from '../support/test.js';
 
 const T = {
   fr: {

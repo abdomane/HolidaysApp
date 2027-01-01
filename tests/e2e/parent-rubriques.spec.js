@@ -1,7 +1,7 @@
 // Espace parent : un menu vertical, et chaque rubrique n'affiche que ses éléments.
-import {expect, test} from '@playwright/test';
 import {enfant, famille, jour, journee} from '../fixtures/jeux.js';
 import {espaceParent, ouvrir, rubrique} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 const jeu = () => famille([enfant('k1', 'Enfant A', {jours: {[jour(19)]: journee()}})]);
 const CARTES = {

@@ -1,7 +1,7 @@
 // Noter sa mémorisation un jour passé : quand il ne reste rien à noter, ou quand le jour concernait une autre sourate.
-import {expect, test} from '@playwright/test';
 import {INSTANT, enfant, famille, jour} from '../fixtures/jeux.js';
 import {fermer, lire, ouvrir} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 const versets = (n, p = '59:1') => ({h: {n, at: INSTANT, p}});
 const donnees = (jours, {lang = 'fr', reglages = {}} = {}) =>

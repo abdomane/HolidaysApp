@@ -1,9 +1,9 @@
 // La sourate, le planning et la révision d'un plan : depuis le téléphone du parent, et l'aperçu « avant → après » sur la
 // tablette pour les mêmes réglages.
-import {expect, test} from '@playwright/test';
 import {enfant, famille, jour} from '../fixtures/jeux.js';
 import {espaceParent, lire, malgreLApercu, ouvrir} from '../support/app.js';
 import {JOURS, ligneDe, monter, ouvrirPlan, photo, tient} from '../support/plans-telephone.js';
+import {expect, test} from '../support/test.js';
 
 const TEXTES = {
   fr: {

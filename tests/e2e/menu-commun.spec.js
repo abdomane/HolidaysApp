@@ -1,8 +1,8 @@
 // Un parent retrouve les mêmes rubriques, dans le même ordre, sur la tablette et sur son téléphone.
-import {expect, test} from '@playwright/test';
 import {enfant, famille} from '../fixtures/jeux.js';
 import {espaceParent, ouvrir} from '../support/app.js';
 import {connecter, enfants, ligne, ouvrirEnfant, serveurParent} from '../support/serveur-parent.js';
+import {expect, test} from '../support/test.js';
 
 const NOMS = {
   fr: ['Plans et programme', 'Récompenses', 'Habitudes', 'Bonnes actions', 'Malus et défis', 'Bilan'],

@@ -1,7 +1,7 @@
 // Exporter sans secrets, restaurer sans rien perdre.
-import {expect, test} from '@playwright/test';
 import {defi, enfant, famille, malus} from '../fixtures/jeux.js';
 import {CLE, espaceParent, lire, ouvrir, rubrique} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 const AVANT = 'mesVacances.avantRestauration';
 const AILLEURS = 'GIDAILLEURS1';

@@ -1,8 +1,8 @@
 // Les groupes de familles, sur le téléphone du parent : code, demande, accord, enfants partagés. Les droits sont vérifiés dans
 // supabase/tests/plusieurs-groupes.test.sql.
-import {expect, test} from '@playwright/test';
 import {ouvrir} from '../support/app.js';
 import {connecter, enfants, ligne, serveurParent} from '../support/serveur-parent.js';
+import {expect, test} from '../support/test.js';
 
 const CODE = 'ABCDEFGHJKMN2345';
 const seule = noms => ({enfants: noms.map((nom, i) => ({gid: `GIDTEST000k${i + 1}`, nom})), groupes: []});

@@ -1,12 +1,12 @@
 // Après une publication, la nouvelle version ne doit pas être reconstruite avec d'anciens fichiers
 // encore gardés par le navigateur (GitHub Pages autorise 10 minutes).
 // Et l'ancienne version doit rester entière tant que la nouvelle n'est pas installée.
-import {expect, test} from '@playwright/test';
 import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {tmpdir} from 'node:os';
 import {extname, join} from 'node:path';
 import {ecrireServiceWorker} from '../../scripts/service-worker.mjs';
+import {expect, test} from '../support/test.js';
 
 const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png'};
 

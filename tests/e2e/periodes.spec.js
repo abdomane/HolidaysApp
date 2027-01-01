@@ -1,7 +1,7 @@
 // Le décor change selon la période de l'année, et le parent garde la main.
-import {expect, test} from '@playwright/test';
 import {enfant, famille} from '../fixtures/jeux.js';
 import {espaceParent, lire, onglet, ouvrir} from '../support/app.js';
+import {expect, test} from '../support/test.js';
 
 const jeu = plus =>
   famille([enfant('k1', 'Enfant A'), enfant('k2', 'Enfant B', {reglages: {theme: 'ocean'}})], plus);

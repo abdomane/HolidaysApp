@@ -1,5 +1,4 @@
 // Audit du 2026-12-25, constat 3 : sur un réseau lent, la ligne dit « Envoi… » et ses deux boutons attendent.
-import {expect, test} from '@playwright/test';
 import {ouvrir} from '../support/app.js';
 import {
   connecter,
@@ -9,6 +8,7 @@ import {
   ouvrirRubrique,
   serveurParent,
 } from '../support/serveur-parent.js';
+import {expect, test} from '../support/test.js';
 
 /* La base ne répond à l'envoi d'une réponse que lorsqu'on la libère. */
 async function baseLente(page, etat) {
