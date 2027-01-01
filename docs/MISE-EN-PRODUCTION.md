@@ -53,7 +53,7 @@ projet. Sans elles, les tablettes reliées affichent « Pas de connexion » pour
 
 **Migration 13 et fonction `accepter-invitation` (inviter un parent, mot de passe oublié)**, après la 12, avec un « oui »
 pour chaque projet. Sans la migration, la carte « Inviter un parent » reste cachée. Sans la fonction ou sans envoi
-d'e-mails, « J'ai un code d'invitation » et « Mot de passe oublié » répondent par une erreur.
+d'e-mails, « J'ai un code » et « Mot de passe oublié » répondent par une erreur.
 
 1. [x] 🧑 Créer le compte Gmail de l'application, avec un mot de passe d'application. Régler l'envoi (SMTP) dans Supabase,
        projet de test (2026-12-26 : une invitation est arrivée, dans les indésirables). Reste la production. Textes des

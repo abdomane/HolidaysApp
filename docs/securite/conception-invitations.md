@@ -63,7 +63,7 @@ Seize caractères, et non douze : un code de parent ne se confond pas avec un co
 
 ### Côté invité
 
-1. « Je suis parent » > « J'ai un code d'invitation ».
+1. « Je suis parent » > « J'ai un code ».
 2. Il tape le code et son adresse e-mail. Le lien vers la politique de confidentialité est visible **avant** l'envoi.
 3. Dans tous les cas, l'écran répond la même phrase (section 7).
 4. Il ouvre le lien reçu, vérifie son adresse et choisit son mot de passe (12 caractères au moins). Cet écran existe

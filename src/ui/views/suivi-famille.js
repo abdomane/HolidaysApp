@@ -138,7 +138,9 @@ function formulaire() {
     `Pas encore de code${NB}? L’application est en essai avec quelques familles. Écrivez à ${contact()}.`,
     `ليس لديكم رمز بعد؟ التطبيق قيد التجربة مع بعض العائلات. راسلونا على ${contact()}.`,
   );
-  return `<form class="card" id="fa-form"><h2>${L('Se connecter', 'تسجيل الدخول')}</h2>
+  return `<form class="card" id="fa-form">
+    <button class="lnk choix-r" type="button" data-act="fa-retour">${retour}</button>
+    <h2>${L('Se connecter', 'تسجيل الدخول')}</h2>
     <p class="lead2">${aide}</p>
     ${erreur()}
     <label class="lab" for="fa-mail">${L('Adresse e-mail', 'البريد الإلكتروني')}</label>
@@ -147,9 +149,8 @@ function formulaire() {
     <label class="lab" for="fa-mdp">${L('Mot de passe', 'كلمة المرور')}</label>
     <input class="in" id="fa-mdp" type="password" dir="ltr" autocomplete="current-password" required maxlength="200">
     <button class="btn" type="submit" ${occupe ? 'disabled' : ''}>${envoyer}</button>
-    <button class="lnk" type="button" data-act="fa-retour">${retour}</button>
-    <button class="lnk" type="button" data-act="fa-oublie">${L('Mot de passe oublié', 'نسيت كلمة المرور')}</button>
-    <button class="btn2" type="button" data-act="inv-entrer">${L('J’ai un code d’invitation', 'لديّ رمز دعوة')}</button>
+    <div class="fa-aide"><button class="lnk" type="button" data-act="fa-oublie">${L('Mot de passe oublié', 'نسيت كلمة المرور')}</button>
+    <button class="btn2" type="button" data-act="inv-entrer">${L('J’ai un code', 'لديّ رمز دعوة')}</button></div>
     <p class="small sans-code">${sansCode}</p></form>${carteRapports()}`;
 }
 
