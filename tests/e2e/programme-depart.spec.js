@@ -103,6 +103,8 @@ for (const [lang, T] of Object.entries(TEXTES))
       await expect(page.locator('#pg-s')).toBeFocused();
       await page.selectOption('#pg-s', '67');
       await expect(page.locator('#pg-b')).toHaveValue('30');
+      const [du, au] = await Promise.all(['#pg-a', '#pg-b'].map(c => page.locator(c).boundingBox()));
+      expect(du.y).toBe(au.y); // côte à côte, même à 390 px
       await page.fill('#pg-b', '12');
       await expect(page.locator('#pg')).toContainText(T.recitation);
       await mission(page, 'j').click();

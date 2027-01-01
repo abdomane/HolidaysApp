@@ -52,7 +52,7 @@ function blocSourate() {
         ${verset('pg-b', L('Au verset', 'إلى الآية'), mem.b)}</div>
       <p class="note" id="pg-note">${compteDesVersets(mem, per)}</p><p class="note">${recitation(etape)}</p>`
     : '';
-  return `<div class="pgs"><label class="lab" for="pg-s">${L('Sourate à mémoriser', 'السورة المراد حفظها')}</label>
+  return `<div class="pg-choix"><label class="lab" for="pg-s">${L('Sourate à mémoriser', 'السورة المراد حفظها')}</label>
     <select class="in" id="pg-s">${
       mem ? '' : `<option value="" selected>${L('Choisissez une sourate', 'اختاروا سورة')}</option>`
     }${options(mem?.n)}</select>${versets}</div>`;
@@ -76,7 +76,7 @@ function blocRevision() {
   });
   const bouton = (v, classe, texte) =>
     `<button class="btn2${classe}" type="button" data-act="pg-plage" data-v="${v}">${texte}</button>`;
-  return `<div class="pgs"><p class="lab">${L('Sourates à réviser', 'السور المراد مراجعتها')}</p>
+  return `<div class="pg-choix"><p class="lab">${L('Sourates à réviser', 'السور المراد مراجعتها')}</p>
     <div class="chips">${juz.join('')}</div><p class="note" id="pg-l">${choisies(l)}</p>
     <details class="pick" id="pg-pick"${deplie ? ' open' : ''}>
       <summary>${L('Choisir sourate par sourate', 'اختيار سورة سورة')}</summary>
