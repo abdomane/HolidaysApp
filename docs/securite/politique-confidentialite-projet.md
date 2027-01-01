@@ -13,7 +13,7 @@ l'envoi des e-mails, la grande famille, et l'arrêt complet de Firebase. Voir le
 
 **Zahrati : vos données et celles de vos enfants**
 
-Version du 2026-12-26.
+Version du 2027-01-01.
 
 ### Qui est responsable
 
@@ -24,6 +24,16 @@ Abderrhman LAKEHAL, qui gère l'application. Pour toute question ou demande : he
 L'application marche sans compte. Le programme de l'enfant reste alors sur sa tablette. L'hébergeur de l'application
 (Cloudflare) enregistre l'adresse IP des visiteurs, et la tablette télécharge les décors de saison chez Supabase, sans rien
 dire de l'enfant.
+
+### Les rapports techniques
+
+Si l'application a un problème, elle envoie un rapport technique, avec ou sans compte. Il contient la date, la version de
+l'application, l'écran, le type d'erreur et l'endroit du code. Il ne contient rien sur votre enfant ni sur vous, ni aucun
+numéro d'appareil. Il sert seulement à réparer l'application, et il est effacé après 30 jours.
+
+L'envoi est activé au départ. Vous pouvez le refuser à tout moment, sur chaque appareil : case « Rapports techniques », dans
+« Réglages et sauvegarde » sur la tablette, ou dans « Tablettes et compte » sur votre téléphone. Supabase reçoit ces rapports
+et voit l'adresse IP de l'appareil, comme pour toute demande. Nous ne la gardons pas avec le rapport.
 
 ### Avec un compte parent
 
@@ -105,7 +115,7 @@ peuvent tout arrêter. »
 
 **زهرتي: بياناتكم وبيانات أطفالكم**
 
-النسخة 2026-12-26.
+النسخة 2027-01-01.
 
 ### من المسؤول
 
@@ -115,6 +125,16 @@ peuvent tout arrêter. »
 
 يعمل التطبيق من دون حساب، ويبقى برنامج الطفل عندئذ على لوحته. تسجّل الجهة المستضيفة للتطبيق (Cloudflare) عنوان IP للزوار،
 وتحمّل اللوحة زينة المواسم من Supabase من دون إرسال أي معلومة عن الطفل.
+
+### التقارير التقنية
+
+إذا حدثت مشكلة في التطبيق، فإنه يرسل تقريرًا تقنيًا، بحساب أو من دون حساب. يتضمن التاريخ، وإصدار التطبيق، والشاشة، ونوع
+الخطأ، ومكانه في الشيفرة. لا يتضمن أي شيء عن طفلكم ولا عنكم، ولا أي رقم للجهاز. يُستعمل فقط لإصلاح التطبيق، ويُحذف بعد 30
+يومًا.
+
+الإرسال مفعّل في البداية. يمكنكم رفضه في أي وقت على كل جهاز: خانة «التقارير التقنية» في «الإعدادات والنسخ الاحتياطي» على
+اللوحة، أو في «اللوحات والحساب» على هاتفكم. تستلم Supabase هذه التقارير وترى عنوان IP للجهاز، كما في كل طلب. ولا نحتفظ به مع
+التقرير.
 
 ### مع حساب أحد الوالدين
 

@@ -109,6 +109,9 @@ accesseur (`setStore`, `setSt`, `setBadData`). `state/` et `sync/` n'importent p
   pièces et journées ne viennent jamais d'en ligne.
 - Le téléphone du parent (compte e-mail) suit les enfants, répond aux demandes, règle listes et plans, crée les défis,
   invite un autre parent et gère les groupes de familles.
+- Rapports techniques (`core/erreurs.js`, `sync/supabase/signaler.js`, premier import de `main.js`) : une erreur imprévue
+  envoie version, écran, type et endroit du code, **jamais** le message. Liste blanche, tenue aussi par la base. Refus du
+  parent : clé `zahrati.rapports`, hors des données et de la sauvegarde.
 - **Firebase est abandonné** : l'application ne lui parle plus, et les derniers restes sont retirés (2026-12-31). Des
   données d'une tablette qui portent encore son ancien champ `sync` perdent ce seul champ à la lecture.
 
@@ -134,8 +137,8 @@ Les « tests de caractérisation » du lot L0 existent pour figer ces règles av
 - **Publié sur les tablettes** (`main`, PR 102, version `72d3508`, 2026-12-31) : `zahrati.app`, comptes et invitations,
   plusieurs groupes, défis créés sur le téléphone, puis (PR 93 à 100) fenêtre unique, code parent obligatoire, bascule,
   Jardin à deux onglets, sourates déjà connues, « Attend votre réponse », même bande sur toutes les pages.
-- **Bases** : 16 migrations dans le dépôt. La 16 (effacement automatique, `docs/securite/conception-effacement.md`) n'est
-  installée nulle part. Les 15 premières sont en production d'après les notes du projet (2026-12-29) : à
+- **Bases** : 17 migrations dans le dépôt. La 16 (effacement automatique, `docs/securite/conception-effacement.md`) et la
+  17 (rapports techniques, `docs/securite/conception-erreurs.md`) ne sont installées nulle part. Les 15 premières sont en production d'après les notes du projet (2026-12-29) : à
   contrôler dans Supabase avant une publication qui en dépend.
 - **Lots de l'audit** : L0 à L4 et L7 sont publiés. L5 : le passé acquis (données en version 4) et le journal des
   étoiles (`src/core/journal.js`, dérivé et jamais enregistré, égal à `stars()`, encore utilisé par aucun écran ;

@@ -1120,6 +1120,13 @@ html[dir='rtl'] .pnav .pkc > svg {
   }
 }
 
+/* la ligne qui annonce les rapports techniques, en bas de l'accueil du parent */
+#p-rap .rapl {
+  max-width: 680px;
+  margin: 14px auto 0;
+  padding-inline: var(--gut);
+}
+
 /* « Avec qui » : la famille ou un groupe, un choix par ligne */
 .dfgr {
   display: grid;

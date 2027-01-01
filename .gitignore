@@ -15,6 +15,7 @@ mes-vacances-sauvegarde*.json
 test-results/
 dist-test/
 dist-essai/
+.trouver-erreur/
 playwright-report/
 
 # Graphe de connaissances genere par graphify.

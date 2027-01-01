@@ -170,7 +170,7 @@ function fenetreDuCode(code) {
     <p class="fcode" id="gf-lu" dir="ltr">${esc(lisible)}</p>
     <p class="lead">${L('Valable 7 jours, pour 10 demandes au plus. Il ne sera plus affiché.', 'صالح 7 أيام، ولعشرة طلبات كحد أقصى. لن يظهر مرة أخرى.')}</p>
     <p class="lead">${suite}</p>
-    <p class="small">${L('Pas encore de compte : « Moi, le parent », puis « J’ai un code d’invitation », avec ce même code.', 'بلا حساب بعد: «لي أنا، ولي الأمر» ثم «لديّ رمز دعوة»، بالرمز نفسه.')}</p>
+    <p class="small">${L('Pas encore de compte : « Moi, le parent », puis « J’ai un code », avec ce même code.', 'بلا حساب بعد: «لي أنا، ولي الأمر» ثم «لديّ رمز دعوة»، بالرمز نفسه.')}</p>
     <button class="btn" data-act="gf-copier" data-v="${esc(lisible)}">${L('Copier le code', 'نسخ الرمز')}</button>
     <button class="lnk" data-act="close">${L('Fermer', 'إغلاق')}</button>`,
     {onClose: () => actualiserSuivi()},

@@ -10,6 +10,23 @@
 #sf-body {
   padding-top: 18px;
 }
+/* sous « Se connecter » : mot de passe oublié et code d'invitation, sur une ligne */
+.fa-aide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-block: 18px 10px;
+}
+.fa-aide > button {
+  margin: 0;
+}
+/* la carte des rapports techniques, sous la connexion et sous l'accord */
+#fa-form + #c-rap,
+#c-accord + #c-rap {
+  margin-top: 16px;
+}
 #sf-ret {
   margin-inline-end: 12px;
 }

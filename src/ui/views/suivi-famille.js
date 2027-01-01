@@ -15,6 +15,7 @@ import {closeSheet, openSheet, toast} from '../components/fenetres.js';
 import {boutonLangue} from '../components/drapeaux.js';
 import {ill} from '../components/illustrations.js';
 import {contact} from '../../i18n/politique.js';
+import {carteRapports, ligneRapports} from '../components/rapports.js';
 import {choisirPieces} from '../components/pieces-a-donner.js';
 import {$, $$, focusKey, isTyping} from '../dom.js';
 import {ic} from '../icones.js';
@@ -137,7 +138,9 @@ function formulaire() {
     `Pas encore de code${NB}? L’application est en essai avec quelques familles. Écrivez à ${contact()}.`,
     `ليس لديكم رمز بعد؟ التطبيق قيد التجربة مع بعض العائلات. راسلونا على ${contact()}.`,
   );
-  return `<form class="card" id="fa-form"><h2>${L('Se connecter', 'تسجيل الدخول')}</h2>
+  return `<form class="card" id="fa-form">
+    <button class="lnk choix-r" type="button" data-act="fa-retour">${retour}</button>
+    <h2>${L('Se connecter', 'تسجيل الدخول')}</h2>
     <p class="lead2">${aide}</p>
     ${erreur()}
     <label class="lab" for="fa-mail">${L('Adresse e-mail', 'البريد الإلكتروني')}</label>
@@ -146,10 +149,9 @@ function formulaire() {
     <label class="lab" for="fa-mdp">${L('Mot de passe', 'كلمة المرور')}</label>
     <input class="in" id="fa-mdp" type="password" dir="ltr" autocomplete="current-password" required maxlength="200">
     <button class="btn" type="submit" ${occupe ? 'disabled' : ''}>${envoyer}</button>
-    <button class="lnk" type="button" data-act="fa-retour">${retour}</button>
-    <button class="lnk" type="button" data-act="fa-oublie">${L('Mot de passe oublié', 'نسيت كلمة المرور')}</button>
-    <button class="btn2" type="button" data-act="inv-entrer">${L('J’ai un code d’invitation', 'لديّ رمز دعوة')}</button>
-    <p class="small sans-code">${sansCode}</p></form>`;
+    <div class="fa-aide"><button class="lnk" type="button" data-act="fa-oublie">${L('Mot de passe oublié', 'نسيت كلمة المرور')}</button>
+    <button class="btn2" type="button" data-act="inv-entrer">${L('J’ai un code', 'لديّ رمز دعوة')}</button></div>
+    <p class="small sans-code">${sansCode}</p></form>${carteRapports()}`;
 }
 
 const ILLISIBLE = {
@@ -332,10 +334,10 @@ function accueil(vus, courant) {
     <div class="sfm">${lu.dfs ? boutonDefis(ou.df) : ''}${lu.gf ? boutonGrandeFamille(lu.gf, ou.gf) : ''}<button data-act="fa-compte" ${ou.compte ? 'aria-current="page"' : ''}>
       <i class="sfi" aria-hidden="true">${ic('lock')}</i>
       <span>${L('Tablettes et compte', 'اللوحات والحساب')}${sousCompte(lu.inv)}</span>
-      ${ic('right')}</button></div><p class="small">${aide}</p>`;
+      ${ic('right')}</button></div><p class="small">${aide}</p>${ligneRapports()}`;
 }
 const pageCompte =
-  () => `${carteAutresParents(ui.fa.lu.moi)}${carteParents(ui.fa.lu.inv)}${carteTablettes(ui.fa.lu)}${carteAccord(ui.fa.lu.accordLe)}
+  () => `${carteAutresParents(ui.fa.lu.moi)}${carteParents(ui.fa.lu.inv)}${carteTablettes(ui.fa.lu)}${carteAccord(ui.fa.lu.accordLe)}${carteRapports()}
     <p class="sfpied">${boutonSupprimer(ui.fa.lu.moi)}</p>`;
 
 /* « il y a 2 minutes », depuis la dernière lecture réussie. */
@@ -362,7 +364,7 @@ function famille() {
   if (lu.accord !== 'donne')
     return {
       titre: L('Suivi des enfants', 'متابعة الأطفال'),
-      corps: alerte + pageAccord(lu.accord, lu.accordLe, lu.moi),
+      corps: alerte + pageAccord(lu.accord, lu.accordLe, lu.moi) + carteRapports(),
     };
   const vus = lisibles(),
     v = ici(vus),
