@@ -28,5 +28,7 @@ jobs:
       - run: npx supabase test db
       # nos schémas seulement : « extensions » contient des fonctions de Supabase que le contrôle signale
       - run: npx supabase db lint --schema public,private --level warning --fail-on warning
+      # Deux actions au même moment (pgTAP n'a qu'une connexion) ; la base redevient vide à la fin
+      - run: node supabase/tests/simultane.mjs
       # Export chiffré, pannes, restauration et comparaison, sur des données inventées
       - run: node supabase/outils/sauvegarde/essai.mjs
