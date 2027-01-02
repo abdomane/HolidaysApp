@@ -4,6 +4,10 @@
 > migrations 11 et 12 ([ADR 0005](../adr/0005-une-seule-base.md)). La section 11 est faite dans l'application. La
 > migration 13, dite « pas encore installée » plus bas, est en production d'après les notes du projet, à contrôler.
 
+**Depuis le 2027-01-02, une nouvelle famille s'invite depuis la page de l'administrateur**
+([conception-inviter-famille.md](conception-inviter-famille.md)) : le code « nouvelle famille » décrit ici ne se crée plus
+sur le téléphone. « Inviter l'autre parent » ne change pas.
+
 **Statut : codée le 2026-12-26 sur la branche `feature/invitations-parents` (migration 13, fonction `accepter-invitation`),
 pas encore installée.** Écarts avec le texte ci-dessous : un code de grande famille reste dans sa propre table ;
 `utiliser_mon_invitation` n'existe pas, car un compte sans famille est rattaché par le même formulaire ; un compte qui

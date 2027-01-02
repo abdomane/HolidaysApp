@@ -125,12 +125,20 @@ test('une personne qui n’a pas ouvert son lien ne peut pas être confirmée, m
   expect(etat.recues).toEqual([['annuler_invitation', {p_id: 'i1'}]]);
 });
 
-test('l’administrateur invite aussi une nouvelle famille, et un refus de la base est dit', async ({page}) => {
-  await demarrer(page, {inv: invitations({nouvelle: true}), refusInv: 'plus de place'});
+test('une nouvelle famille ne s’invite plus d’ici, même avec l’ancienne base ; un refus est dit', async ({
+  page,
+}) => {
+  const codes = [{id: 'c9', genre: 'nouvelle', fin: '2026-12-25T10:00:00Z'}];
+  const {etat} = await demarrer(page, {inv: invitations({nouvelle: true, codes}), refusInv: 'trop de codes'});
   await connecter(page);
   await ouvrirCompte(page);
-  await page.click('[data-act="inv-creer"][data-v="nouvelle"]');
-  await expect(page.locator('#toast')).toContainText('plus de place');
+  await expect(page.locator('[data-act="inv-creer"]')).toHaveText('Inviter l’autre parent');
+  await expect(page.locator('#c-parents li')).toHaveCount(0);
+  await page.click('[data-act="inv-creer"]');
+  await expect(page.locator('#toast')).toContainText('Trois codes');
+  etat.inv = invitations({rejoindre: false, nouvelle: true});
+  await page.click('#sf-lire');
+  await expect(page.locator('#c-parents')).toHaveCount(0);
 });
 
 test('sans la migration 13, ou sans le droit d’inviter : pas de carte « Inviter »', async ({page}) => {

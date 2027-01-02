@@ -13,15 +13,7 @@ import {ERREURS, actualiserSuivi, signaler} from './suivi-famille.js';
 
 const bouton = (act, texte, classe = '', plus = '') =>
   `<button class="btn2${classe ? ` ${classe}` : ''}" data-act="${act}" ${plus}>${texte}</button>`;
-const GENRES = {
-  rejoindre: () => L('Pour l’autre parent de vos enfants', 'للوالد الآخر لأطفالكم'),
-  nouvelle: () => L('Pour une nouvelle famille', 'لعائلة جديدة'),
-};
-
-const INVITER = {
-  rejoindre: () => L('Inviter l’autre parent', 'دعوة الوالد الآخر'),
-  nouvelle: () => L('Inviter une nouvelle famille', 'دعوة عائلة جديدة'),
-};
+const POUR_QUI = () => L('Pour l’autre parent de vos enfants', 'للوالد الآخر لأطفالكم');
 
 /* ——— La carte « Parents » ——— */
 
@@ -40,27 +32,26 @@ function ligneDemande({id, email, verifiee}) {
   return `<li><span><b dir="ltr">${esc(email)}</b><br><small>${verifiee ? question : attente}</small></span></li>
     <li class="gfr">${oui}${bouton('inv-non', L('Non, refuser', 'لا، رفض'), '', `data-id="${esc(id)}"`)}</li>`;
 }
-function ligneCode({id, genre, fin}) {
+function ligneCode({id, fin}) {
   const quand = `${jourCourt(fin)} ${hm(Date.parse(fin))}`;
   const valable = L(`Code valable jusqu’au ${quand}`, `الرمز صالح حتى ${quand}`);
-  return `<li><span><b>${GENRES[genre]()}</b><br><small>${esc(valable)}</small></span>
+  return `<li><span><b>${POUR_QUI()}</b><br><small>${esc(valable)}</small></span>
     ${bouton('inv-non', L('Annuler', 'إلغاء'), 'danger', `data-id="${esc(id)}"`)}</li>`;
 }
+/* Une nouvelle famille s'invite depuis la page de l'administrateur, jamais d'ici : un tel code ne se montre plus. */
 export function carteParents(inv) {
-  if (!inv || !(inv.rejoindre || inv.nouvelle)) return '';
-  const lignes = [...inv.demandes.map(ligneDemande), ...inv.codes.map(ligneCode)].join('');
+  if (!inv?.rejoindre) return '';
+  const codes = inv.codes.filter(c => c.genre === 'rejoindre');
+  const lignes = [...inv.demandes.map(ligneDemande), ...codes.map(ligneCode)].join('');
   const aide = L(
     'L’autre parent verra tous vos enfants, une fois que vous aurez confirmé son adresse.',
     'سيرى الوالد الآخر كل أطفالكم بعد أن تؤكدوا عنوانه.',
   );
-  const boutons = ['rejoindre', 'nouvelle']
-    .filter(g => inv[g])
-    .map(g => bouton('inv-creer', INVITER[g](), g === 'rejoindre' ? 'main' : '', `data-v="${g}"`));
   return `<section class="card sfd" id="c-parents"><h2>${L('Inviter un parent', 'دعوة أحد الوالدين')}</h2>
     ${lignes ? `<ul class="sfl">${lignes}</ul>` : ''}
-    ${inv.rejoindre ? `<p class="small">${aide}</p>` : ''}${boutons.join(' ')}</section>`;
+    <p class="small">${aide}</p>${bouton('inv-creer', L('Inviter l’autre parent', 'دعوة الوالد الآخر'), 'main')}</section>`;
 }
-function fenetreDuCode(code, genre) {
+function fenetreDuCode(code) {
   const lisible = code.match(/.{4}/g).join('-');
   const suite = L(
     'Donnez-le à cette personne seulement. Sur son téléphone : « Moi, le parent », puis « J’ai un code ».',
@@ -68,7 +59,7 @@ function fenetreDuCode(code, genre) {
   );
   openSheet(
     `<h2 id="sht">${L('Code d’invitation', 'رمز الدعوة')}</h2>
-    <p class="lead">${GENRES[genre]()}</p>
+    <p class="lead">${POUR_QUI()}</p>
     <p class="fcode" id="inv-lu" dir="ltr">${esc(lisible)}</p>
     <p class="lead">${L('Valable 24 heures, une seule fois. Il ne sera plus affiché.', 'صالح 24 ساعة، ولمرة واحدة. لن يظهر مرة أخرى.')}</p>
     <p class="lead">${suite}</p>
@@ -92,8 +83,8 @@ async function demander(b, operation, suite) {
 export const creerInvitation = b =>
   demander(
     b,
-    () => compte.creerInvitation(b.dataset.v),
-    r => fenetreDuCode(r.code, b.dataset.v),
+    () => compte.creerInvitation(),
+    r => fenetreDuCode(r.code),
   );
 export const refuserInvite = b =>
   demander(

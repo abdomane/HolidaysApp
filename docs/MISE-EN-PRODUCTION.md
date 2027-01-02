@@ -8,8 +8,8 @@ elle seule. Claude ne demande et ne reçoit jamais un mot de passe.
 
 ## Où on en est
 
-**Au 2027-01-01.** Le dépôt contient 18 migrations. D'après les notes du projet (relève du 2026-12-29), **les 15
-premières sont en production** ; les 16, 17 et 18 ne sont installées nulle part, et la version du 2026-12-28 (PR 92) est publiée sur `https://zahrati.app/`. Ce n'est pas contrôlé
+**Au 2027-01-01.** Le dépôt contient 19 migrations. D'après les notes du projet (relève du 2026-12-29), **les 15
+premières sont en production** ; les 16 à 19 ne sont pas en production, et la version du 2026-12-28 (PR 92) est publiée sur `https://zahrati.app/`. Ce n'est pas contrôlé
 dans Supabase : les cases plus bas restent vides tant que le propriétaire ou Claude ne l'a pas vu dans chaque projet
 (« Database » > « Migrations »). Une migration installée ne veut pas dire que son essai est fait.
 
@@ -210,6 +210,32 @@ create or replace function private.administrateur_confirme() returns boolean
 language sql stable security definer set search_path = '' as $$ select private.est_administrateur() $$;
 ```
 
+**Migration 19 (inviter une famille depuis la page `admin/`)**, après la 18, avec un « oui » pour chaque projet. Étude :
+[conception-inviter-famille.md](securite/conception-inviter-famille.md). D'abord tout sur le projet de **test** :
+
+1. [ ] 🤖 Vérifier que les migrations 16, 17 et 18 sont installées, et que tes deux appareils sont enregistrés sur la page.
+2. [ ] 🤖 Installer `20270102000019_inviter_famille.sql`. « Inviter une nouvelle famille » disparaît du téléphone.
+3. [ ] 🤖 Installer la fonction `inviter-famille` (`--no-verify-jwt`, comme les deux autres : la base contrôle la session).
+4. [ ] 🤖 Publier l'application : fusion dans `dev` (test), ou dans `main` (production).
+5. [ ] 🧑 Page `admin/`, « Inviter une famille » : inviter une adresse à toi **qui n'a pas de compte**. Ouvrir le lien, choisir
+       le mot de passe, donner l'accord, ajouter un enfant inventé. L'adresse quitte la liste d'attente.
+6. [ ] 🧑 Inviter une autre adresse, puis « Annuler » : son lien ne marche plus.
+7. [ ] 🧑 En production, **avant la première vraie famille** : l'effacement automatique (migration 16) est actif.
+
+**Le lien direct des e-mails.** L'application d'abord, les modèles ensuite, pour chaque projet :
+
+1. [ ] 🤖 Publier l'application qui sait lire le nouveau lien. Les anciens liens continuent de marcher.
+2. [ ] 🧑 Attendre quelques jours en production : un téléphone qui garde l'ancienne version ignore le nouveau lien. Si cela
+       arrive, recharger l'application, puis rouvrir le lien : il n'a pas été utilisé.
+3. [ ] 🧑 Valider les textes arabes, puis coller les deux modèles de [MODELES-EMAIL.md](MODELES-EMAIL.md).
+4. [ ] 🧑 Vérifier « URL Configuration » : « Site URL » et l'adresse autorisée sont celles de l'application.
+5. [ ] 🧑 Essayer « Mot de passe oublié » et une invitation, vers Gmail et vers Hotmail. Le lien commence par l'adresse de
+       l'application, pas par `supabase.co`.
+6. [x] Durée des liens : **1 heure** (décision du propriétaire, 2027-01-02). Ne pas toucher à « Email OTP Expiration », qui vaut
+       `3600` : le même réglage fixe l'invitation et « Mot de passe oublié ».
+
+**Revenir en arrière** : dans les modèles, remettre `{{ .ConfirmationURL }}`. L'application lit les deux liens.
+
 **Passer à zahrati.app** ([ADR 0006](adr/0006-zahrati-app.md)), après les migrations 11 à 14 (la 15 est venue ensuite,
 avec la publication du 2026-12-28). L'adresse répond : contrôlé le 2026-12-31. Les autres étapes sont à confirmer :
 
@@ -366,6 +392,9 @@ dans une famille à part, et la liste « Avant d'ouvrir des comptes hors de la f
 
 ## Inviter un parent par e-mail
 
+Pour une **nouvelle famille**, une fois la migration 19 installée : la page `admin/`, « Inviter une famille ». Ce qui suit reste
+pour un compte à créer à la main.
+
 Pas encore essayé avec un vrai e-mail. À faire **d'abord sur le projet de test**, puis en production une fois l'écran
 « Choisir mon mot de passe » publié sur les tablettes.
 
@@ -389,8 +418,9 @@ c'est Resend depuis le 2027-01-02, expéditeur `hello@zahrati.app`. Sinon, crée
    confirmée. « SQL Editor » : `rattacher-a-la-famille.sql` (ou `rattacher-parent.sql` pour une nouvelle famille).
 4. Il se connecte avec son mot de passe.
 
-« Ce lien n'est plus valable » alors qu'il vient d'arriver : certaines messageries ouvrent les liens toutes seules pour
-les contrôler, ce qui l'utilise. Renvoyer un lien, ou créer le compte à la main.
+« Ce lien n'est plus valable » alors qu'il vient d'arriver : avec l'ancien modèle, certaines messageries ouvrent les liens
+toutes seules pour les contrôler, ce qui l'utilise. Le nouveau modèle (« Le lien direct des e-mails ») l'évite. En attendant :
+« Recevoir un nouveau lien ».
 
 ## Étape 7 : la décision du 25 janvier
 

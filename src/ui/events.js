@@ -16,6 +16,7 @@ import {dayLine} from './views/bilan.js';
 import {memNote} from './views/parent.js';
 import {adresse, bump, buzz, go, render, setLang, show, sync} from './render.js';
 import {syncCache, syncRetour} from '../sync/famille.js';
+import {lireLien} from '../sync/supabase/lien.js';
 import {OUVERT, compte, envois} from '../sync/supabase/suivi.js';
 import {dfDraft} from './views/defis-creer.js';
 import {ouvrirConfidentialite} from './views/confidentialite.js';
@@ -280,6 +281,7 @@ document.addEventListener('submit', e => {
 /* Premier lancement : le « retour » du téléphone ramène de la fiche ou de la connexion au choix. */
 addEventListener('popstate', e => {
   if (!OUVERT || st.ok || ui.lien || compte.connecte()) return;
+  if (lireLien(location.hash)) return; // un lien d'e-mail : « hashchange » vient juste après, et le lit
   const pas = e.state?.premier,
     fenetre = !$('#sheet').hidden;
   if (pas) {

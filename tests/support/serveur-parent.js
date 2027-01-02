@@ -76,7 +76,7 @@ export const ligne = (kid, plus = {}) => ({
   ...plus,
 });
 
-/* etat : {copies, relies, tablettes, demandes, accord, jetons, parents, refusMdp, refusLien, panne,
+/* etat : {copies, relies, tablettes, demandes, accord, jetons, parents, refusMdp, refusLien, refusVerif, panne,
    reglages}, modifiable pendant le test. Renvoie les demandes
    reçues. Sans `tablettes`, une seule tablette porte tous les enfants reliés. */
 export async function serveurParent(page, etat) {
@@ -95,6 +95,12 @@ export async function serveurParent(page, etat) {
       etat.nouveau = q.postDataJSON().password;
       const refus = etat.refusMdp;
       return refus ? repondre(422, {error_code: refus}) : repondre(200, {email: PARENT.email});
+    }
+    if (table === 'verify') {
+      (etat.verifies ||= []).push(q.postDataJSON());
+      if (etat.refusVerif)
+        return etat.refusVerif === 'reseau' ? route.abort() : repondre(etat.refusVerif, {});
+      return repondre(200, {access_token: 'jetonlien', refresh_token: 'suitelien', expires_in: 3600});
     }
     if (table === 'token') {
       const statut = etat.jetons || 200;

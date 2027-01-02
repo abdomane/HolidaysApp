@@ -66,7 +66,9 @@ test.use({serviceWorkers: 'block'});
 
 test('ce qui part : quatre champs, aucun mot du message, de l’adresse ni des données', async ({page}) => {
   const base = await visiter(page, {donnees: DONNEES});
-  await page.evaluate(() => history.replaceState(null, '', '#type=recovery&access_token=ABCDEFGH2345'));
+  await page.evaluate(() =>
+    history.replaceState(null, '', '#type=recovery&token_hash=ABCDEFGH2345&access_token=ABCDEFGH2345'),
+  );
   await ouvrirCasse(page, 'habitudes');
   await expect.poll(() => base.recues.length).toBe(1);
   const [{url, corps, entetes}] = base.recues;

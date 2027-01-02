@@ -8,6 +8,7 @@ import {expect, test} from '../support/test.js';
 const NOUVEAU = 'un nouveau mot de passe';
 const lien = type =>
   `#access_token=jetonlien&expires_in=3600&refresh_token=suitelien&token_type=bearer&type=${type}`;
+const direct = type => `#token_hash=jetondirect&type=${type}`;
 const PERIME = '#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid&sb=';
 const erreur = page => page.locator('#lp-form [role=alert]');
 const session = page => page.evaluate(() => localStorage.getItem('mesVacances.supabase'));
@@ -125,6 +126,107 @@ test('le lien ouvert dans l’application déjà lancée', async ({page}) => {
   await page.evaluate(h => (location.hash = h), lien('invite'));
   await expect(page.locator('#lp-form')).toBeVisible();
   expect(page.url()).not.toContain('jetonlien');
+});
+
+const continuer = page => page.locator('#sf-body').getByRole('button', {name: /^(Continuer|متابعة)$/});
+const capturer = (page, nom) =>
+  process.env.CAPTURES && page.screenshot({path: `${process.env.CAPTURES}/${nom}.png`, fullPage: true});
+
+for (const [type, titre] of [
+  ['invite', 'Bienvenue dans Zahrati'],
+  ['recovery', 'Nouveau mot de passe'],
+])
+  test(`lien direct « ${type} » : rien n’est utilisé avant le geste du parent`, async ({page}) => {
+    const etat = {};
+    const {erreurs, recues} = await parLeLien(page, direct(type), {etat});
+    await expect(page.locator('#sf-body h2')).toHaveText(titre);
+    await capturer(page, `lien-${type}-fr`);
+    expect(recues).toEqual([]); // une messagerie qui ouvre le lien ne l'use pas
+    expect(page.url()).not.toContain('jetondirect');
+    expect(await page.evaluate(() => JSON.stringify([history.state, {...localStorage}]))).not.toContain(
+      'jetondirect',
+    );
+    await continuer(page).click();
+    await expect(page.locator('#lp-mail')).toHaveValue(PARENT.email);
+    expect(etat.verifies).toEqual([{type, token_hash: 'jetondirect'}]);
+    expect(await session(page)).toBeNull();
+    await choisir(page, NOUVEAU);
+    await expect(page.locator('#sf-body .sfk')).toHaveCount(2);
+    expect(etat.nouveau).toBe(NOUVEAU);
+    await page.goBack().catch(() => {});
+    expect(page.url()).not.toContain('jetondirect');
+    expect(erreurs).toEqual([]);
+  });
+
+test('lien direct déjà utilisé ou trop vieux : on en redemande un sans attendre personne', async ({page}) => {
+  const etat = {refusVerif: 403};
+  await parLeLien(page, direct('invite'), {etat});
+  await continuer(page).click();
+  await expect(page.locator('#sf-body')).toContainText('Ce lien n’est plus valable');
+  await capturer(page, 'lien-perime-fr');
+  await page.locator('#sf-body').getByRole('button', {name: 'Recevoir un nouveau lien'}).click();
+  await page.fill('#ou-mail', PARENT.email);
+  await page.click('#ou-form [type=submit]');
+  await expect(page.locator('#shc')).toContainText('Si un compte existe');
+  expect(etat.sansCompte[0]).toBe('recover');
+});
+
+test('lien direct sans Internet : réessayer ne perd pas le lien, ni avant ni après son ouverture', async ({
+  page,
+}) => {
+  const etat = {refusVerif: 'reseau'};
+  await parLeLien(page, direct('invite'), {etat});
+  const encore = page.locator('#sf-body').getByRole('button', {name: 'Réessayer'});
+  await continuer(page).click();
+  await expect(encore).toBeVisible();
+  Object.assign(etat, {refusVerif: 0, refusLien: 'reseau'});
+  await encore.click();
+  await expect.poll(() => etat.verifies.length).toBe(2);
+  await expect(encore).toBeVisible();
+  etat.refusLien = 0;
+  await encore.click();
+  await expect(page.locator('#lp-form')).toBeVisible();
+  expect(etat.verifies).toHaveLength(2); // le jeton ne sert qu'une fois : il n'est pas renvoyé
+});
+
+test('lien direct : annuler le laisse valable, et il se rouvre depuis la page de connexion', async ({
+  page,
+}) => {
+  const {recues} = await parLeLien(page, direct('invite'));
+  await page.locator('#sf-body').getByRole('button', {name: 'Annuler'}).click();
+  await expect(page.locator('#fa-form')).toBeVisible();
+  expect(recues).toEqual([]);
+  await page.evaluate(h => (location.hash = h), direct('invite'));
+  await expect(continuer(page)).toBeVisible(); // l'application déjà lancée
+});
+test('lien direct sur l’appareil d’un enfant', async ({page}) => {
+  const {recues, erreurs} = await parLeLien(page, direct('invite'), {
+    donnees: famille([enfant('k1', 'Enfant A')]),
+  });
+  await expect(page.locator('#shc')).toContainText('Votre lien reste valable');
+  await capturer(page, 'lien-enfant-fr');
+  expect(page.url()).not.toContain('jetondirect');
+  expect(recues.filter(r => ['verify', 'logout'].includes(r.table))).toEqual([]);
+  expect(erreurs).toEqual([]);
+});
+
+test('lien direct en arabe, de droite à gauche', async ({page}) => {
+  const etat = {refusVerif: 403};
+  await parLeLien(page, direct('invite'), {etat});
+  await page.click('#sf-lang');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  const conforme = async nom => {
+    expect(await page.locator('#sf-body').innerText()).not.toMatch(/[a-zàéèê]{3,}/i);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(
+      0,
+    );
+    await capturer(page, nom);
+  };
+  await expect(page.locator('#sf-body h2')).toHaveText('مرحبًا بكم في «زهرتي»');
+  await conforme('lien-invite-ar');
+  await continuer(page).click();
+  await expect(page.locator('#sf-body')).toContainText('استلام رابط جديد');
+  await conforme('lien-perime-ar');
 });
 
 test('en arabe, de droite à gauche', async ({page}) => {
