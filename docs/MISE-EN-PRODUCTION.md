@@ -236,6 +236,16 @@ language sql stable security definer set search_path = '' as $$ select private.e
 
 **Revenir en arrière** : dans les modèles, remettre `{{ .ConfirmationURL }}`. L'application lit les deux liens.
 
+**Migrations 20 et 21 (accord, actions au même moment)**, après la 19, avec un « oui » pour chaque projet. La base passe
+**avant** l'application. La 20 : l'accord le plus récent reste celui de la famille, même si un téléphone garde l'ancienne
+application. La 21 : un envoi de la tablette et une décision du parent se font l'un après l'autre.
+
+1. [ ] 🤖 Installer `20270102000020_accord_recent.sql`, puis `20270102000021_actions_ordonnees.sql`, sur le projet de **test**.
+2. [ ] 🤖 Publier l'application aussitôt (fusion dans `dev`). Entre les deux, un téléphone qui a déjà l'accord `2027-01-e` ne
+       peut pas demander le retrait : il affiche « Le service a un problème ».
+3. [ ] 🧑 Avec une famille d'essai : envoyer, effacer un enfant, demander le retrait, redonner l'accord, relier.
+4. [ ] 🤖 La même chose en production. Là, aucun accord `2027-01-e` n'existe encore : rien n'est gêné entre les deux.
+
 **Passer à zahrati.app** ([ADR 0006](adr/0006-zahrati-app.md)), après les migrations 11 à 14 (la 15 est venue ensuite,
 avec la publication du 2026-12-28). L'adresse répond : contrôlé le 2026-12-31. Les autres étapes sont à confirmer :
 

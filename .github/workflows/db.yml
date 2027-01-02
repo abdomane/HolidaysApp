@@ -30,5 +30,7 @@ jobs:
       - run: npx supabase db lint --schema public,private --level warning --fail-on warning
       # Deux actions au même moment (pgTAP n'a qu'une connexion) ; la base redevient vide à la fin
       - run: node supabase/tests/simultane.mjs
+      # Un envoi et une décision du parent au même moment (pgTAP n'a qu'une connexion) ; la base redevient vide à la fin
+      - run: node supabase/tests/envois-simultanes.mjs
       # Export chiffré, pannes, restauration et comparaison, sur des données inventées
       - run: node supabase/outils/sauvegarde/essai.mjs
