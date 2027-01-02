@@ -101,8 +101,8 @@ Les modèles actuels ([MODELES-EMAIL.md](../MODELES-EMAIL.md)) ne contiennent au
 tout nouveau message, celui de l'invitation compris.
 
 - [ ] 🧑 Enregistrer le contrat et la liste des sous-traitants, hors du dépôt.
-- [ ] 🧑 **Avant la production** : créer dans Cloudflare le transfert de `hello@zahrati.app` vers Gmail et essayer un message. Le
-      2027-01-02, le domaine n'a pas de serveur de réception (MX) : un message envoyé à cette adresse se perd.
+- [x] 🧑 Transfert de `hello@zahrati.app` vers Gmail, dans Cloudflare : fait. Le propriétaire a confirmé la réception d'un
+      message le 2027-01-02.
 - [ ] 🧑 **NON VÉRIFIÉ** : ce que Cloudflare garde des messages transférés, et combien de temps. Sa documentation dit
       seulement qu'il les transmet en temps réel. Une réponse écrite depuis Gmail part de l'adresse Gmail.
 

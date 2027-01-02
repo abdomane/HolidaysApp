@@ -78,11 +78,14 @@ const REFUS_INVITATION = {
   'invitation introuvable': 'demandePartie',
 };
 
-/* donne, absent, nouveau (le texte a changé depuis) ou retrait (demandé par un parent). */
+/* donne, absent, nouveau (le texte a changé depuis) ou retrait (demandé par un parent). Un accord plus récent que cette
+   version de l'application couvre aussi le nôtre : il n'y a rien à redemander. */
+const VERSION = /^\d{4}-\d{2}-[a-z]$/;
 function etatAccord(famille) {
   if (!famille?.consentement_le) return 'absent';
   if (famille.retrait_demande_le) return 'retrait';
-  return famille.consentement_version === VERSION_ACCORD ? 'donne' : 'nouveau';
+  const v = famille.consentement_version;
+  return v === VERSION_ACCORD || (VERSION.test(v) && v > VERSION_ACCORD) ? 'donne' : 'nouveau';
 }
 
 export const panne = r => (r.statut ? 'serveur' : 'reseau');
@@ -189,8 +192,13 @@ export function compteParent(projet, outils = {}) {
 
     /* Un seul accord par famille. Sans lui, la base ne crée aucun code : aucune tablette ne peut rien envoyer. */
     donnerAccord: () => operation('donner_accord', {p_version: VERSION_ACCORD}),
-    /* L'envoi s'arrête tout de suite ; les données en ligne sont ensuite effacées à la main. */
-    demanderRetrait: () => operation('demander_retrait'),
+    /* L'envoi s'arrête tout de suite ; les données en ligne sont ensuite effacées. 404 : la base n'a pas encore la
+       migration 20, qui connaît p_voulu. */
+    async demanderRetrait() {
+      const r = await client.rest('rpc/demander_retrait', {methode: 'POST', corps: {p_voulu: true}});
+      if (r.statut === 404) return operation('demander_retrait');
+      return r.ok ? {ok: true} : echec(r);
+    },
     /* Pour toujours, et tout de suite : la copie de l'enfant, les réponses et ses listes. Sa tablette garde tout. */
     async effacerEnfant(gid) {
       const r = await operation('effacer_enfant', {p_gid: gid});

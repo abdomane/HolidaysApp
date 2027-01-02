@@ -59,7 +59,7 @@ d'e-mails, « J'ai un code » et « Mot de passe oublié » répondent par une e
        projet de test (2026-12-26 : une invitation est arrivée, dans les indésirables). Textes des e-mails :
        [MODELES-EMAIL.md](MODELES-EMAIL.md). **Depuis le 2027-01-02, Resend envoie les e-mails**, en test et en production,
        expéditeur `hello@zahrati.app` ; c'est aussi l'adresse de
-       contact. À créer avant la production : son transfert vers Gmail, dans Cloudflare. Ni mot de passe ni clé d'envoi dans le dépôt ou
+       contact. Son transfert vers Gmail, dans Cloudflare, est fait : réception confirmée le 2027-01-02. Ni mot de passe ni clé d'envoi dans le dépôt ou
        dans une conversation.
 2. [ ] 🧑 Dans « Authentication » > « URL Configuration », autoriser seulement l'adresse de la version concernée :
        `https://dev.holidaysapp-dev.pages.dev/` (test) ou `https://zahrati.app/` (production).
@@ -235,6 +235,20 @@ language sql stable security definer set search_path = '' as $$ select private.e
        `3600` : le même réglage fixe l'invitation et « Mot de passe oublié ».
 
 **Revenir en arrière** : dans les modèles, remettre `{{ .ConfirmationURL }}`. L'application lit les deux liens.
+
+**Migrations 20 et 21 (accord, actions au même moment)**, après la 19, avec un « oui » pour chaque projet. La base passe
+**avant** l'application. La 20 : l'accord le plus récent reste celui de la famille, même si un téléphone garde l'ancienne
+application. La 21 : un envoi de la tablette et une décision du parent se font l'un après l'autre.
+
+Si la même publication apporte aussi la page de la migration 18, l'ordre de la 18 commande : 16, 17, publier, enregistrer les
+appareils, puis 18, 19, 20 et 21 le même jour. La nouvelle application marche sans la 20 ni la 21, mais leurs protections
+manquent jusque-là.
+
+1. [ ] 🤖 Installer `20270102000020_accord_recent.sql`, puis `20270102000021_actions_ordonnees.sql`, sur le projet de **test**.
+2. [ ] 🤖 Publier l'application aussitôt (fusion dans `dev`). Entre les deux, un téléphone qui a déjà l'accord `2027-01-e` ne
+       peut pas demander le retrait : il affiche « Le service a un problème ».
+3. [ ] 🧑 Avec une famille d'essai : envoyer, effacer un enfant, demander le retrait, redonner l'accord, relier.
+4. [ ] 🤖 La même chose en production. Là, aucun accord `2027-01-e` n'existe encore : rien n'est gêné entre les deux.
 
 **Passer à zahrati.app** ([ADR 0006](adr/0006-zahrati-app.md)), après les migrations 11 à 14 (la 15 est venue ensuite,
 avec la publication du 2026-12-28). L'adresse répond : contrôlé le 2026-12-31. Les autres étapes sont à confirmer :

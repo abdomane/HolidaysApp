@@ -40,7 +40,9 @@ async function monter(etat = {}) {
     }
     if (table === 'familles') return json(200, etat.retire ? [] : [etat.accord || accord()]);
     if (['donner_accord', 'demander_retrait', 'effacer_enfant'].includes(table)) {
-      etat.recu = [table, JSON.parse(options.body)];
+      const corps = JSON.parse(options.body);
+      if (etat.sansMigration20 && 'p_voulu' in corps) return json(404, {code: 'PGRST202'});
+      etat.recu = [table, corps];
       return new Response(null, {status: 204});
     }
     const relies = (etat.relies || [A, B]).map(g => ({appareil_id: 'ap1', enfant_gid: g}));
@@ -157,7 +159,7 @@ for (const [cas, ligneFamille, attendu] of [
     expect(m.demandes.filter(d => d.includes('contenu'))).toEqual([]);
   });
 
-test('donner son accord envoie la version du texte ; le retrait se demande sans rien de plus', async () => {
+test('donner son accord envoie la version du texte ; le retrait dit qu’il est voulu', async () => {
   const m = await monter();
   await entrer(m);
   expect(await m.compte.lire()).toMatchObject({accord: 'donne', accordLe: ENVOI});
@@ -165,10 +167,24 @@ test('donner son accord envoie la version du texte ; le retrait se demande sans 
   expect(m.etat.recu).toEqual(['donner_accord', {p_version: VERSION_ACCORD}]);
   expect(VERSION_ACCORD.length).toBeLessThanOrEqual(20); // la limite de la base
   expect(await m.compte.demanderRetrait()).toEqual({ok: true});
+  expect(m.etat.recu).toEqual(['demander_retrait', {p_voulu: true}]);
+  m.etat.sansMigration20 = true;
+  expect(await m.compte.demanderRetrait()).toEqual({ok: true});
   expect(m.etat.recu).toEqual(['demander_retrait', {}]);
   m.etat.coupe = true;
   expect(await m.compte.donnerAccord()).toEqual({ok: false, raison: 'reseau'});
   expect(await m.compte.demanderRetrait()).toEqual({ok: false, raison: 'reseau'});
+});
+
+test('un accord plus récent que cette version de l’application : rien à redemander, les enfants sont là', async () => {
+  const m = await monter({
+    copies: enfants().map(k => ligne(k)),
+    accord: accord({consentement_version: '2099-01-a'}),
+  });
+  await entrer(m);
+  const r = await m.compte.lire();
+  expect(r).toMatchObject({ok: true, accord: 'donne'});
+  expect(r.enfants).toHaveLength(2);
 });
 
 test('effacer un enfant en ligne, et un échec n’est pas annoncé comme fait', async () => {

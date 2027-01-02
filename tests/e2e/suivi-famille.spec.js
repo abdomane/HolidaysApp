@@ -288,6 +288,12 @@ for (const [lang, change, rassure, reprise, totaux, prevu] of [
     await expect(texte.locator('.warn')).toContainText(change);
     await expect(texte.locator('.warn')).toContainText(rassure);
     for (const mots of [reprise, totaux, prevu]) await expect(texte.locator('ul')).toContainText(mots);
+    /* ce qui part, et ce que voient les familles d'un groupe */
+    const [envoye, vu] = [0, 4].map(i => texte.locator('ul li').nth(i));
+    for (const mots of lang === 'ar' ? ['بنت أو ولد', 'المظهر'] : ['fille ou garçon', 'le thème'])
+      for (const point of [envoye, vu]) await expect(point).toContainText(mots);
+    await expect(envoye).toContainText(lang === 'ar' ? 'تاريخ آخر إرسال' : 'dernier envoi');
+    await expect(vu).toContainText(lang === 'ar' ? 'بريدكم الإلكتروني' : 'adresse e-mail');
     await expect(cartes(page)).toHaveCount(0);
     if (lang === 'ar') await expect(texte).not.toContainText(/\b(?!Supabase)[A-Za-zÀ-ÿ]{3,}/);
     expect(await deborde(page)).toBeLessThanOrEqual(0);

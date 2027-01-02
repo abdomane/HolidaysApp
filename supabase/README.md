@@ -1,12 +1,12 @@
 # Base de données du suivi parent
 
 La conception est dans [docs/securite/conception-supabase.md](../docs/securite/conception-supabase.md). Le dépôt
-contient 19 migrations. D'après les notes du projet (2026-12-29), les 15 premières sont en production : à contrôler dans
-Supabase. La 16 (effacement automatique), la 17 (rapports techniques) la 18 (connexion en deux étapes) et la 19 (inviter une famille) ne sont installées nulle part. Les étapes et l'état de chaque projet sont dans [docs/MISE-EN-PRODUCTION.md](../docs/MISE-EN-PRODUCTION.md).
+contient 21 migrations. D'après les notes du projet (2026-12-29), les 15 premières sont en production : à contrôler dans
+Supabase. La 16 (effacement automatique), la 17 (rapports techniques), la 18 (connexion en deux étapes), la 19 (inviter une famille), la 20 (accord le plus récent) et la 21 (actions au même moment) ne sont installées nulle part. Les étapes et l'état de chaque projet sont dans [docs/MISE-EN-PRODUCTION.md](../docs/MISE-EN-PRODUCTION.md).
 
 | Dossier ou fichier | Contenu                                                                                                                                                         |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `migrations/`      | 19 fichiers, 21 tables : suivi, accord, décors, listes, plans, défis, malus, groupes, et les règles d'accès (RLS)                                               |
+| `migrations/`      | 21 fichiers, 21 tables : suivi, accord, décors, listes, plans, défis, malus, groupes, et les règles d'accès (RLS)                                               |
 | `functions/`       | `relier-tablette` et `accepter-invitation` : le compte d'une tablette, ou d'un parent, contre un code ; `inviter-famille` : l'administrateur invite une adresse |
 | `tests/`           | tests pgTAP des règles et de l'appairage, sur des données fabriquées                                                                                            |
 | `outils/`          | à lancer à la main : créer une famille ou rejoindre l'existante, essai de l'envoi, sauvegarde chiffrée                                                          |
@@ -21,6 +21,7 @@ npx supabase db start    # première fois : télécharge la base
 npx supabase db reset    # rejoue les migrations après un changement
 npx supabase test db     # tests pgTAP
 node supabase/tests/simultane.mjs   # deux actions au même moment, sur une base vide
+node supabase/tests/envois-simultanes.mjs   # un envoi et une décision au même moment, sur une base vide
 npx supabase db lint --schema public,private   # contrôle de nos fonctions
 npx supabase stop        # arrête la base
 ```

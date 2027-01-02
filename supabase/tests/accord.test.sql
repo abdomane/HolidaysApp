@@ -104,5 +104,47 @@ select results_eq(
   $$values (null::timestamptz, 'aaaaaaaa-0000-0000-0000-000000000001'::uuid)$$, 'la demande de retrait est levée');
 select lives_ok($$select public.creer_code()$$, 'il faut alors relier la tablette avec un nouveau code');
 
+-- Migration 20 : le plus récent des accords reste, quel que soit le téléphone qui répond.
+create function pg_temp.accord() returns table (version text, retrait boolean, tablettes bigint)
+language sql security definer as $$
+  select f.consentement_version, f.retrait_demande_le is not null,
+    (select count(*) from public.appareils a where a.famille_id = f.id and a.retire_le is null)
+  from public.familles f where f.id = 'fa000000-0000-0000-0000-000000000000'
+$$;
+reset role;
+insert into auth.users (id, email) values ('aaaaaaaa-0000-0000-0000-0000000000a9', 'tablette-a9@example.test');
+insert into public.appareils (famille_id, compte_id, relie_par) values
+  ('fa000000-0000-0000-0000-000000000000', 'aaaaaaaa-0000-0000-0000-0000000000a9',
+   'aaaaaaaa-0000-0000-0000-000000000001');
+set local role authenticated;
+select lives_ok($$select public.donner_accord('2027-01-d')$$, 'l''accord que connaît l''application d''avant');
+select lives_ok($$select public.donner_accord('2027-01-e')$$, 'puis le nouveau');
+set local request.jwt.claims = '{"sub":"aaaaaaaa-0000-0000-0000-000000000002","role":"authenticated"}';
+select lives_ok($$select public.donner_accord('2027-01-d')$$, 'un téléphone resté à l''ancien texte l''accepte');
+select results_eq($$select * from pg_temp.accord()$$, $$values ('2027-01-e', false, 1::bigint)$$,
+  'le plus récent reste');
+select results_eq(
+  $$select consentement_par from public.familles$$,
+  $$values ('aaaaaaaa-0000-0000-0000-000000000001'::uuid)$$, 'avec son auteur');
+select throws_ok($$select public.demander_retrait()$$, '23514', 'application à mettre à jour',
+  'ce téléphone ne retire pas un accord qu''il ne sait pas montrer');
+select results_eq($$select * from pg_temp.accord()$$, $$values ('2027-01-e', false, 1::bigint)$$,
+  'rien ne change, la tablette reste');
+select lives_ok($$select public.demander_retrait(true)$$, 'un retrait voulu marche toujours');
+select results_eq($$select * from pg_temp.accord()$$, $$values ('2027-01-e', true, 0::bigint)$$,
+  'tout est retiré');
+select lives_ok($$select public.demander_retrait()$$, 'le redemander ne dérange rien');
+select lives_ok($$select public.donner_accord('2027-01-d')$$, 'après un retrait, tout accord se donne');
+select results_eq($$select * from pg_temp.accord()$$, $$values ('2027-01-d', false, 0::bigint)$$,
+  'et c''est celui qui a été lu');
+select lives_ok($$select public.demander_retrait()$$, 'l''application d''avant retire encore l''accord qu''elle connaît');
+select results_eq($$select retrait from pg_temp.accord()$$, $$values (true)$$, 'le retrait est noté');
+select lives_ok($$select public.donner_accord('2027-02-a')$$, 'les mois et les années se comparent');
+select lives_ok($$select public.donner_accord('2026-12-z')$$, 'un texte de l''année d''avant');
+select results_eq($$select version from pg_temp.accord()$$, $$values ('2027-02-a')$$, 'ne le remplace pas');
+set local role anon;
+set local request.jwt.claims = '{"role":"anon"}';
+select throws_ok($$select public.demander_retrait(true)$$, '42501', null, 'sans connexion : toujours refusé');
+
 select * from finish();
 rollback;

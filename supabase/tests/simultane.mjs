@@ -231,14 +231,13 @@ async function essais() {
   await lire('delete from public.appareils');
   await lire(codeTablette(CODES[1], 'now()'));
   await croiser(
-    'deux tablettes se relient au même enfant : une seule y arrive',
+    'deux tablettes se relient au même enfant : la dernière le garde',
     relier(CODES[0], TABLETTE),
     relier(CODES[1], TABLETTE2),
-    UNIQUE,
-    `select count(*) from public.appareil_enfants where enfant_gid = 'enfantA1'`,
-    '1',
-    ACTIVES,
-    '1',
+    OK,
+    `select string_agg(a.compte_id::text, ', ') from public.appareil_enfants e
+      join public.appareils a on a.id = e.appareil_id where e.enfant_gid = 'enfantA1'`,
+    TABLETTE2,
   );
 
   await preparer();

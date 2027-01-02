@@ -40,9 +40,12 @@ et voit l'adresse IP de l'appareil, comme pour toute demande. Nous ne la gardons
 Nous enregistrons :
 
 - **pour vous** : votre adresse e-mail, votre mot de passe sous une forme illisible, et la date de votre accord ;
-- **pour votre enfant** : son prénom ou surnom, son genre, son thème, son programme, ses missions, ses habitudes, ses
-  sourates, ses étoiles, ses pièces, ses récompenses, ses malus et ses défis ;
-- **les textes que vous écrivez** dans l'application ;
+- **pour votre enfant** : son prénom ou surnom, fille ou garçon, son thème, son programme, ce qu'il fait chaque jour, ses
+  habitudes, ses sourates, ses étoiles, ses pièces, ses récompenses, ses malus et ses défis ;
+- **les textes que vous ou votre enfant écrivez** dans l'application, sauf « Mon objectif » et le mot du bonus : ils restent
+  sur la tablette ;
+- **pour chaque tablette reliée** : la date de sa liaison et celle de son dernier envoi ;
+- **si vous entrez dans un groupe** : le nom du groupe et celui que vous donnez à votre famille ;
 - **prévu, seulement après votre accord** : les sourates « déjà connues » que vous cochez, et la récitation que votre enfant
   déclare (« J'ai récité »).
 
@@ -87,10 +90,13 @@ Parlez-en avec votre enfant avant d'accepter, avec des mots de son âge.
   - **MyMemory** : seulement si vous touchez « Proposer une traduction ». Le texte saisi lui est envoyé et peut être
     conservé. N'y mettez pas de prénom.
 
-**Si vous rejoignez une « grande famille »** (plusieurs familles qui font des défis ensemble) : les parents et les enfants
-des autres familles acceptées voient, pour les enfants que vous choisissez, le prénom ou surnom, le thème, le nombre de
-missions par jour et les défis. Ils ne voient ni les sourates, ni les étoiles, ni les récompenses, ni les malus. Vous pouvez quitter
-la grande famille à tout moment.
+**Si vous entrez dans un groupe** (plusieurs familles, parentes ou non, qui font des défis ensemble) : les autres familles
+acceptées voient le nom que vous donnez à votre famille et, pour les enfants que vous choisissez, le prénom ou surnom,
+fille ou garçon, le thème, le nombre de missions faites et prévues chaque jour, et les défis avec leurs prix et leurs
+résultats. Votre adresse e-mail est montrée à la personne qui a créé le code du groupe, le temps qu'elle réponde à votre
+demande. Pour un défi sur une seule mission (la mémorisation, par exemple), elles voient aussi ce qui est fait chaque jour
+(par exemple le nombre de versets). Elles ne voient ni les sourates, ni les étoiles, ni les récompenses, ni les malus. Vous
+pouvez le quitter à tout moment.
 
 ### Combien de temps
 
