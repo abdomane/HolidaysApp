@@ -49,16 +49,23 @@ test('la politique distingue les usages d’aujourd’hui de ceux qui sont prév
     await expect(ar).toContainText(m);
 });
 
-test('la politique annonce Resend comme prévu, et garde Gmail', async ({page}) => {
+test('la politique dit que Resend envoie les e-mails, et que Gmail reçoit ceux des parents', async ({
+  page,
+}) => {
   await page.goto('/confidentialite.html');
-  for (const [l, textes] of [
-    ['#fr', ['prévu, pas encore en service', 'États-Unis', '30 jours', 'aucune donnée d’enfant']],
-    ['#ar', ['مخطَّط له ولم يبدأ بعد', 'الولايات المتحدة', '30 يومًا', 'أي بيانات عن الأطفال']],
+  for (const [l, gmail, textes] of [
+    [
+      '#fr',
+      'reçoit vos messages',
+      ['envoie les e-mails', 'États-Unis', '30 jours', 'aucune donnée d’enfant'],
+    ],
+    ['#ar', 'يستقبل رسائلكم', ['يرسل رسائل التطبيق', 'الولايات المتحدة', '30 يومًا', 'أي بيانات عن الأطفال']],
   ]) {
     const ligne = page.locator(`${l} li`).filter({has: page.locator('b', {hasText: 'Resend'})});
     await expect(ligne).toHaveCount(1);
     for (const m of textes) await expect(ligne).toContainText(m);
-    await expect(page.locator(`${l} li b`, {hasText: 'Google (Gmail)'})).toHaveCount(1);
+    await expect(ligne).not.toContainText(/prévu|مخطَّط/);
+    await expect(page.locator(`${l} li`, {hasText: 'Google (Gmail)'})).toContainText(gmail);
   }
 });
 

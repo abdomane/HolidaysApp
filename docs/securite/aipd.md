@@ -29,12 +29,13 @@ pas faite.**
 | Programme complet                                                                                 | la tablette          | qui tient la tablette                              | jusqu'à « Tout effacer »                                 |
 | Adresse IP                                                                                        | Cloudflare, Supabase | ces prestataires                                   | selon leurs règles ; journaux Supabase 365 jours au plus |
 
-Prestataires : Supabase (comptes, base), Cloudflare (hébergement), Google par un compte Gmail (e-mails 🔧), MyMemory
+Prestataires : Supabase (comptes, base), Cloudflare (hébergement), Resend (envoi des e-mails ✅), Google par un compte Gmail
+(messages reçus des parents ✅), MyMemory
 (traduction, seulement si le parent touche le bouton). Firebase est abandonné ; sa base est vide, d'après le propriétaire.
 
-**Prévu 🔧 : Resend** (États-Unis) enverra les e-mails à la place de Gmail, qui restera en secours et recevra les réponses
-(décision du 2027-01-01). Il recevra l'adresse du parent et le contenu du message, gardés 30 jours aux États-Unis, même avec
-un envoi depuis l'Irlande. Aucune donnée d'enfant dans ces e-mails. Sources : [dossier RGPD](rgpd-dossier.md), « Resend ».
+**Resend** (États-Unis) envoie les e-mails depuis le 2027-01-02, en test et en production. Il reçoit l'adresse du parent et
+le contenu du message, gardés 30 jours aux États-Unis, même avec un envoi depuis l'Irlande. Aucune donnée d'enfant dans ces
+e-mails. Sources : [dossier RGPD](rgpd-dossier.md), « Resend ».
 
 ### Le trajet
 
@@ -117,8 +118,7 @@ familles, ou après un incident.
 À remplir par le propriétaire, et par lui seul. Ne pas mettre son nom dans ce dépôt : la version signée se garde ailleurs.
 
 - [ ] J'ai relu cette analyse et les notes de la section 3.
-- [ ] La double authentification est active sur Supabase, GitHub, Cloudflare, le compte Gmail de l'application et Resend
-      dès son ouverture.
+- [ ] La double authentification est active sur Supabase, GitHub, Cloudflare, le compte Gmail de l'application et Resend.
 - [ ] J'ai demandé l'avis d'un ou deux parents. Leur avis :
 - [ ] J'accepte les risques restants.
 - Date :

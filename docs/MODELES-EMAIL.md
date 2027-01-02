@@ -4,7 +4,8 @@
 production. `{{ .ConfirmationURL }}` est le lien : ne pas le modifier. L'arabe reste à relire
 ([liste](traductions-a-relire.md)).
 
-Expéditeur (« SMTP Settings ») : `Zahrati`, adresse `hello.zahrati@gmail.com`.
+Expéditeur (« SMTP Settings ») : `Zahrati`, adresse `hello@zahrati.app`, par Resend (depuis le 2027-01-02, en test et en
+production). La clé d'envoi reste dans Supabase : jamais dans le dépôt.
 
 ## Invitation : « Invite user »
 
@@ -60,4 +61,4 @@ Message :
 ## Indésirables
 
 L'adresse d'envoi est neuve : les premiers messages peuvent arriver dans les indésirables. L'application le rappelle après
-« Recevoir le lien ». Avant Google Play : un nom de domaine et un service d'envoi vérifié.
+« Recevoir le lien ». Le domaine `zahrati.app` est vérifié dans Resend.

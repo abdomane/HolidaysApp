@@ -137,17 +137,16 @@ const parties = () => [
           'خارج الاتحاد الأوروبي، ولا سيما في سنغافورة والولايات المتحدة، وفق البنود النموذجية للمفوضية الأوروبية.',
       ),
       L(
-        '<b>Google (Gmail)</b> : votre adresse et les messages de l’application.',
-        '<b>Google (Gmail)</b>: بريدكم الإلكتروني ورسائل التطبيق.',
+        '<b>Resend</b> (États-Unis) : envoie les e-mails de l’application. Il reçoit votre adresse et le contenu de ces ' +
+          'messages, et les garde 30 jours aux États-Unis, avec les clauses types de la Commission européenne. Ces ' +
+          'e-mails ne contiennent aucune donnée d’enfant.',
+        '<b>Resend</b> (الولايات المتحدة): يرسل رسائل التطبيق الإلكترونية. يتلقى بريدكم الإلكتروني ومحتوى هذه الرسائل، ' +
+          'ويحتفظ بها 30 يومًا في الولايات المتحدة، وفق البنود النموذجية للمفوضية الأوروبية. لا تتضمن هذه الرسائل أي ' +
+          'بيانات عن الأطفال.',
       ),
       L(
-        '<b>Resend</b> (États-Unis), prévu, pas encore en service : il enverra les e-mails de l’application à la place de ' +
-          'Gmail, qui restera en secours et recevra vos réponses. Resend recevra votre adresse et le contenu de ces ' +
-          'messages, et les gardera 30 jours aux États-Unis, avec les clauses types de la Commission européenne. Ces ' +
-          'e-mails ne contiennent aucune donnée d’enfant.',
-        '<b>Resend</b> (الولايات المتحدة)، مخطَّط له ولم يبدأ بعد: سيتولى إرسال رسائل التطبيق الإلكترونية بدلًا من Gmail، ' +
-          'الذي سيبقى احتياطيًا ويستقبل ردودكم. سيتلقى Resend بريدكم الإلكتروني ومحتوى هذه الرسائل، ويحتفظ بها 30 يومًا في ' +
-          'الولايات المتحدة، وفق البنود النموذجية للمفوضية الأوروبية. لا تتضمن هذه الرسائل أي بيانات عن الأطفال.',
+        '<b>Google (Gmail)</b> : reçoit vos messages quand vous nous écrivez.',
+        '<b>Google (Gmail)</b>: يستقبل رسائلكم عندما تكتبون إلينا.',
       ),
       L(
         '<b>Cloudflare</b> : hébergement de l’application, adresse IP des visiteurs.',

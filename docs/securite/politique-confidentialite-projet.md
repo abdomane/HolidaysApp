@@ -78,11 +78,10 @@ Parlez-en avec votre enfant avant d'accepter, avec des mots de son âge.
   - **Supabase** : comptes et base de données, à Francfort (Allemagne). Le support et certaines données techniques peuvent
     être traités hors de l'Union européenne, notamment à Singapour et aux États-Unis, avec les clauses types de la
     Commission européenne ;
-  - **Google (Gmail)** : votre adresse et les messages de l'application ;
-  - **Resend** (États-Unis), prévu, pas encore en service : il enverra les e-mails de l'application à la place de Gmail, qui
-    restera en secours et recevra vos réponses. Resend recevra votre adresse et le contenu de ces messages, et les gardera
-    30 jours aux États-Unis, avec les clauses types de la Commission européenne. Ces e-mails ne contiennent aucune donnée
-    d'enfant ;
+  - **Resend** (États-Unis) : envoie les e-mails de l'application. Il reçoit votre adresse et le contenu de ces messages, et
+    les garde 30 jours aux États-Unis, avec les clauses types de la Commission européenne. Ces e-mails ne contiennent aucune
+    donnée d'enfant ;
+  - **Google (Gmail)** : reçoit vos messages quand vous nous écrivez ;
   - **Cloudflare** : hébergement de l'application, adresse IP des visiteurs ;
   - **MyMemory** : seulement si vous touchez « Proposer une traduction ». Le texte saisi lui est envoyé et peut être
     conservé. N'y mettez pas de prénom.
@@ -190,10 +189,8 @@ peuvent tout arrêter. »
 - مزوّدو الخدمة الذين نعتمد عليهم:
   - **Supabase**: الحسابات وقاعدة البيانات، في فرانكفورت (ألمانيا). قد يُعالَج الدعم الفني وبعض البيانات التقنية خارج
     الاتحاد الأوروبي، ولا سيما في سنغافورة والولايات المتحدة، وفق البنود النموذجية للمفوضية الأوروبية؛
-  - **Google (Gmail)**: بريدكم الإلكتروني ورسائل التطبيق؛
-  - **Resend** (الولايات المتحدة)، مخطَّط له ولم يبدأ بعد: سيتولى إرسال رسائل التطبيق الإلكترونية بدلًا من Gmail، الذي سيبقى
-    احتياطيًا ويستقبل ردودكم. سيتلقى Resend بريدكم الإلكتروني ومحتوى هذه الرسائل، ويحتفظ بها 30 يومًا في الولايات المتحدة،
-    وفق البنود النموذجية للمفوضية الأوروبية. لا تتضمن هذه الرسائل أي بيانات عن الأطفال؛
+  - **Resend** (الولايات المتحدة): يرسل رسائل التطبيق الإلكترونية. يتلقى بريدكم الإلكتروني ومحتوى هذه الرسائل، ويحتفظ بها 30 يومًا في الولايات المتحدة، وفق البنود النموذجية للمفوضية الأوروبية. لا تتضمن هذه الرسائل أي بيانات عن الأطفال؛
+  - **Google (Gmail)**: يستقبل رسائلكم عندما تكتبون إلينا؛
   - **Cloudflare**: استضافة التطبيق، وعنوان IP للزوار؛
   - **MyMemory**: فقط إذا ضغطتم على زر اقتراح الترجمة. يُرسَل إليها النص المكتوب وقد تحتفظ به. لا تكتبوا فيه اسم
     الطفل.
