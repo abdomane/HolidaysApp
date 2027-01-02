@@ -146,6 +146,7 @@ test('un code de liaison, ou la raison de l’échec', async () => {
 for (const [cas, ligneFamille, attendu] of [
   ['jamais donné', {consentement_version: null, consentement_le: null}, 'absent'],
   ['donné pour un ancien texte', {consentement_version: 'essai'}, 'nouveau'],
+  ['donné avant la reprise sur une nouvelle tablette', {consentement_version: '2027-01-d'}, 'nouveau'],
   ['retiré', {retrait_demande_le: ENVOI}, 'retrait'],
 ])
   test(`accord ${cas} : aucune donnée d’enfant n’est téléchargée`, async () => {

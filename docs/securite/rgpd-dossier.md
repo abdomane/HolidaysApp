@@ -79,7 +79,32 @@ famille, la tienne comprise. Le suivi sur le téléphone reste fermé jusque-là
 - [ ] 🧑 Vérifier que l'adresse e-mail du compte Supabase est lue : c'est là qu'arrive une alerte d'incident.
 - [ ] 🤖 Préparer le nouveau texte de l'accord (PR 1 de la [conception](conception-invitations.md)).
 - [ ] 🤖 Forcer l'exécution des fonctions à Francfort, `relier-tablette` comprise.
-- [ ] 🧑 Même démarche pour le service d'envoi d'e-mails, qui verra les adresses des parents.
+- [ ] 🧑 Même démarche pour le service d'envoi d'e-mails, qui verra les adresses des parents : voir « Resend ».
+
+### Resend, pour les e-mails : en service depuis le 2027-01-02
+
+Resend envoie les e-mails à la place de Gmail, en test et en production, d'après le propriétaire. Expéditeur :
+`hello@zahrati.app`. Les parents écrivent à cette même
+adresse : Cloudflare transfère leurs messages vers la boîte Gmail. Pages lues le 2027-01-01 :
+
+| Fait                                                                                                          | Source                       |
+| ------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| Compte, journaux et contenu des messages sont stockés aux États-Unis, **même avec un envoi depuis l'Irlande** | [régions][rer], [RGPD][reg2] |
+| E-mails et journaux gardés 30 jours (offres Free, Pro et Scale), tant que le compte est actif                 | [RGPD][reg2]                 |
+| Compte fermé : le reste est effacé sous 90 jours ; les sauvegardes durent 7 jours                             | [RGPD][reg2]                 |
+| Aucun réglage n'efface un e-mail déjà envoyé ; un effacement anticipé se demande à Resend                     | [RGPD][reg2]                 |
+| Sous-traitant : Plus Five Five, Inc. (États-Unis) ; clauses contractuelles types (SCC) dans le contrat        | [DPA][red], 6.2              |
+| Resend se dit aussi certifié pour l'accord Europe–États-Unis (DPF) ; liste officielle **non consultée**       | [DPA][red], 11               |
+| Le suivi des ouvertures et des clics est une option ; **éteint** pour `zahrati.app`, contrôlé le 2027-01-02   | [DPA][red], annexe A         |
+
+Les modèles actuels ([MODELES-EMAIL.md](../MODELES-EMAIL.md)) ne contiennent aucune donnée d'enfant. À garder vrai pour
+tout nouveau message, celui de l'invitation compris.
+
+- [ ] 🧑 Enregistrer le contrat et la liste des sous-traitants, hors du dépôt.
+- [ ] 🧑 **Avant la production** : créer dans Cloudflare le transfert de `hello@zahrati.app` vers Gmail et essayer un message. Le
+      2027-01-02, le domaine n'a pas de serveur de réception (MX) : un message envoyé à cette adresse se perd.
+- [ ] 🧑 **NON VÉRIFIÉ** : ce que Cloudflare garde des messages transférés, et combien de temps. Sa documentation dit
+      seulement qu'il les transmet en temps réel. Une réponse écrite depuis Gmail part de l'adresse Gmail.
 
 ## Point 2 : politique de confidentialité, avec un contact
 
@@ -165,6 +190,26 @@ tard. Chez Google, les dernières copies disparaissent dans les mois qui suivent
 - [ ] 🧑 Lister les tablettes qui ont la clé, et prévenir leurs parents de la date.
 - [ ] 🤖 Préparer l'arrêt : message sur les tablettes, sauvegarde en texte, effacement en ligne.
 
+## Le nouvel accord `2027-01-e` (2027-01-01)
+
+Il couvre, en une seule demande, deux usages prévus : retrouver un enfant sur une nouvelle tablette, et des totaux sans nom
+lus par l'administrateur. La politique ne dit plus que les données servent « seulement » au suivi. Elle nomme aussi Resend
+(e-mails). L'écran d'accord ne le nomme pas : il ne cite que Supabase, pour
+le lieu des données des enfants, et Resend n'en recevra aucune.
+
+| Situation                                         | Ce qui se passe                                                                                 |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Le parent n'a pas encore répondu                  | la base garde l'ancien accord : la tablette envoie et échange comme avant, rien n'est effacé    |
+| Son téléphone, pendant ce temps                   | il montre le nouveau texte à la place des enfants ; les demandes se règlent sur la tablette     |
+| Il accepte                                        | les enfants reviennent aussitôt ; un seul accord suffit pour la famille                         |
+| Il refuse                                         | une confirmation, puis le retrait : envoi arrêté, tablettes retirées, données en ligne effacées |
+| Un autre téléphone de la famille a l'ancien texte | il redemande l'ancien accord ; l'accepter remplace le nouveau, qui sera redemandé               |
+| Une tablette est à jour, mais pas l'accord        | elle n'envoie aucune donnée nouvelle                                                            |
+
+**La base ne compare pas les versions** : elle vérifie seulement qu'un accord existe et n'est pas retiré. Une tablette ne
+peut pas lire la version de l'accord. Les données nouvelles restent donc retenues dans l'application tant qu'une migration
+ne lui dit pas que le nouvel accord est donné.
+
 ## Promesses à ne pas faire tant que ce n'est pas codé
 
 | Promesse                                | État                           | Avant la bêta ?                                                                        |
@@ -174,16 +219,29 @@ tard. Chez Google, les dernières copies disparaissent dans les mois qui suivent
 | Effacement après 24 mois sans connexion | à coder                        | peut attendre : les premiers comptes datent de décembre 2026, donc rien avant fin 2028 |
 | Réponses effacées après 30 jours        | codé, migration 16 à installer | non : cette durée est retirée du texte                                                 |
 | Rapports techniques effacés à 30 jours  | codé, migration 17 à installer | avec la publication qui les envoie : la politique le promet                            |
+| Retrouver un enfant sur une tablette    | conçu, à coder                 | annoncé comme « prévu » seulement                                                      |
+| Totaux sans nom                         | à coder                        | annoncé comme « prévu » seulement                                                      |
 | Export des données du compte            | la tablette sait exporter      | peut attendre : à la main, sur demande, sous un mois                                   |
 
 ## À vérifier avant l'ouverture au grand public
 
 - [ ] 🧑 **NON VÉRIFIÉ** : envoyer un rapport technique par défaut, sans accord, depuis l'appareil d'un enfant. Détail :
       [conception-erreurs.md](conception-erreurs.md), partie 7.
+- [ ] 🧑 **NON VÉRIFIÉ** : un seul accord pour plusieurs usages (suivi et défis, reprise sur une nouvelle tablette, totaux
+      sans nom). Faut-il pouvoir accepter l'un et refuser l'autre ?
+- [ ] 🧑 **NON VÉRIFIÉ** : demander l'accord pour des usages prévus, avant qu'ils existent. Le texte les annonce comme « pas
+      encore disponibles ».
+- [ ] 🧑 **NON VÉRIFIÉ** : les totaux sans nom. Sont-ils vraiment anonymes avec dix familles au plus ? Combien de temps les
+      garder, et que deviennent-ils après un retrait ? Proposition : un total déjà compté ne change pas.
+- [ ] 🧑 **NON VÉRIFIÉ** : Resend. Les clauses types suffisent-elles pour ce transfert vers les États-Unis ? Et sur quelle base
+      juridique envoyer une invitation, qui part **avant** que le parent ait donné son accord ? (Déjà vrai avec Gmail.)
 
 [dpa]: https://supabase.com/legal/customer-resources/data-processing-addendum
 [faq]: https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq
 [subs]: https://supabase.com/legal/customer-resources/subprocessor-list
+[rer]: https://resend.com/docs/dashboard/domains/regions
+[reg2]: https://resend.com/security/gdpr
+[red]: https://resend.com/legal/dpa
 [reg]: https://supabase.com/docs/guides/functions/regional-invocation
 [bak]: https://supabase.com/docs/guides/platform/backups
 [pau]: https://supabase.com/docs/guides/platform/free-project-pausing

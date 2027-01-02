@@ -4,7 +4,8 @@
 production. `{{ .ConfirmationURL }}` est le lien : ne pas le modifier. L'arabe reste à relire
 ([liste](traductions-a-relire.md)).
 
-Expéditeur (« SMTP Settings ») : `Zahrati`, adresse `hello.zahrati@gmail.com`.
+Expéditeur (« SMTP Settings ») : `Zahrati`, adresse `hello@zahrati.app`, par Resend (depuis le 2027-01-02, en test et en
+production). La clé d'envoi reste dans Supabase : jamais dans le dépôt.
 
 ## Invitation : « Invite user »
 
@@ -30,7 +31,7 @@ Message :
   <p><a href="{{ .ConfirmationURL }}">اختيار كلمة المرور</a></p>
   <p>يُستعمل الرابط مرة واحدة فقط. إذا لم تطلبوا شيئًا، فتجاهلوا هذه الرسالة.</p>
 </div>
-<p>Zahrati - Muslim Kids Routine<br />hello.zahrati@gmail.com</p>
+<p>Zahrati - Muslim Kids Routine<br />hello@zahrati.app</p>
 ```
 
 ## Mot de passe oublié : « Reset password »
@@ -54,10 +55,10 @@ Message :
   <p><a href="{{ .ConfirmationURL }}">اختيار كلمة مرور جديدة</a></p>
   <p>إذا لم تطلبوا شيئًا، فتجاهلوا هذه الرسالة: لن تتغير كلمة المرور.</p>
 </div>
-<p>Zahrati - Muslim Kids Routine<br />hello.zahrati@gmail.com</p>
+<p>Zahrati - Muslim Kids Routine<br />hello@zahrati.app</p>
 ```
 
 ## Indésirables
 
 L'adresse d'envoi est neuve : les premiers messages peuvent arriver dans les indésirables. L'application le rappelle après
-« Recevoir le lien ». Avant Google Play : un nom de domaine et un service d'envoi vérifié.
+« Recevoir le lien ». Le domaine `zahrati.app` est vérifié dans Resend.

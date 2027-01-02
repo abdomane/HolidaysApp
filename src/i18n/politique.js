@@ -62,6 +62,12 @@ const parties = () => [
           'والعملات، والمكافآت، والخصومات، والتحديات.',
       ),
       L('<b>Les textes que vous écrivez</b> dans l’application.', '<b>النصوص التي تكتبونها</b> في التطبيق.'),
+      L(
+        '<b>Prévu, seulement après votre accord</b> : les sourates « déjà connues » que vous cochez, et la récitation que ' +
+          'votre enfant déclare (« J’ai récité »).',
+        '<b>مخطَّط له، بعد موافقتكم فقط</b>: السور التي تحددونها على أنها محفوظة من قبل، والتسميع الذي يصرّح به طفلكم ' +
+          '(«لقد سمّعتُ»).',
+      ),
     ],
     L(
       'Un surnom suffit. N’écrivez ni nom de famille, ni adresse, ni information de santé. Nous ne demandons ni date de ' +
@@ -81,11 +87,33 @@ const parties = () => [
   [
     L('Pourquoi, et avec quel droit', 'لماذا، وعلى أي أساس'),
     L(
-      'Ces données servent seulement à vous montrer le programme de vos enfants à distance, à répondre à leurs demandes ' +
-        'et à faire les défis. Elles sont utilisées avec votre accord. Il n’y a ni publicité, ni vente de données, ni ' +
-        'décision automatique sur votre enfant. Vous pouvez refuser : l’application marche alors sans suivi à distance.',
-      'تُستعمل هذه البيانات فقط لعرض برنامج أطفالكم عن بُعد وللرد على طلباتهم وللتحديات، وذلك بموافقتكم. لا توجد ' +
-        'إعلانات، ولا بيع للبيانات، ولا قرارات آلية بشأن طفلكم. يمكنكم الرفض، فيعمل التطبيق من دون متابعة عن بُعد.',
+      'Aujourd’hui, ces données servent à vous montrer le programme de vos enfants à distance, à répondre à leurs ' +
+        'demandes et à faire les défis. Deux autres usages sont prévus. Ils ne sont pas encore disponibles :',
+      'تُستعمل هذه البيانات اليوم لعرض برنامج أطفالكم عن بُعد، وللرد على طلباتهم، وللتحديات. وهناك استعمالان آخران ' +
+        'مخطَّط لهما، غير متاحين بعد:',
+    ),
+    [
+      L(
+        '<b>Retrouver votre enfant sur une nouvelle tablette</b>, à votre demande, si l’ancienne est perdue, cassée ou ' +
+          'remplacée. Il repartira de la dernière copie en ligne.',
+        '<b>استعادة بيانات طفلكم على لوحة جديدة</b>، بطلب منكم، إذا ضاعت اللوحة القديمة أو تعطّلت أو استُبدلت. وسينطلق من آخر ' +
+          'نسخة محفوظة على الإنترنت.',
+      ),
+      L(
+        '<b>Compter l’utilisation de l’application</b>, avec des totaux sans nom : d’abord les familles, les enfants ' +
+          'reliés et les tablettes actives, plus tard les missions, les étoiles et les pièces. Ces totaux, gardés chaque ' +
+          'semaine, ne contiennent ni nom ni numéro de famille. Ils ne servent pas à suivre une famille ou un enfant.',
+        '<b>قياس استعمال التطبيق</b> من خلال مجاميع بلا أسماء: أولًا عدد العائلات والأطفال المرتبطين واللوحات النشطة، ' +
+          'ولاحقًا عدد المهام والنجوم والعملات. تُحفظ هذه المجاميع كل أسبوع، ولا تتضمن أي اسم ولا رقم عائلة، ولا تُستعمل ' +
+          'لمتابعة عائلة أو طفل بعينه.',
+      ),
+    ],
+    L(
+      'Elles ne servent à rien d’autre, et elles sont utilisées avec votre accord. Il n’y a ni publicité, ni vente de ' +
+        'données, ni décision automatique sur votre enfant. Vous pouvez refuser : l’application marche alors sans suivi ' +
+        'à distance.',
+      'لا تُستعمل هذه البيانات لأي غرض آخر، ولا تُستعمل إلا بموافقتكم. لا توجد إعلانات، ولا بيع للبيانات، ولا قرارات ' +
+        'آلية بشأن طفلكم. يمكنكم الرفض، فيعمل التطبيق من دون متابعة عن بُعد.',
     ),
     L(
       'Parlez-en avec votre enfant avant d’accepter, avec des mots de son âge.',
@@ -97,8 +125,9 @@ const parties = () => [
     [
       L('Les parents de votre famille dans l’application.', 'الوالدان في عائلتكم داخل التطبيق.'),
       L(
-        'La personne qui gère l’application, pour la réparer ou répondre à votre demande.',
-        'الشخص الذي يدير التطبيق، لإصلاحه أو للرد على طلبكم.',
+        'La personne qui gère l’application, pour la réparer ou répondre à votre demande. Elle seule verra les totaux ' +
+          'sans nom.',
+        'الشخص الذي يدير التطبيق، لإصلاحه أو للرد على طلبكم. وهو وحده من سيطّلع على المجاميع بلا أسماء.',
       ),
       L(
         '<b>Supabase</b> : comptes et base de données, à Francfort (Allemagne). Le support et certaines données techniques ' +
@@ -108,12 +137,21 @@ const parties = () => [
           'خارج الاتحاد الأوروبي، ولا سيما في سنغافورة والولايات المتحدة، وفق البنود النموذجية للمفوضية الأوروبية.',
       ),
       L(
-        '<b>Google (Gmail)</b> : votre adresse et les messages de l’application.',
-        '<b>Google (Gmail)</b>: بريدكم الإلكتروني ورسائل التطبيق.',
+        '<b>Resend</b> (États-Unis) : envoie les e-mails de l’application. Il reçoit votre adresse et le contenu de ces ' +
+          'messages, et les garde 30 jours aux États-Unis, avec les clauses types de la Commission européenne. Ces ' +
+          'e-mails ne contiennent aucune donnée d’enfant.',
+        '<b>Resend</b> (الولايات المتحدة): يرسل رسائل التطبيق الإلكترونية. يتلقى بريدكم الإلكتروني ومحتوى هذه الرسائل، ' +
+          'ويحتفظ بها 30 يومًا في الولايات المتحدة، وفق البنود النموذجية للمفوضية الأوروبية. لا تتضمن هذه الرسائل أي ' +
+          'بيانات عن الأطفال.',
       ),
       L(
-        '<b>Cloudflare</b> : hébergement de l’application, adresse IP des visiteurs.',
-        '<b>Cloudflare</b>: استضافة التطبيق، وعنوان IP للزوار.',
+        '<b>Google (Gmail)</b> : reçoit vos messages quand vous nous écrivez.',
+        '<b>Google (Gmail)</b>: يستقبل رسائلكم عندما تكتبون إلينا.',
+      ),
+      L(
+        '<b>Cloudflare</b> : hébergement de l’application, adresse IP des visiteurs. ' +
+          'Il transmet aussi à notre boîte Gmail les messages que vous nous écrivez.',
+        '<b>Cloudflare</b>: استضافة التطبيق، وعنوان IP للزوار. وينقل أيضًا إلى صندوق بريدنا في Gmail الرسائل التي تكتبونها إلينا.',
       ),
       L(
         '<b>MyMemory</b> : seulement si vous touchez « Proposer une traduction ». Le texte saisi lui est envoyé et peut être ' +
