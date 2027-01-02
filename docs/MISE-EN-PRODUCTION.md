@@ -231,8 +231,8 @@ language sql stable security definer set search_path = '' as $$ select private.e
 4. [ ] 🧑 Vérifier « URL Configuration » : « Site URL » et l'adresse autorisée sont celles de l'application.
 5. [ ] 🧑 Essayer « Mot de passe oublié » et une invitation, vers Gmail et vers Hotmail. Le lien commence par l'adresse de
        l'application, pas par `supabase.co`.
-6. [ ] 🧑 Facultatif : « Authentication » > « Providers » > « Email » > « Email OTP Expiration », `86400` au lieu de `3600`.
-       L'invitation dure alors 24 heures, **mais le lien « Mot de passe oublié » aussi** : c'est le même réglage.
+6. [x] Durée des liens : **1 heure** (décision du propriétaire, 2027-01-02). Ne pas toucher à « Email OTP Expiration », qui vaut
+       `3600` : le même réglage fixe l'invitation et « Mot de passe oublié ».
 
 **Revenir en arrière** : dans les modèles, remettre `{{ .ConfirmationURL }}`. L'application lit les deux liens.
 

@@ -68,14 +68,12 @@ Deux cas à connaître :
 
 ## Durée du lien
 
-Un seul réglage de Supabase, « Email OTP Expiration », fixe la durée de **tous** les liens : invitation, mot de passe
-oublié, changement d'adresse. Il vaut 1 heure au départ ; la documentation déconseille plus de 24 heures.
+**1 heure**, décidé par le propriétaire le 2027-01-02. Passé ce temps, le parent touche « Recevoir un nouveau lien » et en
+reçoit un autre, sans attendre personne.
 
-Le mettre à 24 heures (`86400`) laisse donc aussi un lien « Mot de passe oublié » valable 24 heures au lieu d'une. Une
-personne qui accède à la boîte du parent pendant ce temps peut changer son mot de passe. Le lien reste à usage unique, et un
-nouveau lien remplace l'ancien.
-
-Sans ce réglage, l'invitation marche quand même : après une heure, « Recevoir un nouveau lien » en envoie un autre au parent.
+Un seul réglage de Supabase, « Email OTP Expiration », fixe la durée de tous les liens : invitation, mot de passe oublié,
+changement d'adresse. L'allonger pour l'invitation laisserait aussi plus de temps à une personne qui accède à la boîte du
+parent pour changer son mot de passe.
 
 ## Ordre d'installation
 
