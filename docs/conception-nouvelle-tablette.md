@@ -195,8 +195,8 @@ ajoute la déclaration à la copie (PR 2), sans être affichée sur le télépho
 
 # Partie technique
 
-État lu : `dev` à `139c6e3`, avec la migration 16. La 17 est réservée au signalement des erreurs : ici, ce serait la **18**, ou le
-prochain numéro libre : la page de l'administrateur prendra sans doute celui-là.
+État lu : `dev` à `139c6e3`, avec la migration 16. La 17 est celle du signalement des erreurs, la 18
+celle de la connexion en deux étapes de la page de l'administrateur : ici, ce serait la **19**.
 
 ## La copie
 
@@ -216,7 +216,7 @@ peut pas lire cette version. La PR 2 n'envoie donc rien de nouveau : `accordComp
 la PR 3 doit dire à la tablette, à chaque échange, si l'accord donné est `2027-01-e` ou plus récent, et non retiré. C'est
 ce branchement qui commence l'envoi des copies complètes, et non la publication de la PR 2.
 
-## La base (migration 18)
+## La base (migration 19)
 
 1. **Code de reprise.** `invitations` reçoit la liste des enfants visés. `creer_code_reprise(p_gids)` : parent de la
    famille, accord valable, copie présente pour chaque enfant ; même durée et même usage unique que `creer_code()`. Un code
@@ -258,7 +258,7 @@ Chaque PR se publie seule. Le bouton n'apparaît qu'à la cinquième, quand l'an
 | --- | ------------------------------------------------------------------------- | -------------------- |
 | 1   | Texte de confidentialité et accord, avant d'envoyer toute nouvelle donnée | oui                  |
 | 2   | `dem`, `conn` et la marque dans la copie, avec le test de preuve          | non                  |
-| 3   | Migration 18, `relier-tablette`, tests SQL                                | non                  |
+| 3   | Migration 19, `relier-tablette`, tests SQL                                | non                  |
 | 4   | Ancienne tablette : numéro, état « parti », retraits neutralisés          | seulement si déplacé |
 | 5   | Nouvelle tablette et téléphone : tout le parcours                         | oui                  |
 | 6   | Rappel de sauvegarde sans compte (décision 8)                             | oui                  |

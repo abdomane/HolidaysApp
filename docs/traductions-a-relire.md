@@ -12,8 +12,45 @@ bloquent pas une publication.
 
 ## En attente
 
-354 lignes au 2026-12-28. Les textes datés du 2026-12-25 ou avant sont **déjà publiés sur les tablettes** (PR 71) : relire
+384 lignes au 2027-01-01. Les textes datés du 2026-12-25 ou avant sont **déjà publiés sur les tablettes** (PR 71) : relire
 d'abord ceux que lit l'enfant (mot du bonus, « Mon objectif », première page, écran des habitudes, feuille imprimée).
+
+### Connexion en deux étapes, page de l'administrateur (2027-01-01)
+
+Lue par le propriétaire seulement : ne bloque pas une publication.
+
+| Français                                                                                                                                             | Arabe                                                                                    | OK  |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | --- |
+| Connexion en deux étapes                                                                                                                             | تسجيل الدخول بخطوتين                                                                     |     |
+| Enregistrer ton premier appareil                                                                                                                     | تسجيل جهازك الأول                                                                        |     |
+| Enregistrer un autre appareil                                                                                                                        | تسجيل جهاز آخر                                                                           |     |
+| Il faut une application d’authentification sur cet appareil, par exemple Google Authenticator. Elle donne un code qui change toutes les 30 secondes. | يلزم تطبيق مصادقة على هذا الجهاز، مثل Google Authenticator. يعطي رمزًا يتغير كل 30 ثانية. |     |
+| Nom de l’appareil / Mon téléphone                                                                                                                    | اسم الجهاز / هاتفي                                                                       |     |
+| Si ton téléphone de parent utilise ce compte, il te redemandera ton mot de passe.                                                                    | إذا كان هاتفك كوالد يستعمل هذا الحساب، فسيطلب منك كلمة المرور من جديد.                   |     |
+| 1. Dans l’application d’authentification, ajoute un compte et scanne cette image.                                                                    | 1. في تطبيق المصادقة، أضف حسابًا وامسح هذه الصورة.                                        |     |
+| QR code à scanner                                                                                                                                    | رمز QR للمسح                                                                             |     |
+| Impossible de scanner ? Recopie cette clé :                                                                                                          | تعذّر المسح؟ انسخ هذا المفتاح:                                                            |     |
+| Ne montre cette image et cette clé à personne, et n’en garde pas de capture.                                                                         | لا تُظهر هذه الصورة ولا هذا المفتاح لأحد، ولا تحتفظ بلقطة شاشة لهما.                      |     |
+| 2. Tape le code que l’application affiche.                                                                                                           | 2. اكتب الرمز الذي يظهر في التطبيق.                                                      |     |
+| Code à 6 chiffres / Le code a 6 chiffres.                                                                                                            | الرمز المكوّن من 6 أرقام / الرمز مكوّن من 6 أرقام.                                         |     |
+| Continuer / Enregistrer cet appareil / Valider                                                                                                       | متابعة / تسجيل هذا الجهاز / تأكيد                                                        |     |
+| Ton code                                                                                                                                             | رمزك                                                                                     |     |
+| Ouvre l’application d’authentification sur un de tes appareils et tape le code affiché.                                                              | افتح تطبيق المصادقة على أحد أجهزتك واكتب الرمز الظاهر.                                   |     |
+| Plus aucun appareil ? La marche à suivre est dans le guide « Décors », partie « Appareils perdus ».                                                  | لم يعد لديك أي جهاز؟ الخطوات في دليل الزينة، قسم الأجهزة المفقودة.                       |     |
+| Un seul appareil : si tu le perds, tu ne pourras plus entrer ici. Enregistre le deuxième.                                                            | جهاز واحد فقط: إن فقدته فلن تستطيع الدخول إلى هنا. سجّل الجهاز الثاني.                    |     |
+| Mes appareils / Enregistré le … / Retirer / Aller aux décors                                                                                         | أجهزتي / سُجّل في … / إزالة / الذهاب إلى الزينة                                            |     |
+| Retirer cet appareil ? Ses codes ne marcheront plus. Vérifie d’abord que tu as l’autre avec toi.                                                     | هل تريد إزالة هذا الجهاز؟ لن تعمل رموزه بعد الآن. تأكد أولًا أن الجهاز الآخر معك.         |     |
+| Oui, retirer                                                                                                                                         | نعم، أزله                                                                                |     |
+| Appareil enregistré. / Appareil retiré.                                                                                                              | تم تسجيل الجهاز. / تمت إزالة الجهاز.                                                     |     |
+| Le dernier appareil ne se retire pas.                                                                                                                | لا يمكن إزالة الجهاز الأخير.                                                             |     |
+| Code incorrect. Attends le code suivant et vérifie que l’heure du téléphone est automatique.                                                         | الرمز غير صحيح. انتظر الرمز التالي وتأكد أن ساعة الهاتف مضبوطة تلقائيًا.                  |     |
+| Un appareil porte déjà ce nom. Choisis-en un autre.                                                                                                  | يوجد جهاز بهذا الاسم. اختر اسمًا آخر.                                                     |     |
+| Trop d’appareils enregistrés. Retires-en un d’abord.                                                                                                 | عدد الأجهزة المسجلة كبير. أزل أحدها أولًا.                                                |     |
+| Les codes sont désactivés dans Supabase : « Authentication », « Multi-Factor », « TOTP ».                                                            | الرموز معطّلة في إعدادات قاعدة البيانات. فعّلها من لوحة التحكم.                            |     |
+| Trop d’essais. Attends une minute.                                                                                                                   | محاولات كثيرة. انتظر دقيقة.                                                              |     |
+| La vérification n’a pas abouti. Recommence.                                                                                                          | لم تكتمل عملية التحقق. أعد المحاولة.                                                     |     |
+| Donne un nom à cet appareil.                                                                                                                         | أعطِ هذا الجهاز اسمًا.                                                                     |     |
+| Il faut de nouveau ton code. Reconnecte-toi.                                                                                                         | يلزم رمزك من جديد. سجّل الدخول مرة أخرى.                                                  |     |
 
 ### Politique et nouvel accord (2027-01-01)
 

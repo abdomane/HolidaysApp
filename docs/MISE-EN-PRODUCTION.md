@@ -8,8 +8,8 @@ elle seule. Claude ne demande et ne reçoit jamais un mot de passe.
 
 ## Où on en est
 
-**Au 2027-01-01.** Le dépôt contient 17 migrations. D'après les notes du projet (relève du 2026-12-29), **les 15
-premières sont en production** ; la 16 et la 17 ne sont installées nulle part, et la version du 2026-12-28 (PR 92) est publiée sur `https://zahrati.app/`. Ce n'est pas contrôlé
+**Au 2027-01-01.** Le dépôt contient 18 migrations. D'après les notes du projet (relève du 2026-12-29), **les 15
+premières sont en production** ; les 16, 17 et 18 ne sont installées nulle part, et la version du 2026-12-28 (PR 92) est publiée sur `https://zahrati.app/`. Ce n'est pas contrôlé
 dans Supabase : les cases plus bas restent vides tant que le propriétaire ou Claude ne l'a pas vu dans chaque projet
 (« Database » > « Migrations »). Une migration installée ne veut pas dire que son essai est fait.
 
@@ -180,6 +180,35 @@ rien ne s'affiche, et elle ne réessaie que le lendemain. Étude : [conception-e
 | `silence`                | la base ne répond pas : projet en pause, panne, ou migration 17 absente                        |
 
 Après `alerte`, ouvre « Erreurs techniques », et donne à Claude la version et l'endroit du code.
+
+**Migration 18 (connexion en deux étapes de la page `admin/`)**, après la 17, avec un « oui » pour chaque projet. Elle
+reprend deux fonctions des migrations 16 et 17 : sans elles, elle s'arrête et ne change rien. Ce qu'elle protège, et le
+choix du compte : [DECORS.md](DECORS.md), « Connexion en deux étapes ».
+
+**Ici, la page passe avant la base.** La nouvelle page marche avec ou sans la migration ; l'ancienne ne marche plus après.
+D'abord tout sur le projet de **test**, puis en production :
+
+1. [ ] 🤖 Vérifier que les migrations 16 et 17 sont installées.
+2. [ ] 🧑 Créer le compte à part de la page et lui donner le droit : [DECORS.md](DECORS.md), « Un compte à part pour la page ».
+3. [ ] 🧑 Supabase, « Authentication », réglages « Multi-Factor » : « TOTP » est activé (c'est le cas par défaut).
+4. [ ] 🤖 Publier la page : fusion dans `dev` (test), ou dans `main` (production).
+5. [ ] 🧑 **Aussitôt** : ouvrir la page, enregistrer les deux appareils, et vérifier que la liste n'en montre pas d'autre.
+6. [ ] 🧑 Se déconnecter, puis entrer une fois avec chaque appareil.
+7. [ ] 🧑 Retirer le droit à l'ancien compte. « Inviter une nouvelle famille » quitte alors ton téléphone.
+8. [ ] 🤖 Installer `20270101000018_deux_etapes.sql`.
+9. [ ] 🧑 Rouvrir la page : les décors, « Effacement des données » et « Erreurs techniques » s'ouvrent.
+10. [ ] 🧑 Sur le téléphone du parent : la famille s'ouvre sans code.
+
+**Si la migration est installée trop tôt** : rien n'est perdu et personne n'est enfermé dehors. L'ancienne page montre des
+décors vides et refuse d'enregistrer ; les tablettes gardent leurs décors. Il suffit de publier la nouvelle page, puis de
+reprendre à l'étape 5 : enregistrer un appareil ne dépend pas de la migration.
+
+**Revenir en arrière** : « SQL Editor ». Le mot de passe seul suffit alors de nouveau pour la base.
+
+```sql
+create or replace function private.administrateur_confirme() returns boolean
+language sql stable security definer set search_path = '' as $$ select private.est_administrateur() $$;
+```
 
 **Passer à zahrati.app** ([ADR 0006](adr/0006-zahrati-app.md)), après les migrations 11 à 14 (la 15 est venue ensuite,
 avec la publication du 2026-12-28). L'adresse répond : contrôlé le 2026-12-31. Les autres étapes sont à confirmer :

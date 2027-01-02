@@ -135,6 +135,21 @@ tbody th[scope='row'] {
 code {
   overflow-wrap: anywhere;
 }
+.qr {
+  display: block;
+  max-width: 100%;
+  margin: 0 auto;
+  background: #fff;
+}
+#cle {
+  font-size: 1.1em;
+  user-select: all;
+}
+#code {
+  font-size: 1.4em;
+  letter-spacing: 0.2em;
+  text-align: center;
+}
 .apercu {
   overflow: hidden;
   border-radius: 18px;

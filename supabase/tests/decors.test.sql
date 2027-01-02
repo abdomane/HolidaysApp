@@ -13,7 +13,7 @@ insert into public.parents (famille_id, compte_id, role) values
 
 -- L'administrateur
 set local role authenticated;
-set local request.jwt.claims = '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}';
+set local request.jwt.claims = '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated","aal":"aal2"}';
 select ok(public.je_suis_administrateur(), 'l''administrateur est reconnu');
 select lives_ok($$insert into public.decors
   (id, nom_fr, nom_ar, phrase_fr, phrase_ar, debut, fin, couleur_haut, couleur_bas, dessins, photo) values

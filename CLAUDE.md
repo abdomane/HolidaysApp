@@ -41,7 +41,7 @@ JavaScript sans framework, construit par Vite. `index.html` : la structure des �
 | `regles/` | Liens entre `core/` et l'état de la tablette, et libellés de l'enfant affiché |
 | `sync/` | `famille.js` (défis et malus partagés) et `supabase/` (liaison, envoi des copies, listes et plans, compte) |
 | `ui/` | Écrans (`views/`), fenêtres (`components/`), actions, événements, `styles/` |
-| `admin/` | Page des décors, réservée à l'administrateur (`docs/DECORS.md`) |
+| `admin/` | Page des décors, réservée à l'administrateur : mot de passe et code (`docs/DECORS.md`) |
 | `assets/`, `sw.js` | Images, modèle du service worker |
 
 `public/` : manifeste, polices, icônes. Les variables d'état réaffectées depuis un autre module passent par un
@@ -144,8 +144,9 @@ Les « tests de caractérisation » du lot L0 existent pour figer ces règles av
 - **Publié sur les tablettes** (`main`, PR 102, version `72d3508`, 2026-12-31) : `zahrati.app`, comptes et invitations,
   plusieurs groupes, défis créés sur le téléphone, puis (PR 93 à 100) fenêtre unique, code parent obligatoire, bascule,
   Jardin à deux onglets, sourates déjà connues, « Attend votre réponse », même bande sur toutes les pages.
-- **Bases** : 17 migrations dans le dépôt. La 16 (effacement automatique, `docs/securite/conception-effacement.md`) et la
-  17 (rapports techniques, `docs/securite/conception-erreurs.md`) ne sont installées nulle part. Les 15 premières sont en production d'après les notes du projet (2026-12-29) : à
+- **Bases** : 18 migrations dans le dépôt. La 16 (effacement automatique, `docs/securite/conception-effacement.md`), la
+  17 (rapports techniques, `docs/securite/conception-erreurs.md`) et la 18 (connexion en deux étapes de la page
+  `admin/`, `docs/DECORS.md`) ne sont installées nulle part. Les 15 premières sont en production d'après les notes du projet (2026-12-29) : à
   contrôler dans Supabase avant une publication qui en dépend.
 - **Lots de l'audit** : L0 à L4 et L7 sont publiés. L5 : le passé acquis (données en version 4) et le journal des
   étoiles (`src/core/journal.js`, dérivé et jamais enregistré, égal à `stars()`, encore utilisé par aucun écran ;

@@ -2,6 +2,7 @@
 import {readFile} from 'node:fs/promises';
 import {AID, decor} from '../fixtures/decors.js';
 import {AUJOURDHUI, enfant, famille} from '../fixtures/jeux.js';
+import {jeton} from '../support/jeton.js';
 import {fichierPublie} from '../support/publie.js';
 import {expect, test} from '../support/test.js';
 
@@ -30,7 +31,9 @@ async function preparer(page, base, donnees) {
     if (base.panne) return route.abort();
     if (table === 'token') {
       const ok = q.postDataJSON().password === 'un mot de passe d’essai';
-      return ok ? rendre(200, {access_token: 'a', refresh_token: 'r', expires_in: 3600}) : rendre(400, {});
+      return ok
+        ? rendre(200, {access_token: jeton('aal2'), refresh_token: 'r', expires_in: 3600})
+        : rendre(400, {});
     }
     if (table === 'je_suis_administrateur') return rendre(200, base.admin !== false);
     if (table === 'decors_publies') {

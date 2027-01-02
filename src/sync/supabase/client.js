@@ -145,6 +145,16 @@ export function connexion(projet, outils = {}) {
     },
     /* Le compte connecté : son adresse vient du serveur, elle n'est pas gardée sur l'appareil. */
     monCompte: () => avecSession('/auth/v1/user'),
+    /* La page de l'administrateur : ses appareils, et la session rendue après un code vérifié. Le niveau « aal2 »
+       (mot de passe et code) se lit dans le jeton pour choisir l'écran ; c'est la base qui le contrôle. */
+    compte: (chemin, options) => avecSession(`/auth/v1/${chemin}`, options),
+    remplacer: garder,
+    renouveler,
+    niveau: () =>
+      safely(() => {
+        const corps = lire().acces.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+        return JSON.parse(atob(corps)).aal;
+      }, '') || 'aal1',
     /* La session d'un lien reçu par e-mail : {acces, suite}. Elle est enregistrée une fois le mot de passe choisi. */
     compteDuLien: ({acces}) => envoyer('/auth/v1/user', {jeton: acces}),
     fermerLien: ({acces}) => fermer(acces),

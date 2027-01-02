@@ -1,5 +1,6 @@
 // L'administrateur suit l'effacement automatique depuis sa page : il lit, et ne peut rien lancer ni arrêter.
 import {AUJOURDHUI} from '../fixtures/jeux.js';
+import {jeton} from '../support/jeton.js';
 import {fichierPublie} from '../support/publie.js';
 import {expect, test} from '../support/test.js';
 
@@ -69,7 +70,8 @@ async function ouvrir(page, base) {
     const nom = new URL(q.url()).pathname.split('/').pop(),
       rendre = (status, json) => route.fulfill({status, headers: ENTETES, json});
     recues.push(`${q.method()} ${nom}`);
-    if (nom === 'token') return rendre(200, {access_token: 'a', refresh_token: 'r', expires_in: 3600});
+    if (nom === 'token')
+      return rendre(200, {access_token: jeton('aal2'), refresh_token: 'r', expires_in: 3600});
     if (nom === 'je_suis_administrateur') return rendre(200, true);
     if (nom === 'suivi_effacement')
       return base.suivi ? rendre(base.suivi.statut ?? 200, base.suivi.json) : route.abort();

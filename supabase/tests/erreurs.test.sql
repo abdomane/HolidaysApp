@@ -10,6 +10,11 @@ create function pg_temp.etre(p_qui text) returns void language sql as $$
   select set_config('request.jwt.claims', case when p_qui = '' then '{"role":"anon"}'
     else json_build_object('sub', p_qui, 'role', 'authenticated')::text end, true)
 $$;
+-- L'administrateur sur sa page : avec son code (migration 18).
+create function pg_temp.etre_administrateur() returns void language sql as $$
+  select set_config('request.jwt.claims',
+    '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated","aal":"aal2"}', true)
+$$;
 -- Une erreur vue il y a p_avant jours.
 create function pg_temp.vue(p_avant integer, p_endroit text, p_nombre integer default 1) returns void
 language sql as $$
@@ -85,7 +90,7 @@ select pg_temp.etre('aaaaaaaa-0000-0000-0000-000000000002');
 set local role authenticated;
 select throws_ok('select public.suivi_erreurs()', '42501', null, 'un parent ne lit rien');
 reset role;
-select pg_temp.etre('aaaaaaaa-0000-0000-0000-000000000001');
+select pg_temp.etre_administrateur();
 set local role authenticated;
 select is(public.suivi_erreurs() -> 'plein', 'true', 'le plafond atteint se voit');
 reset role;
