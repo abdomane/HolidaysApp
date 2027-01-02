@@ -31,7 +31,7 @@ Message :
   <p><a href="{{ .ConfirmationURL }}">اختيار كلمة المرور</a></p>
   <p>يُستعمل الرابط مرة واحدة فقط. إذا لم تطلبوا شيئًا، فتجاهلوا هذه الرسالة.</p>
 </div>
-<p>Zahrati - Muslim Kids Routine<br />hello.zahrati@gmail.com</p>
+<p>Zahrati - Muslim Kids Routine<br />hello@zahrati.app</p>
 ```
 
 ## Mot de passe oublié : « Reset password »
@@ -55,7 +55,7 @@ Message :
   <p><a href="{{ .ConfirmationURL }}">اختيار كلمة مرور جديدة</a></p>
   <p>إذا لم تطلبوا شيئًا، فتجاهلوا هذه الرسالة: لن تتغير كلمة المرور.</p>
 </div>
-<p>Zahrati - Muslim Kids Routine<br />hello.zahrati@gmail.com</p>
+<p>Zahrati - Muslim Kids Routine<br />hello@zahrati.app</p>
 ```
 
 ## Indésirables

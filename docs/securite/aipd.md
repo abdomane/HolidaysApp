@@ -29,7 +29,7 @@ pas faite.**
 | Programme complet                                                                                 | la tablette          | qui tient la tablette                              | jusqu'à « Tout effacer »                                 |
 | Adresse IP                                                                                        | Cloudflare, Supabase | ces prestataires                                   | selon leurs règles ; journaux Supabase 365 jours au plus |
 
-Prestataires : Supabase (comptes, base), Cloudflare (hébergement), Resend (envoi des e-mails ✅), Google par un compte Gmail
+Prestataires : Supabase (comptes, base), Cloudflare (hébergement, transfert des messages reçus 🔧), Resend (envoi des e-mails ✅), Google par un compte Gmail
 (messages reçus des parents ✅), MyMemory
 (traduction, seulement si le parent touche le bouton). Firebase est abandonné ; sa base est vide, d'après le propriétaire.
 

@@ -28,7 +28,7 @@ const photo = (page, nom) =>
 async function verifierPied(pied) {
   await expect(pied).toBeVisible();
   await expect(pied.locator('[data-act="cf-ouvrir"]')).toBeVisible();
-  await expect(pied.locator('a[href="mailto:hello.zahrati@gmail.com"]')).toBeVisible();
+  await expect(pied.locator('a[href="mailto:hello@zahrati.app"]')).toBeVisible();
   const liens = pied.locator('li a');
   await expect(liens).toHaveText(['Instagram', 'TikTok', 'YouTube', 'Facebook']);
   expect(await liens.evaluateAll(l => l.map(a => a.href))).toEqual(RESEAUX);

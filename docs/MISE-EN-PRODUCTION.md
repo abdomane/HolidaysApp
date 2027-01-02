@@ -58,7 +58,8 @@ d'e-mails, « J'ai un code » et « Mot de passe oublié » répondent par une e
 1. [x] 🧑 Créer le compte Gmail de l'application, avec un mot de passe d'application. Régler l'envoi (SMTP) dans Supabase,
        projet de test (2026-12-26 : une invitation est arrivée, dans les indésirables). Textes des e-mails :
        [MODELES-EMAIL.md](MODELES-EMAIL.md). **Depuis le 2027-01-02, Resend envoie les e-mails**, en test et en production,
-       expéditeur `hello@zahrati.app` ; Gmail reçoit les messages des parents. Ni mot de passe ni clé d'envoi dans le dépôt ou
+       expéditeur `hello@zahrati.app` ; c'est aussi l'adresse de
+       contact. À créer avant la production : son transfert vers Gmail, dans Cloudflare. Ni mot de passe ni clé d'envoi dans le dépôt ou
        dans une conversation.
 2. [ ] 🧑 Dans « Authentication » > « URL Configuration », autoriser seulement l'adresse de la version concernée :
        `https://dev.holidaysapp-dev.pages.dev/` (test) ou `https://zahrati.app/` (production).

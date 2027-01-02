@@ -80,7 +80,7 @@ for (const lang of ['fr', 'ar']) {
     await page.click('[data-act="fa-ouvrir"]');
     await photo(page, `cf-accueil-${lang}`);
     await page.click('#sf-pied [data-act="cf-ouvrir"]');
-    await expect(fenetre(page)).toContainText('hello.zahrati@gmail.com');
+    await expect(fenetre(page)).toContainText('hello@zahrati.app');
     await expect(fenetre(page)).toContainText('Abderrahman LAKEHAL');
     await expect(fenetre(page).locator('h3')).toHaveCount(11);
     await expect(fenetre(page)).not.toContainText('[');

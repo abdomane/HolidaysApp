@@ -84,7 +84,8 @@ famille, la tienne comprise. Le suivi sur le téléphone reste fermé jusque-là
 ### Resend, pour les e-mails : en service depuis le 2027-01-02
 
 Resend envoie les e-mails à la place de Gmail, en test et en production, d'après le propriétaire. Expéditeur :
-`hello@zahrati.app`. Gmail reçoit les messages des parents. Pages lues le 2027-01-01 :
+`hello@zahrati.app`. Les parents écrivent à cette même
+adresse : Cloudflare transfère leurs messages vers la boîte Gmail. Pages lues le 2027-01-01 :
 
 | Fait                                                                                                          | Source                       |
 | ------------------------------------------------------------------------------------------------------------- | ---------------------------- |
@@ -100,6 +101,10 @@ Les modèles actuels ([MODELES-EMAIL.md](../MODELES-EMAIL.md)) ne contiennent au
 tout nouveau message, celui de l'invitation compris.
 
 - [ ] 🧑 Enregistrer le contrat et la liste des sous-traitants, hors du dépôt.
+- [ ] 🧑 **Avant la production** : créer dans Cloudflare le transfert de `hello@zahrati.app` vers Gmail et essayer un message. Le
+      2027-01-02, le domaine n'a pas de serveur de réception (MX) : un message envoyé à cette adresse se perd.
+- [ ] 🧑 **NON VÉRIFIÉ** : ce que Cloudflare garde des messages transférés, et combien de temps. Sa documentation dit
+      seulement qu'il les transmet en temps réel. Une réponse écrite depuis Gmail part de l'adresse Gmail.
 
 ## Point 2 : politique de confidentialité, avec un contact
 

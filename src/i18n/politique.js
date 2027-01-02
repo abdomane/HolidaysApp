@@ -149,8 +149,9 @@ const parties = () => [
         '<b>Google (Gmail)</b>: يستقبل رسائلكم عندما تكتبون إلينا.',
       ),
       L(
-        '<b>Cloudflare</b> : hébergement de l’application, adresse IP des visiteurs.',
-        '<b>Cloudflare</b>: استضافة التطبيق، وعنوان IP للزوار.',
+        '<b>Cloudflare</b> : hébergement de l’application, adresse IP des visiteurs. ' +
+          'Il transmet aussi à notre boîte Gmail les messages que vous nous écrivez.',
+        '<b>Cloudflare</b>: استضافة التطبيق، وعنوان IP للزوار. وينقل أيضًا إلى صندوق بريدنا في Gmail الرسائل التي تكتبونها إلينا.',
       ),
       L(
         '<b>MyMemory</b> : seulement si vous touchez « Proposer une traduction ». Le texte saisi lui est envoyé et peut être ' +

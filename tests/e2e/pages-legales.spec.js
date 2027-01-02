@@ -20,7 +20,7 @@ for (const [fichier, fr, ar, mots] of [
     await expect(page.locator('#ar')).toHaveCSS('direction', 'rtl');
     for (const m of mots) await expect(page.locator('#fr')).toContainText(m);
     for (const l of ['fr', 'ar'])
-      await expect(page.locator(`#${l} a[href^="mailto:"]`).first()).toHaveText('hello.zahrati@gmail.com');
+      await expect(page.locator(`#${l} a[href^="mailto:"]`).first()).toHaveText('hello@zahrati.app');
     await expect(page.locator('#ar')).not.toContainText('Vous');
     await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
     expect(await page.locator('html').evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
@@ -53,6 +53,9 @@ test('la politique dit que Resend envoie les e-mails, et que Gmail reçoit ceux 
   page,
 }) => {
   await page.goto('/confidentialite.html');
+  await expect(page.locator('body')).not.toContainText('@gmail.com');
+  await expect(page.locator('#fr li', {hasText: 'Cloudflare'})).toContainText('transmet aussi');
+  await expect(page.locator('#ar li', {hasText: 'Cloudflare'})).toContainText('وينقل أيضًا');
   for (const [l, gmail, textes] of [
     [
       '#fr',
