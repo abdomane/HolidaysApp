@@ -1,5 +1,6 @@
 /* La page de l'administrateur : les décors de toutes les tablettes, sans publier de version, le suivi de
-   l'effacement automatique (effacement.js) et les erreurs techniques (erreurs.js). On y entre avec un mot de passe et
+   l'effacement automatique (effacement.js), les erreurs techniques (erreurs.js) et l'invitation des familles
+   (invitations.js). On y entre avec un mot de passe et
    un code (deux-etapes.js). À part de l'application : elle n'est ni dans son poids, ni dans ce qui marche hors
    connexion. La base vérifie le droit et le code à chaque demande. */
 import {add, today} from '../core/dates.js';
@@ -16,6 +17,7 @@ import {projetPour, versionEssai} from '../sync/supabase/projets.js';
 import {deuxEtapes} from './deux-etapes.js';
 import {ecranEffacement} from './effacement.js';
 import {ecranErreurs} from './erreurs.js';
+import {invitations} from './invitations.js';
 import {reduire} from './photo.js';
 
 const $ = s => document.querySelector(s);
@@ -121,6 +123,7 @@ const ECRANS = {
         )
         .join('')}
       <button type="button" class="plein" data-act="ajouter">${L('Ajouter un décor', 'إضافة زينة')}</button>
+      <button type="button" data-act="invitations">${L('Inviter une famille', 'دعوة عائلة')}</button>
       <button type="button" data-act="effacement">${L('Effacement des données', 'حذف البيانات')}</button>
       <button type="button" data-act="erreurs">${L('Erreurs techniques', 'الأخطاء التقنية')}</button>
       <button type="button" data-act="appareils">${L('Mes appareils', 'أجهزتي')}</button>
@@ -344,8 +347,11 @@ const etapes = deuxEtapes({
   charger,
   emetteur: versionEssai(location.hostname, __PROJET__) ? 'Zahrati (essai)' : 'Zahrati',
 });
-Object.assign(ECRANS, etapes.ecrans);
-Object.assign(TITRES, etapes.titres);
+const familles = invitations({client, montrer, dire, panne});
+Object.assign(ECRANS, etapes.ecrans, familles.ecrans);
+Object.assign(TITRES, etapes.titres, familles.titres);
+/* les gestes qui parlent à la base : un seul à la fois */
+const gestes = Object.entries({...etapes.gestes, ...familles.gestes});
 
 const ouvrir = id => {
   etat.id = id;
@@ -365,7 +371,8 @@ const ACTIONS = {
   effacement: () => seul(() => suivre('effacement')),
   erreurs: () => seul(() => suivre('erreurs')),
   ...etapes.ouvertures,
-  ...Object.fromEntries(Object.entries(etapes.gestes).map(([nom, geste]) => [nom, () => seul(geste)])),
+  ...familles.ouvertures,
+  ...Object.fromEntries(gestes.map(([nom, geste]) => [nom, b => seul(() => geste(b))])),
   'sans-photo'() {
     etat.photo = '';
     $('#fichier').value = '';
@@ -383,7 +390,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('submit', e => {
   e.preventDefault();
-  seul({connexion: entrer, fiche: enregistrer, ...etapes.formulaires}[e.target.id]);
+  seul({connexion: entrer, fiche: enregistrer, ...etapes.formulaires, ...familles.formulaires}[e.target.id]);
 });
 document.addEventListener('input', async e => {
   if (etat.ecran !== 'fiche') return;

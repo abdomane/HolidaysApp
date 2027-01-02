@@ -28,8 +28,9 @@ insert into public.copies (famille_id, enfant_gid, contenu, version_format, appa
   ('fa000000-0000-0000-0000-000000000000', 'enfantA1', '{"v":1}', 3, 'da000000-0000-0000-0000-000000000000');
 insert into private.administrateurs (compte_id) values ('aaaaaaaa-0000-0000-0000-0000000000a1');
 
+-- aal2 : sans code vérifié, l'administrateur ne crée plus de code « nouvelle » (migration 19).
 create function pg_temp.etre(p_id text) returns void language sql as $$
-  select set_config('request.jwt.claims', json_build_object('sub', p_id, 'role', 'authenticated')::text, true)
+  select set_config('request.jwt.claims', json_build_object('sub', p_id, 'role', 'authenticated', 'aal', 'aal2')::text, true)
 $$;
 create function pg_temp.empreinte(p_code text) returns text language sql as $$
   select encode(sha256(convert_to(p_code, 'UTF8')), 'hex')

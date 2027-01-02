@@ -4,7 +4,7 @@
 import {ORIGINE_ESSAI, empreinteDe, originesPour} from '../relier-tablette/traiter.js';
 
 const CODE = /^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{16}$/;
-const ADRESSE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
+export const ADRESSE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
 
 // Où mène le lien de l'e-mail : fixé ici, jamais reçu de l'appelant.
 export const retourPour = url =>

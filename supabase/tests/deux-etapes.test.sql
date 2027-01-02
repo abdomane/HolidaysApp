@@ -67,8 +67,8 @@ select ok(public.je_suis_administrateur(), 'la page peut lui demander son code :
 select is(public.mes_parents() -> 'administrateur', 'true', 'son téléphone le reconnaît encore');
 select isnt_empty('select 1 from public.familles', 'son téléphone lit sa famille sans code');
 select lives_ok($$select public.creer_code()$$, 'et relie une tablette');
-select lives_ok($$select public.creer_invitation_parent('nouvelle')$$,
-  'et invite une nouvelle famille, jusqu''à ce que ce geste passe sur la page');
+select throws_ok($$select public.creer_invitation_parent('nouvelle')$$, '42501', null,
+  'mais n''invite plus de nouvelle famille : ce geste est sur la page (migration 19)');
 select throws_ok('select public.supprimer_mon_compte()', '23514', 'administrateur',
   'mot de passe seul : le compte administrateur ne se supprime pas');
 select pg_temp.etre(:admin, 'aal2');

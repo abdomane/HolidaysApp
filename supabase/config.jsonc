@@ -459,6 +459,10 @@
     "accepter-invitation": {
       "verify_jwt": false,
     },
+    // la fonction transmet la session de l'appelant à la base, qui la vérifie et exige un code (aal2)
+    "inviter-famille": {
+      "verify_jwt": false,
+    },
   },
 
   "edge_runtime": {

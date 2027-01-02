@@ -111,7 +111,6 @@ export const ERREURS = {
     ),
   adresse: () => L('Vérifiez l’adresse e-mail.', 'تحققوا من البريد الإلكتروني.'),
   famillePleine: () => L('Votre famille a déjà 4 parents.', 'في عائلتكم أربعة حسابات للوالدين.'),
-  plusDePlace: () => L('Il n’y a plus de place pour une nouvelle famille.', 'لم يعد هناك مكان لعائلة جديدة.'),
   dejaRattache: () => L('Cette personne a déjà une famille.', 'لهذا الشخص عائلة من قبل.'),
   dejaMembre: () => L('Votre famille est déjà dans ce groupe.', 'عائلتكم في هذه المجموعة بالفعل.'),
   tropDeCodes: () =>
