@@ -1,6 +1,8 @@
 # Conception : retrouver son enfant sur une nouvelle tablette
 
-**Statut : les neuf choix sont validés par le propriétaire le 2027-01-01.** La PR 1 du découpage (texte et accord) est codée. Les textes arabes restent à relire : l'accord porte sur les neuf choix, pas sur eux.
+**Statut : les neuf choix sont validés par le propriétaire le 2027-01-01.** Les PR 1 (texte
+et accord) et 2 (copie complète) du découpage sont codées. Les textes arabes restent à relire : l'accord porte sur les neuf
+choix, pas sur eux.
 
 Les maquettes sont dans [`docs/design/nouvelle-tablette/`](design/nouvelle-tablette/), avec des prénoms inventés et sans
 vrai code.
@@ -193,7 +195,8 @@ ajoute la déclaration à la copie (PR 2), sans être affichée sur le télépho
 
 # Partie technique
 
-État lu : `dev` à `139c6e3`, avec la migration 16. La 17 est réservée au signalement des erreurs : ici, ce serait la **18**.
+État lu : `dev` à `139c6e3`, avec la migration 16. La 17 est réservée au signalement des erreurs : ici, ce serait la **18**, ou le
+prochain numéro libre : la page de l'administrateur prendra sans doute celui-là.
 
 ## La copie
 
@@ -207,6 +210,11 @@ ajoute la déclaration à la copie (PR 2), sans être affichée sur le télépho
   jusqu'au premier échange.
 - Taille mesurée sur des données fabriquées : 13 Ko pour un plan de 16 jours, 102 Ko pour 4 plans de 30 jours, 549 Ko
   pour 12 plans de 62 jours et 3000 gains. La base accepte 1 Mo.
+
+**Ce qui retient la copie complète.** La base accepte tout accord non retiré, quelle que soit sa version, et une tablette ne
+peut pas lire cette version. La PR 2 n'envoie donc rien de nouveau : `accordComplet` (`envoi.js`) vaut faux. La migration de
+la PR 3 doit dire à la tablette, à chaque échange, si l'accord donné est `2027-01-e` ou plus récent, et non retiré. C'est
+ce branchement qui commence l'envoi des copies complètes, et non la publication de la PR 2.
 
 ## La base (migration 18)
 
@@ -255,8 +263,9 @@ Chaque PR se publie seule. Le bouton n'apparaît qu'à la cinquième, quand l'an
 | 5   | Nouvelle tablette et téléphone : tout le parcours                         | oui                  |
 | 6   | Rappel de sauvegarde sans compte (décision 8)                             | oui                  |
 
-La migration s'installe en production avant la publication de la PR 4. Entre la PR 2 et la PR 5, les tablettes envoient
-des copies complètes : plus ce temps est long, plus la première reprise sera sûre. À corriger avec la PR 5 : la phrase
+La migration s'installe en production avant la publication de la PR 4. Entre la PR 3 et la PR 5, les tablettes
+des familles qui ont donné le nouvel accord envoient des copies complètes : plus ce temps est long, plus la première reprise
+sera sûre. À corriger avec la PR 5 : la phrase
 « La copie en ligne n'est pas une sauvegarde » dans `docs/securite/conception-supabase.md` et
 `docs/MISE-EN-PRODUCTION.md`, puis `aipd.md` et `rgpd-dossier.md`.
 
