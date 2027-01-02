@@ -38,14 +38,14 @@ La base l'exige elle-même (migration 18) : une session ouverte au mot de passe 
 le suivi de l'effacement, ni les erreurs. L'ordre d'installation est dans
 [MISE-EN-PRODUCTION.md](MISE-EN-PRODUCTION.md), « Migration 18 ».
 
-| Avec le mot de passe seul, quelqu'un peut…       | Aucun appareil enregistré | Un appareil au moins       |
-| ------------------------------------------------ | ------------------------- | -------------------------- |
-| lire ou changer ce que la page règle             | non, après la migration   | non, après la migration    |
-| enregistrer **son** appareil, puis tout faire    | **oui**                   | non, Supabase refuse       |
-| retirer un appareil, changer le mot de passe     | sans objet, oui           | non, Supabase refuse       |
-| supprimer le compte administrateur               | non                       | non                        |
-| lire et régler la famille de ce compte           | oui                       | oui : le téléphone le fait |
-| inviter une nouvelle famille depuis le téléphone | oui                       | oui, jusqu'au lot 2        |
+| Avec le mot de passe seul, quelqu'un peut…    | Aucun appareil enregistré  | Un appareil au moins       |
+| --------------------------------------------- | -------------------------- | -------------------------- |
+| lire ou changer ce que la page règle          | non, après la migration    | non, après la migration    |
+| enregistrer **son** appareil, puis tout faire | **oui**                    | non, Supabase refuse       |
+| retirer un appareil, changer le mot de passe  | sans objet, oui            | non, Supabase refuse       |
+| supprimer le compte administrateur            | non                        | non                        |
+| lire et régler la famille de ce compte        | oui                        | oui : le téléphone le fait |
+| inviter une nouvelle famille                  | non, après la migration 19 | non, après la migration 19 |
 
 La deuxième ligne est le risque qui reste : tant qu'aucun appareil n'est enregistré, le premier qui a le mot de passe peut
 enregistrer le sien, même sans passer par la page. Il faut donc enregistrer le premier appareil **dès que la page est
@@ -76,8 +76,9 @@ Avec une autre adresse pour la page, le téléphone n'est jamais touché. 🧑 P
 2. « SQL Editor » : `supabase/outils/nommer-administrateur.sql`, avec cette adresse.
 3. Enregistrer ses deux appareils sur la page.
 4. Retirer le droit à l'ancien compte (même fichier, dernière ligne). **Ne pas l'oublier** : administrateur sans appareil,
-   il garderait la porte de la deuxième ligne du tableau. « Inviter une nouvelle famille » quitte alors son téléphone,
-   et rien ne le remplace avant l'invitation depuis la page (lot 2).
+   il garderait la porte de la deuxième ligne du tableau. « Inviter une nouvelle famille » quitte alors son téléphone :
+   c'est la page qui invite, une fois la migration 19 installée
+   ([conception-inviter-famille.md](securite/conception-inviter-famille.md)).
 
 ### Appareils perdus
 
