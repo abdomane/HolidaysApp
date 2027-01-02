@@ -60,13 +60,15 @@ const CODES = ['1'.repeat(64), '2'.repeat(64)];
 
 const parent = (sql, id = PARENT) => ({role: 'authenticated', id, sql});
 const tablette = sql => parent(sql, TABLETTE);
-const serveur = sql => ({role: 'service_role', id: '', sql});
+const serveur = sql => ({role: 'service_role', sql});
 
-/* Les quatre commandes partent ensemble ; la connexion les fait dans l'ordre. */
+/* Les quatre commandes partent ensemble ; la connexion les fait dans l'ordre. aal2 : l'administrateur a donné son code. */
 function agir(session, {role, id, sql}) {
   session.sql('begin');
   session.sql(`set local role ${role}`);
-  session.sql(`select set_config('request.jwt.claims', '${JSON.stringify({sub: id, role})}', true)`);
+  session.sql(
+    `select set_config('request.jwt.claims', '${JSON.stringify({sub: id, role, aal: 'aal2'})}', true)`,
+  );
   return session.sql(sql);
 }
 
