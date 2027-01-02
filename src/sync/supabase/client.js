@@ -155,6 +155,9 @@ export function connexion(projet, outils = {}) {
         const corps = lire().acces.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
         return JSON.parse(atob(corps)).aal;
       }, '') || 'aal1',
+    /* Un lien direct, {type, jeton}, échangé contre sa session. Il ne sert qu'une fois : seulement après un geste. */
+    ouvrirLien: ({type, jeton}) =>
+      envoyer('/auth/v1/verify', {methode: 'POST', corps: {type, token_hash: jeton}}),
     /* La session d'un lien reçu par e-mail : {acces, suite}. Elle est enregistrée une fois le mot de passe choisi. */
     compteDuLien: ({acces}) => envoyer('/auth/v1/user', {jeton: acces}),
     fermerLien: ({acces}) => fermer(acces),

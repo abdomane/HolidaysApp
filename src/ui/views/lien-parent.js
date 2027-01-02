@@ -1,5 +1,6 @@
 /* Le lien reçu par e-mail (invitation, ou mot de passe oublié) : le parent choisit son mot de passe, puis son suivi
-   s'ouvre. La session du lien reste en mémoire : rien n'est enregistré sur l'appareil avant le nouveau mot de passe. */
+   s'ouvre. Un lien direct n'est utilisé qu'après « Continuer » : certaines messageries ouvrent les liens toutes seules.
+   La session du lien reste en mémoire : rien n'est enregistré sur l'appareil avant le nouveau mot de passe. */
 import {esc} from '../../core/texte.js';
 import {safely} from '../../core/outils.js';
 import {L} from '../../i18n/langue.js';
@@ -23,6 +24,17 @@ const boutonConnexion = () =>
   `<button class="btn2" type="button" data-act="lp-fin">${L('Se connecter', 'تسجيل الدخول')}</button>`;
 
 const PAGES = {
+  geste: ({lien}) => `<div class="card"><h2>${
+    lien.type === 'invite'
+      ? L('Bienvenue dans Zahrati', 'مرحبًا بكم في «زهرتي»')
+      : L('Nouveau mot de passe', 'كلمة مرور جديدة')
+  }</h2>
+    <p class="lead2">${L(
+      'Touchez « Continuer » pour choisir votre mot de passe. Le lien ne sert qu’une fois.',
+      'المسوا «متابعة» لاختيار كلمة المرور. يُستعمل الرابط مرة واحدة فقط.',
+    )}</p>
+    <button class="btn" type="button" data-act="lp-encore">${L('Continuer', 'متابعة')}</button>
+    <button class="lnk" type="button" data-act="lp-fin">${L('Annuler', 'إلغاء')}</button></div>`,
   lecture: () => `<div class="card"><p>${L('Ouverture du lien…', 'جارٍ فتح الرابط…')}</p></div>`,
   perime() {
     const texte = L(
@@ -31,7 +43,9 @@ const PAGES = {
       'يُستعمل مرة واحدة ولوقت قصير. اطلبوا رابطًا جديدًا. وإذا سبق أن اخترتم كلمة المرور فسجّلوا الدخول.',
     );
     return `<div class="card"><h2>${L('Ce lien n’est plus valable', 'هذا الرابط لم يعد صالحًا')}</h2>
-      <p class="lead2">${texte}</p>${boutonConnexion()}</div>`;
+      <p class="lead2">${texte}</p>
+      <button class="btn" type="button" data-act="fa-oublie">${L('Recevoir un nouveau lien', 'استلام رابط جديد')}</button>
+      ${boutonConnexion()}</div>`;
   },
   panne: ({raison}) => `<div class="card"><p class="warn" role="alert">${ERREURS[raison]()}</p>
     <button class="btn" data-act="lp-encore">${L('Réessayer', 'إعادة المحاولة')}</button></div>`,
@@ -68,10 +82,17 @@ const montrer = (page, etat = {}) => {
   afficherPage(() => PAGES[page](ui.lien));
 };
 
+/* Le geste du parent, ou « Réessayer » : un lien direct est d'abord échangé contre sa session. */
 export async function ouvrirLien() {
-  const {lien} = ui.lien;
+  let {lien} = ui.lien;
   if (lien.perime) return montrer('perime');
   montrer('lecture');
+  if (lien.jeton) {
+    const o = await compte.ouvrirLien(lien);
+    if (ui.lien?.lien !== lien) return o.ok && compte.oublierLien(o.lien); // un autre lien a été ouvert entre-temps
+    if (!o.ok) return o.raison === 'lien' ? montrer('perime') : montrer('panne', {raison: o.raison});
+    lien = ui.lien.lien = o.lien;
+  }
   const r = await compte.compteDuLien(lien);
   if (ui.lien?.lien !== lien) return; // un autre lien a été ouvert entre-temps
   if (r.ok) return montrer('pret', {email: r.email});
@@ -82,15 +103,22 @@ export async function ouvrirLien() {
 export function recevoirLien(lien) {
   if (!st.ok) {
     ui.lien = {lien};
-    return ouvrirLien();
+    return lien.jeton ? montrer('geste') : ouvrirLien();
   }
-  if (!lien.perime) compte.oublierLien(lien);
-  const texte = L(
-    'Cet appareil contient des profils d’enfants : le compte d’un parent ne s’y ouvre pas. Rien n’a changé ici. ' +
-      'Demandez un nouveau lien, puis ouvrez-le sur un téléphone sans profil d’enfant, ou dans un autre navigateur.',
-    'يحتوي هذا الجهاز على ملفات أطفال، ولا يُفتح فيه حساب أحد الوالدين. لم يتغير شيء هنا. ' +
-      'اطلبوا رابطًا جديدًا، ثم افتحوه على هاتف بلا ملفات أطفال، أو في متصفح آخر.',
-  );
+  if (lien.acces) compte.oublierLien(lien);
+  const texte = lien.jeton
+    ? L(
+        'Cet appareil contient des profils d’enfants : le compte d’un parent ne s’y ouvre pas. Rien n’a changé ici. ' +
+          'Votre lien reste valable : ouvrez-le sur un téléphone sans profil d’enfant, ou dans un autre navigateur.',
+        'يحتوي هذا الجهاز على ملفات أطفال، ولا يُفتح فيه حساب أحد الوالدين. لم يتغير شيء هنا. ' +
+          'ما زال رابطكم صالحًا: افتحوه على هاتف بلا ملفات أطفال، أو في متصفح آخر.',
+      )
+    : L(
+        'Cet appareil contient des profils d’enfants : le compte d’un parent ne s’y ouvre pas. Rien n’a changé ici. ' +
+          'Demandez un nouveau lien, puis ouvrez-le sur un téléphone sans profil d’enfant, ou dans un autre navigateur.',
+        'يحتوي هذا الجهاز على ملفات أطفال، ولا يُفتح فيه حساب أحد الوالدين. لم يتغير شيء هنا. ' +
+          'اطلبوا رابطًا جديدًا، ثم افتحوه على هاتف بلا ملفات أطفال، أو في متصفح آخر.',
+      );
   openSheet(`<h2 id="sht">${L('Ce lien est pour un parent', 'هذا الرابط لأحد الوالدين')}</h2>
     <p class="lead">${texte}</p>
     <button class="btn" data-act="close">${L('J’ai compris', 'فهمت')}</button>`);
@@ -123,6 +151,6 @@ export async function choisirMotDePasse(formulaire) {
 export function quitterLien() {
   const {lien} = ui.lien;
   ui.lien = null;
-  if (!lien.perime) compte.oublierLien(lien);
+  if (lien.acces) compte.oublierLien(lien);
   ouvrirSuivi();
 }

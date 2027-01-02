@@ -74,7 +74,6 @@ const REFUS_GRANDE_FAMILLE = {
 const REFUS_INVITATION = {
   'trop de codes': 'tropDeCodes',
   'famille pleine': 'famillePleine',
-  'plus de place': 'plusDePlace',
   'déjà rattaché': 'dejaRattache',
   'invitation introuvable': 'demandePartie',
 };
@@ -156,6 +155,15 @@ export function compteParent(projet, outils = {}) {
       return (r.ok && r.donnees?.email) || '';
     },
 
+    /* Un lien direct, {type, jeton}, utilisé maintenant. {ok: true, lien} : sa session, {type, acces, suite} ; ou
+       {ok: false, raison}, comme compteDuLien. */
+    async ouvrirLien({type, jeton}) {
+      const r = await client.ouvrirLien({type, jeton});
+      const {access_token: acces, refresh_token: suite} = r.donnees || {};
+      return r.ok && acces && suite
+        ? {ok: true, lien: {type, acces, suite}}
+        : {ok: false, raison: r.ok ? 'serveur' : refusDuLien(r)};
+    },
     /* Le lien d'un e-mail, {acces, suite} : à qui est ce compte ? {ok: true, email}, ou {ok: false, raison} :
        lien (utilisé, trop vieux), limite, reseau, serveur. */
     async compteDuLien(lien) {
@@ -314,9 +322,12 @@ export function compteParent(projet, outils = {}) {
       return /^[A-Z2-9]{12}$/.test(code) ? {ok: true, code} : {ok: false, raison: 'serveur'};
     },
 
-    /* Inviter un parent (genre : rejoindre ou nouvelle). {ok: true, code} : 16 caractères, gardé nulle part. */
-    async creerInvitation(genre) {
-      const r = await client.rest('rpc/creer_invitation_parent', {methode: 'POST', corps: {p_genre: genre}});
+    /* Inviter l'autre parent de la famille. {ok: true, code} : 16 caractères, gardé nulle part. */
+    async creerInvitation() {
+      const r = await client.rest('rpc/creer_invitation_parent', {
+        methode: 'POST',
+        corps: {p_genre: 'rejoindre'},
+      });
       if (r.ok && /^[A-Z2-9]{16}$/.test(r.donnees)) return {ok: true, code: r.donnees};
       const raison = REFUS_INVITATION[r.donnees?.message];
       return raison ? {ok: false, raison} : r.ok ? {ok: false, raison: 'serveur'} : echec(r);
