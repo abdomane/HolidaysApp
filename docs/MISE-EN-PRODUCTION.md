@@ -240,6 +240,10 @@ language sql stable security definer set search_path = '' as $$ select private.e
 **avant** l'application. La 20 : l'accord le plus récent reste celui de la famille, même si un téléphone garde l'ancienne
 application. La 21 : un envoi de la tablette et une décision du parent se font l'un après l'autre.
 
+Si la même publication apporte aussi la page de la migration 18, l'ordre de la 18 commande : 16, 17, publier, enregistrer les
+appareils, puis 18, 19, 20 et 21 le même jour. La nouvelle application marche sans la 20 ni la 21, mais leurs protections
+manquent jusque-là.
+
 1. [ ] 🤖 Installer `20270102000020_accord_recent.sql`, puis `20270102000021_actions_ordonnees.sql`, sur le projet de **test**.
 2. [ ] 🤖 Publier l'application aussitôt (fusion dans `dev`). Entre les deux, un téléphone qui a déjà l'accord `2027-01-e` ne
        peut pas demander le retrait : il affiche « Le service a un problème ».
