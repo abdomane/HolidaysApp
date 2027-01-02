@@ -17,18 +17,12 @@ d'abord ceux que lit l'enfant (mot du bonus, « Mon objectif », première page,
 
 ### Inviter une famille, et le lien des e-mails (2027-01-02)
 
-**À valider avant de coller les modèles** ([MODELES-EMAIL.md](MODELES-EMAIL.md)) ou d'inviter quelqu'un : un parent les lit.
+Les textes lus par les parents sont validés (2027-01-02, [traductions-relues.md](traductions-relues.md)). Reste la salutation,
+déjà employée dans les autres e-mails :
 
-| Où                   | Français                                                                                                         | Arabe                                                                           | OK  |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | --- |
-| E-mail, objet        | Zahrati : votre invitation                                                                                       | زهرتي: دعوة لكم                                                                 |     |
-| E-mail               | Bonjour,                                                                                                         | السلام عليكم،                                                                   |     |
-| E-mail               | Vous êtes invité à rejoindre Zahrati, l'application qui aide les enfants à suivre leurs missions de chaque jour. | أنتم مدعوون إلى «زهرتي»، التطبيق الذي يساعد الأطفال على متابعة مهامهم اليومية.  |     |
-| E-mail               | Le lien ne sert qu'une fois. Si vous ne savez pas qui vous invite, ignorez ce message.                           | يُستعمل الرابط مرة واحدة فقط. إذا كنتم لا تعرفون من دعاكم، فتجاهلوا هذه الرسالة. |     |
-| Lien ouvert          | Nouveau mot de passe                                                                                             | كلمة مرور جديدة                                                                 |     |
-| Lien ouvert          | Touchez « Continuer » pour choisir votre mot de passe. Le lien ne sert qu’une fois.                              | المسوا «متابعة» لاختيار كلمة المرور. يُستعمل الرابط مرة واحدة فقط.               |     |
-| Lien périmé          | Recevoir un nouveau lien                                                                                         | استلام رابط جديد                                                                |     |
-| Appareil d’un enfant | Votre lien reste valable : ouvrez-le sur un téléphone sans profil d’enfant, ou dans un autre navigateur.         | ما زال رابطكم صالحًا: افتحوه على هاتف بلا ملفات أطفال، أو في متصفح آخر.          |     |
+| Où     | Français | Arabe         | OK  |
+| ------ | -------- | ------------- | --- |
+| E-mail | Bonjour, | السلام عليكم، |     |
 
 Page de l'administrateur, lue par le propriétaire seulement : ne bloque pas une publication.
 
@@ -131,7 +125,6 @@ Ajouté le 2027-01-01, sous « Qui peut les voir » :
 | Français                                                                                                                                                                                                                                                       | Arabe                                                                                                                                                                                                                              | OK  |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
 | Resend (États-Unis) : envoie les e-mails de l’application. Il reçoit votre adresse et le contenu de ces messages, et les garde 30 jours aux États-Unis, avec les clauses types de la Commission européenne. Ces e-mails ne contiennent aucune donnée d’enfant. | Resend (الولايات المتحدة): يرسل رسائل التطبيق الإلكترونية. يتلقى بريدكم الإلكتروني ومحتوى هذه الرسائل، ويحتفظ بها 30 يومًا في الولايات المتحدة، وفق البنود النموذجية للمفوضية الأوروبية. لا تتضمن هذه الرسائل أي بيانات عن الأطفال. |     |
-| Cloudflare : … Il transmet aussi à notre boîte Gmail les messages que vous nous écrivez.                                                                                                                                                                       | Cloudflare: … وينقل أيضًا إلى صندوق بريدنا في Gmail الرسائل التي تكتبونها إلينا.                                                                                                                                                    |     |
 | Google (Gmail) : reçoit vos messages quand vous nous écrivez.                                                                                                                                                                                                  | Google (Gmail): يستقبل رسائلكم عندما تكتبون إلينا.                                                                                                                                                                                 |     |
 
 ### Rapports techniques (2027-01-01)

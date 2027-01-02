@@ -1,7 +1,8 @@
 # Les e-mails de Zahrati
 
 À coller dans Supabase, « Authentication » > « Emails » > « Templates », sur le projet de test **et** sur celui de
-production. L'arabe reste à relire ([liste](traductions-a-relire.md)).
+production. Invitation : arabe validé le
+2027-01-02. Mot de passe oublié : arabe encore à relire ([liste](traductions-a-relire.md)).
 
 Expéditeur (« SMTP Settings ») : `Zahrati`, adresse `hello@zahrati.app`, par Resend (depuis le 2027-01-02, en test et en
 production). La clé d'envoi reste dans Supabase : jamais dans le dépôt.
