@@ -17,7 +17,7 @@ Version du 2027-01-02.
 
 ### Qui est responsable
 
-Abderrahman LAKEHAL, qui gère l'application. Pour toute question ou demande : hello.zahrati@gmail.com.
+Abderrahman LAKEHAL, qui gère l'application. Pour toute question ou demande : hello@zahrati.app.
 
 ### Sans compte
 
@@ -78,12 +78,12 @@ Parlez-en avec votre enfant avant d'accepter, avec des mots de son âge.
   - **Supabase** : comptes et base de données, à Francfort (Allemagne). Le support et certaines données techniques peuvent
     être traités hors de l'Union européenne, notamment à Singapour et aux États-Unis, avec les clauses types de la
     Commission européenne ;
-  - **Google (Gmail)** : votre adresse et les messages de l'application ;
-  - **Resend** (États-Unis), prévu, pas encore en service : il enverra les e-mails de l'application à la place de Gmail, qui
-    restera en secours et recevra vos réponses. Resend recevra votre adresse et le contenu de ces messages, et les gardera
-    30 jours aux États-Unis, avec les clauses types de la Commission européenne. Ces e-mails ne contiennent aucune donnée
-    d'enfant ;
-  - **Cloudflare** : hébergement de l'application, adresse IP des visiteurs ;
+  - **Resend** (États-Unis) : envoie les e-mails de l'application. Il reçoit votre adresse et le contenu de ces messages, et
+    les garde 30 jours aux États-Unis, avec les clauses types de la Commission européenne. Ces e-mails ne contiennent aucune
+    donnée d'enfant ;
+  - **Google (Gmail)** : reçoit vos messages quand vous nous écrivez ;
+  - **Cloudflare** : hébergement de l'application, adresse IP des visiteurs. Il transmet aussi à notre boîte Gmail les messages
+    que vous nous écrivez ;
   - **MyMemory** : seulement si vous touchez « Proposer une traduction ». Le texte saisi lui est envoyé et peut être
     conservé. N'y mettez pas de prénom.
 
@@ -105,7 +105,7 @@ Vous pouvez demander à voir, corriger, recevoir ou effacer ces données, limite
 à tout moment**, sans effet sur ce qui a été fait avant.
 
 - Dans l'application : « Demander le retrait », « Supprimer ses données en ligne » pour un enfant, « Supprimer mon compte ».
-- Par message : hello.zahrati@gmail.com. Réponse sous un mois.
+- Par message : hello@zahrati.app. Réponse sous un mois.
 - L'autre parent peut aussi s'opposer, à la même adresse, même sans compte.
 - Vous pouvez faire une réclamation à la CNIL : www.cnil.fr.
 
@@ -133,7 +133,7 @@ peuvent tout arrêter. »
 
 ### من المسؤول
 
-إدارة التطبيق: Abderrahman LAKEHAL. لأي سؤال أو طلب: hello.zahrati@gmail.com.
+إدارة التطبيق: Abderrahman LAKEHAL. لأي سؤال أو طلب: hello@zahrati.app.
 
 ### من دون حساب
 
@@ -190,11 +190,9 @@ peuvent tout arrêter. »
 - مزوّدو الخدمة الذين نعتمد عليهم:
   - **Supabase**: الحسابات وقاعدة البيانات، في فرانكفورت (ألمانيا). قد يُعالَج الدعم الفني وبعض البيانات التقنية خارج
     الاتحاد الأوروبي، ولا سيما في سنغافورة والولايات المتحدة، وفق البنود النموذجية للمفوضية الأوروبية؛
-  - **Google (Gmail)**: بريدكم الإلكتروني ورسائل التطبيق؛
-  - **Resend** (الولايات المتحدة)، مخطَّط له ولم يبدأ بعد: سيتولى إرسال رسائل التطبيق الإلكترونية بدلًا من Gmail، الذي سيبقى
-    احتياطيًا ويستقبل ردودكم. سيتلقى Resend بريدكم الإلكتروني ومحتوى هذه الرسائل، ويحتفظ بها 30 يومًا في الولايات المتحدة،
-    وفق البنود النموذجية للمفوضية الأوروبية. لا تتضمن هذه الرسائل أي بيانات عن الأطفال؛
-  - **Cloudflare**: استضافة التطبيق، وعنوان IP للزوار؛
+  - **Resend** (الولايات المتحدة): يرسل رسائل التطبيق الإلكترونية. يتلقى بريدكم الإلكتروني ومحتوى هذه الرسائل، ويحتفظ بها 30 يومًا في الولايات المتحدة، وفق البنود النموذجية للمفوضية الأوروبية. لا تتضمن هذه الرسائل أي بيانات عن الأطفال؛
+  - **Google (Gmail)**: يستقبل رسائلكم عندما تكتبون إلينا؛
+  - **Cloudflare**: استضافة التطبيق، وعنوان IP للزوار. وينقل أيضًا إلى صندوق بريدنا في Gmail الرسائل التي تكتبونها إلينا؛
   - **MyMemory**: فقط إذا ضغطتم على زر اقتراح الترجمة. يُرسَل إليها النص المكتوب وقد تحتفظ به. لا تكتبوا فيه اسم
     الطفل.
 
@@ -214,7 +212,7 @@ peuvent tout arrêter. »
 من دون أن يؤثر ذلك في ما تم قبله.
 
 - داخل التطبيق: طلب سحب الموافقة، وحذف بيانات طفل، وحذف حسابي.
-- برسالة إلى: hello.zahrati@gmail.com. نرد خلال شهر.
+- برسالة إلى: hello@zahrati.app. نرد خلال شهر.
 - يمكن للوالد الآخر أيضًا أن يعترض عبر البريد الإلكتروني نفسه، حتى من دون حساب.
 - يمكنكم تقديم شكوى إلى الهيئة الفرنسية لحماية البيانات CNIL: www.cnil.fr.
 

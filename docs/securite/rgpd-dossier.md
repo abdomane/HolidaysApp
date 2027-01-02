@@ -81,10 +81,11 @@ famille, la tienne comprise. Le suivi sur le téléphone reste fermé jusque-là
 - [ ] 🤖 Forcer l'exécution des fonctions à Francfort, `relier-tablette` comprise.
 - [ ] 🧑 Même démarche pour le service d'envoi d'e-mails, qui verra les adresses des parents : voir « Resend ».
 
-### Resend, pour les e-mails : prévu, pas encore en service
+### Resend, pour les e-mails : en service depuis le 2027-01-02
 
-Décision du propriétaire, le 2027-01-01 : Resend remplacera Gmail avant la première vraie invitation depuis la page
-d'administration. Gmail restera en secours et recevra les réponses. Pages lues le 2027-01-01 :
+Resend envoie les e-mails à la place de Gmail, en test et en production, d'après le propriétaire. Expéditeur :
+`hello@zahrati.app`. Les parents écrivent à cette même
+adresse : Cloudflare transfère leurs messages vers la boîte Gmail. Pages lues le 2027-01-01 :
 
 | Fait                                                                                                          | Source                       |
 | ------------------------------------------------------------------------------------------------------------- | ---------------------------- |
@@ -94,14 +95,16 @@ d'administration. Gmail restera en secours et recevra les réponses. Pages lues 
 | Aucun réglage n'efface un e-mail déjà envoyé ; un effacement anticipé se demande à Resend                     | [RGPD][reg2]                 |
 | Sous-traitant : Plus Five Five, Inc. (États-Unis) ; clauses contractuelles types (SCC) dans le contrat        | [DPA][red], 6.2              |
 | Resend se dit aussi certifié pour l'accord Europe–États-Unis (DPF) ; liste officielle **non consultée**       | [DPA][red], 11               |
-| Le suivi des ouvertures et des clics est une option ; l'état par défaut n'est pas écrit dans ces pages        | [DPA][red], annexe A         |
+| Le suivi des ouvertures et des clics est une option ; **éteint** pour `zahrati.app`, contrôlé le 2027-01-02   | [DPA][red], annexe A         |
 
 Les modèles actuels ([MODELES-EMAIL.md](../MODELES-EMAIL.md)) ne contiennent aucune donnée d'enfant. À garder vrai pour
 tout nouveau message, celui de l'invitation compris.
 
-- [ ] 🧑 Avant le premier envoi : enregistrer le contrat et la liste des sous-traitants, hors du dépôt, et vérifier que le
-      suivi des ouvertures et des clics est éteint.
-- [ ] 🤖 Le jour de la mise en service : retirer « prévu, pas encore en service » de la politique.
+- [ ] 🧑 Enregistrer le contrat et la liste des sous-traitants, hors du dépôt.
+- [ ] 🧑 **Avant la production** : créer dans Cloudflare le transfert de `hello@zahrati.app` vers Gmail et essayer un message. Le
+      2027-01-02, le domaine n'a pas de serveur de réception (MX) : un message envoyé à cette adresse se perd.
+- [ ] 🧑 **NON VÉRIFIÉ** : ce que Cloudflare garde des messages transférés, et combien de temps. Sa documentation dit
+      seulement qu'il les transmet en temps réel. Une réponse écrite depuis Gmail part de l'adresse Gmail.
 
 ## Point 2 : politique de confidentialité, avec un contact
 
@@ -190,8 +193,8 @@ tard. Chez Google, les dernières copies disparaissent dans les mois qui suivent
 ## Le nouvel accord `2027-01-e` (2027-01-01)
 
 Il couvre, en une seule demande, deux usages prévus : retrouver un enfant sur une nouvelle tablette, et des totaux sans nom
-lus par l'administrateur. La politique ne dit plus que les données servent « seulement » au suivi. Elle annonce aussi Resend
-(e-mails), pour ne pas redemander l'accord à son arrivée. L'écran d'accord ne le nomme pas : il ne cite que Supabase, pour
+lus par l'administrateur. La politique ne dit plus que les données servent « seulement » au suivi. Elle nomme aussi Resend
+(e-mails). L'écran d'accord ne le nomme pas : il ne cite que Supabase, pour
 le lieu des données des enfants, et Resend n'en recevra aucune.
 
 | Situation                                         | Ce qui se passe                                                                                 |

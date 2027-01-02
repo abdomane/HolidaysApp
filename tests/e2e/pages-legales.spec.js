@@ -20,7 +20,7 @@ for (const [fichier, fr, ar, mots] of [
     await expect(page.locator('#ar')).toHaveCSS('direction', 'rtl');
     for (const m of mots) await expect(page.locator('#fr')).toContainText(m);
     for (const l of ['fr', 'ar'])
-      await expect(page.locator(`#${l} a[href^="mailto:"]`).first()).toHaveText('hello.zahrati@gmail.com');
+      await expect(page.locator(`#${l} a[href^="mailto:"]`).first()).toHaveText('hello@zahrati.app');
     await expect(page.locator('#ar')).not.toContainText('Vous');
     await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
     expect(await page.locator('html').evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
@@ -49,16 +49,26 @@ test('la politique distingue les usages d’aujourd’hui de ceux qui sont prév
     await expect(ar).toContainText(m);
 });
 
-test('la politique annonce Resend comme prévu, et garde Gmail', async ({page}) => {
+test('la politique dit que Resend envoie les e-mails, et que Gmail reçoit ceux des parents', async ({
+  page,
+}) => {
   await page.goto('/confidentialite.html');
-  for (const [l, textes] of [
-    ['#fr', ['prévu, pas encore en service', 'États-Unis', '30 jours', 'aucune donnée d’enfant']],
-    ['#ar', ['مخطَّط له ولم يبدأ بعد', 'الولايات المتحدة', '30 يومًا', 'أي بيانات عن الأطفال']],
+  await expect(page.locator('body')).not.toContainText('@gmail.com');
+  await expect(page.locator('#fr li', {hasText: 'Cloudflare'})).toContainText('transmet aussi');
+  await expect(page.locator('#ar li', {hasText: 'Cloudflare'})).toContainText('وينقل أيضًا');
+  for (const [l, gmail, textes] of [
+    [
+      '#fr',
+      'reçoit vos messages',
+      ['envoie les e-mails', 'États-Unis', '30 jours', 'aucune donnée d’enfant'],
+    ],
+    ['#ar', 'يستقبل رسائلكم', ['يرسل رسائل التطبيق', 'الولايات المتحدة', '30 يومًا', 'أي بيانات عن الأطفال']],
   ]) {
     const ligne = page.locator(`${l} li`).filter({has: page.locator('b', {hasText: 'Resend'})});
     await expect(ligne).toHaveCount(1);
     for (const m of textes) await expect(ligne).toContainText(m);
-    await expect(page.locator(`${l} li b`, {hasText: 'Google (Gmail)'})).toHaveCount(1);
+    await expect(ligne).not.toContainText(/prévu|مخطَّط/);
+    await expect(page.locator(`${l} li`, {hasText: 'Google (Gmail)'})).toContainText(gmail);
   }
 });
 
