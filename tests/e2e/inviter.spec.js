@@ -63,8 +63,8 @@ for (const lang of ['fr', 'ar']) {
     await page.click('[data-act="fa-ouvrir"]');
     const sans = page.locator('#fa-form .sans-code');
     await expect(sans).toContainText(fr ? 'Pas encore de code' : 'ليس لديكم رمز بعد');
-    await expect(sans.locator('a')).toHaveAttribute('href', 'mailto:hello.zahrati@gmail.com');
-    if (!fr) expect((await sans.innerText()).replace('hello.zahrati@gmail.com', '')).not.toMatch(/[a-z]/i);
+    await expect(sans.locator('a')).toHaveAttribute('href', 'mailto:hello@zahrati.app');
+    if (!fr) expect((await sans.innerText()).replace('hello@zahrati.app', '')).not.toMatch(/[a-z]/i);
     expect(await deborde(page)).toBeLessThanOrEqual(0);
     await photo(page, `inv-connexion-${lang}`);
     await page.click('[data-act="inv-entrer"]');

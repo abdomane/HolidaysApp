@@ -56,8 +56,11 @@ pour chaque projet. Sans la migration, la carte « Inviter un parent » reste ca
 d'e-mails, « J'ai un code » et « Mot de passe oublié » répondent par une erreur.
 
 1. [x] 🧑 Créer le compte Gmail de l'application, avec un mot de passe d'application. Régler l'envoi (SMTP) dans Supabase,
-       projet de test (2026-12-26 : une invitation est arrivée, dans les indésirables). Reste la production. Textes des
-       e-mails : [MODELES-EMAIL.md](MODELES-EMAIL.md). Ces deux mots de passe ne vont ni dans le dépôt, ni dans une conversation.
+       projet de test (2026-12-26 : une invitation est arrivée, dans les indésirables). Textes des e-mails :
+       [MODELES-EMAIL.md](MODELES-EMAIL.md). **Depuis le 2027-01-02, Resend envoie les e-mails**, en test et en production,
+       expéditeur `hello@zahrati.app` ; c'est aussi l'adresse de
+       contact. À créer avant la production : son transfert vers Gmail, dans Cloudflare. Ni mot de passe ni clé d'envoi dans le dépôt ou
+       dans une conversation.
 2. [ ] 🧑 Dans « Authentication » > « URL Configuration », autoriser seulement l'adresse de la version concernée :
        `https://dev.holidaysapp-dev.pages.dev/` (test) ou `https://zahrati.app/` (production).
 3. [x] 🤖 `20261226000013_invitations_parents.sql`, puis la fonction `accepter-invitation`, sur le projet de test
@@ -374,8 +377,8 @@ Pas encore essayé avec un vrai e-mail. À faire **d'abord sur le projet de test
 C'est l'adresse que le lien ouvre. Par défaut c'est `http://localhost:3000`, d'où la page inaccessible du premier essai.
 
 **L'envoi des e-mails.** Sans réglage, Supabase n'écrit qu'aux adresses des membres de ton équipe Supabase, et 2 e-mails
-par heure au plus (chiffre du 2026-12-23), en anglais. Pour écrire à un autre parent, il faut brancher un service d'envoi (« SMTP »),
-ou créer son compte à la main comme à l'étape 3.
+par heure au plus (chiffre du 2026-12-23), en anglais. Pour écrire à un autre parent, il faut brancher un service d'envoi (« SMTP ») :
+c'est Resend depuis le 2027-01-02, expéditeur `hello@zahrati.app`. Sinon, créer son compte à la main comme à l'étape 3.
 
 🧑 Pour chaque parent :
 

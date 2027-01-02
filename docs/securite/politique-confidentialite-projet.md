@@ -13,11 +13,11 @@ l'envoi des e-mails, la grande famille, et l'arrêt complet de Firebase. Voir le
 
 **Zahrati : vos données et celles de vos enfants**
 
-Version du 2027-01-01.
+Version du 2027-01-02.
 
 ### Qui est responsable
 
-Abderrhman LAKEHAL, qui gère l'application. Pour toute question ou demande : hello.zahrati@gmail.com.
+Abderrahman LAKEHAL, qui gère l'application. Pour toute question ou demande : hello@zahrati.app.
 
 ### Sans compte
 
@@ -42,7 +42,9 @@ Nous enregistrons :
 - **pour vous** : votre adresse e-mail, votre mot de passe sous une forme illisible, et la date de votre accord ;
 - **pour votre enfant** : son prénom ou surnom, son genre, son thème, son programme, ses missions, ses habitudes, ses
   sourates, ses étoiles, ses pièces, ses récompenses, ses malus et ses défis ;
-- **les textes que vous écrivez** dans l'application.
+- **les textes que vous écrivez** dans l'application ;
+- **prévu, seulement après votre accord** : les sourates « déjà connues » que vous cochez, et la récitation que votre enfant
+  déclare (« J'ai récité »).
 
 Un surnom suffit. N'écrivez ni nom de famille, ni adresse, ni information de santé. Nous ne demandons ni date de naissance,
 ni photo, ni position. Un enfant n'a jamais de compte.
@@ -54,22 +56,34 @@ votre accord explicite avant tout envoi.
 
 ### Pourquoi, et avec quel droit
 
-Ces données servent seulement à vous montrer le programme de vos enfants à distance, à répondre à leurs demandes et à faire
-les défis. Elles sont utilisées avec votre accord. Il n'y a ni publicité, ni vente de données, ni décision automatique sur votre enfant.
-Vous pouvez refuser : l'application marche alors sans suivi à distance.
+Aujourd'hui, ces données servent à vous montrer le programme de vos enfants à distance, à répondre à leurs demandes et à
+faire les défis. Deux autres usages sont prévus. Ils ne sont pas encore disponibles :
+
+- **Retrouver votre enfant sur une nouvelle tablette**, à votre demande, si l'ancienne est perdue, cassée ou remplacée. Il
+  repartira de la dernière copie en ligne.
+- **Compter l'utilisation de l'application**, avec des totaux sans nom : d'abord les familles, les enfants reliés et les
+  tablettes actives, plus tard les missions, les étoiles et les pièces. Ces totaux, gardés chaque semaine, ne contiennent ni
+  nom ni numéro de famille. Ils ne servent pas à suivre une famille ou un enfant.
+
+Elles ne servent à rien d'autre, et elles sont utilisées avec votre accord. Il n'y a ni publicité, ni vente de données, ni
+décision automatique sur votre enfant. Vous pouvez refuser : l'application marche alors sans suivi à distance.
 
 Parlez-en avec votre enfant avant d'accepter, avec des mots de son âge.
 
 ### Qui peut les voir
 
 - Les parents de votre famille dans l'application.
-- La personne qui gère l'application, pour la réparer ou répondre à votre demande.
+- La personne qui gère l'application, pour la réparer ou répondre à votre demande. Elle seule verra les totaux sans nom.
 - Nos prestataires, pour faire marcher le service :
   - **Supabase** : comptes et base de données, à Francfort (Allemagne). Le support et certaines données techniques peuvent
     être traités hors de l'Union européenne, notamment à Singapour et aux États-Unis, avec les clauses types de la
     Commission européenne ;
-  - **Google (Gmail)** : votre adresse et les messages de l'application ;
-  - **Cloudflare** : hébergement de l'application, adresse IP des visiteurs ;
+  - **Resend** (États-Unis) : envoie les e-mails de l'application. Il reçoit votre adresse et le contenu de ces messages, et
+    les garde 30 jours aux États-Unis, avec les clauses types de la Commission européenne. Ces e-mails ne contiennent aucune
+    donnée d'enfant ;
+  - **Google (Gmail)** : reçoit vos messages quand vous nous écrivez ;
+  - **Cloudflare** : hébergement de l'application, adresse IP des visiteurs. Il transmet aussi à notre boîte Gmail les messages
+    que vous nous écrivez ;
   - **MyMemory** : seulement si vous touchez « Proposer une traduction ». Le texte saisi lui est envoyé et peut être
     conservé. N'y mettez pas de prénom.
 
@@ -91,7 +105,7 @@ Vous pouvez demander à voir, corriger, recevoir ou effacer ces données, limite
 à tout moment**, sans effet sur ce qui a été fait avant.
 
 - Dans l'application : « Demander le retrait », « Supprimer ses données en ligne » pour un enfant, « Supprimer mon compte ».
-- Par message : hello.zahrati@gmail.com. Réponse sous un mois.
+- Par message : hello@zahrati.app. Réponse sous un mois.
 - L'autre parent peut aussi s'opposer, à la même adresse, même sans compte.
 - Vous pouvez faire une réclamation à la CNIL : www.cnil.fr.
 
@@ -115,11 +129,11 @@ peuvent tout arrêter. »
 
 **زهرتي: بياناتكم وبيانات أطفالكم**
 
-النسخة 2027-01-01.
+النسخة 2027-01-02.
 
 ### من المسؤول
 
-إدارة التطبيق: Abderrhman LAKEHAL. لأي سؤال أو طلب: hello.zahrati@gmail.com.
+إدارة التطبيق: Abderrahman LAKEHAL. لأي سؤال أو طلب: hello@zahrati.app.
 
 ### من دون حساب
 
@@ -143,7 +157,8 @@ peuvent tout arrêter. »
 - **عنكم**: بريدكم الإلكتروني، وكلمة المرور في صيغة غير مقروءة، وتاريخ موافقتكم؛
 - **عن طفلكم**: الاسم أو اللقب، والجنس، والمظهر المختار، والبرنامج، والمهام، والعادات، والسور، والنجوم، والعملات،
   والمكافآت، والخصومات، والتحديات؛
-- **النصوص التي تكتبونها** في التطبيق.
+- **النصوص التي تكتبونها** في التطبيق؛
+- **مخطَّط له، بعد موافقتكم فقط**: السور التي تحددونها على أنها محفوظة من قبل، والتسميع الذي يصرّح به طفلكم («لقد سمّعتُ»).
 
 يكفي اللقب. لا تكتبوا اسم العائلة ولا العنوان ولا أي معلومة صحية. لا نطلب تاريخ الميلاد ولا صورة ولا موقعًا. لا يملك
 الطفل أي حساب أبدًا.
@@ -154,20 +169,30 @@ peuvent tout arrêter. »
 
 ### لماذا، وعلى أي أساس
 
-تُستعمل هذه البيانات فقط لعرض برنامج أطفالكم عن بُعد وللرد على طلباتهم، وذلك بموافقتكم. لا توجد إعلانات، ولا بيع
-للبيانات، ولا قرارات آلية بشأن طفلكم. يمكنكم الرفض، فيعمل التطبيق من دون متابعة عن بُعد.
+تُستعمل هذه البيانات اليوم لعرض برنامج أطفالكم عن بُعد، وللرد على طلباتهم، وللتحديات. وهناك استعمالان آخران مخطَّط لهما،
+غير متاحين بعد:
+
+- **استعادة بيانات طفلكم على لوحة جديدة**، بطلب منكم، إذا ضاعت اللوحة القديمة أو تعطّلت أو استُبدلت. وسينطلق من آخر نسخة
+  محفوظة على الإنترنت.
+- **قياس استعمال التطبيق** من خلال مجاميع بلا أسماء: أولًا عدد العائلات والأطفال المرتبطين واللوحات النشطة، ولاحقًا عدد
+  المهام والنجوم والعملات. تُحفظ هذه المجاميع كل أسبوع، ولا تتضمن أي اسم ولا رقم عائلة، ولا تُستعمل لمتابعة عائلة أو طفل
+  بعينه.
+
+لا تُستعمل هذه البيانات لأي غرض آخر، ولا تُستعمل إلا بموافقتكم. لا توجد إعلانات، ولا بيع للبيانات، ولا قرارات آلية بشأن
+طفلكم. يمكنكم الرفض، فيعمل التطبيق من دون متابعة عن بُعد.
 
 تحدثوا مع طفلكم قبل الموافقة، بكلمات تناسب عمره.
 
 ### من يمكنه رؤيتها
 
 - الوالدان في عائلتكم داخل التطبيق.
-- الشخص الذي يدير التطبيق، لإصلاحه أو للرد على طلبكم.
+- الشخص الذي يدير التطبيق، لإصلاحه أو للرد على طلبكم. وهو وحده من سيطّلع على المجاميع بلا أسماء.
 - مزوّدو الخدمة الذين نعتمد عليهم:
   - **Supabase**: الحسابات وقاعدة البيانات، في فرانكفورت (ألمانيا). قد يُعالَج الدعم الفني وبعض البيانات التقنية خارج
     الاتحاد الأوروبي، ولا سيما في سنغافورة والولايات المتحدة، وفق البنود النموذجية للمفوضية الأوروبية؛
-  - **Google (Gmail)**: بريدكم الإلكتروني ورسائل التطبيق؛
-  - **Cloudflare**: استضافة التطبيق، وعنوان IP للزوار؛
+  - **Resend** (الولايات المتحدة): يرسل رسائل التطبيق الإلكترونية. يتلقى بريدكم الإلكتروني ومحتوى هذه الرسائل، ويحتفظ بها 30 يومًا في الولايات المتحدة، وفق البنود النموذجية للمفوضية الأوروبية. لا تتضمن هذه الرسائل أي بيانات عن الأطفال؛
+  - **Google (Gmail)**: يستقبل رسائلكم عندما تكتبون إلينا؛
+  - **Cloudflare**: استضافة التطبيق، وعنوان IP للزوار. وينقل أيضًا إلى صندوق بريدنا في Gmail الرسائل التي تكتبونها إلينا؛
   - **MyMemory**: فقط إذا ضغطتم على زر اقتراح الترجمة. يُرسَل إليها النص المكتوب وقد تحتفظ به. لا تكتبوا فيه اسم
     الطفل.
 
@@ -187,7 +212,7 @@ peuvent tout arrêter. »
 من دون أن يؤثر ذلك في ما تم قبله.
 
 - داخل التطبيق: طلب سحب الموافقة، وحذف بيانات طفل، وحذف حسابي.
-- برسالة إلى: hello.zahrati@gmail.com. نرد خلال شهر.
+- برسالة إلى: hello@zahrati.app. نرد خلال شهر.
 - يمكن للوالد الآخر أيضًا أن يعترض عبر البريد الإلكتروني نفسه، حتى من دون حساب.
 - يمكنكم تقديم شكوى إلى الهيئة الفرنسية لحماية البيانات CNIL: www.cnil.fr.
 

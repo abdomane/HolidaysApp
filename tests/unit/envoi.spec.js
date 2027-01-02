@@ -9,7 +9,7 @@ const MINUTE = 60000;
 const coupe = {ok: false, statut: 0};
 
 /* Une tablette de deux enfants, une fausse liaison, et une horloge avancée à la main. */
-async function monter({relies = [A], repondre = () => accepte, reglages = null} = {}) {
+async function monter({relies = [A], repondre = () => accepte, reglages = null, ...plus} = {}) {
   const {envoi} = await import('../../src/sync/supabase/envoi.js');
   const store = {
     pin: '9876',
@@ -58,6 +58,7 @@ async function monter({relies = [A], repondre = () => accepte, reglages = null} 
       annuler: () => (suite = null),
       enregistrer: () => t.enregistre,
       reglages,
+      ...plus,
     },
   );
   t.e.surEtat(() => t.etats++);
@@ -84,6 +85,28 @@ test('seuls les enfants reliés partent, sans le code parent', async () => {
   expect(JSON.stringify(t.recues)).not.toContain('9876');
   expect(t.e.etat()).toEqual({le: 1000, erreur: '', refus: []});
   expect(t.etats).toBe(1);
+});
+
+/* La base accepte une copie sans regarder la version de l'accord : c'est la tablette qui retient les données nouvelles. */
+test('sans le nouvel accord connu, la déclaration et les sourates connues ne partent pas', async () => {
+  let accord = false;
+  const nouvelles = /"(dem|conn|reprise)"/;
+  for (const plus of [{}, {accordComplet: () => accord}]) {
+    const t = await monter(plus);
+    Object.assign(t.store.kids[0], {conn: [114], dem: {at: 1000, n: 59, a: 1, b: 24, s: 0}});
+    await t.e.maintenant();
+    expect(t.recues).toHaveLength(1); // le reste part comme avant
+    expect(JSON.stringify(t.recues)).not.toMatch(nouvelles);
+    if (!plus.accordComplet) continue;
+    accord = true;
+    await t.e.maintenant();
+    expect(t.recues[1].contenu).toMatchObject({reprise: 1, enfant: {conn: [114], dem: {n: 59}}});
+    /* l'accord n'est plus valable : la copie suivante, sans ces données, remplace celle en ligne */
+    accord = false;
+    await t.e.maintenant();
+    expect(t.recues).toHaveLength(3);
+    expect(JSON.stringify(t.recues[2])).not.toMatch(nouvelles);
+  }
 });
 
 test('une copie inchangée n’est pas renvoyée, une copie modifiée l’est', async () => {
