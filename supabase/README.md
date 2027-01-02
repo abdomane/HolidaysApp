@@ -20,6 +20,7 @@ Il faut Docker Desktop démarré.
 npx supabase db start    # première fois : télécharge la base
 npx supabase db reset    # rejoue les migrations après un changement
 npx supabase test db     # tests pgTAP
+node supabase/tests/simultane.mjs   # deux actions au même moment, sur une base vide
 npx supabase db lint --schema public,private   # contrôle de nos fonctions
 npx supabase stop        # arrête la base
 ```
