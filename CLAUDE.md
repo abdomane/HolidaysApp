@@ -75,7 +75,9 @@ accesseur (`setStore`, `setSt`, `setBadData`). `state/` et `sync/` n'importent p
 - Récitation : l'enfant touche « J'ai récité », les jours de récitation ; le parent répond « Confirmer » ou « Pas
   encore » dans « Attend votre réponse », même si le plan est fini. La fête et le certificat attendent que l'enfant
   reprenne la tablette (`ui/views/recitation.js`, `feterRecitation`). Il ne reste aucun bouton du parent chez
-  l'enfant. La déclaration n'est pas envoyée au téléphone.
+  l'enfant. La déclaration et les sourates déjà connues n'entrent dans la copie en ligne
+  qu'avec le nouvel accord (`accordComplet`, `sync/supabase/envoi.js`) ; la tablette ne peut pas encore le connaître, donc
+  rien n'en part. Le téléphone n'affiche pas la déclaration.
 - Sourates déjà connues : le parent les coche dans « Plans et programme » (`k.conn`). Aucune étoile ni pièce ; elles
   comptent dans les badges 3, 5 et 10 sourates.
 - Espace parent, sur la tablette : un espace à part, en plein écran (`data-espace` sur `<html>` : couleurs fixes, ni
@@ -131,7 +133,7 @@ Les « tests de caractérisation » du lot L0 existent pour figer ces règles av
 - **Étoiles disponibles** = max(0, gagnées − dépensées (récompenses obtenues) − réservées (demandes en attente) − malus retirés). **Dette** = ce que les malus retirent au-delà : max(0, malus retirés − max(0, gagnées − dépensées − réservées)). Les malus étant soustraits du cumul des étoiles gagnées, la dette se rembourse toute seule avec les étoiles gagnées ensuite, et s'efface si le parent supprime le malus ou baisse le coefficient. Affichée « dette de N étoiles ».
 - **Malus** : valeur `v`, ou `floor(v/2)` si le malus est marqué « racheté ». **Malus retirés** = `floor(somme de ces valeurs × coefficient)`. Le coefficient vaut pour toute la famille : 0, 0,5 ou 1, **0 par défaut** (`store.mco`). Il s'applique à tous les malus notés, anciens compris, et les données des malus ne sont jamais effacées. Tant qu'il vaut 0, l'enfant ne voit aucun malus ; au-dessus, il les revoit. Le parent le règle à côté de la liste des malus, sur la tablette ou sur le téléphone ; il voyage par la copie vers le téléphone (`coefMalus`) et par Supabase (ligne `reglages` de genre `coef`, migration 10).
 - **Classement équitable** : réussi / requis, de d1 à min(d2, aujourd'hui). **Défi d'équipe** réussi si le total de journées complètes atteint `o`, le bonus `b` va aux participants. Les prix sont idempotents (`prix.some(id)`).
-- 13 badges de plan, plus des badges cumulés sur tous les plans : sourates mémorisées (3, 5, 10 sourates entières, récitées ou cochées « déjà connues » par le parent, chacune comptée une fois ; cocher ne donne ni étoile ni pièce, liste `k.conn` de l’enfant, sur la tablette seulement), sourates révisées (20, 37, 80 distinctes), heures par langue (2, 5, 10, 20 h ; anglais, français, arabe), visibles si l'enfant a l'activité. Étoiles, récompenses, bonus et badges se cumulent d'un plan à l'autre. Limites : 8 enfants, programme ≤ 62 jours, ≤ 10 tâches (`MAXT`), ≤ 60 versets (`MAXV`), défi ≤ 8 participants, malus de 1 à 50. Identifiants : `/^[A-Za-z0-9]{4,40}$/`.
+- 13 badges de plan, plus des badges cumulés sur tous les plans : sourates mémorisées (3, 5, 10 sourates entières, récitées ou cochées « déjà connues » par le parent, chacune comptée une fois ; cocher ne donne ni étoile ni pièce, liste `k.conn` de l’enfant, dans la copie en ligne seulement avec le nouvel accord), sourates révisées (20, 37, 80 distinctes), heures par langue (2, 5, 10, 20 h ; anglais, français, arabe), visibles si l'enfant a l'activité. Étoiles, récompenses, bonus et badges se cumulent d'un plan à l'autre. Limites : 8 enfants, programme ≤ 62 jours, ≤ 10 tâches (`MAXT`), ≤ 60 versets (`MAXV`), défi ≤ 8 participants, malus de 1 à 50. Identifiants : `/^[A-Za-z0-9]{4,40}$/`.
 
 ## Où on en est (2026-12-31)
 

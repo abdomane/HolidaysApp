@@ -3,7 +3,8 @@
 À coller dans Supabase, « Authentication » > « Emails » > « Templates », sur le projet de test **et** sur celui de
 production. L'arabe reste à relire ([liste](traductions-a-relire.md)).
 
-Expéditeur (« SMTP Settings ») : `Zahrati`, adresse `hello@zahrati.app`.
+Expéditeur (« SMTP Settings ») : `Zahrati`, adresse `hello@zahrati.app`, par Resend (depuis le 2027-01-02, en test et en
+production). La clé d'envoi reste dans Supabase : jamais dans le dépôt.
 
 > **Pas avant la nouvelle application.** Ces modèles ouvrent directement l'application, qui doit savoir lire ce lien. Ordre
 > des gestes : [MISE-EN-PRODUCTION.md](MISE-EN-PRODUCTION.md), « Le lien direct des e-mails ». Un modèle collé trop tôt
@@ -87,6 +88,6 @@ Remplacer les deux adresses de lien du modèle par `{{ .ConfirmationURL }}`. L'a
 
 ## Indésirables
 
-Le domaine d'envoi est neuf : les premiers messages peuvent arriver dans les indésirables. L'application le rappelle après
+Le domaine d'envoi est vérifié dans Resend, mais neuf : les premiers messages peuvent arriver dans les indésirables. L'application le rappelle après
 « Recevoir le lien ». Le lien direct retire une cause **probable** (l'adresse du lien n'était pas celle de l'expéditeur) ;
 rien ne le prouve avant un essai vers Hotmail, et la réputation d'un domaine neuf demande du temps.

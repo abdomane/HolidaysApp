@@ -254,6 +254,53 @@ test('un nouveau texte : le parent le relit, et le refuser propose le retrait', 
   expect(ecrits(recues)).toEqual(['demander_retrait']);
 });
 
+/* Le nouvel accord couvre deux usages à venir (docs/conception-nouvelle-tablette.md) : il les annonce comme prévus. */
+for (const [lang, change, rassure, reprise, totaux, prevu] of [
+  [
+    'fr',
+    'Ce texte a changé',
+    'vos tablettes continuent comme avant',
+    'retrouver un enfant sur une nouvelle tablette',
+    'totaux sans nom',
+    'pas encore disponible',
+  ],
+  [
+    'ar',
+    'تغيّر هذا النص',
+    'تواصل لوحاتكم العمل كما كانت',
+    'استعادة بيانات طفل على لوحة جديدة',
+    'مجاميع بلا أسماء',
+    'غير متاح بعد',
+  ],
+])
+  test(`ancien accord : ce qui change est dit, rien n’est perdu, et accepter rend les enfants (${lang})`, async ({
+    page,
+  }) => {
+    const noms = lang === 'ar' ? ['سلمى', 'يونس'] : ['Enfant A', 'Enfant B'];
+    const recues = await serveurParent(page, {
+      copies: copies(noms),
+      accord: accord({consentement_version: '2027-01-d'}),
+    });
+    const erreurs = await ouvrir(page);
+    if (lang === 'ar') await page.locator('label:has([name="ob-lang"][value="ar"])').click();
+    await connecter(page);
+    const texte = page.locator('#c-accord');
+    await expect(texte.locator('.warn')).toContainText(change);
+    await expect(texte.locator('.warn')).toContainText(rassure);
+    for (const mots of [reprise, totaux, prevu]) await expect(texte.locator('ul')).toContainText(mots);
+    await expect(cartes(page)).toHaveCount(0);
+    if (lang === 'ar') await expect(texte).not.toContainText(/\b(?!Supabase)[A-Za-zÀ-ÿ]{3,}/);
+    expect(await deborde(page)).toBeLessThanOrEqual(0);
+    if (process.env.VUE)
+      await page.screenshot({path: `${process.env.VUE}/accord-${lang}.png`, fullPage: true});
+    expect(ecrits(recues)).toEqual([]); // lire le nouveau texte ne retire rien
+    await page.check('#fa-coche');
+    await page.click('[data-act="fa-accord"]');
+    await expect(cartes(page)).toHaveCount(2);
+    expect(ecrits(recues)).toEqual(['donner_accord']);
+    expect(erreurs).toEqual([]);
+  });
+
 test('sans réseau : l’accord et le retrait ne sont pas annoncés comme faits', async ({page}) => {
   const etat = {copies: copies(), accord: accord(SANS_ACCORD)};
   await serveurParent(page, etat);

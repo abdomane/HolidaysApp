@@ -90,8 +90,8 @@ Sans ce réglage, l'invitation marche quand même : après une heure, « Recevoi
 Donc : migration 18, migration 19, fonction, application, et les modèles en dernier. La migration 19 a besoin de la 18, qui a
 besoin des 16 et 17. L'effacement de la 16 doit être **actif** avant la première vraie invitation.
 
-Le numéro 19 était prévu pour la suite de « nouvelle tablette » (`docs/conception-nouvelle-tablette.md`) : elle prendra le
-suivant.
+Le numéro 19 était prévu pour la suite de « nouvelle tablette » ([conception](../conception-nouvelle-tablette.md)) : elle prend
+le 20.
 
 ## Revenir en arrière
 

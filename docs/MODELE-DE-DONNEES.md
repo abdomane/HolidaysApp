@@ -38,7 +38,9 @@ kid = {
   old: [ récitations ],
   dem: { at, n, a, b, s, f?, e? },         // « J'ai récité », facultatif. at : heure de la déclaration ; f : jours dont
                                            // la fleur attend la réponse ; e : absent (attend le parent), 'non' (« Pas
-                                           // encore »), 'ok' (confirmée, à fêter). Reste sur la tablette
+                                           // encore »), 'ok' (confirmée, à fêter). Dans la copie en ligne
+                                           // seulement avec le nouvel accord, comme conn
+  conn: [ n° de sourates ],                // sourates déjà connues, facultatif
   bonus, seen: [ badges vus ],
   rw: { list, req, got }                   // catalogue, demandes, obtenues ; chaque nom : t (français), a (arabe, facultatif)
   ba: { list, req, got, conv, creq }       // pièces d'or : catalogue des bonnes actions, déclarées,

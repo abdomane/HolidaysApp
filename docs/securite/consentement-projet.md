@@ -14,6 +14,8 @@ versions. Par rapport au premier projet, deux points sont précisés :
 
 - **Combien de temps** : tant que l'accord est gardé, et une seule copie par enfant. Les 24 mois n'y sont pas, car
   l'effacement automatique n'est pas codé.
+- **Ce qui est prévu** (version `2027-01-e`, 2027-01-01) : retrouver un enfant sur une nouvelle tablette, et des totaux sans
+  nom. Un point à part le dit « pas encore disponible ».
 - **Changer d'avis** : le bouton « Demander le retrait » arrête l'envoi tout de suite, puis les données sont effacées.
 
 ## Ce que le propriétaire doit trancher

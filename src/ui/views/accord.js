@@ -18,6 +18,22 @@ const points = () => [
     ),
   ],
   [
+    L('À quoi ça sert', 'فيمَ تُستعمل'),
+    L(
+      'voir le programme de vos enfants à distance, répondre à leurs demandes et faire les défis.',
+      'عرض برنامج أطفالكم عن بُعد، والرد على طلباتهم، والتحديات.',
+    ),
+  ],
+  [
+    L('Prévu, pas encore disponible', 'مخطَّط له، غير متاح بعد'),
+    L(
+      `retrouver un enfant sur une nouvelle tablette${NB}: la copie contiendra aussi ses sourates «${NB}déjà connues${NB}» et la ` +
+        `récitation qu’il déclare («${NB}J’ai récité${NB}»). Et compter l’utilisation de l’application, avec des totaux sans nom.`,
+      'استعادة بيانات طفل على لوحة جديدة: ستتضمن النسخة أيضًا السور المحفوظة من قبل، والتسميع الذي يصرّح به الطفل ' +
+        '(«لقد سمّعتُ»). وكذلك قياس استعمال التطبيق من خلال مجاميع بلا أسماء.',
+    ),
+  ],
+  [
     L('Un point sensible', 'نقطة حساسة'),
     L(
       'les sourates et le Juz Amma peuvent révéler les convictions religieuses de votre famille.',
@@ -65,8 +81,10 @@ const points = () => [
 const AVIS = {
   nouveau: () =>
     L(
-      'Ce texte a changé depuis votre accord. Relisez-le avant de continuer.',
-      'تغيّر هذا النص منذ موافقتكم. أعيدوا قراءته قبل المتابعة.',
+      `Ce texte a changé depuis votre accord${NB}: deux usages sont ajoutés, sous «${NB}Prévu${NB}». Relisez-le avant de ` +
+        'continuer. En attendant votre réponse, vos tablettes continuent comme avant et rien n’est perdu.',
+      'تغيّر هذا النص منذ موافقتكم: أُضيف استعمالان، تجدونهما في «مخطَّط له». أعيدوا قراءته قبل المتابعة. وفي انتظار ' +
+        'ردّكم، تواصل لوحاتكم العمل كما كانت ولا يضيع أي شيء.',
     ),
   retrait: le =>
     L(
@@ -86,8 +104,8 @@ export function pageAccord(etat, le, moi) {
   );
   const accepte = L(
     'J’exerce l’autorité parentale sur ces enfants et j’accepte que ces données, y compris celles qui peuvent ' +
-      'révéler des convictions religieuses, soient envoyées en ligne pour les suivre à distance.',
-    'أمارس السلطة الأبوية على هؤلاء الأطفال، وأوافق على إرسال هذه البيانات عبر الإنترنت لمتابعتهم عن بُعد، ' +
+      'révéler des convictions religieuses, soient envoyées en ligne pour les usages décrits plus haut.',
+    'أمارس السلطة الأبوية على هؤلاء الأطفال، وأوافق على إرسال هذه البيانات عبر الإنترنت للاستعمالات المذكورة أعلاه، ' +
       'بما فيها البيانات التي قد تكشف عن معتقدات دينية.',
   );
   const refus = etat === 'retrait' ? L('Se déconnecter', 'تسجيل الخروج') : L('Je refuse', 'أرفض');
