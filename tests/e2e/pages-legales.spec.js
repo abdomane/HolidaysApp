@@ -49,6 +49,21 @@ test('la politique distingue les usages d’aujourd’hui de ceux qui sont prév
     await expect(ar).toContainText(m);
 });
 
+test('la politique nomme ce qui part, et ce que voient les familles d’un groupe', async ({page}) => {
+  await page.goto('/confidentialite.html');
+  for (const [l, enfant, groupe, mots, adresse] of [
+    ['#fr', 'Pour votre enfant', 'Si vous entrez dans un groupe (', ['fille ou garçon', 'thème'], 'e-mail'],
+    ['#ar', 'عن طفلكم', 'إذا دخلتم مجموعة (', ['بنت أو ولد', 'المظهر'], 'بريدكم الإلكتروني'],
+  ]) {
+    const [chez, vu] = [
+      page.locator(`${l} li`, {hasText: enfant}).first(),
+      page.locator(`${l} p`, {hasText: groupe}),
+    ];
+    for (const m of mots) for (const texte of [chez, vu]) await expect(texte).toContainText(m);
+    await expect(vu).toContainText(adresse);
+  }
+});
+
 test('la politique dit que Resend envoie les e-mails, et que Gmail reçoit ceux des parents', async ({
   page,
 }) => {

@@ -11,10 +11,13 @@ const points = () => [
   [
     L('Ce qui est envoyé', 'ما يُرسَل'),
     L(
-      'le prénom ou surnom, les missions, les habitudes, les sourates, les étoiles, les pièces, les récompenses, ' +
-        'les malus, les défis, et les textes saisis dans l’application.',
-      'الاسم أو اللقب، والمهام، والعادات، والسور، والنجوم، والعملات، والمكافآت، والخصومات، والتحديات، ' +
-        'والنصوص المكتوبة في التطبيق.',
+      'pour chaque enfant, le prénom ou surnom, fille ou garçon, le thème, le programme, ce qui est fait chaque jour, ' +
+        'les habitudes, les sourates, les étoiles, les pièces, les récompenses, les malus, les défis, et les textes ' +
+        `saisis dans l’application, sauf «${NB}Mon objectif${NB}» et le mot du bonus. Pour chaque tablette, la date de ` +
+        'liaison et celle du dernier envoi.',
+      'لكل طفل: الاسم أو اللقب، وبنت أو ولد، والمظهر، والبرنامج، وما أُنجز كل يوم، والعادات، والسور، والنجوم، ' +
+        'والعملات، والمكافآت، والخصومات، والتحديات، والنصوص المكتوبة في التطبيق، ما عدا «هدفي» ورسالة النجمة ' +
+        'الإضافية. ولكل لوحة: تاريخ ربطها وتاريخ آخر إرسال.',
     ),
   ],
   [
@@ -44,11 +47,16 @@ const points = () => [
     L('Qui les voit', 'من يراها'),
     L(
       'les parents de votre famille. Si vous entrez dans un groupe, les autres familles, parentes ou non, voient seulement ' +
-        'le prénom, le thème, le nombre de missions par jour et les défis des enfants que vous choisissez. Pour un défi ' +
-        'sur une seule mission, elles voient aussi ce qui est fait chaque jour (par exemple le nombre de versets). La ' +
-        'personne qui gère l’application peut accéder aux données pour la réparer.',
-      'الوالدان في عائلتكم. وإذا دخلتم مجموعة، فلا ترى العائلات الأخرى، من الأقارب أو غيرهم، إلا اسم الأطفال الذين تختارونهم ومظهرهم ' +
-        'وعدد مهامهم كل يوم وتحدياتهم. وفي تحدٍّ على مهمة واحدة، ترى أيضًا ما أُنجز كل يوم (مثل عدد الآيات). ويمكن للشخص الذي يدير التطبيق الوصول إلى البيانات لإصلاحه.',
+        'le nom que vous donnez à votre famille et, pour les enfants que vous choisissez, le prénom ou surnom, fille ou ' +
+        'garçon, le thème, le nombre de missions faites et prévues chaque jour, et leurs défis avec les prix et les ' +
+        'résultats. Pour un défi sur une seule mission, elles voient aussi ce qui est fait chaque jour (par exemple le ' +
+        'nombre de versets). Votre adresse e-mail est montrée à la personne qui a créé le code du groupe, le temps ' +
+        'qu’elle réponde à votre demande. La personne qui gère l’application peut accéder aux données pour la réparer.',
+      'الوالدان في عائلتكم. وإذا دخلتم مجموعة، فلا ترى العائلات الأخرى، من الأقارب أو غيرهم، إلا الاسم الذي تعطونه ' +
+        'لعائلتكم، ولكل طفل تختارونه: الاسم أو اللقب، وبنت أو ولد، والمظهر، وعدد المهام المنجزة والمطلوبة كل يوم، ' +
+        'وتحدياته مع جوائزها ونتائجها. وفي تحدٍّ على مهمة واحدة، ترى أيضًا ما أُنجز كل يوم (مثل عدد الآيات). ويظهر ' +
+        'بريدكم الإلكتروني لمن أنشأ رمز المجموعة إلى أن يردّ على طلبكم. ويمكن للشخص الذي يدير التطبيق الوصول إلى ' +
+        'البيانات لإصلاحه.',
     ),
   ],
   [
@@ -81,10 +89,10 @@ const points = () => [
 const AVIS = {
   nouveau: () =>
     L(
-      `Ce texte a changé depuis votre accord${NB}: deux usages sont ajoutés, sous «${NB}Prévu${NB}». Relisez-le avant de ` +
-        'continuer. En attendant votre réponse, vos tablettes continuent comme avant et rien n’est perdu.',
-      'تغيّر هذا النص منذ موافقتكم: أُضيف استعمالان، تجدونهما في «مخطَّط له». أعيدوا قراءته قبل المتابعة. وفي انتظار ' +
-        'ردّكم، تواصل لوحاتكم العمل كما كانت ولا يضيع أي شيء.',
+      `Ce texte a changé depuis votre accord${NB}: deux usages sont ajoutés, sous «${NB}Prévu${NB}», et la liste de ce qui ` +
+        'est envoyé et visible est plus précise. Relisez-le avant de continuer. En attendant votre réponse, vos tablettes continuent comme avant et rien n’est perdu.',
+      'تغيّر هذا النص منذ موافقتكم: أُضيف استعمالان، تجدونهما في «مخطَّط له»، وأصبحت قائمة ما يُرسَل وما يُرى أدق. ' +
+        'أعيدوا قراءته قبل المتابعة. وفي انتظار ردّكم، تواصل لوحاتكم العمل كما كانت ولا يضيع أي شيء.',
     ),
   retrait: le =>
     L(

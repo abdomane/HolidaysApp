@@ -56,12 +56,25 @@ const parties = () => [
         '<b>عنكم</b>: بريدكم الإلكتروني، وكلمة المرور في صيغة غير مقروءة، وتاريخ موافقتكم.',
       ),
       L(
-        '<b>Pour votre enfant</b> : son prénom ou surnom, son genre, son thème, son programme, ses missions, ses ' +
-          'habitudes, ses sourates, ses étoiles, ses pièces, ses récompenses, ses malus et ses défis.',
-        '<b>عن طفلكم</b>: الاسم أو اللقب، والجنس، والمظهر المختار، والبرنامج، والمهام، والعادات، والسور، والنجوم، ' +
-          'والعملات، والمكافآت، والخصومات، والتحديات.',
+        '<b>Pour votre enfant</b> : son prénom ou surnom, fille ou garçon, son thème, son programme, ce qu’il fait chaque ' +
+          'jour, ses habitudes, ses sourates, ses étoiles, ses pièces, ses récompenses, ses malus et ses défis.',
+        '<b>عن طفلكم</b>: الاسم أو اللقب، وبنت أو ولد، والمظهر المختار، والبرنامج، وما ينجزه كل يوم، والعادات، والسور، ' +
+          'والنجوم، والعملات، والمكافآت، والخصومات، والتحديات.',
       ),
-      L('<b>Les textes que vous écrivez</b> dans l’application.', '<b>النصوص التي تكتبونها</b> في التطبيق.'),
+      L(
+        '<b>Les textes que vous ou votre enfant écrivez</b> dans l’application, sauf « Mon objectif » et le mot du bonus : ' +
+          'ils restent sur la tablette.',
+        '<b>النصوص التي تكتبونها أنتم أو طفلكم</b> في التطبيق، ما عدا «هدفي» ورسالة النجمة الإضافية: فهما يبقيان على ' +
+          'اللوحة.',
+      ),
+      L(
+        '<b>Pour chaque tablette reliée</b> : la date de sa liaison et celle de son dernier envoi.',
+        '<b>عن كل لوحة مرتبطة</b>: تاريخ ربطها وتاريخ آخر إرسال منها.',
+      ),
+      L(
+        '<b>Si vous entrez dans un groupe</b> : le nom du groupe et celui que vous donnez à votre famille.',
+        '<b>إذا دخلتم مجموعة</b>: اسم المجموعة والاسم الذي تعطونه لعائلتكم.',
+      ),
       L(
         '<b>Prévu, seulement après votre accord</b> : les sourates « déjà connues » que vous cochez, et la récitation que ' +
           'votre enfant déclare (« J’ai récité »).',
@@ -161,12 +174,16 @@ const parties = () => [
     ],
     L(
       '<b>Si vous entrez dans un groupe</b> (plusieurs familles, parentes ou non, qui font des défis ensemble) : les autres familles ' +
-        'acceptées voient, pour les enfants que vous choisissez, le prénom ou surnom, le thème, le nombre de missions par ' +
-        'jour et les défis. Pour un défi sur une seule mission (la mémorisation, par exemple), elles voient aussi ' +
+        'acceptées voient le nom que vous donnez à votre famille et, pour les enfants que vous choisissez, le prénom ou ' +
+        'surnom, fille ou garçon, le thème, le nombre de missions faites et prévues chaque jour, et les défis avec leurs ' +
+        'prix et leurs résultats. Votre adresse e-mail est montrée à la personne qui a créé le code du groupe, le temps ' +
+        'qu’elle réponde à votre demande. Pour un défi sur une seule mission (la mémorisation, par exemple), elles voient aussi ' +
         'ce qui est fait chaque jour (par exemple le nombre de versets). Elles ne voient ni les sourates, ni les étoiles, ni les récompenses, ni les malus. Vous pouvez ' +
         'le quitter à tout moment.',
-      '<b>إذا دخلتم مجموعة</b> (عدة عائلات، من الأقارب أو غيرهم، تشارك في التحديات معًا): ترى العائلات الأخرى المقبولة، بالنسبة إلى ' +
-        'الأطفال الذين تختارونهم، الاسم أو اللقب، والمظهر، وعدد المهام كل يوم، والتحديات. وفي تحدٍّ على مهمة ' +
+      '<b>إذا دخلتم مجموعة</b> (عدة عائلات، من الأقارب أو غيرهم، تشارك في التحديات معًا): ترى العائلات الأخرى المقبولة ' +
+        'الاسم الذي تعطونه لعائلتكم، وبالنسبة إلى الأطفال الذين تختارونهم: الاسم أو اللقب، وبنت أو ولد، والمظهر، وعدد ' +
+        'المهام المنجزة والمطلوبة كل يوم، والتحديات مع جوائزها ونتائجها. ويظهر بريدكم الإلكتروني لمن أنشأ رمز المجموعة ' +
+        'إلى أن يردّ على طلبكم. وفي تحدٍّ على مهمة ' +
         'واحدة (الحفظ مثلًا)، ترى أيضًا ما أُنجز كل يوم (مثل عدد الآيات). ولا ترى السور ولا النجوم ولا ' +
         'المكافآت ولا الخصومات. يمكنكم مغادرتها في أي وقت.',
     ),
